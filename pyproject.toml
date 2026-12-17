@@ -1,0 +1,10 @@
+[project]
+name = "org-hub"
+version = "0.0.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+# The pre-push fast-tests hook runs this repository's affected tests through
+# `uv run --frozen pytest`; the version follows the scion-sdk pin.
+dev = ["pytest==9.2.0"]

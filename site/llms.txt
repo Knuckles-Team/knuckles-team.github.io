@@ -1,0 +1,40 @@
+# Knuckles-Team front site: how to find the project map and contribute.
+Front site: https://knuckles-team.github.io/
+Project registry: https://knuckles-team.github.io/ecosystem.json
+Connectors: https://knuckles-team.github.io/connectors/
+Use cases: https://knuckles-team.github.io/use-cases/
+Contribute: https://knuckles-team.github.io/contribute/
+Architecture explorer: https://knuckles-team.github.io/architecture/
+Contribution guide: https://github.com/Knuckles-Team/.github/blob/main/CONTRIBUTING.md
+Skills: https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills
+Spec details JSON: https://knuckles-team.github.io/architecture/spec-details/<repo>/<family>.json
+Export rows JSON: https://knuckles-team.github.io/architecture/export/rows.json
+Export rows Markdown: https://knuckles-team.github.io/architecture/export/rows.md
+Canopy deep-link forms: #row=, #part=, #mode=, #filter=, #release= (append to the explorer URL); a row's artifact paths are in the export.
+
+Projects and roles:
+- Medulla (formerly epistemic-graph): the knowledge engine. One engine, one server executable (medulla-server), package medulla. No synced second database; external stores are connector sources read as virtual graphs.
+- Arbora (formerly graph-os): the one door. Served operations, admission, authentication, MCP and A2A serving, registry.
+- Meristem (formerly agent-utilities): the in-run harness. It applies decisions it receives and holds no store.
+- Scion SDK (formerly agent-connector-sdk): connector contracts and transports.
+- Overstory (browser), Tuig (terminal), Axil (desktop): operator surfaces that reach data through Arbora.
+- Spec ID prefixes: MEDULLA-, ARBORA-, MERISTEM-, SCION-, OVERSTORY-, TUIG-, AXIL-, CONN-<REPO>-, PIPE-.
+- Rust serde types are the source of truth. No generated API contracts are committed. Spec status is computed at read time.
+- The ecosystem is developed inside Medulla as changesets, a code graph, and requirement records, served through Arbora MCP.
+
+How to contribute (spec-driven; the Spec: trailer on each commit carries the row ID):
+1. Constitution. Read the constitution (https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md). Every plan checks against it.
+2. Route. Pick the owner repository with the ecosystem boundaries (https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md) and arbora-development (https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/arbora-development). Choose an open (SPECIFIED) row in Canopy (https://knuckles-team.github.io/architecture/).
+3. Specify. speckit-specify (https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/speckit-specify) and speckit-clarify (https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/speckit-clarify) write specs/<id>/spec.md: user stories, Given/When/Then scenarios, and FR- and SC- labels mapped to row IDs.
+4. Clarify. Resolve every [NEEDS CLARIFICATION] marker in spec.md before you plan.
+5. Plan. speckit-plan (https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/speckit-plan) writes plan.md. Add contracts/ for cross-repository seams, data-model.md, quickstart.md, and research.md when unknowns remain.
+6. Tasks. speckit-tasks (https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/speckit-tasks) writes tasks.md. Each line reads - [ ] T001 [P] [US1] <ROW-ID>.
+7. Analyze and checklist. speckit-analyze (https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/speckit-analyze) checks consistency and writes checklists/requirements.md.
+8. Implement. sdd-implementer (https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/sdd-implementer) builds each task. Run the repository gates.
+9. Land. Open a pull request whose commits carry a Spec: <ROW-ID> trailer and a bound test. Do not edit status.json by hand.
+10. Release. Landed rows ship in the next release bundle.
+
+Constitution: https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md
+Spec standard: https://github.com/Knuckles-Team/pipelines/blob/main/reference/spec-standard.md
+Spec templates: https://github.com/Knuckles-Team/pipelines/tree/main/.specify/templates
+Ecosystem boundaries: https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md

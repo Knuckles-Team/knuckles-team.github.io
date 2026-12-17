@@ -1,0 +1,221 @@
+name: Publish the front site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - scripts/**
+      - specs/**
+      - .github/workflows/pages.yml
+  # The architecture explorer reads every repository's default branch at build
+  # time, so the schedule is what keeps it current; a specs-changed dispatch
+  # from the shared Pages workflow rebuilds sooner when a token is configured.
+  schedule:
+    - cron: '7,37 * * * *'
+  repository_dispatch:
+    types: [specs-changed]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: front-site-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout the front site
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: hub
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout the organization repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Knuckles-Team/.github
+          path: org
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout medulla
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Knuckles-Team/medulla
+          path: sources/epistemic-graph
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout scion-sdk
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Knuckles-Team/scion-sdk
+          path: sources/agent-connector-sdk
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout meristem
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Knuckles-Team/meristem
+          path: sources/agent-utilities
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout arbora
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Knuckles-Team/arbora
+          path: sources/arbora
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout overstory
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Knuckles-Team/overstory
+          path: sources/agent-webui
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout repository-manager
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Knuckles-Team/repository-manager
+          path: sources/repository-manager
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout pipelines
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Knuckles-Team/pipelines
+          path: sources/pipelines
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout tuig
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Knuckles-Team/tuig
+          path: sources/agent-terminal-ui
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout emerald-exchange
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Knuckles-Team/emerald-exchange
+          path: sources/emerald-exchange
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout tunnel-manager
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Knuckles-Team/tunnel-manager
+          path: sources/tunnel-manager
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout universal-skills
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Knuckles-Team/universal-skills
+          path: sources/universal-skills
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout skill-graphs
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Knuckles-Team/skill-graphs
+          path: sources/skill-graphs
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout axil
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Knuckles-Team/axil
+          path: sources/geniusbot
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout architecture explorer generator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Knuckles-Team/pipelines
+          ref: main
+          path: generator
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/__init__.py
+            scripts/architecture_explorer
+            scripts/pages_tokens.py
+            scripts/pages-tokens.lock.json
+            scripts/site_shell.py
+            scripts/site_links.py
+            templates/mkdocs-theme
+            pipelines_hooks
+            releases
+            .specify/templates
+      - name: Render from public committed specs
+        env:
+          PYTHONPATH: generator:org/scripts
+        run: |
+          mkdir -p hub/build
+          python hub/scripts/public_spec_report.py \
+            --checkouts-root sources \
+            --repo .github=org \
+            --repo knuckles-team.github.io=hub \
+            --repo medulla=sources/epistemic-graph \
+            --repo meristem=sources/agent-utilities \
+            --repo scion-sdk=sources/agent-connector-sdk \
+            --repo overstory=sources/agent-webui \
+            --repo tuig=sources/agent-terminal-ui \
+            --repo axil=sources/geniusbot \
+            --output hub/build/status.html
+      - name: Install pinned architecture scoring dependency
+        run: python3 -m pip install --disable-pip-version-check networkx==3.6.1
+      - name: Validate architecture explorer imports
+        run: |
+          python3 generator/scripts/architecture_explorer/build.py --help
+          PYTHONPATH=generator python3 -c "from scripts.architecture_explorer.story_render import prepare_models"
+          PYTHONPATH=generator python3 -c "from pipelines_hooks.specs.plan_conformance import template_text"
+          PYTHONPATH=generator python3 -c "from scripts.pages_tokens import load_lock; load_lock()"
+      - name: Build the front site
+        env:
+          PYTHONPATH: generator
+        run: |
+          set -euo pipefail
+          python3 hub/scripts/build_site.py --pipelines generator --out hub/build/site \
+            --status hub/build/status.html --probe
+      - name: Build architecture explorer
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          npm ci --prefix generator/scripts/architecture_explorer --no-audit --no-fund
+          python3 generator/scripts/architecture_explorer/build.py --mode github \
+            --source-families generator/scripts/architecture_explorer/source-families.json \
+            --page hub/build/site/architecture/index.html
+      - name: Verify export
+        run: |
+          set -euo pipefail
+          python3 -c "
+          import json
+          doc = json.load(open('hub/build/site/architecture/export/rows.json', encoding='utf-8'))
+          assert isinstance(doc['schema_version'], int)
+          assert doc['row_count'] == len(doc['rows'])
+          assert doc['rows']
+          "
+          test -s hub/build/site/architecture/export/rows.md
+      - name: Check the links of the built front site
+        run: python3 generator/scripts/site_links.py hub/build/site --origin https://knuckles-team.github.io
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: hub/build/site
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5

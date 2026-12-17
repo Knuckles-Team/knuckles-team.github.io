@@ -1,0 +1,109 @@
+"""The front site build: registry, pages, shell, sitemap, redirect-free root (SITE-FRONT-R020..R023)."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import ecosystem_registry as reg  # noqa: E402
+
+PIPELINES = Path(os.environ.get("PIPELINES_ROOT", ROOT.parent / "generator"))
+needs_pipelines = pytest.mark.skipif(not (PIPELINES / "scripts/site_shell.py").is_file(), reason="PIPELINES_ROOT is not a pipelines checkout")
+
+SHELL = {"groups": [{"id": "g", "title": "G"}], "projects": [{"slug": "alpha", "name": "Alpha", "group": "g", "purpose": "Does a.", "pages": True}, {"slug": "beta", "name": "Beta", "group": "g", "purpose": "Does b.", "pages": False}]}
+REGISTRY = {"repositories": [{"name": "c-one", "slug": "c-one", "kind": "connector"}, {"name": "old", "slug": "old", "kind": "connector", "archived": True}, {"name": "alpha", "slug": "alpha", "kind": "core"}]}
+MODEL = {"id": "root", "children": [{"id": "connectors", "children": [{"id": "conn.media", "label": "Media", "children": [{"id": "x", "repo": "c-one"}]}]}]}
+
+
+def _doc(**kw):
+    return reg.build_registry(SHELL, REGISTRY, MODEL, origin="https://o.test", **kw)
+
+
+@pytest.mark.spec("SITE-FRONT-R020")
+def test_registry_lists_projects_and_live_connectors_with_one_line_purposes() -> None:
+    doc = _doc(descriptions={"c-one": "Reads the one system.\nSecond line."})
+    assert [p["id"] for p in doc["projects"]] == ["alpha", "beta"]
+    assert doc["projects"][1]["page_url"] is None and doc["projects"][0]["page_url"] == "https://o.test/alpha/"
+    assert [c["id"] for c in doc["connectors"]] == ["c-one"]  # archived and core entries stay out
+    connector = doc["connectors"][0]
+    assert connector["purpose"] == "Reads the one system. Second line." and connector["domain"] == "media"
+    assert connector["icon"].endswith("/connector-media.svg") and "video_url" not in connector
+    assert reg.validate(doc) == []
+
+
+@pytest.mark.spec("SITE-FRONT-R020")
+def test_a_video_address_appears_only_when_one_is_published() -> None:
+    doc = _doc(videos={"c-one": "https://o.test/v/c-one.mp4"})
+    assert doc["connectors"][0]["video_url"] == "https://o.test/v/c-one.mp4"
+    assert all("video_url" not in p for p in doc["projects"])
+
+
+@pytest.mark.spec("SITE-FRONT-R020")
+def test_probe_drops_an_unpublished_page_and_fails_on_a_dead_repository() -> None:
+    import urllib.error
+
+    class Response:
+        def __init__(self, status):
+            self.status = status
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def opener(request, timeout):
+        url = request.full_url
+        if url.endswith("/c-one/"):
+            raise urllib.error.HTTPError(url, 404, "nf", {}, None)
+        if "github.com" in url and url.endswith("/beta"):
+            raise urllib.error.HTTPError(url, 500, "err", {}, None)
+        return Response(200)
+
+    doc = _doc()
+    failures, dropped = reg.probe_links(doc, opener=opener)
+    assert dropped == ["c-one: https://o.test/c-one/ is not published"] and doc["connectors"][0]["page_url"] is None
+    assert failures == ["beta: repo_url https://github.com/Knuckles-Team/beta answered 500"]
+
+
+@needs_pipelines
+@pytest.mark.spec("SITE-FRONT-R019")
+def test_the_build_writes_the_hub_directory_registry_and_sitemap(tmp_path: Path, monkeypatch) -> None:
+    import build_site
+
+    monkeypatch.setattr(build_site, "_tokens", lambda pipelines: ":root{--background:#eee}")
+    site = build_site.build(PIPELINES, tmp_path, base="http://localhost:9", offline=True, status=None, usecases=None, videos=None)
+    home = (tmp_path / "index.html").read_text(encoding="utf-8")
+    assert home.count("data-sx-header") == 1 and home.count('class="sx-footer"') == 1
+    assert "Agents that work with the systems you already run." in home and "Videos</h3>" not in home
+    directory = (tmp_path / "connectors/index.html").read_text(encoding="utf-8")
+    assert directory.count("<li class=\"hub-card") >= 90 and 'id="cq"' in directory and "data-domain-filter" in directory
+    document = json.loads((tmp_path / "ecosystem.json").read_text(encoding="utf-8"))
+    assert document["origin"] == "http://localhost:9" and document["connectors"]
+    assert "<loc>http://localhost:9/connectors/</loc>" in (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
+    assert (tmp_path / "404.html").is_file() and (tmp_path / ".nojekyll").is_file()
+    assert (tmp_path / "assets/shell/tokens.css").is_file() and (tmp_path / "assets/shell/icons/understory.png").is_file()
+    assert "contribute/index.html" in site.pages and "No video is published yet" in (tmp_path / "videos/index.html").read_text(encoding="utf-8")
+
+
+@needs_pipelines
+@pytest.mark.spec("SITE-FRONT-R022")
+def test_a_standalone_page_is_wrapped_once_and_keeps_its_content(tmp_path: Path, monkeypatch) -> None:
+    import build_site
+
+    monkeypatch.setattr(build_site, "_tokens", lambda pipelines: "")
+    source = tmp_path / "uc"
+    source.mkdir()
+    (source / "index.html").write_text("<!doctype html><html><head><title>t</title></head><body><main id='m'>Mine</main></body></html>", encoding="utf-8")
+    out = tmp_path / "out"
+    build_site.build(PIPELINES, out, base="http://localhost:9", offline=True, status=None, usecases=source, videos=None)
+    page = (out / "use-cases/index.html").read_text(encoding="utf-8")
+    assert page.count("data-sx-header") == 1 and "<main id='m'>Mine</main>" in page and page.count("shell.css") == 1
+    site = build_site.Site(PIPELINES, out, {}, "http://localhost:9")
+    assert site.wrap_existing(page, section=None) == page  # idempotent

@@ -1,0 +1,348 @@
+#!/usr/bin/env python3
+"""Build the front site: hub, connector directory, contribute, videos, status, 404, registry, sitemap.
+
+Every page wears the shared shell (header, footer, tokens) from the pipelines checkout, so
+the hub, the explorer, the use cases and every documentation site look like one product.
+Pages a person or another builder authored as plain HTML (use cases, status) are wrapped
+the same way. Standard library only. See SITE-FRONT-R021 and SITE-FRONT-R022.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import re
+import shutil
+import sys
+from html import escape
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+import ecosystem_registry  # noqa: E402
+
+
+def load_shell_lib(pipelines: Path):
+    spec = importlib.util.spec_from_file_location("site_shell", pipelines / "scripts" / "site_shell.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _e(value: str) -> str:
+    return escape(str(value), quote=True)
+
+
+class Site:
+    """One build: the shell library, the registry document and the output directory."""
+
+    def __init__(self, pipelines: Path, out: Path, registry: dict, base: str) -> None:
+        self.lib = load_shell_lib(pipelines)
+        self.shell = self.lib.load_shell(pipelines / "templates/mkdocs-theme/shell/shell.json")
+        self.out = out
+        self.registry = registry
+        self.base = base.rstrip("/")
+        self.pages: list[str] = []
+
+    # --- the shell -------------------------------------------------------------------------
+    def wrap(self, body: str, *, title: str, section: str | None, description: str = "", canonical: str = "") -> str:
+        """A complete document: head assets, shared header, the body, shared footer."""
+        desc = f'<meta name="description" content="{_e(description)}">' if description else ""
+        canon = f'<link rel="canonical" href="{_e(canonical)}">' if canonical else ""
+        return (
+            '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            f"<title>{_e(title)}</title>{desc}{canon}"
+            '<link rel="icon" href="/assets/shell/icons/arbora.png" type="image/png">'
+            f'{self.lib.head_assets()}<link rel="stylesheet" href="/assets/hub.css"></head>'
+            f'<body class="sx-page">{self.lib.header_html(self.shell, section=section)}'
+            f'<main class="hub" id="main">{body}</main>{self.lib.footer_html(self.shell)}</body></html>\n'
+        )
+
+    def wrap_existing(self, html: str, *, section: str | None) -> str:
+        """Put a standalone page (use cases, status) under the shared shell; idempotent."""
+        if "data-sx-header" in html:
+            return html
+        head = self.lib.head_assets()
+        html = re.sub(r"</head>", head + "</head>", html, count=1, flags=re.I)
+        html = re.sub(r"(<body[^>]*>)", lambda m: m.group(1).replace('<body', '<body', 1) + self.lib.header_html(self.shell, section=section), html, count=1, flags=re.I)
+        html = re.sub(r"</body>", self.lib.footer_html(self.shell) + "</body>", html, count=1, flags=re.I)
+        return html
+
+    def write(self, rel: str, text: str) -> None:
+        path = self.out / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        if rel.endswith(("index.html", ".html")):
+            self.pages.append(rel)
+
+    # --- content ---------------------------------------------------------------------------
+    def _local(self, url: str | None) -> str | None:
+        """An absolute registry address as a root-relative one when it is on this origin."""
+        if url and url.startswith(self.base):
+            return url[len(self.base) :] or "/"
+        return url
+
+    def project_card(self, project: dict, *, compact: bool = False) -> str:
+        page = self._local(project.get("page_url"))
+        name = _e(project["name"])
+        title = f'<a href="{_e(page)}" target="_self">{name}</a>' if page else name
+        links = []
+        if page:
+            links.append(f'<a href="{_e(page)}" target="_self">Documentation</a>')
+        links.append(f'<a href="{_e(project["repo_url"])}">Source</a>')
+        if project.get("video_url"):
+            links.append(f'<a href="{_e(project["video_url"])}">Video</a>')
+        cls = " hub-card--compact" if compact else ""
+        return (
+            f'<li class="hub-card{cls}"><img src="{_e(self._local(project["icon"]))}" alt="" width="48" height="48" loading="lazy">'
+            f'<h3>{title}</h3><p>{_e(project["purpose"])}</p><div class="hub-links">{"".join(links)}</div></li>'
+        )
+
+    def home(self) -> str:
+        reg = self.registry
+        groups = []
+        for group in reg["groups"]:
+            items = [p for p in reg["projects"] if p["group"] == group["id"]]
+            if items:
+                cards = "".join(self.project_card(p) for p in items)
+                groups.append(f'<div class="hub-group"><h3>{_e(group["title"])}</h3><ul class="hub-cards">{cards}</ul></div>')
+        domains: dict[str, dict] = {}
+        for c in reg["connectors"]:
+            d = domains.setdefault(c["domain"], {"title": c["domain_title"], "count": 0})
+            d["count"] += 1
+        chips = "".join(
+            f'<li><a class="hub-chip" href="/connectors/?domain={_e(k)}" target="_self">{_e(v["title"])} <small>{v["count"]}</small></a></li>'
+            for k, v in sorted(domains.items(), key=lambda kv: -kv[1]["count"])
+        )
+        n = len(reg["connectors"])
+        marks = "".join(f'<img src="/assets/shell/icons/{k}.png" alt="">' for k in ("arbora", "medulla", "scion-sdk", "meristem", "overstory", "axil", "tuig", "understory", "arbora-city"))
+        videos = [p for p in reg["projects"] + reg["connectors"] if p.get("video_url")]
+        video_tile = (
+            f'<a class="hub-tile" href="/videos/" target="_self"><h3>Videos</h3><p>{len(videos)} short films that show a project at work.</p></a>'
+            if videos
+            else ""
+        )
+        return f"""
+<div class="hub-top">
+<section class="hub-hero">
+  <p class="hub-eyebrow">Arbora ecosystem</p>
+  <h1>Agents that work with the systems you already run.</h1>
+  <p class="hub-lede">Arbora is an open platform for building AI agents and connecting them to your tools. Every request is checked before it runs, and everything an agent does is kept as knowledge you can search and explain.</p>
+  <div class="hub-actions">
+    <a class="btn-primary" href="/connectors/" target="_self">Browse {n} connectors</a>
+    <a class="btn-quiet" href="/use-cases/" target="_self">See use cases</a>
+    <a class="btn-quiet" href="/architecture/" target="_self">Explore the architecture</a>
+  </div>
+</section>
+<div class="hub-marks" aria-hidden="true">{marks}</div>
+</div>
+<section class="hub-section" id="projects">
+  <h2>The projects</h2>
+  <p class="hub-lede">Arbora is the one door in front of everything. Medulla remembers, Meristem runs a task, and the Scion SDK connects the outside world. You work through the interface that suits you.</p>
+  {"".join(groups)}
+</section>
+<section class="hub-section" id="connectors">
+  <h2>{n} connectors, one for each system</h2>
+  <p class="hub-lede">A connector lets agents read from and act on one external system, such as a media server, a ticket queue or a database. Each has its own documentation.</p>
+  <ul class="hub-chips">{chips}</ul>
+  <a class="btn-quiet" href="/connectors/" target="_self">Open the connector directory</a>
+</section>
+<section class="hub-section" id="explore">
+  <h2>Look closer</h2>
+  <div class="hub-explore">
+    <a class="hub-tile" href="/use-cases/" target="_self"><h3>Use cases</h3><p>Real jobs, and which projects and connectors do each part.</p></a>
+    <a class="hub-tile" href="/architecture/" target="_self"><h3>Canopy</h3><p>A zoomable map of the whole ecosystem and the state of every requirement.</p></a>
+    <a class="hub-tile" href="/status/" target="_self"><h3>Delivery status</h3><p>What each project has delivered and what is still open.</p></a>
+    {video_tile}
+  </div>
+</section>
+<section class="hub-section" id="contribute">
+  <h2>Take part</h2>
+  <p class="hub-lede">Every change starts as a written requirement in the project that owns it. Pick an open one and follow the path from idea to release.</p>
+  <a class="btn-quiet" href="/contribute/" target="_self">How to contribute</a>
+</section>
+"""
+
+    def connectors(self) -> str:
+        reg = self.registry
+        cards = []
+        for c in reg["connectors"]:
+            page = self._local(c["page_url"]) or c["repo_url"]
+            docs_link = f'<a href="{_e(page)}" target="_self">Documentation</a>' if c["page_url"] else ""
+            cards.append(
+                f'<li class="hub-card hub-card--compact" data-domain="{_e(c["domain"])}" data-text="{_e((c["name"] + " " + c["purpose"] + " " + c["domain_title"]).lower())}">'
+                f'<img src="{_e(self._local(c["icon"]))}" alt="" width="40" height="40" loading="lazy">'
+                f'<h3><a href="{_e(page)}" target="_self">{_e(c["name"])}</a></h3><p>{_e(c["purpose"])}</p>'
+                f'<div class="hub-links">{docs_link}<a href="{_e(c["repo_url"])}">Source</a></div></li>'
+            )
+        domains: dict[str, dict] = {}
+        for c in reg["connectors"]:
+            d = domains.setdefault(c["domain"], {"title": c["domain_title"], "count": 0})
+            d["count"] += 1
+        chips = "".join(
+            f'<li><button class="hub-chip" type="button" data-domain-filter="{_e(k)}" aria-pressed="false">{_e(v["title"])} <small>{v["count"]}</small></button></li>'
+            for k, v in sorted(domains.items(), key=lambda kv: -kv[1]["count"])
+        )
+        return f"""
+<div class="hub-page-head">
+  <h1>Connectors</h1>
+  <p class="hub-lede">Each connector links agents to one external system. Search by name or by what it does, or narrow by domain.</p>
+</div>
+<section class="hub-section" style="padding-top:12px">
+  <label class="sx-visually-hidden" for="cq">Search connectors</label>
+  <input class="hub-search" id="cq" type="search" placeholder="Search {len(reg['connectors'])} connectors" autocomplete="off">
+  <ul class="hub-chips" id="domains">{chips}</ul>
+  <p class="hub-status" id="count" role="status" aria-live="polite">{len(reg['connectors'])} connectors</p>
+  <ul class="hub-cards" id="list">{"".join(cards)}</ul>
+  <p class="hub-empty" id="none" hidden>No connector matches. Try a shorter search or clear the domain.</p>
+</section>
+<script>{CONNECTOR_JS}</script>
+"""
+
+    def videos(self) -> str:
+        reg = self.registry
+        items = [p for p in reg["projects"] + reg["connectors"] if p.get("video_url")]
+        if items:
+            cards = "".join(self.project_card(p, compact=True) for p in items)
+            body = f'<ul class="hub-cards">{cards}</ul>'
+        else:
+            body = '<p class="hub-empty">No video is published yet. When a project publishes one, it appears here and on that project\'s page.</p>'
+        return f'<div class="hub-page-head"><h1>Videos</h1><p class="hub-lede">Short films that show a project at work.</p></div><section class="hub-section">{body}</section>'
+
+    def contribute(self) -> str:
+        fragment = (ROOT / "site/content/contribute.html").read_text(encoding="utf-8")
+        return f'<div class="hub-page-head"><h1>Contribute</h1></div>{fragment}'
+
+    def not_found(self) -> str:
+        return (
+            '<div class="hub-page-head"><h1>That page is not here</h1>'
+            '<p class="hub-lede">The address may be old or mistyped. These places will get you back on track.</p></div>'
+            '<section class="hub-section"><div class="hub-actions">'
+            '<a class="btn-primary" href="/" target="_self">Home</a>'
+            '<a class="btn-quiet" href="/connectors/" target="_self">Connectors</a>'
+            '<a class="btn-quiet" href="/use-cases/" target="_self">Use cases</a>'
+            '<a class="btn-quiet" href="/architecture/" target="_self">Canopy</a></div></section>'
+        )
+
+
+CONNECTOR_JS = """
+(function(){
+  var q=document.getElementById('cq'),list=document.getElementById('list'),cnt=document.getElementById('count'),none=document.getElementById('none');
+  var items=[].slice.call(list.children),chips=[].slice.call(document.querySelectorAll('[data-domain-filter]'));
+  var dom='';
+  function apply(){
+    var t=q.value.trim().toLowerCase(),n=0;
+    items.forEach(function(li){
+      var ok=(!dom||li.dataset.domain===dom)&&(!t||li.dataset.text.indexOf(t)>-1);
+      li.hidden=!ok; if(ok)n++;
+    });
+    cnt.textContent=n+(n===1?' connector':' connectors');
+    none.hidden=n>0;
+    chips.forEach(function(c){c.setAttribute('aria-pressed',String(c.dataset.domainFilter===dom));});
+    var p=new URLSearchParams(); if(t)p.set('q',t); if(dom)p.set('domain',dom);
+    history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:''));
+  }
+  chips.forEach(function(c){c.addEventListener('click',function(){dom=dom===c.dataset.domainFilter?'':c.dataset.domainFilter;apply();});});
+  q.addEventListener('input',apply);
+  var s=new URLSearchParams(location.search); q.value=s.get('q')||''; dom=s.get('domain')||''; apply();
+})();
+"""
+
+
+def build(pipelines: Path, out: Path, *, base: str, offline: bool, status: Path | None, usecases: Path | None, videos: Path | None, probe: bool = False) -> Site:
+    explorer = pipelines / "scripts/architecture_explorer"
+    shell = ecosystem_registry.load_json(pipelines / "templates/mkdocs-theme/shell/shell.json")
+    registry = ecosystem_registry.build_registry(
+        shell,
+        ecosystem_registry.load_json(explorer / "registry.json"),
+        ecosystem_registry.load_json(explorer / "model.json"),
+        descriptions={} if offline else ecosystem_registry.fetch_descriptions(),
+        videos=ecosystem_registry.load_json(videos) if videos else None,
+        origin=base.rstrip("/"),
+    )
+    problems = ecosystem_registry.validate(registry)
+    if probe:
+        failures, dropped = ecosystem_registry.probe_links(registry)
+        problems += failures
+        for line in dropped:
+            print(f"registry: {line}; the entry links its repository only", file=sys.stderr)
+    if problems:
+        raise SystemExit("ecosystem.json is not sound:\n" + "\n".join(problems))
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    site = Site(pipelines, out, registry, base)
+    # shell assets (css, js, icons) and the tokens the whole origin shares
+    from importlib import import_module  # noqa: F401
+
+    tokens = _tokens(pipelines)
+    site.lib.copy_assets(out / "assets" / "shell", tokens_css=tokens)
+    shutil.copy(ROOT / "site/assets/hub.css", out / "assets/hub.css")
+    site.write("index.html", site.wrap(site.home(), title="Arbora ecosystem", section=None, description="An open platform for building AI agents and connecting them to the systems you already run.", canonical=f"{site.base}/"))
+    site.write("connectors/index.html", site.wrap(site.connectors(), title="Connectors | Arbora ecosystem", section="connectors", description="Every connector, with a search and a domain filter."))
+    site.write("contribute/index.html", site.wrap(site.contribute(), title="Contribute | Arbora ecosystem", section=None))
+    site.write("videos/index.html", site.wrap(site.videos(), title="Videos | Arbora ecosystem", section="videos"))
+    site.write("404.html", site.wrap(site.not_found(), title="Page not found | Arbora ecosystem", section=None))
+    if status and status.is_file():
+        site.write("status/index.html", site.wrap_existing(status.read_text(encoding="utf-8"), section=None))
+    else:
+        site.write(
+            "status/index.html",
+            site.wrap(
+                '<div class="hub-page-head"><h1>Delivery status</h1><p class="hub-lede">The published site computes this report from each project\'s default branch on every build. This local build did not generate it.</p></div>',
+                title="Delivery status | Arbora ecosystem",
+                section=None,
+            ),
+        )
+    for source, target, section in ((usecases, "use-cases", "use-cases"),):
+        if source and source.is_dir():
+            for path in sorted(source.rglob("*")):
+                if path.is_file():
+                    rel = f"{target}/{path.relative_to(source).as_posix()}"
+                    if path.suffix == ".html":
+                        site.write(rel, site.wrap_existing(path.read_text(encoding="utf-8"), section=section))
+                    else:
+                        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy(path, out / rel)
+    (out / "ecosystem.json").write_text(json.dumps(registry, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out / ".nojekyll").write_text("", encoding="utf-8")
+    llms = ROOT / "site/llms.txt"
+    if llms.is_file():
+        shutil.copy(llms, out / "llms.txt")
+    urls = [f"{site.base}/" + p.removesuffix("index.html") for p in site.pages if p.endswith("index.html") and p != "index.html"]
+    urls = [f"{site.base}/"] + sorted(urls)
+    sitemap = "".join(f"<url><loc>{_e(u)}</loc></url>" for u in urls)
+    (out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sitemap}</urlset>\n', encoding="utf-8")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {site.base}/sitemap.xml\n", encoding="utf-8")
+    return site
+
+
+def _tokens(pipelines: Path) -> str:
+    sys.path.insert(0, str(pipelines))
+    from scripts.pages_tokens import token_css  # noqa: PLC0415
+
+    css = token_css()
+    return css.replace(':root[data-theme="dark"]{', ':root[data-theme="dark"],[data-md-color-scheme="slate"]{', 1)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pipelines", type=Path, required=True)
+    parser.add_argument("--out", type=Path, default=ROOT / "build/site")
+    parser.add_argument("--base-url", default=ecosystem_registry.ORIGIN)
+    parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--status", type=Path, help="a generated status page to publish at /status/")
+    parser.add_argument("--use-cases", type=Path, help="the use-case site directory to publish at /use-cases/")
+    parser.add_argument("--videos", type=Path, help="JSON map of published video addresses")
+    parser.add_argument("--probe", action="store_true", help="fail the build when a registry address does not answer")
+    args = parser.parse_args(argv)
+    site = build(args.pipelines, args.out, base=args.base_url, offline=args.offline, status=args.status, usecases=args.use_cases, videos=args.videos, probe=args.probe)
+    print(f"site: {len(site.pages)} pages written to {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
