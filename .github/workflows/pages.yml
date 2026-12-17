@@ -181,13 +181,17 @@ jobs:
           PYTHONPATH=generator python3 -c "from scripts.architecture_explorer.story_render import prepare_models"
           PYTHONPATH=generator python3 -c "from pipelines_hooks.specs.plan_conformance import template_text"
           PYTHONPATH=generator python3 -c "from scripts.pages_tokens import load_lock; load_lock()"
+      - name: Build the use-case explorer
+        # The catalogue and its builder still live in the organization repository
+        # until the use-case work moves them here; this step then reads local paths.
+        run: python3 org/scripts/build_usecase_explorer.py org/catalogue/questions.md org/site/use-cases/uc.json
       - name: Build the front site
         env:
           PYTHONPATH: generator
         run: |
           set -euo pipefail
           python3 hub/scripts/build_site.py --pipelines generator --out hub/build/site \
-            --status hub/build/status.html --probe
+            --status hub/build/status.html --use-cases org/site/use-cases --probe
       - name: Build architecture explorer
         env:
           GITHUB_TOKEN: ${{ github.token }}
