@@ -139,7 +139,10 @@ def test_the_recording_script_reads_a_turn_and_holds_it_to_the_plan() -> None:
             {
                 "type": "text",
                 "sessionID": "ses_1",
-                "part": {"type": "text", "text": "Here is the plan, which files the bill under Household once you say yes."},
+                "part": {
+                    "type": "text",
+                    "text": "Here is the plan, which files the bill under Household once you say yes.",
+                },
             },
             {
                 "type": "tool_use",
