@@ -205,11 +205,11 @@ code{font:var(--text-meta) ui-monospace,SFMono-Regular,Menlo,monospace;backgroun
 .uc-groups-small{display:block}
 .uc-grid,.uc-grid-feature,.uc-grid-fit{display:grid;gap:14px;grid-template-columns:repeat(12,minmax(0,1fr))}
 .uc-grid>*,.uc-grid-feature>*,.uc-grid-fit>*{grid-column:1/-1;min-width:0}
-@media(min-width:40em){
+@media(min-width:40em) and (max-width:71.99em){
   .uc-grid>*,.uc-grid-feature>*,.uc-grid-fit>*{grid-column:span 6}
   .uc-grid>:last-child:nth-child(odd),.uc-grid-feature>:last-child:nth-child(odd),.uc-grid-fit>:last-child:nth-child(odd){grid-column:1/-1}
 }
-@media(min-width:72em){
+@media(min-width:72em) and (max-width:95.99em){
   .uc-grid>*,.uc-grid-feature>*,.uc-grid-fit>*{grid-column:span 4}
   .uc-grid>:last-child:nth-child(3n+1),.uc-grid-feature>:last-child:nth-child(3n+1),.uc-grid-fit>:last-child:nth-child(3n+1){grid-column:1/-1}
   .uc-grid>:last-child:nth-child(3n+2),.uc-grid-feature>:last-child:nth-child(3n+2),.uc-grid-fit>:last-child:nth-child(3n+2),
