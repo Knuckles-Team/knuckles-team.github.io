@@ -150,15 +150,21 @@ def check_turn(turn: dict, got: dict) -> None:
 def record_use(args: argparse.Namespace, work: Path) -> dict:
     home = work / "home"
     home.mkdir()
+    # a private runtime directory directly under the user's own: a shared parent is refused
+    runtime = Path(
+        tempfile.mkdtemp(
+            prefix="record-guide-",
+            dir=os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}",
+        )
+    )
     env = {
         **os.environ,
         "HOME": str(home),
         "XDG_CONFIG_HOME": str(home / ".config"),
         "XDG_DATA_HOME": str(home / ".local/share"),
         # the sandbox keeps its state in the runtime directory: a recording gets its own
-        "XDG_RUNTIME_DIR": str(home / "run"),
+        "XDG_RUNTIME_DIR": str(runtime),
     }
-    (home / "run").mkdir(mode=0o700)
     venv = work / "venv"
     spec = f"arbora[overstory]=={args.version}" if args.version else "arbora[overstory]"
     steps = [
@@ -196,7 +202,9 @@ def record_use(args: argparse.Namespace, work: Path) -> dict:
     code, up, seconds = run(["arbora-sandbox", "up"], work, env, timeout=900)
     try:
         if code:
-            raise RecordingFailed(f"arbora-sandbox up: {cut(up, 600)}")
+            if os.environ.get(VENV_ENV):
+                Path(os.environ["TMPDIR"], "last-failure.txt").write_text(up)
+            raise RecordingFailed(f"arbora-sandbox up (exit {code}): {up[-700:]}")
         rec["install"] = {
             "output": cut(clean(up, work, home), 1200),
             "seconds": seconds,
@@ -240,6 +248,7 @@ def record_use(args: argparse.Namespace, work: Path) -> dict:
             )
     finally:
         run(["arbora-sandbox", "down"], work, env, timeout=300)
+        shutil.rmtree(runtime, ignore_errors=True)
     return rec
 
 
