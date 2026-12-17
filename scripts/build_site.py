@@ -21,9 +21,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
-import ecosystem_registry  # noqa: E402
-import guides  # noqa: E402
-import skills_reference  # noqa: E402
+import ecosystem_registry
+import guides
+import skills_reference
 
 
 def load_shell_lib(pipelines: Path):
@@ -89,10 +89,10 @@ class Site:
             "",
             html,
             count=1,
-            flags=re.S,
+            flags=re.DOTALL,
         )
         head = self.lib.head_assets()
-        html = re.sub(r"</head>", head + "</head>", html, count=1, flags=re.I)
+        html = re.sub(r"</head>", head + "</head>", html, count=1, flags=re.IGNORECASE)
         html = re.sub(
             r"(<body[^>]*>)",
             lambda m: (
@@ -101,14 +101,14 @@ class Site:
             ),
             html,
             count=1,
-            flags=re.I,
+            flags=re.IGNORECASE,
         )
         html = re.sub(
             r"</body>",
             self.lib.footer_html(self.shell) + "</body>",
             html,
             count=1,
-            flags=re.I,
+            flags=re.IGNORECASE,
         )
         return html
 
@@ -496,7 +496,7 @@ def build(
 
 def _tokens(pipelines: Path) -> str:
     sys.path.insert(0, str(pipelines))
-    from scripts.pages_tokens import token_css  # noqa: PLC0415
+    from scripts.pages_tokens import token_css
 
     css = token_css()
     return css.replace(

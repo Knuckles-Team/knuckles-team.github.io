@@ -26,7 +26,7 @@ SKIP_PARTS = {
     "agents",
 }
 LIBRARIES = ("universal-skills", "skill-graphs")
-FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---", re.S)
+FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---", re.DOTALL)
 
 
 def _e(text: str) -> str:

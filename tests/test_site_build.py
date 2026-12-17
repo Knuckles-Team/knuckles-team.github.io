@@ -11,7 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import ecosystem_registry as reg  # noqa: E402
+import ecosystem_registry as reg
 
 PIPELINES = Path(os.environ.get("PIPELINES_ROOT", ROOT.parent / "generator"))
 needs_pipelines = pytest.mark.skipif(

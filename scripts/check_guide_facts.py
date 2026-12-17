@@ -19,7 +19,7 @@ FORBIDDEN = ("act(action=",)
 
 def page_text(path: Path) -> str:
     html = path.read_text(encoding="utf-8")
-    html = re.sub(r"<script.*?</script>", "", html, flags=re.S)
+    html = re.sub(r"<script.*?</script>", "", html, flags=re.DOTALL)
     return unescape(re.sub(r"<[^>]+>", "", html))
 
 

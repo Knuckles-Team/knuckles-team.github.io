@@ -10,9 +10,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import check_guide_facts  # noqa: E402
-import guides  # noqa: E402
-import skills_reference  # noqa: E402
+import check_guide_facts
+import guides
+import skills_reference
 
 FACTS = tomllib.loads(
     (ROOT / "tests/fixtures/guide_facts.toml").read_text(encoding="utf-8")
@@ -20,8 +20,8 @@ FACTS = tomllib.loads(
 
 
 def _text(html: str) -> str:
-    from html import unescape
     import re
+    from html import unescape
 
     return unescape(re.sub(r"<[^>]+>", "", html))
 
