@@ -1,6 +1,7 @@
 """The verifier rejects what the sources do not contain (ORG-CATALOGUE-R001..R005)."""
 
 import copy
+import json
 import sys
 from pathlib import Path
 
@@ -374,3 +375,61 @@ def test_a_door_step_needs_a_test_in_arbora(tmp_path, sources):
 
     codes, _ = run(tmp_path, sources, mutated(door))
     assert "DOOR_UNTESTED" in codes
+
+
+def _dump(sources, which, ops):
+    (sources / "arbora" / f"operations-{which}.json").write_text(
+        json.dumps(ops), encoding="utf-8"
+    )
+
+
+def _operation_case(case):
+    case["steps"][1] = {
+        "id": "b",
+        "kind": "read",
+        "label": "Ask arbora",
+        "short": "the answer",
+        "operation": {"id": "demo.ask", "effect": "read", "scope": "demo:read"},
+        "after": [],
+    }
+
+
+def test_an_operation_in_the_release_dump_works_today(tmp_path, sources):
+    codes, results = run(tmp_path, sources, mutated(_operation_case))
+    assert not codes
+    assert results[0]["computed"] == "works_today"
+
+
+def test_an_operation_only_on_main_needs_the_next_release_and_cannot_claim_more(
+    tmp_path, sources
+):
+    released = {"demo.write": {"effect": "write", "scopes": ["demo:write"]}}
+    main = {**released, "demo.ask": {"effect": "read", "scopes": ["demo:read"]}}
+    _dump(sources, "release", released)
+    _dump(sources, "main", main)
+    codes, results = run(tmp_path, sources, mutated(_operation_case))
+    assert not codes
+    assert results[0]["computed"] == "next_release"
+    codes, _ = run(
+        tmp_path,
+        sources,
+        mutated(
+            lambda c: (
+                _operation_case(c),
+                c.update(availability={"claim": "works_today"}),
+            )
+        ),
+    )
+    assert "AVAILABILITY_MISMATCH" in codes
+
+
+def test_an_operation_in_neither_dump_is_refused_and_a_missing_dump_is_named(
+    tmp_path, sources
+):
+    _dump(sources, "release", {})
+    _dump(sources, "main", {})
+    codes, _ = run(tmp_path, sources, mutated(_operation_case))
+    assert "OPERATION_UNKNOWN" in codes
+    (sources / "arbora" / "operations-main.json").unlink()
+    codes, _ = run(tmp_path, sources, mutated(_operation_case))
+    assert "OPERATION_DUMP" in codes

@@ -9,7 +9,6 @@ default branch ("main"), which is how availability is computed.
 Standard library only.
 """
 
-import ast
 import functools
 import json
 import re
@@ -71,6 +70,10 @@ def polarity_of(path: str) -> str:
     if re.search(r"always|/must", lowered):
         return "must"
     return "rule"
+
+
+class OperationsDumpMissing(RuntimeError):
+    """A tree has no dump of the operations its arbora serves."""
 
 
 def memo(method):
@@ -377,11 +380,8 @@ class Tree:
 
     @memo
     def operations(self) -> dict:
-        """Served operations of arbora, read from the source that declares them:
-        id -> {effect, scopes}. A declaration is a call with an id (``id=`` or
-        ``op_id=``) and ``effect=Effect.X``; scopes are resolved from literals
-        and module constants."""
-        found: dict = {}
+        """The operations a tree of arbora serves, from its own registry (dump_operations.py):
+        id -> {effect, scopes, handler}. There is no second, scanned source."""
         if self.operations_file is not None and self.operations_file.is_file():
             dumped = json.loads(self.operations_file.read_text(encoding="utf-8"))
             return {
@@ -392,59 +392,10 @@ class Tree:
                 }
                 for k, v in dumped.items()
             }
-        base = self.root / "arbora"
-        if not base.is_dir():
-            return found
-        for path in base.rglob("*.py"):
-            text = path.read_text(encoding="utf-8", errors="replace")
-            if "effect=Effect." not in text and "effect = Effect." not in text:
-                continue
-            try:
-                tree = ast.parse(text)
-            except SyntaxError:
-                continue
-            consts = {}
-            for node in tree.body:
-                if (
-                    isinstance(node, ast.Assign)
-                    and isinstance(node.value, ast.Constant)
-                    and isinstance(node.value.value, str)
-                ):
-                    for target in node.targets:
-                        if isinstance(target, ast.Name):
-                            consts[target.id] = node.value.value
-
-            def strings(node, consts=consts):
-                out = set()
-                for sub in ast.walk(node):
-                    if isinstance(sub, ast.Constant) and isinstance(sub.value, str):
-                        out.add(sub.value)
-                    elif isinstance(sub, ast.Name) and sub.id in consts:
-                        out.add(consts[sub.id])
-                return out
-
-            for node in ast.walk(tree):
-                if not isinstance(node, ast.Call):
-                    continue
-                kw = {k.arg: k.value for k in node.keywords if k.arg}
-                ident = kw.get("id") or kw.get("op_id")
-                eff = kw.get("effect")
-                if not (
-                    isinstance(ident, ast.Constant) and isinstance(ident.value, str)
-                ):
-                    continue
-                if not (
-                    isinstance(eff, ast.Attribute)
-                    and isinstance(eff.value, ast.Name)
-                    and eff.value.id == "Effect"
-                ):
-                    continue
-                scopes = set()
-                for key in ("scopes", "scope", "required_scopes"):
-                    if key in kw:
-                        scopes |= strings(kw[key])
-                found[ident.value] = {"effect": eff.attr.lower(), "scopes": scopes}
-        return found
+        raise OperationsDumpMissing(
+            f"no operations dump for {self.root}: run dump_operations.py with an environment "
+            "that has this tree's arbora installed"
+        )
 
     @memo
     def operation_tested(self) -> frozenset[str]:

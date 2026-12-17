@@ -7,7 +7,7 @@ Governing spec: [spec.md](../spec.md). Rows: [requirements.md](../requirements.m
 - [ ] CHK001 `ORG-CATALOGUE-R001` Use cases are checked data, not prose. Verified by `use-cases/tests/test_verify.py::test_graph_rules_reject_cycles_and_unapproved_acts`.
 - [ ] CHK002 `ORG-CATALOGUE-R002` Every named connector, tool, agent, record class and engine feature is real. Verified by `use-cases/tests/test_verify.py::test_invented_names_are_rejected`.
 - [ ] CHK003 `ORG-CATALOGUE-R003` Joins are one of three proven kinds. Verified by `use-cases/tests/test_verify.py::test_joins_need_a_shared_core_class`.
-- [ ] CHK004 `ORG-CATALOGUE-R004` Availability is computed, never written. Verified by `use-cases/tests/test_verify.py::test_availability_is_the_weakest_step`.
+- [ ] CHK004 `ORG-CATALOGUE-R004` Availability is computed, never written. Verified by `use-cases/tests/test_verify.py::test_availability_is_the_weakest_step`, `use-cases/tests/test_verify.py::test_an_operation_only_on_main_needs_the_next_release_and_cannot_claim_more` and `use-cases/tests/test_verify.py::test_an_operation_in_neither_dump_is_refused_and_a_missing_dump_is_named`.
 - [ ] CHK005 `ORG-CATALOGUE-R005` Approval rules are quoted from where they are written. Verified by `use-cases/tests/test_verify.py::test_an_unquoted_approval_rule_is_rejected`.
 - [ ] CHK006 `ORG-CATALOGUE-R006` The page builds into one self-contained file and keeps the old anchors. Verified by `use-cases/tests/test_build.py::test_the_build_is_one_file_and_refuses_violations`.
 - [ ] CHK007 `ORG-CATALOGUE-R007` The index and the detail page explain themselves to a stranger. Verified by `use-cases/tests/test_page_browser.py::test_detail_sections_come_in_order`.

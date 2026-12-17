@@ -5,7 +5,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T001 [US1] ORG-CATALOGUE-R001 Use cases are checked data, not prose. Bound to use-cases/tests/test_verify.py::test_graph_rules_reject_cycles_and_unapproved_acts.
 - [ ] T002 [US1] ORG-CATALOGUE-R002 Every named connector, tool, agent, record class and engine feature is real. Bound to use-cases/tests/test_verify.py::test_invented_names_are_rejected.
 - [ ] T003 [US1] ORG-CATALOGUE-R003 Joins are one of three proven kinds. Bound to use-cases/tests/test_verify.py::test_joins_need_a_shared_core_class.
-- [ ] T004 [US1] ORG-CATALOGUE-R004 Availability is computed, never written. Bound to use-cases/tests/test_verify.py::test_availability_is_the_weakest_step.
+- [ ] T004 [US1] ORG-CATALOGUE-R004 Availability is computed, never written. Bound to use-cases/tests/test_verify.py::test_availability_is_the_weakest_step, use-cases/tests/test_verify.py::test_an_operation_only_on_main_needs_the_next_release_and_cannot_claim_more and use-cases/tests/test_verify.py::test_an_operation_in_neither_dump_is_refused_and_a_missing_dump_is_named.
 - [ ] T005 [US1] ORG-CATALOGUE-R005 Approval rules are quoted from where they are written. Bound to use-cases/tests/test_verify.py::test_an_unquoted_approval_rule_is_rejected.
 - [ ] T006 [US1] ORG-CATALOGUE-R006 The page builds into one self-contained file and keeps the old anchors. Bound to use-cases/tests/test_build.py::test_the_build_is_one_file_and_refuses_violations.
 - [ ] T007 [US1] ORG-CATALOGUE-R007 The index and the detail page explain themselves to a stranger. Bound to use-cases/tests/test_page_browser.py::test_detail_sections_come_in_order.
