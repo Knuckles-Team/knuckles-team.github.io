@@ -11,7 +11,7 @@ USE_CASES = HERE.parent
 REPO = USE_CASES.parent
 sys.path.insert(0, str(HERE))
 
-from fixture import CASE, build_sources, doc_with, write_doc  # noqa: E402
+from fixture import CASE, build_sources, doc_with, write_doc
 
 
 def build(tmp_path, doc):
@@ -19,15 +19,27 @@ def build(tmp_path, doc):
     data = write_doc(tmp_path / "data.json", doc)
     out = tmp_path / "out"
     run = subprocess.run(
-        [sys.executable, str(USE_CASES / "tools/build.py"), "--sources", str(sources),
-         "--out", str(out), "--data", str(data)],
-        capture_output=True, text=True,
+        [
+            sys.executable,
+            str(USE_CASES / "tools/build.py"),
+            "--sources",
+            str(sources),
+            "--out",
+            str(out),
+            "--data",
+            str(data),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
     )
     return run, out / "index.html"
 
 
 def embedded(html: str) -> dict:
-    match = re.search(r'<script type="application/json" id="uc-data">(.*?)</script>', html, re.S)
+    match = re.search(
+        r'<script type="application/json" id="uc-data">(.*?)</script>', html, re.DOTALL
+    )
     return json.loads(match.group(1).replace("<\\/", "</"))
 
 
@@ -35,16 +47,30 @@ def test_the_build_is_one_file_and_refuses_violations(tmp_path):
     run, page = build(tmp_path, doc_with())
     assert run.returncode == 0, run.stderr
     html = page.read_text(encoding="utf-8")
-    assert not re.search(r'(?:src|href)="(?!#|\.\./|\./|https://github\.com/|https://knuckles-team\.github\.io/)', html.replace("</a>", ""))
+    assert not re.search(
+        r'(?:src|href)="(?!#|\.\./|\./|https://github\.com/|https://knuckles-team\.github\.io/)',
+        html.replace("</a>", ""),
+    )
     assert "<link " not in html and "@import" not in html
     case = embedded(html)["cases"][0]
     assert case["avail"]["word"] == "works_today"
     assert case["stages"] == [["a", "b"], ["c"], ["d"]]
-    assert case["agents"][0]["steps"] and "rules" not in case["agents"][0], "a case carries its agent steps, not the prompt text"
-    texts = json.loads((page.parent / "agents" / "demo-agent.json").read_text(encoding="utf-8"))
-    assert texts["demo-steward"]["rules"], "the prompt text is written once, to the repository's file"
+    assert case["agents"][0]["steps"] and "rules" not in case["agents"][0], (
+        "a case carries its agent steps, not the prompt text"
+    )
+    texts = json.loads(
+        (page.parent / "agents" / "demo-agent.json").read_text(encoding="utf-8")
+    )
+    assert texts["demo-steward"]["rules"], (
+        "the prompt text is written once, to the repository's file"
+    )
     assert case["answer"]["statements"][0]["evidence"][0]["step"] == "a"
-    bad, page2 = build(tmp_path / "bad", doc_with(steps=[dict(CASE["steps"][0], tool="demo_get_unicorns")] + CASE["steps"][1:]))
+    bad, page2 = build(
+        tmp_path / "bad",
+        doc_with(
+            steps=[dict(CASE["steps"][0], tool="demo_get_unicorns")] + CASE["steps"][1:]
+        ),
+    )
     assert bad.returncode == 1 and "TOOL_UNKNOWN" in bad.stderr
     assert not page2.exists()
 
@@ -52,6 +78,7 @@ def test_the_build_is_one_file_and_refuses_violations(tmp_path):
 def test_the_published_data_has_unique_ids_and_aliases():
     sys.path.insert(0, str(USE_CASES / "tools"))
     import verify
+
     doc = verify.load_doc(USE_CASES / "data")
     ids = [c["id"] for c in doc["use_cases"]]
     aliases = [a for c in doc["use_cases"] for a in c.get("aliases", [])]
@@ -62,14 +89,20 @@ def test_the_published_data_has_unique_ids_and_aliases():
 
 
 def test_the_design_tokens_equal_the_verified_block():
-    lock = json.loads((REPO / "scripts/site-tokens.lock.json").read_text(encoding="utf-8"))
+    lock = json.loads(
+        (REPO / "scripts/site-tokens.lock.json").read_text(encoding="utf-8")
+    )
     own = (USE_CASES / "site/tokens.css").read_text(encoding="utf-8")
-    assert f'{lock["package"]} {lock["version"]}: verified against the lock' in own
+    assert f"{lock['package']} {lock['version']}: verified against the lock" in own
 
 
 def test_the_directory_does_not_reach_outside_itself():
     for path in USE_CASES.rglob("*"):
-        if path.is_file() and path.suffix in {".py", ".js", ".css", ".html", ".json"} and "tests" not in path.parts:
+        if (
+            path.is_file()
+            and path.suffix in {".py", ".js", ".css", ".html", ".json"}
+            and "tests" not in path.parts
+        ):
             text = path.read_text(encoding="utf-8")
             assert "../scripts" not in text and "../catalogue" not in text, path.name
 
@@ -84,8 +117,12 @@ def test_every_style_variable_is_a_token_or_set_by_the_page():
     css = (USE_CASES / "site/app.css").read_text(encoding="utf-8")
     tokens = (USE_CASES / "site/tokens.css").read_text(encoding="utf-8")
     script = (USE_CASES / "site/app.js").read_text(encoding="utf-8")
-    defined = set(re.findall(r"(--[a-z0-9-]+):", tokens + css)) | set(re.findall(r'"(--[a-z0-9-]+)"', script))
-    used = set(re.findall(r"var\((--[a-z0-9-]+)\)", css))  # a variable with a fallback may be set by a shell
+    defined = set(re.findall(r"(--[a-z0-9-]+):", tokens + css)) | set(
+        re.findall(r'"(--[a-z0-9-]+)"', script)
+    )
+    used = set(
+        re.findall(r"var\((--[a-z0-9-]+)\)", css)
+    )  # a variable with a fallback may be set by a shell
     assert used <= defined, sorted(used - defined)
 
 
@@ -102,10 +139,22 @@ def test_counts_and_polarity_come_from_the_data(tmp_path):
 
 
 def test_a_planned_use_case_cannot_be_featured(tmp_path):
-    planned = {"id": "p", "kind": "read", "label": "Later", "short": "later",
-               "planned": {"repo": "medulla", "row": "MEDULLA-X-R001"}, "after": []}
-    doc = doc_with(featured=1, steps=[planned], approvals=[], agents=[], joins=[],
-                   answer={"intro": "x", "statements": [{"text": "x", "from": ["p"]}]})
+    planned = {
+        "id": "p",
+        "kind": "read",
+        "label": "Later",
+        "short": "later",
+        "planned": {"repo": "medulla", "row": "MEDULLA-X-R001"},
+        "after": [],
+    }
+    doc = doc_with(
+        featured=1,
+        steps=[planned],
+        approvals=[],
+        agents=[],
+        joins=[],
+        answer={"intro": "x", "statements": [{"text": "x", "from": ["p"]}]},
+    )
     run, _ = build(tmp_path, doc)
     assert run.returncode == 1
 
@@ -115,12 +164,24 @@ def test_the_agents_directory_comes_from_the_prompts(tmp_path):
     assert run.returncode == 0, run.stderr
     agents = embedded(page.read_text(encoding="utf-8"))["agents"]
     refs = {a["ref"]: a for a in agents}
-    assert set(refs) == {"demo-agent/prompts/demo-spare", "demo-agent/prompts/demo-steward"}
+    assert set(refs) == {
+        "demo-agent/prompts/demo-spare",
+        "demo-agent/prompts/demo-steward",
+    }
     steward = refs["demo-agent/prompts/demo-steward"]
-    texts = json.loads((page.parent / "agents" / "demo-agent.json").read_text(encoding="utf-8"))
-    assert steward["usecases"][0]["id"] == "demo" and texts["demo-steward"]["approval"] == ["demo_delete_thing"]
-    assert "directive" not in steward and steward["who"], "the directory entry is light and filed by who asks"
-    assert steward["avail"] == "works_today" and refs["demo-agent/prompts/demo-spare"]["usecases"] == []
+    texts = json.loads(
+        (page.parent / "agents" / "demo-agent.json").read_text(encoding="utf-8")
+    )
+    assert steward["usecases"][0]["id"] == "demo" and texts["demo-steward"][
+        "approval"
+    ] == ["demo_delete_thing"]
+    assert "directive" not in steward and steward["who"], (
+        "the directory entry is light and filed by who asks"
+    )
+    assert (
+        steward["avail"] == "works_today"
+        and refs["demo-agent/prompts/demo-spare"]["usecases"] == []
+    )
 
 
 def test_the_build_publishes_one_versioned_catalogue(tmp_path):

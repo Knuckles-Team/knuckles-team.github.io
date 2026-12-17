@@ -12,8 +12,8 @@ import argparse
 import hashlib
 import json
 import os
-import subprocess
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -21,8 +21,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import catalogue
-import verify  # noqa: E402
-from sources import Sources  # noqa: E402
+import verify
+from sources import Sources
 
 ORG_PAGES = "https://knuckles-team.github.io"
 ORG_REPOS = "https://github.com/Knuckles-Team"
@@ -50,7 +50,19 @@ FOOT = (
 )
 
 
-WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+WORDS = [
+    "no",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+]
 
 
 def count_word(n: int) -> str:
@@ -67,8 +79,12 @@ def prompt_view(sources: Sources, ref: str) -> dict:
     repo = sources.repo(owner)
     p = repo.main.prompts()[stem]
     return {
-        "ref": ref, "owner": owner, "builtin": owner == "arbora",
-        "id": f"{owner}/{stem}", "name": p["title"] or p["role"], "role_line": role_line(p),
+        "ref": ref,
+        "owner": owner,
+        "builtin": owner == "arbora",
+        "id": f"{owner}/{stem}",
+        "name": p["title"] or p["role"],
+        "role_line": role_line(p),
         "steps": [],
     }
 
@@ -76,10 +92,25 @@ def prompt_view(sources: Sources, ref: str) -> dict:
 def rule_view(sources: Sources, meta: dict) -> dict:
     rule, polarity, item = meta["rule"], meta["polarity"], meta["item"]
     tools = re.findall(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b", item)
-    if len(item) > 300 and polarity != "approval" and not (len(tools) >= 3 and item.startswith(rule["quote"])):
-        item = rule["quote"]  # the item is a whole prompt paragraph; show the sentence quoted
-    if polarity == "rule" and ": " in item and len(tools) >= 3 and item.startswith(rule["quote"]) and not rule.get("plain"):
-        plain = item.split(": ", 1)[0].strip().rstrip(".") + ". This step's tool is on that list."
+    if (
+        len(item) > 300
+        and polarity != "approval"
+        and not (len(tools) >= 3 and item.startswith(rule["quote"]))
+    ):
+        item = rule[
+            "quote"
+        ]  # the item is a whole prompt paragraph; show the sentence quoted
+    if (
+        polarity == "rule"
+        and ": " in item
+        and len(tools) >= 3
+        and item.startswith(rule["quote"])
+        and not rule.get("plain")
+    ):
+        plain = (
+            item.split(": ", 1)[0].strip().rstrip(".")
+            + ". This step's tool is on that list."
+        )
     elif polarity == "must_not":
         plain = "Must not: " + item
     elif polarity == "approval":
@@ -88,7 +119,9 @@ def rule_view(sources: Sources, meta: dict) -> dict:
         plain = rule.get("plain") or item
     repo = rule["repo"]
     return {
-        "plain": plain, "polarity": polarity, "exact": item if polarity != "approval" else f"approval_required: {item}",
+        "plain": plain,
+        "polarity": polarity,
+        "exact": item if polarity != "approval" else f"approval_required: {item}",
         "source_label": rule.get("label") or f"{repo}: {Path(rule['path']).name}",
         "source_url": blob(sources, repo, rule["path"], meta.get("line", 0)),
     }
@@ -100,7 +133,12 @@ def parallel_text(case: dict, stages: list[list[str]]) -> str:
     reads = [by_id[i] for i in stages[0] if by_id[i]["kind"] == "read"]
     if len(reads) < 2:
         return ""
-    keys = {s.get("connector") or ("engine:" + (s.get("engine") or {}).get("crate", "")) or s["id"] for s in reads}
+    keys = {
+        s.get("connector")
+        or ("engine:" + (s.get("engine") or {}).get("crate", ""))
+        or s["id"]
+        for s in reads
+    }
     if len(keys) == len(reads):
         return f"{len(reads)} systems, read together"
     return f"{len(reads)} reads at the same time"
@@ -114,26 +152,38 @@ def flow_intro(case: dict, stages: list[list[str]]) -> str:
         return "A single step, and it is not built yet; it is listed so the gap is visible."
     out = []
     if len(first) > 1:
-        out.append(f"{count_word(len(first)).capitalize()} steps need nothing from each other, so they start together: {names}.")
+        out.append(
+            f"{count_word(len(first)).capitalize()} steps need nothing from each other, so they start together: {names}."
+        )
     else:
         out.append(f"It starts with {names}.")
     if len(stages) > 1:
         out.append("Each later step starts as soon as the steps it waits for are done.")
     joins = [j for j in case.get("joins", [])]
     if joins:
-        out.append("A join is where two systems are connected through something they share; it is marked where it happens.")
+        out.append(
+            "A join is where two systems are connected through something they share; it is marked where it happens."
+        )
     return " ".join(out)
 
 
 def role_line(p: dict) -> str:
     """The prompt's goal, unless that is a template sentence; then its description."""
     goal = p["goal"] or ""
-    if not goal or re.search(r"using only its snapshot tools|^Complete the .* use case of", goal):
+    if not goal or re.search(
+        r"using only its snapshot tools|^Complete the .* use case of", goal
+    ):
         return p["description"] or goal
     return goal
 
 
-def agent_directory(sources: Sources, sources_root: Path, systems: dict, cases: list[dict], details: dict) -> list[dict]:
+def agent_directory(
+    sources: Sources,
+    sources_root: Path,
+    systems: dict,
+    cases: list[dict],
+    details: dict,
+) -> list[dict]:
     """Every agent that ships, from the prompts of every fetched repository at
     main (nothing typed by hand), with the use cases it takes part in. The prompt
     texts go to ``details`` (one file per repository, loaded when a prompt is opened)."""
@@ -151,22 +201,48 @@ def agent_directory(sources: Sources, sources_root: Path, systems: dict, cases: 
             for c in cases:
                 steps = [a["steps"] for a in c["agents"] if a["ref"] == ref]
                 if steps:
-                    used.append({"id": c["id"], "title": c["title"], "steps": [s["n"] for s in steps[0]]})
-            who = sorted({w for c in cases for w in c["who"] if any(a["ref"] == ref for a in c["agents"])})
-            out.append({
-                "ref": ref, "id": f"{repo_dir.name}/{stem}", "owner": repo_dir.name,
-                "ownerName": systems.get(repo_dir.name, {}).get("name") or repo_dir.name,
-                "builtin": repo_dir.name == "arbora", "name": p["title"] or p["role"] or stem,
-                "role_line": role_line(p), "who": who,
-                "avail": "works_today" if stem in released else "next_release",
-                "usecases": used,
-            })
+                    used.append(
+                        {
+                            "id": c["id"],
+                            "title": c["title"],
+                            "steps": [s["n"] for s in steps[0]],
+                        }
+                    )
+            who = sorted(
+                {
+                    w
+                    for c in cases
+                    for w in c["who"]
+                    if any(a["ref"] == ref for a in c["agents"])
+                }
+            )
+            out.append(
+                {
+                    "ref": ref,
+                    "id": f"{repo_dir.name}/{stem}",
+                    "owner": repo_dir.name,
+                    "ownerName": systems.get(repo_dir.name, {}).get("name")
+                    or repo_dir.name,
+                    "builtin": repo_dir.name == "arbora",
+                    "name": p["title"] or p["role"] or stem,
+                    "role_line": role_line(p),
+                    "who": who,
+                    "avail": "works_today" if stem in released else "next_release",
+                    "usecases": used,
+                }
+            )
             details.setdefault(repo_dir.name, {})[stem] = {
-                "goal": p["goal"], "directive": p["directive"], "workflow": p["workflow"], "rules": p["rules"],
+                "goal": p["goal"],
+                "directive": p["directive"],
+                "workflow": p["workflow"],
+                "rules": p["rules"],
                 "approval": p["approval_required"],
-                "source_label": f"{repo_dir.name}/{p['path']}", "source_url": blob(sources, repo_dir.name, p["path"]),
+                "source_label": f"{repo_dir.name}/{p['path']}",
+                "source_url": blob(sources, repo_dir.name, p["path"]),
             }
-    out.sort(key=lambda a: (not a["builtin"], a["ownerName"].lower(), a["name"].lower()))
+    out.sort(
+        key=lambda a: (not a["builtin"], a["ownerName"].lower(), a["name"].lower())
+    )
     return out
 
 
@@ -179,10 +255,17 @@ def icons(sources_root: Path) -> dict[str, str]:
             found[repo.name] = icon.read_bytes()
     shared = {data for data in found.values() if list(found.values()).count(data) > 1}
     import base64
-    return {name: "data:image/svg+xml;base64," + base64.b64encode(data).decode() for name, data in found.items() if data not in shared}
+
+    return {
+        name: "data:image/svg+xml;base64," + base64.b64encode(data).decode()
+        for name, data in found.items()
+        if data not in shared
+    }
 
 
-def resolve(case: dict, result: dict, sources: Sources, labels: dict, cores: dict | None = None) -> dict:
+def resolve(
+    case: dict, result: dict, sources: Sources, labels: dict, cores: dict | None = None
+) -> dict:
     cores = cores or {}
     steps = case["steps"]
     index = {s["id"]: i + 1 for i, s in enumerate(steps)}
@@ -190,10 +273,15 @@ def resolve(case: dict, result: dict, sources: Sources, labels: dict, cores: dic
     stages = verify.stages_of(steps)
     joins_at: dict[str, list[str]] = {}
     for j in case.get("joins", []):
-        text = j["on"] + (" (a person approves the link once)" if j["kind"] == "approved-edge" else "")
+        text = j["on"] + (
+            " (a person approves the link once)" if j["kind"] == "approved-edge" else ""
+        )
         joins_at.setdefault(j["at"], []).append(text)
     approval_at = {a["step"]: a for a in case.get("approvals", [])}
-    asks = {sid: any(m["rule"]["repo"] != "arbora" for m in metas) for sid, metas in result["rules"].items()}
+    asks = {
+        sid: any(m["rule"]["repo"] != "arbora" for m in metas)
+        for sid, metas in result["rules"].items()
+    }
     agents = [prompt_view(sources, r) for r in case.get("agents", [])]
     agent_by_ref = {a["ref"]: a for a in agents}
     steps_out, systems, crates = [], [], {}
@@ -207,19 +295,43 @@ def resolve(case: dict, result: dict, sources: Sources, labels: dict, cores: dic
             crates[s["engine"]["crate"]] = s["engine"]["label"]
         agent = agent_by_ref.get(s.get("agent", ""))
         if agent:
-            agent["steps"].append({"n": index[s["id"]], "id": s["id"], "label": s["label"]})
-        steps_out.append({
-            "id": s["id"], "n": index[s["id"]], "kind": s["kind"], "label": s["label"], "short": s["short"],
-            "system": conn or ("arbora" if s.get("operation") or s.get("door") else ""), "engine": bool(s.get("engine")), "tool": s.get("tool", "") or (s.get("operation") or {}).get("id", "") or (s.get("door") or {}).get("surface", ""),
-            "crate": (s.get("engine") or {}).get("crate", ""), "records": s.get("records", ""),
-            "after": list(s.get("after", [])) + list(s.get("after_yes", [])), "yes": list(s.get("after_yes", [])), "agent": agent["name"] if agent else ("your assistant" if s.get("assistant") else ""),
-            "planned": bool(s.get("planned")), "planned_row": (s.get("planned") or {}).get("row", ""),
-            "join": "; ".join(joins_at.get(s["id"], [])),
-            "approval": ("" if s["id"] not in approval_at else
-                         "Asks a person first" if asks.get(s["id"]) else "Runs when your assistant sends the preview back"),
-            "source": s.get("source") or None,
-            "stores": (s.get("stores") or {}).get("plain", ""),
-        })
+            agent["steps"].append(
+                {"n": index[s["id"]], "id": s["id"], "label": s["label"]}
+            )
+        steps_out.append(
+            {
+                "id": s["id"],
+                "n": index[s["id"]],
+                "kind": s["kind"],
+                "label": s["label"],
+                "short": s["short"],
+                "system": conn
+                or ("arbora" if s.get("operation") or s.get("door") else ""),
+                "engine": bool(s.get("engine")),
+                "tool": s.get("tool", "")
+                or (s.get("operation") or {}).get("id", "")
+                or (s.get("door") or {}).get("surface", ""),
+                "crate": (s.get("engine") or {}).get("crate", ""),
+                "records": s.get("records", ""),
+                "after": list(s.get("after", [])) + list(s.get("after_yes", [])),
+                "yes": list(s.get("after_yes", [])),
+                "agent": agent["name"]
+                if agent
+                else ("your assistant" if s.get("assistant") else ""),
+                "planned": bool(s.get("planned")),
+                "planned_row": (s.get("planned") or {}).get("row", ""),
+                "join": "; ".join(joins_at.get(s["id"], [])),
+                "approval": (
+                    ""
+                    if s["id"] not in approval_at
+                    else "Asks a person first"
+                    if asks.get(s["id"])
+                    else "Runs when your assistant sends the preview back"
+                ),
+                "source": s.get("source") or None,
+                "stores": (s.get("stores") or {}).get("plain", ""),
+            }
+        )
     for ref in case.get("agents", []):
         if ref.startswith("arbora/") and "arbora" not in systems:
             systems.append("arbora")
@@ -230,39 +342,100 @@ def resolve(case: dict, result: dict, sources: Sources, labels: dict, cores: dic
             seen.add(text)
             why.append(text)
     if word == "works_today":
-        why = ["Every tool and agent named is in a released version of its connector, and the engine features are in the released engine."]
-    approvals = [{
-        "label": a["label"], "step": a["step"], "asks": asks.get(a["step"], False),
-        "who": a["who"] if asks.get(a["step"]) else "your assistant's own permission prompt; nothing in the connector forces a person to confirm this one",
-        "rules": [rule_view(sources, m) for m in result["rules"].get(a["step"], [])],
-    } for a in case.get("approvals", [])]
+        why = [
+            "Every tool and agent named is in a released version of its connector, and the engine features are in the released engine."
+        ]
+    approvals = [
+        {
+            "label": a["label"],
+            "step": a["step"],
+            "asks": asks.get(a["step"], False),
+            "who": a["who"]
+            if asks.get(a["step"])
+            else "your assistant's own permission prompt; nothing in the connector forces a person to confirm this one",
+            "rules": [
+                rule_view(sources, m) for m in result["rules"].get(a["step"], [])
+            ],
+        }
+        for a in case.get("approvals", [])
+    ]
     ans = case["answer"]
     kind_of = {s["id"]: s["kind"] for s in steps}
-    statements = [{
-        "text": st["text"],
-        "evidence": [{"step": ref, "label": short[ref], "kind": kind_of[ref]} for ref in st["from"]],
-    } for st in ans["statements"]]
-    technical = [["Steps", " | ".join(f"{index[s['id']]}. {s.get('tool') or (s.get('engine') or {}).get('crate') or (s.get('planned') or {}).get('row') or 'agent'}" for s in steps)]]
+    statements = [
+        {
+            "text": st["text"],
+            "evidence": [
+                {"step": ref, "label": short[ref], "kind": kind_of[ref]}
+                for ref in st["from"]
+            ],
+        }
+        for st in ans["statements"]
+    ]
+    technical = [
+        [
+            "Steps",
+            " | ".join(
+                f"{index[s['id']]}. {s.get('tool') or (s.get('engine') or {}).get('crate') or (s.get('planned') or {}).get('row') or 'agent'}"
+                for s in steps
+            ),
+        ]
+    ]
     for j in case.get("joins", []):
-        technical.append(["Join", f"{j['kind']}: " + (j.get("contract") or j.get("core_class") or j["row"]["row"])])
-    technical.append(["Checked against", ", ".join(f"{n} {sources.repo(n).meta.get('release_tag', '')}".strip() for n in systems + ["medulla"])])
+        technical.append(
+            [
+                "Join",
+                f"{j['kind']}: "
+                + (j.get("contract") or j.get("core_class") or j["row"]["row"]),
+            ]
+        )
+    technical.append(
+        [
+            "Checked against",
+            ", ".join(
+                f"{n} {sources.repo(n).meta.get('release_tag', '')}".strip()
+                for n in systems + ["medulla"]
+            ),
+        ]
+    )
     by_id = {s["id"]: s for s in steps}
     widest = max(sum(1 for i in st if by_id[i]["kind"] == "read") for st in stages)
     return {
-        "id": case["id"], "aliases": case.get("aliases", []), "title": case["title"], "question": case["question"],
-        "askedBy": case["asked_by"], "who": case["who"], "wants": case["wants"],
-        "whoLabels": [labels[w] for w in case["who"]], "featured": case.get("featured") or 0,
-        "owner": case.get("owner", False), "core": case.get("core", 0), "serves": ({"n": case["core_use_case"], "title": cores[case["core_use_case"]]["title"]} if case.get("core_use_case") else None), "summary": case["summary"], "flowIntro": flow_intro(case, stages),
-        "avail": {"word": word, "why": why}, "steps": steps_out, "stages": stages,
-        "parallel": widest, "parallelText": parallel_text(case, stages), "systems": systems,
+        "id": case["id"],
+        "aliases": case.get("aliases", []),
+        "title": case["title"],
+        "question": case["question"],
+        "askedBy": case["asked_by"],
+        "who": case["who"],
+        "wants": case["wants"],
+        "whoLabels": [labels[w] for w in case["who"]],
+        "featured": case.get("featured") or 0,
+        "owner": case.get("owner", False),
+        "core": case.get("core", 0),
+        "serves": (
+            {"n": case["core_use_case"], "title": cores[case["core_use_case"]]["title"]}
+            if case.get("core_use_case")
+            else None
+        ),
+        "summary": case["summary"],
+        "flowIntro": flow_intro(case, stages),
+        "avail": {"word": word, "why": why},
+        "steps": steps_out,
+        "stages": stages,
+        "parallel": widest,
+        "parallelText": parallel_text(case, stages),
+        "systems": systems,
         "engineUsed": [{"crate": c, "label": l} for c, l in crates.items()],
-        "agents": agents, "approvals": approvals,
+        "agents": agents,
+        "approvals": approvals,
         "answer": {"intro": ans["intro"], "statements": statements},
-        "run": {"note": case["run_note"]}, "technical": technical,
+        "run": {"note": case["run_note"]},
+        "technical": technical,
     }
 
 
-def claims(doc: dict, results: list[dict], sources: Sources) -> list[tuple[str, str, str, str]]:
+def claims(
+    doc: dict, results: list[dict], sources: Sources
+) -> list[tuple[str, str, str, str]]:
     """Every checkable claim of every use case, one row each: use case, claim, source file, line."""
     rows = []
     by_result = {r["id"]: r for r in results}
@@ -274,69 +447,197 @@ def claims(doc: dict, results: list[dict], sources: Sources) -> list[tuple[str, 
 
     for case in doc["use_cases"]:
         cid = case["id"]
-        rows.append((cid, f"Question: {case['question']}", "copy: not a checkable claim", ""))
+        rows.append(
+            (cid, f"Question: {case['question']}", "copy: not a checkable claim", "")
+        )
         for step in case["steps"]:
             conn, tool = step.get("connector"), step.get("tool")
             if step.get("assistant"):
-                rows.append((cid, f"Step {step['id']} ({step['label']}): no served agent does this; your assistant does", "computed: no agent is named", ""))
+                rows.append(
+                    (
+                        cid,
+                        f"Step {step['id']} ({step['label']}): no served agent does this; your assistant does",
+                        "computed: no agent is named",
+                        "",
+                    )
+                )
             if step.get("operation"):
                 op = step["operation"]
-                rows.append((cid, f"Step {step['id']}: arbora serves the operation {op['id']} with effect {op['effect']} under scope {op.get('scope') or 'none'}", f"arbora operations list (registry factory)", ""))
+                rows.append(
+                    (
+                        cid,
+                        f"Step {step['id']}: arbora serves the operation {op['id']} with effect {op['effect']} under scope {op.get('scope') or 'none'}",
+                        "arbora operations list (registry factory)",
+                        "",
+                    )
+                )
             if step.get("stores"):
                 st = step["stores"]
-                rows.append((cid, f"Step {step['id']}: {st['plain']}", *src(conn, "release", st["path"], sources.repo(conn).release.locate(st["path"], st["quote"]).get("line", 0))))
+                rows.append(
+                    (
+                        cid,
+                        f"Step {step['id']}: {st['plain']}",
+                        *src(
+                            conn,
+                            "release",
+                            st["path"],
+                            sources.repo(conn)
+                            .release.locate(st["path"], st["quote"])
+                            .get("line", 0),
+                        ),
+                    )
+                )
             if step.get("agent") and tool:
-                rows.append((cid, f"Step {step['id']}: the prompt of {step['agent']} lists {tool}", f"{step['agent']}", ""))
+                rows.append(
+                    (
+                        cid,
+                        f"Step {step['id']}: the prompt of {step['agent']} lists {tool}",
+                        f"{step['agent']}",
+                        "",
+                    )
+                )
             if conn and tool:
                 repo = sources.repo(conn)
                 for tree_name in ("release", "main"):
                     tree = repo.tree(tree_name)
-                    hit = tree.find(tool, prefer=("connector_contracts", "connector_sources", "SKILL.md", "prompts/")) if tree.exists() else None
+                    hit = (
+                        tree.find(
+                            tool,
+                            prefer=(
+                                "connector_contracts",
+                                "connector_sources",
+                                "SKILL.md",
+                                "prompts/",
+                            ),
+                        )
+                        if tree.exists()
+                        else None
+                    )
                     if hit:
                         where = src(conn, tree_name, *hit)
                         kind = "reads" if step["kind"] == "read" else "changes state"
-                        rows.append((cid, f"Step {step['id']} ({step['label']}): {conn} has the tool {tool}, which {kind}; found in the {tree_name} tree", *where))
+                        rows.append(
+                            (
+                                cid,
+                                f"Step {step['id']} ({step['label']}): {conn} has the tool {tool}, which {kind}; found in the {tree_name} tree",
+                                *where,
+                            )
+                        )
                         break
                 if step.get("records"):
-                    hit = repo.main.find(f"{step['records']} a owl:Class") or repo.main.find(f":{step['records']} ")
+                    hit = repo.main.find(
+                        f"{step['records']} a owl:Class"
+                    ) or repo.main.find(f":{step['records']} ")
                     if hit:
-                        rows.append((cid, f"Step {step['id']}: {conn} ontology has the record kind {step['records']}", *src(conn, "main", *hit)))
+                        rows.append(
+                            (
+                                cid,
+                                f"Step {step['id']}: {conn} ontology has the record kind {step['records']}",
+                                *src(conn, "main", *hit),
+                            )
+                        )
             if step.get("engine"):
                 crate = step["engine"]["crate"]
-                rows.append((cid, f"Step {step['id']} ({step['label']}): the medulla engine has the crate {crate}", *src("medulla", "main", f"crates/{crate}/Cargo.toml", 1)))
+                rows.append(
+                    (
+                        cid,
+                        f"Step {step['id']} ({step['label']}): the medulla engine has the crate {crate}",
+                        *src("medulla", "main", f"crates/{crate}/Cargo.toml", 1),
+                    )
+                )
             if step.get("planned"):
                 row, repo = step["planned"]["row"], step["planned"]["repo"]
                 if repo == "this":
                     hit = ("specs/usecase-catalogue/requirements.md", 0)
-                    rows.append((cid, f"Step {step['id']}: {row} is a spec row of this site, not built yet", f"this:{hit[0]}", ""))
+                    rows.append(
+                        (
+                            cid,
+                            f"Step {step['id']}: {row} is a spec row of this site, not built yet",
+                            f"this:{hit[0]}",
+                            "",
+                        )
+                    )
                 else:
-                    hit = sources.repo(repo).main.find(f"`{row}`") or sources.repo(repo).main.find(row)
+                    hit = sources.repo(repo).main.find(f"`{row}`") or sources.repo(
+                        repo
+                    ).main.find(row)
                     if hit:
-                        rows.append((cid, f"Step {step['id']}: {row} is a spec row of {repo}, not built yet", *src(repo, "main", *hit)))
+                        rows.append(
+                            (
+                                cid,
+                                f"Step {step['id']}: {row} is a spec row of {repo}, not built yet",
+                                *src(repo, "main", *hit),
+                            )
+                        )
         for ref in case.get("agents", []):
             owner, _, stem = ref.partition("/prompts/")
             p = sources.repo(owner).main.prompts()[stem]
             users = [s["id"] for s in case["steps"] if s.get("agent") == ref]
-            rows.append((cid, f"Agent {p['title']} is served by {owner} and does steps {', '.join(users)}", *src(owner, "main", p["path"], 1)))
+            rows.append(
+                (
+                    cid,
+                    f"Agent {p['title']} is served by {owner} and does steps {', '.join(users)}",
+                    *src(owner, "main", p["path"], 1),
+                )
+            )
         for join in case.get("joins", []):
             if join.get("contract"):
                 hit = sources.repo("scion-sdk").main.find(f'name="{join["contract"]}"')
                 if hit:
-                    rows.append((cid, f"Join: link contract {join['contract']} ties {join['on']} between steps {' and '.join(join['between'])}", *src("scion-sdk", "main", *hit)))
+                    rows.append(
+                        (
+                            cid,
+                            f"Join: link contract {join['contract']} ties {join['on']} between steps {' and '.join(join['between'])}",
+                            *src("scion-sdk", "main", *hit),
+                        )
+                    )
             elif join.get("core_class"):
-                rows.append((cid, f"Join: both sides roll up to the core class {join['core_class']}", "medulla core ontology", ""))
+                rows.append(
+                    (
+                        cid,
+                        f"Join: both sides roll up to the core class {join['core_class']}",
+                        "medulla core ontology",
+                        "",
+                    )
+                )
         for approval in case.get("approvals", []):
             for meta in by_result[cid]["rules"].get(approval["step"], []):
                 r = meta["rule"]
-                rows.append((cid, f"Approval for step {approval['step']} ({meta["polarity"]}): {meta["item"][:300]}", *src(r["repo"], "main", r["path"], meta.get("line", 0))))
+                rows.append(
+                    (
+                        cid,
+                        f"Approval for step {approval['step']} ({meta['polarity']}): {meta['item'][:300]}",
+                        *src(r["repo"], "main", r["path"], meta.get("line", 0)),
+                    )
+                )
         for st in case["answer"]["statements"]:
-            rows.append((cid, f"Example answer (illustrative data): {st['text']}", "copy: illustrative, labelled as an example on the page", ""))
+            rows.append(
+                (
+                    cid,
+                    f"Example answer (illustrative data): {st['text']}",
+                    "copy: illustrative, labelled as an example on the page",
+                    "",
+                )
+            )
         word = by_result[cid]["computed"]
-        rows.append((cid, f"Availability computed as {word}: " + "; ".join(t for _, t in by_result[cid]["reasons"])[:400], "computed by use-cases/tools/verify.py", ""))
+        rows.append(
+            (
+                cid,
+                f"Availability computed as {word}: "
+                + "; ".join(t for _, t in by_result[cid]["reasons"])[:400],
+                "computed by use-cases/tools/verify.py",
+                "",
+            )
+        )
     return rows
 
 
-def build(sources_root: Path, out: Path, data_path: Path | None = None, claims_path: Path | None = None) -> int:
+def build(
+    sources_root: Path,
+    out: Path,
+    data_path: Path | None = None,
+    claims_path: Path | None = None,
+) -> int:
     data_path = data_path or ROOT / "data"
     try:
         report, results = verify.verify(data_path, sources_root)
@@ -346,57 +647,115 @@ def build(sources_root: Path, out: Path, data_path: Path | None = None, claims_p
     if report.errors:
         for e in report.errors:
             print(f"{e['code']}  {e['use_case']}: {e['message']}", file=sys.stderr)
-        print(f"USECASE_VERIFY_FAIL: {len(report.errors)} violations; nothing built", file=sys.stderr)
+        print(
+            f"USECASE_VERIFY_FAIL: {len(report.errors)} violations; nothing built",
+            file=sys.stderr,
+        )
         return 1
     doc = verify.load_doc(data_path)
     sources = Sources(sources_root)
     labels = {w["id"]: w["label"] for w in doc["who"]}
     by_id = {r["id"]: r for r in results}
     cores = {c["n"]: c for c in doc.get("core_use_cases", [])}
-    cases = [resolve(c, by_id[c["id"]], sources, labels, cores) for c in doc["use_cases"]]
+    cases = [
+        resolve(c, by_id[c["id"]], sources, labels, cores) for c in doc["use_cases"]
+    ]
     for c in cases:
         if c["featured"] and c["avail"]["word"] == "planned":
-            print(f"FEATURED_PLANNED  {c['id']}: a planned use case cannot be featured", file=sys.stderr)
+            print(
+                f"FEATURED_PLANNED  {c['id']}: a planned use case cannot be featured",
+                file=sys.stderr,
+            )
             return 1
     order = {"works_today": 0, "next_release": 1, "planned": 2}
-    cases.sort(key=lambda c: (c["featured"] or 99, order[c["avail"]["word"]], c["title"]))
+    cases.sort(
+        key=lambda c: (c["featured"] or 99, order[c["avail"]["word"]], c["title"])
+    )
     marks = icons(sources_root)
     systems = {}
     for key, v in doc["systems"].items():
-        systems[key] = {"name": v["name"], "what": v["what"], "url": "" if v.get("nopage") else f"{ORG_PAGES}/{key}/", "icon": marks.get(key, "")}
+        systems[key] = {
+            "name": v["name"],
+            "what": v["what"],
+            "url": "" if v.get("nopage") else f"{ORG_PAGES}/{key}/",
+            "icon": marks.get(key, ""),
+        }
     details: dict = {}
     agents_dir = agent_directory(sources, sources_root, systems, cases, details)
     page = {
         "agents": agents_dir,
-        "who": doc["who"], "wants": doc["wants"], "status": STATUS, "systems": systems,
-        "intro": INTRO, "foot": FOOT, "canopy": "../architecture/", "cases": cases,
+        "who": doc["who"],
+        "wants": doc["wants"],
+        "status": STATUS,
+        "systems": systems,
+        "intro": INTRO,
+        "foot": FOOT,
+        "canopy": "../architecture/",
+        "cases": cases,
     }
     template = (ROOT / "site" / "template.html").read_text(encoding="utf-8")
-    html = (template
-            .replace("/*TOKENS*/", (ROOT / "site" / "tokens.css").read_text(encoding="utf-8"))
-            .replace("/*CSS*/", (ROOT / "site" / "app.css").read_text(encoding="utf-8"))
-            .replace("/*JS*/", (ROOT / "site" / "app.js").read_text(encoding="utf-8"))
-            .replace("/*DATA*/", json.dumps(page, ensure_ascii=False).replace("</", "<\\/")))
+    html = (
+        template.replace(
+            "/*TOKENS*/", (ROOT / "site" / "tokens.css").read_text(encoding="utf-8")
+        )
+        .replace("/*CSS*/", (ROOT / "site" / "app.css").read_text(encoding="utf-8"))
+        .replace("/*JS*/", (ROOT / "site" / "app.js").read_text(encoding="utf-8"))
+        .replace("/*DATA*/", json.dumps(page, ensure_ascii=False).replace("</", "<\\/"))
+    )
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(html, encoding="utf-8")
     (out / "agents").mkdir(exist_ok=True)
     for owner, texts in details.items():
-        (out / "agents" / f"{owner}.json").write_text(json.dumps(texts, ensure_ascii=False, sort_keys=True), encoding="utf-8")
-    sha = os.environ.get("GITHUB_SHA") or subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        (out / "agents" / f"{owner}.json").write_text(
+            json.dumps(texts, ensure_ascii=False, sort_keys=True), encoding="utf-8"
+        )
+    sha = (
+        os.environ.get("GITHUB_SHA")
+        or subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout.strip()
+    )
     published = catalogue.document(doc, cases, sources, systems, sha)
     problems = catalogue.validate(published)
     if problems:
         print("CATALOGUE_INVALID  " + problems[0], file=sys.stderr)
         return 1
     (out / "catalogue").mkdir(exist_ok=True)
-    (out / "catalogue" / "usecases.v2.json").write_text(json.dumps(published, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    (out / "catalogue" / "usecases.v2.schema.json").write_text(json.dumps(catalogue.SCHEMA, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    digests = {name: hashlib.sha256((out / "catalogue" / name).read_bytes()).hexdigest()
-               for name in ("usecases.v2.json", "usecases.v2.schema.json")}
-    (out / "catalogue" / "digests.json").write_text(json.dumps({"schema": "usecase-catalogue-digests/1", "sha256": digests}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    (out / "catalogue" / "usecases.v2.json").write_text(
+        json.dumps(published, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    (out / "catalogue" / "usecases.v2.schema.json").write_text(
+        json.dumps(catalogue.SCHEMA, indent=1, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    digests = {
+        name: hashlib.sha256((out / "catalogue" / name).read_bytes()).hexdigest()
+        for name in ("usecases.v2.json", "usecases.v2.schema.json")
+    }
+    (out / "catalogue" / "digests.json").write_text(
+        json.dumps(
+            {"schema": "usecase-catalogue-digests/1", "sha256": digests},
+            indent=1,
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     if claims_path:
         rows = claims(doc, results, sources)
-        claims_path.write_text("use_case\tclaim\tsource\tline\n" + "\n".join("\t".join(c.replace("\t", " ").replace("\n", " ") for c in r) for r in rows) + "\n", encoding="utf-8")
+        claims_path.write_text(
+            "use_case\tclaim\tsource\tline\n"
+            + "\n".join(
+                "\t".join(c.replace("\t", " ").replace("\n", " ") for c in r)
+                for r in rows
+            )
+            + "\n",
+            encoding="utf-8",
+        )
         print(f"wrote {len(rows)} claims -> {claims_path}")
     counts: dict[str, int] = {}
     for c in cases:
@@ -408,10 +767,18 @@ def build(sources_root: Path, out: Path, data_path: Path | None = None, claims_p
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", required=True, type=Path)
-    parser.add_argument("--main-tree", action="append", default=[], metavar="REPO=DIR", help="read a repository's next-release tree from DIR instead of its main")
+    parser.add_argument(
+        "--main-tree",
+        action="append",
+        default=[],
+        metavar="REPO=DIR",
+        help="read a repository's next-release tree from DIR instead of its main",
+    )
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--data", type=Path)
-    parser.add_argument("--claims", type=Path, help="write every checkable claim as a flat TSV")
+    parser.add_argument(
+        "--claims", type=Path, help="write every checkable claim as a flat TSV"
+    )
     args = parser.parse_args()
     for item in args.main_tree:
         name, _, path = item.partition("=")

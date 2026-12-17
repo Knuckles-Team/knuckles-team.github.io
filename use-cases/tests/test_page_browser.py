@@ -12,19 +12,27 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from fixture import build_sources, doc_with, write_doc  # noqa: E402
+from fixture import build_sources, doc_with, write_doc
 
 USE_CASES = HERE.parent
 
 
 def _chrome():
-    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
+    for name in (
+        "google-chrome",
+        "google-chrome-stable",
+        "chromium",
+        "chromium-browser",
+    ):
         found = shutil.which(name)
         if found:
             return found
     for pattern in (
         "/opt/pw-browsers/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell",
-        str(Path.home() / ".cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell"),
+        str(
+            Path.home()
+            / ".cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell"
+        ),
     ):
         found = sorted(glob.glob(pattern))
         if found:
@@ -58,8 +66,18 @@ def _page(tmp_path):
     data = write_doc(tmp_path / "data.json", doc_with())
     out = tmp_path / "out"
     subprocess.run(
-        [sys.executable, str(USE_CASES / "tools/build.py"), "--sources", str(sources), "--out", str(out), "--data", str(data)],
-        check=True, capture_output=True,
+        [
+            sys.executable,
+            str(USE_CASES / "tools/build.py"),
+            "--sources",
+            str(sources),
+            "--out",
+            str(out),
+            "--data",
+            str(data),
+        ],
+        check=True,
+        capture_output=True,
     )
     page = out / "index.html"
     text = page.read_text(encoding="utf-8")
@@ -69,12 +87,23 @@ def _page(tmp_path):
 
 
 def _probe(page: Path, width: int, height: int, hash_: str) -> dict:
-    cmd = [CHROME, "--headless=new", "--no-sandbox", "--disable-gpu", "--allow-file-access-from-files",
-           f"--window-size={width},{height}", "--virtual-time-budget=9000", "--hide-scrollbars", "--dump-dom",
-           page.as_uri() + hash_]
-    out = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=True).stdout
+    cmd = [
+        CHROME,
+        "--headless=new",
+        "--no-sandbox",
+        "--disable-gpu",
+        "--allow-file-access-from-files",
+        f"--window-size={width},{height}",
+        "--virtual-time-budget=9000",
+        "--hide-scrollbars",
+        "--dump-dom",
+        page.as_uri() + hash_,
+    ]
+    out = subprocess.run(
+        cmd, capture_output=True, text=True, timeout=120, check=True
+    ).stdout
     start = out.index('<pre id="probe">') + len('<pre id="probe">')
-    payload = json.loads(html_mod.unescape(out[start:out.index("</pre>", start)]))
+    payload = json.loads(html_mod.unescape(out[start : out.index("</pre>", start)]))
     assert not payload["errors"], payload["errors"]
     return payload
 
@@ -83,7 +112,14 @@ def _probe(page: Path, width: int, height: int, hash_: str) -> dict:
 def test_detail_sections_come_in_order(tmp_path):
     result = _probe(_page(tmp_path), 1440, 900, "#demo")
     headings = result["headings"]
-    order = ["The question", "What comes back", "How it is answered", "Who takes part", "What needs approval", "Does it work today?"]
+    order = [
+        "The question",
+        "What comes back",
+        "How it is answered",
+        "Who takes part",
+        "What needs approval",
+        "Does it work today?",
+    ]
     positions = [headings.index(h) for h in order]
     assert positions == sorted(positions), headings
 

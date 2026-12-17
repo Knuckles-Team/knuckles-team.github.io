@@ -30,7 +30,11 @@ def test_the_use_case_build_runs_before_the_site_is_published():
 
 def test_the_site_publishes_the_directory_the_use_case_build_wrote():
     parts = steps()
-    out = re.search(r"use-cases/tools/build\.py[^\n]*?--out\s+(\S+)", parts[position(parts, "use-cases/tools/build.py")], re.S)
+    out = re.search(
+        r"use-cases/tools/build\.py[^\n]*?--out\s+(\S+)",
+        parts[position(parts, "use-cases/tools/build.py")],
+        re.DOTALL,
+    )
     assert out, "the use-case build step names no --out directory"
     site = parts[position(parts, "scripts/build_site.py")]
     assert re.search(r"--use-cases\s+" + re.escape(out.group(1)) + r"(\s|$)", site)
