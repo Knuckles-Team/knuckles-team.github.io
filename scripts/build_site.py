@@ -83,7 +83,7 @@ class Site:
             return html
         # a standalone page may carry its own placeholder bar until it joins the shared header
         html = re.sub(
-            r'<header class="uc-shell"[^>]*>.*?</header>\s*',
+            r"""<header class=["']uc-shell["'][^>]*>.*?</header>\s*""",
             "",
             html,
             count=1,
