@@ -10,19 +10,24 @@ Standard library only.
 """
 
 import ast
+import functools
 import json
 import re
-from functools import cache
 from pathlib import Path
+from typing import ClassVar
 
-CLASS_HEAD = re.compile(r"^(:|[A-Za-z][\w-]*:)?([A-Za-z0-9_]+)\s+a\s+owl:Class\b", re.M)
-SUBCLASS = re.compile(r"rdfs:subClassOf\s+([^;.]+?)\s*(?:;|\.\s*$|\.\s*\n)", re.S)
+CLASS_HEAD = re.compile(
+    r"^(:|[A-Za-z][\w-]*:)?([A-Za-z0-9_]+)\s+a\s+owl:Class\b", re.MULTILINE
+)
+SUBCLASS = re.compile(r"rdfs:subClassOf\s+([^;.]+?)\s*(?:;|\.\s*$|\.\s*\n)", re.DOTALL)
 CURIE = re.compile(r"(?<![\w:])(:|[A-Za-z][\w-]*:)([A-Za-z0-9_]+)")
 TOOL_ARG = re.compile(
     r"(?:ToolStep\(\s*|tool=\s*|read_tool=\s*|write_tool=\s*)\"([a-z][a-z0-9]*(?:_[a-z0-9]+)+)\""
 )
-METHOD = re.compile(r"^\s{4}def ([a-z][a-z0-9_]*)\(self", re.M)
-DECORATED = re.compile(r"@(?:mcp|server)\.tool\([^)]*\)\s*(?:async\s+)?def ([a-z][a-z0-9_]*)\(")
+METHOD = re.compile(r"^\s{4}def ([a-z][a-z0-9_]*)\(self", re.MULTILINE)
+DECORATED = re.compile(
+    r"@(?:mcp|server)\.tool\([^)]*\)\s*(?:async\s+)?def ([a-z][a-z0-9_]*)\("
+)
 SPEC_ROW = re.compile(r"`([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-R\d{3}(?:\.\d+)*)`")
 
 
@@ -68,6 +73,20 @@ def polarity_of(path: str) -> str:
     return "rule"
 
 
+def memo(method):
+    """Cache a method's result on the instance it was called on, so the cache dies with it."""
+
+    @functools.wraps(method)
+    def wrapper(self, *args):
+        cache = self.__dict__.setdefault("_memo", {})
+        key = (method.__name__, *args)
+        if key not in cache:
+            cache[key] = method(self, *args)
+        return cache[key]
+
+    return wrapper
+
+
 class Tree:
     """One checked-out tree of a repository (main or release)."""
 
@@ -106,8 +125,20 @@ class Tree:
             for where, text in json_items(doc):
                 if wanted in squash(text):
                     needle = text[:40].replace('"', '\\"')
-                    line = next((i for i, l in enumerate(raw.split("\n"), 1) if needle and needle in l), 0)
-                    return {"item": text, "path": where, "polarity": polarity_of(where), "line": line}
+                    line = next(
+                        (
+                            i
+                            for i, l in enumerate(raw.split("\n"), 1)
+                            if needle and needle in l
+                        ),
+                        0,
+                    )
+                    return {
+                        "item": text,
+                        "path": where,
+                        "polarity": polarity_of(where),
+                        "line": line,
+                    }
             return None
         for i, text in enumerate(raw.split("\n"), 1):
             if wanted in squash(text):
@@ -128,32 +159,43 @@ class Tree:
             doc = json.loads(path.read_text(encoding="utf-8"))
         except ValueError:
             return None
-        listed = ((doc.get("agent") or {}).get("guardrails") or {}).get("approval_required") or []
+        listed = ((doc.get("agent") or {}).get("guardrails") or {}).get(
+            "approval_required"
+        ) or []
         if tool not in listed:
             return None
         return {"item": tool, "line": self.line_of(rel, f'"{tool}"')}
 
-    @cache
+    @memo
     def files(self) -> tuple[Path, ...]:
         found = []
         for suffix in ("*.py", "*.json", "*.md", "*.ttl", "*.rs", "*.toml"):
-            found += [p for p in self.root.rglob(suffix) if ".git" not in p.parts and "node_modules" not in p.parts]
+            found += [
+                p
+                for p in self.root.rglob(suffix)
+                if ".git" not in p.parts and "node_modules" not in p.parts
+            ]
         return tuple(sorted(found))
 
-    def find(self, token: str, prefer: tuple[str, ...] = (), tests: bool = False) -> tuple[str, int] | None:
+    def find(
+        self, token: str, prefer: tuple[str, ...] = (), tests: bool = False
+    ) -> tuple[str, int] | None:
         """First place a token is written: preferred file names first, tests only on request."""
+
         def rank(path: Path) -> int:
-            name = path.name
             for i, hint in enumerate(prefer):
                 if hint in str(path.relative_to(self.root)):
                     return i
             return len(prefer)
+
         for path in sorted(self.files(), key=rank):
             rel = path.relative_to(self.root)
             if ("tests" in rel.parts) != tests:
                 continue
             try:
-                for i, text in enumerate(path.read_text(encoding="utf-8", errors="replace").split("\n"), 1):
+                for i, text in enumerate(
+                    path.read_text(encoding="utf-8", errors="replace").split("\n"), 1
+                ):
                     if token in text:
                         return str(rel), i
             except OSError:
@@ -164,24 +206,29 @@ class Tree:
         path = self.root / rel
         if not path.is_file():
             return 0
-        for i, text in enumerate(path.read_text(encoding="utf-8", errors="replace").split("\n"), 1):
+        for i, text in enumerate(
+            path.read_text(encoding="utf-8", errors="replace").split("\n"), 1
+        ):
             if token in text:
                 return i
         return 0
 
-    @cache
+    @memo
     def packages(self) -> tuple[str, ...]:
         """Top-level python packages that ship prompts or an ontology pack."""
         found = []
         if not self.exists():
             return ()
         for child in sorted(self.root.iterdir()):
-            if child.is_dir() and not child.name.startswith((".", "_")):
-                if (child / "prompts").is_dir() or (child / "ontology").is_dir():
-                    found.append(child.name)
+            if (
+                child.is_dir()
+                and not child.name.startswith((".", "_"))
+                and ((child / "prompts").is_dir() or (child / "ontology").is_dir())
+            ):
+                found.append(child.name)
         return tuple(found)
 
-    @cache
+    @memo
     def prompts(self) -> dict[str, dict]:
         """Served prompts: stem -> {path, title, role, goal, directive, ...}."""
         found = {}
@@ -204,7 +251,14 @@ class Tree:
                     "guardrails": list(inst.get("guardrails", []) or []),
                     "data_locations": list(inst.get("data_locations", []) or []),
                     "is_agent": "agent" in doc or path.stem.startswith("builtin-"),
-                    "approval_required": list((((doc.get("agent") or {}).get("guardrails") or {}).get("approval_required")) or []),
+                    "approval_required": list(
+                        (
+                            ((doc.get("agent") or {}).get("guardrails") or {}).get(
+                                "approval_required"
+                            )
+                        )
+                        or []
+                    ),
                     "rules": [
                         {"polarity": polarity_of(where), "text": text}
                         for where, text in json_items(doc)
@@ -215,7 +269,7 @@ class Tree:
                 }
         return found
 
-    @cache
+    @memo
     def tools(self) -> frozenset[str]:
         """Tool names the connector declares (SDK-checked contracts, sources)
         plus operations derived from its API client methods."""
@@ -228,7 +282,11 @@ class Tree:
                 if path.is_file():
                     names.update(TOOL_ARG.findall(path.read_text(encoding="utf-8")))
             for path in base.glob("*.py"):
-                names.update(DECORATED.findall(path.read_text(encoding="utf-8", errors="replace")))
+                names.update(
+                    DECORATED.findall(
+                        path.read_text(encoding="utf-8", errors="replace")
+                    )
+                )
             for path in base.glob("api*.py"):
                 methods.update(METHOD.findall(path.read_text(encoding="utf-8")))
             api_dir = base / "api"
@@ -242,8 +300,14 @@ class Tree:
         coded: set[str] = set()
         for pkg in self.packages():
             base = self.root / pkg
-            for path in sorted(base.glob("prompts/*.json")) + sorted(base.glob("skills/*/SKILL.md")):
-                coded.update(backticked.findall(path.read_text(encoding="utf-8", errors="replace")))
+            for path in sorted(base.glob("prompts/*.json")) + sorted(
+                base.glob("skills/*/SKILL.md")
+            ):
+                coded.update(
+                    backticked.findall(
+                        path.read_text(encoding="utf-8", errors="replace")
+                    )
+                )
         heads: dict[str, int] = {}
         for name in coded:
             heads[name.split("_")[0]] = heads.get(name.split("_")[0], 0) + 1
@@ -260,7 +324,7 @@ class Tree:
             names.update(f"{prefix}_{m}" for m in methods)
         return frozenset(names)
 
-    @cache
+    @memo
     def documented_tools(self) -> frozenset[str]:
         """Tools the connector itself documents: named in its contracts, its
         data sources, its skills or its prompts. A use case may only name a
@@ -270,10 +334,16 @@ class Tree:
         for pkg in self.packages():
             base = self.root / pkg
             files = [base / "connector_contracts.py", base / "connector_sources.py"]
-            files += sorted(base.glob("skills/*/SKILL.md")) + sorted(base.glob("prompts/*.json"))
+            files += sorted(base.glob("skills/*/SKILL.md")) + sorted(
+                base.glob("prompts/*.json")
+            )
             for path in files:
                 if path.is_file():
-                    words.update(ident.findall(path.read_text(encoding="utf-8", errors="replace")))
+                    words.update(
+                        ident.findall(
+                            path.read_text(encoding="utf-8", errors="replace")
+                        )
+                    )
         return frozenset(words) & self.tools()
 
     def tool_prefix(self) -> str:
@@ -286,7 +356,7 @@ class Tree:
             counts[head] = counts.get(head, 0) + 1
         return max(counts, key=counts.get)
 
-    @cache
+    @memo
     def classes(self) -> dict[str, tuple[str, ...]]:
         """Pack classes: local name -> parent curies, from ontology/*.ttl."""
         return parse_classes(
@@ -298,14 +368,14 @@ class Tree:
             ]
         )
 
-    @cache
+    @memo
     def crates(self) -> frozenset[str]:
         crates = self.root / "crates"
         if not crates.is_dir():
             return frozenset()
         return frozenset(p.name for p in crates.iterdir() if p.is_dir())
 
-    @cache
+    @memo
     def operations(self) -> dict:
         """Served operations of arbora, read from the source that declares them:
         id -> {effect, scopes}. A declaration is a call with an id (``id=`` or
@@ -314,7 +384,14 @@ class Tree:
         found: dict = {}
         if self.operations_file is not None and self.operations_file.is_file():
             dumped = json.loads(self.operations_file.read_text(encoding="utf-8"))
-            return {k: {"effect": v["effect"], "scopes": set(v["scopes"]), "handler": v.get("handler", "")} for k, v in dumped.items()}
+            return {
+                k: {
+                    "effect": v["effect"],
+                    "scopes": set(v["scopes"]),
+                    "handler": v.get("handler", ""),
+                }
+                for k, v in dumped.items()
+            }
         base = self.root / "arbora"
         if not base.is_dir():
             return found
@@ -328,12 +405,16 @@ class Tree:
                 continue
             consts = {}
             for node in tree.body:
-                if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+                if (
+                    isinstance(node, ast.Assign)
+                    and isinstance(node.value, ast.Constant)
+                    and isinstance(node.value.value, str)
+                ):
                     for target in node.targets:
                         if isinstance(target, ast.Name):
                             consts[target.id] = node.value.value
 
-            def strings(node):
+            def strings(node, consts=consts):
                 out = set()
                 for sub in ast.walk(node):
                     if isinstance(sub, ast.Constant) and isinstance(sub.value, str):
@@ -348,9 +429,15 @@ class Tree:
                 kw = {k.arg: k.value for k in node.keywords if k.arg}
                 ident = kw.get("id") or kw.get("op_id")
                 eff = kw.get("effect")
-                if not (isinstance(ident, ast.Constant) and isinstance(ident.value, str)):
+                if not (
+                    isinstance(ident, ast.Constant) and isinstance(ident.value, str)
+                ):
                     continue
-                if not (isinstance(eff, ast.Attribute) and isinstance(eff.value, ast.Name) and eff.value.id == "Effect"):
+                if not (
+                    isinstance(eff, ast.Attribute)
+                    and isinstance(eff.value, ast.Name)
+                    and eff.value.id == "Effect"
+                ):
                     continue
                 scopes = set()
                 for key in ("scopes", "scope", "required_scopes"):
@@ -359,7 +446,7 @@ class Tree:
                 found[ident.value] = {"effect": eff.attr.lower(), "scopes": scopes}
         return found
 
-    @cache
+    @memo
     def operation_tested(self) -> frozenset[str]:
         """Operation ids named in a test of the tree."""
         ops = self.operations()
@@ -372,23 +459,38 @@ class Tree:
                     handler = str(spec.get("handler", "")).rpartition(".")[2]
                     # a test names the operation by id, or calls the handler that serves it; the
                     # refusal handler of an operation waiting on an engine scope serves nothing
-                    served = bool(handler) and not handler.startswith("refuse_") and handler in text
+                    served = (
+                        bool(handler)
+                        and not handler.startswith("refuse_")
+                        and handler in text
+                    )
                     if f'"{op_id}"' in text or f"'{op_id}'" in text or served:
                         named.add(op_id)
         return frozenset(named)
 
-    @cache
+    @memo
     def served_methods(self) -> frozenset[str]:
         """Methods a user can call: the variants of the engine's served method catalogue."""
         found: set[str] = set()
-        for path in sorted((self.root / "crates" / "medulla-protocol-types" / "src" / "protocol" / "method").glob("*.rs")):
+        for path in sorted(
+            (
+                self.root
+                / "crates"
+                / "medulla-protocol-types"
+                / "src"
+                / "protocol"
+                / "method"
+            ).glob("*.rs")
+        ):
             for line in path.read_text(encoding="utf-8", errors="replace").split("\n"):
-                match = re.match(r"\s{4}([A-Z][A-Za-z0-9]+)\s*[{(,]?\s*(?:\{|,|\()?\s*$", line)
+                match = re.match(
+                    r"\s{4}([A-Z][A-Za-z0-9]+)\s*[{(,]?\s*(?:\{|,|\()?\s*$", line
+                )
                 if match:
                     found.add(match.group(1))
         return frozenset(found)
 
-    @cache
+    @memo
     def served_tested(self) -> frozenset[str]:
         """Served methods named in a test under a served-tests path (a test bound to the call)."""
         names: set[str] = set()
@@ -398,21 +500,30 @@ class Tree:
         for path in crates.rglob("*.rs"):
             rel = str(path.relative_to(crates))
             if "served" in rel and ("test" in rel):
-                names.update(re.findall(r"\b[A-Z][A-Za-z0-9]+\b", path.read_text(encoding="utf-8", errors="replace")))
+                names.update(
+                    re.findall(
+                        r"\b[A-Z][A-Za-z0-9]+\b",
+                        path.read_text(encoding="utf-8", errors="replace"),
+                    )
+                )
         return frozenset(names) & self.served_methods()
 
-    @cache
+    @memo
     def core_classes(self) -> dict[str, tuple[str, ...]]:
         onto = self.root / "crates" / "medulla-core" / "ontology"
         if not onto.is_dir():
             return {}
-        return parse_classes([p for p in sorted(onto.glob("*.ttl")) if "shapes" not in p.name])
+        return parse_classes(
+            [p for p in sorted(onto.glob("*.ttl")) if "shapes" not in p.name]
+        )
 
-    @cache
+    @memo
     def spec_rows(self) -> frozenset[str]:
         rows: set[str] = set()
         for path in self.root.glob("specs/**/requirements.md"):
-            rows.update(SPEC_ROW.findall(path.read_text(encoding="utf-8", errors="replace")))
+            rows.update(
+                SPEC_ROW.findall(path.read_text(encoding="utf-8", errors="replace"))
+            )
         return frozenset(rows)
 
 
@@ -438,11 +549,15 @@ class Repo:
     def __init__(self, root: Path):
         self.root = root
         meta = root / "meta.json"
-        self.meta = json.loads(meta.read_text(encoding="utf-8")) if meta.is_file() else {}
+        self.meta = (
+            json.loads(meta.read_text(encoding="utf-8")) if meta.is_file() else {}
+        )
         self.name = root.name
         self.main = Tree(root / "main", root / "operations-main.json")
         override = Sources.main_overrides.get(root.name)
-        self.next = Tree(override) if override else self.main  # the tree of the next release, where given
+        self.next = (
+            Tree(override) if override else self.main
+        )  # the tree of the next release, where given
         self.release = Tree(root / "release", root / "operations-release.json")
 
     def history(self) -> list[tuple[tuple[int, ...], str, "Tree"]]:
@@ -451,7 +566,9 @@ class Repo:
         base = self.root / "history"
         for path in base.iterdir() if base.is_dir() else ():
             if re.fullmatch(r"\d+\.\d+\.\d+", path.name):
-                found.append((tuple(int(p) for p in path.name.split(".")), path.name, Tree(path)))
+                found.append(
+                    (tuple(int(p) for p in path.name.split(".")), path.name, Tree(path))
+                )
         found.sort(key=lambda row: row[0])
         return found
 
@@ -469,7 +586,7 @@ class Repo:
 
 class Sources:
     # A repository whose "main" is read from another checkout (the tree of the next release).
-    main_overrides: dict[str, Path] = {}
+    main_overrides: ClassVar[dict[str, Path]] = {}
 
     def __init__(self, root: Path):
         self.root = root

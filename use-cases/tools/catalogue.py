@@ -29,7 +29,10 @@ SCHEMA = {
         "built_from": {
             "type": "object",
             "required": ["sha"],
-            "properties": {"sha": {"type": "string"}, "release_table": {"type": "object"}},
+            "properties": {
+                "sha": {"type": "string"},
+                "release_table": {"type": "object"},
+            },
         },
         "systems": {
             "type": "object",
@@ -44,11 +47,24 @@ SCHEMA = {
     "$defs": {
         "case": {
             "type": "object",
-            "required": ["id", "title", "question", "availability", "connectors", "agents", "steps", "approvals", "answer"],
+            "required": [
+                "id",
+                "title",
+                "question",
+                "availability",
+                "connectors",
+                "agents",
+                "steps",
+                "approvals",
+                "answer",
+            ],
             "properties": {
                 "id": {"type": "string", "minLength": 1},
                 "aliases": {"type": "array", "items": {"type": "string"}},
-                "serves": {"type": ["integer", "null"], "description": "The core use case of the ecosystem this case serves, when it serves one."},
+                "serves": {
+                    "type": ["integer", "null"],
+                    "description": "The core use case of the ecosystem this case serves, when it serves one.",
+                },
                 "title": {"type": "string"},
                 "question": {"type": "string", "minLength": 1},
                 "asked_by": {"type": "string"},
@@ -67,10 +83,26 @@ SCHEMA = {
                         },
                     },
                 },
-                "agents": {"type": "array", "items": {"type": "string", "pattern": r"^[a-z0-9][a-z0-9._-]*/prompts/[A-Za-z0-9][A-Za-z0-9._-]*$"}},
-                "steps": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/step"}},
+                "agents": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "pattern": r"^[a-z0-9][a-z0-9._-]*/prompts/[A-Za-z0-9][A-Za-z0-9._-]*$",
+                    },
+                },
+                "steps": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {"$ref": "#/$defs/step"},
+                },
                 "approvals": {"type": "array", "items": {"$ref": "#/$defs/approval"}},
-                "joins": {"type": "array", "items": {"type": "object", "required": ["kind", "between", "at", "on"]}},
+                "joins": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["kind", "between", "at", "on"],
+                    },
+                },
                 "answer": {
                     "type": "object",
                     "required": ["intro", "statements"],
@@ -81,7 +113,13 @@ SCHEMA = {
                             "items": {
                                 "type": "object",
                                 "required": ["text", "from"],
-                                "properties": {"text": {"type": "string"}, "from": {"type": "array", "items": {"type": "string"}}},
+                                "properties": {
+                                    "text": {"type": "string"},
+                                    "from": {
+                                        "type": "array",
+                                        "items": {"type": "string"},
+                                    },
+                                },
                             },
                         },
                     },
@@ -95,23 +133,48 @@ SCHEMA = {
                 "id": {"type": "string", "minLength": 1},
                 "kind": {"enum": KINDS},
                 "label": {"type": "string"},
-                "after": {"type": "array", "items": {"type": "string"}, "description": "Every step this one waits for: data edges and approval edges."},
-                "yes": {"type": "array", "items": {"type": "string"}, "description": "The subset of after that is an approval edge: it waits for a person's yes, and nothing is passed on."},
+                "after": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Every step this one waits for: data edges and approval edges.",
+                },
+                "yes": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "The subset of after that is an approval edge: it waits for a person's yes, and nothing is passed on.",
+                },
                 "connector": {"type": "string"},
                 "tool": {"type": "string"},
                 "agent": {"type": "string"},
                 "assistant": {"type": "boolean"},
-                "engine": {"type": "object", "properties": {"crate": {"type": "string"}, "served": {"type": "string"}}},
+                "engine": {
+                    "type": "object",
+                    "properties": {
+                        "crate": {"type": "string"},
+                        "served": {"type": "string"},
+                    },
+                },
                 "operation": {
                     "type": "object",
                     "required": ["id", "effect"],
-                    "properties": {"id": {"type": "string"}, "effect": {"type": "string"}, "scope": {"type": "string"}},
+                    "properties": {
+                        "id": {"type": "string"},
+                        "effect": {"type": "string"},
+                        "scope": {"type": "string"},
+                    },
                 },
-                "door": {"type": "object", "required": ["surface"], "properties": {"surface": {"type": "string"}}},
+                "door": {
+                    "type": "object",
+                    "required": ["surface"],
+                    "properties": {"surface": {"type": "string"}},
+                },
                 "source": {
                     "type": "object",
                     "required": ["from", "ref"],
-                    "properties": {"from": {"enum": ["person", "step", "record"]}, "ref": {"type": "string"}},
+                    "properties": {
+                        "from": {"enum": ["person", "step", "record"]},
+                        "ref": {"type": "string"},
+                    },
                 },
             },
         },
@@ -131,7 +194,11 @@ SCHEMA = {
 
 
 def tools_of(case: dict, connector: str) -> set[str]:
-    return {s["tool"] for s in case["steps"] if s.get("connector") == connector and s.get("tool")}
+    return {
+        s["tool"]
+        for s in case["steps"]
+        if s.get("connector") == connector and s.get("tool")
+    }
 
 
 def min_version(repo: Repo, tools: set[str], availability: str) -> str:
@@ -150,28 +217,48 @@ def min_version(repo: Repo, tools: set[str], availability: str) -> str:
 
 def declared_version(repo: Repo) -> str:
     text = repo.main.text("pyproject.toml") if repo.main.exists() else ""
-    found = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M)
+    found = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
     if found:
         return found.group(1)
     text = repo.main.text("Cargo.toml") if repo.main.exists() else ""
-    found = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M)
+    found = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
     return found.group(1) if found else ""
 
 
-def document(doc: dict, cases: list[dict], sources: Sources, systems: dict, sha: str) -> dict:
+def document(
+    doc: dict, cases: list[dict], sources: Sources, systems: dict, sha: str
+) -> dict:
     by_id = {c["id"]: c for c in cases}
     out = []
     table: dict[str, list[str]] = {}
     for raw in doc["use_cases"]:
         r = by_id[raw["id"]]
         connectors = []
-        for conn in dict.fromkeys(s["connector"] for s in raw["steps"] if s.get("connector")):
+        for conn in dict.fromkeys(
+            s["connector"] for s in raw["steps"] if s.get("connector")
+        ):
             repo = sources.repo(conn)
-            table[conn] = [n for _, n, _ in repo.history()] + ([repo.meta["release_tag"].lstrip("v")] if repo.meta.get("release_tag") else [])
-            connectors.append({"id": conn, "min_version": min_version(repo, tools_of(raw, conn), r["avail"]["word"])})
+            table[conn] = [n for _, n, _ in repo.history()] + (
+                [repo.meta["release_tag"].lstrip("v")]
+                if repo.meta.get("release_tag")
+                else []
+            )
+            connectors.append(
+                {
+                    "id": conn,
+                    "min_version": min_version(
+                        repo, tools_of(raw, conn), r["avail"]["word"]
+                    ),
+                }
+            )
         steps = []
         for s, rs in zip(raw["steps"], sorted(r["steps"], key=lambda x: x["n"])):
-            step = {"id": s["id"], "kind": s["kind"], "label": s["label"], "after": rs["after"]}
+            step = {
+                "id": s["id"],
+                "kind": s["kind"],
+                "label": s["label"],
+                "after": rs["after"],
+            }
             if rs["yes"]:
                 step["yes"] = rs["yes"]
             for key in ("connector", "tool", "agent"):
@@ -180,7 +267,10 @@ def document(doc: dict, cases: list[dict], sources: Sources, systems: dict, sha:
             if s.get("assistant"):
                 step["assistant"] = True
             if s.get("engine"):
-                step["engine"] = {"crate": s["engine"]["crate"], "served": s["engine"].get("served", "")}
+                step["engine"] = {
+                    "crate": s["engine"]["crate"],
+                    "served": s["engine"].get("served", ""),
+                }
             if s.get("operation"):
                 step["operation"] = s["operation"]
             if s.get("door"):
@@ -188,21 +278,55 @@ def document(doc: dict, cases: list[dict], sources: Sources, systems: dict, sha:
             if s.get("source"):
                 step["source"] = s["source"]
             steps.append(step)
-        out.append({
-            "id": raw["id"], "aliases": raw.get("aliases", []), "title": raw["title"], "question": raw["question"],
-            "asked_by": raw["asked_by"], "availability": r["avail"]["word"], "connectors": connectors,
-            "agents": raw.get("agents", []), "steps": steps,
-            "approvals": [{"step": a["step"], "label": a["label"], "who": a["who"], "asks": a["asks"],
-                           "rules": [{"plain": x["plain"], "source": x["source_url"]} for x in a["rules"]]} for a in r["approvals"]],
-            "serves": raw.get("core_use_case"),
-            "joins": [{"kind": j["kind"], "between": j["between"], "at": j["at"], "on": j["on"]} for j in raw.get("joins", [])],
-            "answer": {"intro": raw["answer"]["intro"], "statements": raw["answer"]["statements"]},
-        })
-    used = {c["id"] for u in out for c in u["connectors"]}
+        out.append(
+            {
+                "id": raw["id"],
+                "aliases": raw.get("aliases", []),
+                "title": raw["title"],
+                "question": raw["question"],
+                "asked_by": raw["asked_by"],
+                "availability": r["avail"]["word"],
+                "connectors": connectors,
+                "agents": raw.get("agents", []),
+                "steps": steps,
+                "approvals": [
+                    {
+                        "step": a["step"],
+                        "label": a["label"],
+                        "who": a["who"],
+                        "asks": a["asks"],
+                        "rules": [
+                            {"plain": x["plain"], "source": x["source_url"]}
+                            for x in a["rules"]
+                        ],
+                    }
+                    for a in r["approvals"]
+                ],
+                "serves": raw.get("core_use_case"),
+                "joins": [
+                    {
+                        "kind": j["kind"],
+                        "between": j["between"],
+                        "at": j["at"],
+                        "on": j["on"],
+                    }
+                    for j in raw.get("joins", [])
+                ],
+                "answer": {
+                    "intro": raw["answer"]["intro"],
+                    "statements": raw["answer"]["statements"],
+                },
+            }
+        )
     return {
         "schema": SCHEMA_ID,
-        "built_from": {"sha": sha, "release_table": {k: v for k, v in sorted(table.items())}},
-        "systems": {k: {"name": v["name"], "what": v["what"]} for k, v in systems.items() if k in used or True},
+        "built_from": {
+            "sha": sha,
+            "release_table": {k: v for k, v in sorted(table.items())},
+        },
+        "systems": {
+            k: {"name": v["name"], "what": v["what"]} for k, v in systems.items()
+        },
         "use_cases": out,
     }
 
@@ -210,4 +334,7 @@ def document(doc: dict, cases: list[dict], sources: Sources, systems: dict, sha:
 def validate(document_: dict) -> list[str]:
     from jsonschema import Draft202012Validator
 
-    return [f"{'/'.join(map(str, e.path)) or '<root>'}: {e.message}" for e in Draft202012Validator(SCHEMA).iter_errors(document_)]
+    return [
+        f"{'/'.join(map(str, e.path)) or '<root>'}: {e.message}"
+        for e in Draft202012Validator(SCHEMA).iter_errors(document_)
+    ]

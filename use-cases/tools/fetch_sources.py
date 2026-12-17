@@ -45,7 +45,9 @@ def run(cmd: list[str], cwd: Path | None = None) -> str:
 
 def newest_release_tag(repo: str) -> str:
     """The highest plain x.y.z tag (pre-release and dev tags are not releases)."""
-    out = run(["git", "ls-remote", "--tags", "--refs", f"https://github.com/{ORG}/{repo}.git"])
+    out = run(
+        ["git", "ls-remote", "--tags", "--refs", f"https://github.com/{ORG}/{repo}.git"]
+    )
     best = None
     for line in out.splitlines():
         name = line.split("refs/tags/")[-1]
@@ -64,7 +66,10 @@ def archived_flag(repo: str) -> bool | None:
         if token:
             request = urllib.request.Request(
                 f"https://api.github.com/repos/{ORG}/{repo}",
-                headers={"Authorization": f"Bearer {token}", "User-Agent": "usecase-verify"},
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "User-Agent": "usecase-verify",
+                },
             )
             with urllib.request.urlopen(request, timeout=30) as response:
                 return bool(json.load(response)["archived"])
@@ -76,26 +81,62 @@ def archived_flag(repo: str) -> bool | None:
 
 def release_tags(repo: str) -> list[str]:
     """Every plain x.y.z tag, oldest first (the release table)."""
-    out = run(["git", "ls-remote", "--tags", "--refs", f"https://github.com/{ORG}/{repo}.git"])
-    names = {line.split("refs/tags/")[-1].lstrip("v") for line in out.splitlines() if "refs/tags/" in line}
+    out = run(
+        ["git", "ls-remote", "--tags", "--refs", f"https://github.com/{ORG}/{repo}.git"]
+    )
+    names = {
+        line.split("refs/tags/")[-1].lstrip("v")
+        for line in out.splitlines()
+        if "refs/tags/" in line
+    }
     plain = [n for n in names if re.fullmatch(r"\d+\.\d+\.\d+", n)]
     return sorted(plain, key=lambda n: tuple(int(p) for p in n.split(".")))
 
 
-def fetch_history(repo: str, target: Path, main: Path, newest: str, count: int) -> list[str]:
+def fetch_history(
+    repo: str, target: Path, main: Path, newest: str, count: int
+) -> list[str]:
     """Older released versions, so the build can say which version first had a tool."""
     older = [t for t in release_tags(repo) if t != newest.lstrip("v")][-count:]
     got = []
     for tag in older:
         ref = next((r for r in (tag, "v" + tag)), tag)
         try:
-            run(["git", "fetch", "--quiet", "--depth", "1", "origin", f"refs/tags/{ref}:refs/tags/{ref}"], cwd=main)
-        except Exception:
+            run(
+                [
+                    "git",
+                    "fetch",
+                    "--quiet",
+                    "--depth",
+                    "1",
+                    "origin",
+                    f"refs/tags/{ref}:refs/tags/{ref}",
+                ],
+                cwd=main,
+            )
+        except subprocess.CalledProcessError:
             ref = "v" + tag
-            run(["git", "fetch", "--quiet", "--depth", "1", "origin", f"refs/tags/{ref}:refs/tags/{ref}"], cwd=main)
+            run(
+                [
+                    "git",
+                    "fetch",
+                    "--quiet",
+                    "--depth",
+                    "1",
+                    "origin",
+                    f"refs/tags/{ref}:refs/tags/{ref}",
+                ],
+                cwd=main,
+            )
         dest = target / "history" / tag
         dest.mkdir(parents=True)
-        archive = subprocess.run(["git", "archive", ref], cwd=main, check=True, capture_output=True, timeout=900)
+        archive = subprocess.run(
+            ["git", "archive", ref],
+            cwd=main,
+            check=True,
+            capture_output=True,
+            timeout=900,
+        )
         subprocess.run(["tar", "-x", "-C", str(dest)], input=archive.stdout, check=True)
         got.append(tag)
     return got
@@ -113,11 +154,26 @@ def fetch(repo: str, root: Path, history: int = 0) -> dict:
     branch = run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=main).strip()
     tag = newest_release_tag(repo)
     if tag:
-        run(["git", "fetch", "--quiet", "--depth", "1", "origin", f"refs/tags/{tag}:refs/tags/{tag}"], cwd=main)
+        run(
+            [
+                "git",
+                "fetch",
+                "--quiet",
+                "--depth",
+                "1",
+                "origin",
+                f"refs/tags/{tag}:refs/tags/{tag}",
+            ],
+            cwd=main,
+        )
         rel = target / "release"
         rel.mkdir()
         archive = subprocess.run(
-            ["git", "archive", tag], cwd=main, check=True, capture_output=True, timeout=900
+            ["git", "archive", tag],
+            cwd=main,
+            check=True,
+            capture_output=True,
+            timeout=900,
         )
         subprocess.run(["tar", "-x", "-C", str(rel)], input=archive.stdout, check=True)
     kept = fetch_history(repo, target, main, tag, history) if tag and history else []
@@ -150,7 +206,16 @@ def repos_in_data() -> list[str]:
 def repos_with_agents() -> list[str]:
     """Every active repository of the organization (the agents directory lists
     the prompts of all of them); the list comes from the GitHub API."""
-    out = run(["gh", "api", "--paginate", f"orgs/{ORG}/repos?per_page=100", "--jq", ".[] | select(.archived|not) | .name"])
+    out = run(
+        [
+            "gh",
+            "api",
+            "--paginate",
+            f"orgs/{ORG}/repos?per_page=100",
+            "--jq",
+            ".[] | select(.archived|not) | .name",
+        ]
+    )
     return sorted({n for n in out.split() if n and not n.startswith(".")} | set(CORE))
 
 
@@ -158,8 +223,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("repos", nargs="*")
-    parser.add_argument("--history", type=int, default=0, help="also fetch this many older released versions of each repository, for the minimum versions")
-    parser.add_argument("--all", action="store_true", help="every active repository, for the agents directory")
+    parser.add_argument(
+        "--history",
+        type=int,
+        default=0,
+        help="also fetch this many older released versions of each repository, for the minimum versions",
+    )
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="every active repository, for the agents directory",
+    )
     args = parser.parse_args()
     names = args.repos or (repos_with_agents() if args.all else repos_in_data())
     args.root.mkdir(parents=True, exist_ok=True)
@@ -167,7 +241,9 @@ def main() -> int:
     for name in names:
         try:
             meta = fetch(name, args.root)
-            print(f"fetched {name} release={meta['release_tag'] or '-'} archived={meta['archived']}")
+            print(
+                f"fetched {name} release={meta['release_tag'] or '-'} archived={meta['archived']}"
+            )
         except (subprocess.SubprocessError, OSError) as error:
             failed.append(name)
             print(f"FAILED {name}: {error}", file=sys.stderr)
