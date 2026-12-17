@@ -58,6 +58,10 @@ def cut(text: str, limit: int = CUT) -> str:
     return text if len(text) <= limit else text[:limit].rstrip() + "\n..."
 
 
+SAMPLE_ENV = "RECORD_GUIDES_LOCAL_WHEEL"
+VENV_ENV = "RECORD_GUIDES_LOCAL_VENV"
+
+
 def run(
     cmd: list[str],
     cwd: Path,
@@ -67,21 +71,23 @@ def run(
     stdin: str | None = None,
 ) -> tuple[int, str, float]:
     started = time.monotonic()
-    done = subprocess.run(
-        cmd,
-        cwd=cwd,
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-        input=stdin,
-        check=False,
-    )
-    return (
-        done.returncode,
-        (done.stdout + done.stderr).strip(),
-        round(time.monotonic() - started, 1),
-    )
+    # output goes to a file, not a pipe: a command that leaves a service running (arbora-sandbox up)
+    # would otherwise keep the pipe open and never seem to finish
+    with tempfile.TemporaryFile("w+", encoding="utf-8") as sink:
+        done = subprocess.run(
+            cmd,
+            cwd=cwd,
+            env=env,
+            stdout=sink,
+            stderr=subprocess.STDOUT,
+            text=True,
+            timeout=timeout,
+            input=stdin,
+            check=False,
+        )
+        sink.seek(0)
+        text = sink.read()
+    return done.returncode, text.strip(), round(time.monotonic() - started, 1)
 
 
 def verb_of(tool: str) -> str:
@@ -149,13 +155,21 @@ def record_use(args: argparse.Namespace, work: Path) -> dict:
         "HOME": str(home),
         "XDG_CONFIG_HOME": str(home / ".config"),
         "XDG_DATA_HOME": str(home / ".local/share"),
+        # the sandbox keeps its state in the runtime directory: a recording gets its own
+        "XDG_RUNTIME_DIR": str(home / "run"),
     }
+    (home / "run").mkdir(mode=0o700)
     venv = work / "venv"
     spec = f"arbora[overstory]=={args.version}" if args.version else "arbora[overstory]"
-    for cmd in (
+    steps = [
         ["uv", "venv", "-q", str(venv)],
         ["uv", "pip", "install", "-q", "--python", str(venv / "bin/python"), spec],
-    ):
+    ]
+    if os.environ.get(VENV_ENV):
+        # a sample run: an environment that already holds the unreleased packages, for proving the script
+        venv = Path(os.environ[VENV_ENV])
+        steps = []
+    for cmd in steps:
         code, out, _ = run(cmd, work, env)
         if code:
             raise RecordingFailed(f"{' '.join(cmd[:3])}: {cut(out, 400)}")
@@ -176,6 +190,9 @@ def record_use(args: argparse.Namespace, work: Path) -> dict:
         "recorded": datetime.datetime.now(datetime.UTC).date().isoformat(),
         "turns": [],
     }
+    code, npm_out, _ = run(plans.CITY_COMMAND.split(), work, env, timeout=300)
+    if code:
+        raise RecordingFailed(f"{plans.CITY_COMMAND}: {cut(npm_out, 400)}")
     code, up, seconds = run(["arbora-sandbox", "up"], work, env, timeout=900)
     try:
         if code:
@@ -246,6 +263,10 @@ asyncio.run(main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else ""))
 
 
 def _builder(version: str) -> list[str]:
+    if os.environ.get(SAMPLE_ENV):
+        # a sample run: the package comes from a local build, for proving the script before a release
+        spec = f"scion-sdk[builder] @ {os.environ[SAMPLE_ENV]}"
+        return ["uvx", "--from", spec, "scion-connector"]
     spec = f"scion-sdk[builder]=={version}" if version else "scion-sdk[builder]"
     return ["uvx", "--from", spec, "scion-connector"]
 
@@ -269,7 +290,16 @@ def _route(
     if not project.is_dir():
         raise RecordingFailed(f"the builder wrote no {project.name} directory")
     code, tests, _ = run(
-        ["uv", "run", "--all-extras", "pytest", "-q", "-p", "no:cacheprovider"],
+        [
+            "uv",
+            "run",
+            "--all-extras",
+            *(["--with", os.environ[SAMPLE_ENV]] if os.environ.get(SAMPLE_ENV) else []),
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+        ],
         project,
         env,
     )
@@ -278,7 +308,9 @@ def _route(
         "",
     )
     if code or "failed" in last or "passed" not in last:
-        raise RecordingFailed(f"the generated tests did not pass: {cut(tests, 400)}")
+        if os.environ.get(SAMPLE_ENV):
+            Path(os.environ["TMPDIR"], "last-failure.txt").write_text(tests)
+        raise RecordingFailed(f"the generated tests did not pass: {tests[-1200:]}")
     script = work / f"{name}-tools.py"
     script.write_text(_LIST_TOOLS, encoding="utf-8")
     code, listed, _ = run(
@@ -286,6 +318,7 @@ def _route(
             "uv",
             "run",
             "--all-extras",
+            *(["--with", os.environ[SAMPLE_ENV]] if os.environ.get(SAMPLE_ENV) else []),
             "python",
             str(script),
             f"{name}-connector",
@@ -296,7 +329,10 @@ def _route(
     )
     if code:
         raise RecordingFailed(f"the server did not list its tools: {cut(listed, 400)}")
-    outputs = json.loads(listed.splitlines()[-1])
+    json_lines = [ln for ln in listed.splitlines() if ln.startswith("{")]
+    if not json_lines:
+        raise RecordingFailed(f"the server listed no tools: {cut(listed, 400)}")
+    outputs = json.loads(json_lines[-1])
     outputs.update(
         {"new": clean("\n".join(steps), work, work), "tests": last.strip("= ")}
     )
@@ -345,9 +381,6 @@ def record_build(args: argparse.Namespace, work: Path) -> dict:
             ],
             [*builder, "new", "brief.yml"],
         ],
-    )
-    rec["routes"]["openapi"]["brief_operations"] = re.findall(
-        r"^\s*-?\s*name:\s*(\w+)\s*$", (pet / "brief.yml").read_text(), re.MULTILINE
     )
     sums = work / "sums"
     sums.mkdir()

@@ -149,11 +149,14 @@ class Site:
         for group in reg["groups"]:
             items = [p for p in reg["projects"] if p["group"] == group["id"]]
             if items:
-                cards = "".join(self.project_card(p) for p in items)
-                cols = columns_for(len(items))
+                spans = row_spans(len(items))
+                cards = "".join(
+                    self.project_card(p).replace("<li ", f'<li style="--span:{n}" ', 1)
+                    for p, n in zip(items, spans, strict=True)
+                )
                 groups.append(
                     f'<div class="hub-group"><h3>{_e(group["title"])}</h3>'
-                    f'<ul class="hub-cards" style="--n:{cols}">{cards}</ul></div>'
+                    f'<ul class="hub-cards">{cards}</ul></div>'
                 )
         domains: dict[str, dict] = {}
         for c in reg["connectors"]:
@@ -358,11 +361,12 @@ def load_recordings(directory: Path, required: bool) -> dict[str, dict]:
     return found
 
 
-def columns_for(count: int) -> int:
-    """How many columns fill a group's rows with the fewest empty places (three to five, or the count when fewer)."""
-    if count <= 5:
-        return max(count, 1)
-    return min((3, 4, 5), key=lambda cols: (-count % cols, -cols))
+def row_spans(count: int) -> list[int]:
+    """How many of twelve columns each card spans so that every row is full: rows of at most four, the longer rows last."""
+    rows = -(-count // 4)
+    base, extra = divmod(count, rows)
+    sizes = [base] * (rows - extra) + [base + 1] * extra
+    return [12 // size for size in sizes for _ in range(size)]
 
 
 def build(

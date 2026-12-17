@@ -77,6 +77,7 @@ USE_TURNS: list[dict] = [
 ]
 
 INSTALL_COMMAND = 'uv tool install "arbora[overstory]"'
+CITY_COMMAND = "npm install @knuckles-team/arbora-city"
 START_COMMAND = "arbora-sandbox up"
 STOP_COMMAND = "arbora-sandbox down"
 HARNESSES = [

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -102,7 +103,9 @@ def test_a_conversation_and_an_output_show_only_with_a_recording() -> None:
         and "What you should see" not in bare
         and "Recorded with" not in bare
     )
-    assert "Install and start" in bare and "arbora-sandbox up" in bare
+    assert "Install and start" in bare and "arbora-sandbox up" in re.sub(
+        r"<[^>]+>", "", bare
+    )
     full = guides.use_page(USE_REC) + guides.build_page(BUILD_REC)
     assert (
         "Recorded with arbora 9.9.9 on 2026-01-02." in full
@@ -250,3 +253,18 @@ def test_a_skill_shows_its_first_sentence_and_keeps_the_rest_on_expand() -> None
     )
     row = skills_reference._row({"name": "x", "description": long, "legacy": False})
     assert "<details" in row and "Triggers on" in row.split("<details")[1]
+
+
+@pytest.mark.spec("SITE-FRONT-R001")
+def test_project_cards_fill_every_row() -> None:
+    import build_site
+
+    for count in range(1, 15):
+        spans = build_site.row_spans(count)
+        assert len(spans) == count
+        row = 0
+        for span in spans:
+            row += span
+            assert row <= 12
+            row %= 12
+        assert row == 0, f"{count} cards leave a short row"

@@ -9,6 +9,7 @@ page shows the commands and nothing it has not seen. Standard library only. See 
 from __future__ import annotations
 
 import json
+import re
 from html import escape
 
 import guide_plans as plans
@@ -23,7 +24,9 @@ def _e(text: str) -> str:
 def cmd(code: str, *, label: str = "") -> str:
     """A command the reader can copy: one block, one button."""
     cap = f'<span class="g-cap">{_e(label)}</span>' if label else ""
-    return f'<div class="g-cmd">{cap}<pre><code>{_e(code)}</code></pre>{_COPY}</div>'
+    # a flag or a hyphenated name is never broken across two lines
+    body = re.sub(r"(?<!\S)(\S*-\S*)", r'<span class="nb">\1</span>', _e(code))
+    return f'<div class="g-cmd">{cap}<pre><code>{body}</code></pre>{_COPY}</div>'
 
 
 def output(text: str, *, label: str = "Answer") -> str:
@@ -129,13 +132,15 @@ def use_page(rec: dict | None = None) -> str:
         + step(
             1,
             "Install",
-            "<p>You need Python 3.12 or newer and <code>uv</code>.</p>"
+            "<p>You need Python 3.12 or newer, <code>uv</code> and Node.js.</p>"
             + cmd(plans.INSTALL_COMMAND),
         )
         + step(
             2,
             "Start the sample copy",
-            cmd(plans.START_COMMAND)
+            "<p>In an empty folder, fetch the package the city view is drawn from, then start the copy.</p>"
+            + cmd(plans.CITY_COMMAND)
+            + cmd(plans.START_COMMAND)
             + "<p>It opens only on your own machine, and prints the address of a city view of what is connected "
             "and the line <code>mode: sandbox</code> when it is ready. "
             f"Stop it, and delete everything it made, with <code>{_e(plans.STOP_COMMAND)}</code>.</p>"
