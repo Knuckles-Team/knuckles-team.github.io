@@ -1,0 +1,334 @@
+{
+ "schema": 1,
+ "who": [
+  {
+   "id": "home",
+   "label": "At home"
+  },
+  {
+   "id": "dev",
+   "label": "Software teams"
+  },
+  {
+   "id": "ops",
+   "label": "IT operations"
+  },
+  {
+   "id": "security",
+   "label": "Security and identity"
+  },
+  {
+   "id": "business",
+   "label": "Business owners"
+  },
+  {
+   "id": "research",
+   "label": "Researchers"
+  },
+  {
+   "id": "platform",
+   "label": "Platform builders"
+  }
+ ],
+ "wants": [
+  {
+   "id": "find-out",
+   "label": "Find something out"
+  },
+  {
+   "id": "plan",
+   "label": "Plan something"
+  },
+  {
+   "id": "fix",
+   "label": "Fix a problem"
+  },
+  {
+   "id": "keep-in-sync",
+   "label": "Keep systems in step"
+  },
+  {
+   "id": "build",
+   "label": "Build or change software"
+  },
+  {
+   "id": "learn",
+   "label": "Research a topic"
+  }
+ ],
+ "systems": {
+  "arbora": {
+   "name": "Arbora",
+   "what": "the one front door; its own agents"
+  },
+  "systems-manager": {
+   "name": "Systems Manager",
+   "what": "host health, services and software"
+  },
+  "container-manager-mcp": {
+   "name": "Container Manager",
+   "what": "Docker, Podman and Kubernetes workloads"
+  },
+  "tunnel-manager": {
+   "name": "Tunnel Manager",
+   "what": "remote hosts over SSH"
+  },
+  "lgtm-mcp": {
+   "name": "Grafana and Alertmanager",
+   "what": "dashboards, alerts and silences"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "what-keeps-failing",
+   "title": "What keeps failing, and what should change?",
+   "question": "How did agent runs perform last week, which skills measure worst, and what change would you propose that is not already recorded?",
+   "asked_by": "A platform engineer",
+   "who": [
+    "platform",
+    "dev"
+   ],
+   "wants": [
+    "find-out",
+    "build"
+   ],
+   "summary": "Run results, skill measures, the proposals already recorded and the state of the improvement loops are read at once; a ranked list of proposals is written for a person to decide.",
+   "steps": [
+    {
+     "id": "scope",
+     "kind": "input",
+     "label": "Say which skill or agent and which period",
+     "short": "the scope",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the skill or agent, and the period (the last full week if none)"
+     }
+    },
+    {
+     "id": "runs",
+     "kind": "read",
+     "label": "Read the run results per agent or project",
+     "short": "the run results",
+     "after": [
+      "scope"
+     ],
+     "operation": {
+      "id": "runs.metrics",
+      "effect": "read",
+      "scope": "telemetry:read"
+     }
+    },
+    {
+     "id": "measures",
+     "kind": "read",
+     "label": "Read the measures of the skills in scope",
+     "short": "the skill measures",
+     "after": [
+      "scope"
+     ],
+     "operation": {
+      "id": "skills.measures.read",
+      "effect": "read",
+      "scope": "telemetry:read"
+     }
+    },
+    {
+     "id": "open",
+     "kind": "read",
+     "label": "Read the proposals already recorded",
+     "short": "the open proposals",
+     "after": [],
+     "operation": {
+      "id": "evolution.proposals.list",
+      "effect": "read",
+      "scope": "loops:read"
+     }
+    },
+    {
+     "id": "loops",
+     "kind": "read",
+     "label": "Read the state of the improvement loops",
+     "short": "the loops",
+     "after": [],
+     "operation": {
+      "id": "evolution.loops.status",
+      "effect": "read",
+      "scope": "loops:read"
+     }
+    },
+    {
+     "id": "prop",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-evolution-steward",
+     "label": "Write ranked proposals with their evidence and a measure",
+     "short": "the proposals",
+     "after": [
+      "runs",
+      "measures",
+      "open",
+      "loops"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-evolution-steward"
+   ],
+   "answer": {
+    "intro": "A short ranked list of proposals, none applied.",
+    "statements": [
+     {
+      "text": "Run results are shown per agent or project with their value and run count.",
+      "from": [
+       "runs"
+      ]
+     },
+     {
+      "text": "The skills in scope are listed with their measures.",
+      "from": [
+       "measures"
+      ]
+     },
+     {
+      "text": "Recorded proposals are listed with their state, so a new idea is checked against them.",
+      "from": [
+       "open",
+       "loops"
+      ]
+     },
+     {
+      "text": "Each proposal names its evidence and the measure that will show it worked; a person approves or vetoes it, and the agent does neither.",
+      "from": [
+       "prop"
+      ]
+     }
+    ]
+   },
+   "run_note": "These operations are served on arbora's main branch and are not in a release yet. The friction-report reads are a separate planned case. A cause with no run or measure behind it is listed as a hypothesis and ranked last."
+  },
+  {
+   "id": "home-infra-triage",
+   "title": "Is my self-hosted infrastructure healthy, and what would fix it?",
+   "question": "Is this host healthy, are its containers running, can I still reach it over SSH, and what would you change?",
+   "asked_by": "A person who runs their own servers",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "The host's health, its containers, its SSH reachability and the firing alerts are read at once. The agent then ranks what is wrong and writes a proposed fix for each, and this case has no step that runs a fix.",
+   "steps": [
+    {
+     "id": "host",
+     "kind": "input",
+     "label": "Say which host",
+     "short": "the host",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the host name"
+     }
+    },
+    {
+     "id": "health",
+     "kind": "read",
+     "connector": "systems-manager",
+     "tool": "sm_system_system_health_check",
+     "records": "HardwareNode",
+     "label": "Check the health of the host",
+     "short": "the host health",
+     "after": [
+      "host"
+     ]
+    },
+    {
+     "id": "containers",
+     "kind": "read",
+     "connector": "container-manager-mcp",
+     "tool": "docker_list_containers",
+     "label": "List the containers and their state",
+     "short": "the containers",
+     "after": [
+      "host"
+     ]
+    },
+    {
+     "id": "ssh",
+     "kind": "read",
+     "connector": "tunnel-manager",
+     "tool": "tm_remote_check_ssh",
+     "label": "Check that the host answers over SSH",
+     "short": "the SSH check",
+     "after": [
+      "host"
+     ]
+    },
+    {
+     "id": "alerts",
+     "kind": "read",
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_get_alerts",
+     "label": "Read the firing alerts",
+     "short": "the alerts",
+     "after": []
+    },
+    {
+     "id": "plan",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-home-infra",
+     "label": "Rank what is wrong and propose a fix for each",
+     "short": "the proposals",
+     "after": [
+      "health",
+      "containers",
+      "ssh",
+      "alerts"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-home-infra"
+   ],
+   "answer": {
+    "intro": "A ranked list of findings with a proposed fix for each, none applied.",
+    "statements": [
+     {
+      "text": "The host's health check result is shown.",
+      "from": [
+       "health"
+      ]
+     },
+     {
+      "text": "Each container is listed with its state.",
+      "from": [
+       "containers"
+      ]
+     },
+     {
+      "text": "Whether the host answers over SSH is stated.",
+      "from": [
+       "ssh"
+      ]
+     },
+     {
+      "text": "The firing alerts are listed.",
+      "from": [
+       "alerts"
+      ]
+     },
+     {
+      "text": "Every finding is followed by a proposed fix, written for a person to decide on.",
+      "from": [
+       "plan"
+      ]
+     }
+    ]
+   },
+   "run_note": "This case has no step that applies a fix; a fix is applied only by a separate request that arbora shows first."
+  }
+ ]
+}

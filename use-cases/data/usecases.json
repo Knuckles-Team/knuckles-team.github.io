@@ -1,0 +1,3395 @@
+{
+ "schema": 1,
+ "who": [
+  {
+   "id": "home",
+   "label": "At home"
+  },
+  {
+   "id": "dev",
+   "label": "Software teams"
+  },
+  {
+   "id": "ops",
+   "label": "IT operations"
+  },
+  {
+   "id": "security",
+   "label": "Security and identity"
+  },
+  {
+   "id": "business",
+   "label": "Business owners"
+  },
+  {
+   "id": "research",
+   "label": "Researchers"
+  },
+  {
+   "id": "platform",
+   "label": "Platform builders"
+  }
+ ],
+ "wants": [
+  {
+   "id": "find-out",
+   "label": "Find something out"
+  },
+  {
+   "id": "plan",
+   "label": "Plan something"
+  },
+  {
+   "id": "fix",
+   "label": "Fix a problem"
+  },
+  {
+   "id": "keep-in-sync",
+   "label": "Keep systems in step"
+  },
+  {
+   "id": "build",
+   "label": "Build or change software"
+  },
+  {
+   "id": "learn",
+   "label": "Research a topic"
+  }
+ ],
+ "systems": {
+  "arbora": {
+   "name": "Arbora",
+   "what": "the one front door; its own agents"
+  },
+  "medulla": {
+   "name": "The Arbora engine",
+   "what": "stores facts, joins and reasons over them"
+  },
+  "nextcloud-agent": {
+   "name": "Nextcloud",
+   "what": "files, calendar and tasks"
+  },
+  "mealie-mcp": {
+   "name": "Mealie",
+   "what": "recipes, meal plans and shopping lists"
+  },
+  "wger-agent": {
+   "name": "wger",
+   "what": "workouts, body measurements and nutrition"
+  },
+  "gitlab-api": {
+   "name": "GitLab",
+   "what": "code, merge requests, pipelines and issues"
+  },
+  "github-agent": {
+   "name": "GitHub",
+   "what": "code, pull requests, workflows and alerts"
+  },
+  "servicenow-api": {
+   "name": "ServiceNow",
+   "what": "incidents, changes and the configuration database"
+  },
+  "openbao-mcp": {
+   "name": "OpenBao",
+   "what": "secrets and the tokens that open them"
+  },
+  "keycloak-agent": {
+   "name": "Keycloak",
+   "what": "sign-in, users, groups and roles"
+  },
+  "systems-manager": {
+   "name": "Systems Manager",
+   "what": "host health, services and software"
+  },
+  "container-manager-mcp": {
+   "name": "Container Manager",
+   "what": "Docker, Podman and Kubernetes workloads"
+  },
+  "portainer-agent": {
+   "name": "Portainer",
+   "what": "container environments and stacks"
+  },
+  "tunnel-manager": {
+   "name": "Tunnel Manager",
+   "what": "remote hosts over SSH"
+  },
+  "lgtm-mcp": {
+   "name": "Grafana and Alertmanager",
+   "what": "dashboards, alerts and silences"
+  },
+  "erpnext-agent": {
+   "name": "ERPNext",
+   "what": "orders, leads, stock and accounts"
+  },
+  "emerald-exchange": {
+   "name": "Emerald Exchange",
+   "what": "market data, orders and payments"
+  },
+  "searxng-mcp": {
+   "name": "SearXNG",
+   "what": "private web search"
+  },
+  "scholarx": {
+   "name": "ScholarX",
+   "what": "research papers"
+  },
+  "freshrss-agent": {
+   "name": "FreshRSS",
+   "what": "news feeds"
+  },
+  "webarchiver": {
+   "name": "Web Archiver",
+   "what": "reads live web pages"
+  },
+  "archivebox-api": {
+   "name": "ArchiveBox",
+   "what": "sealed copies of web pages"
+  },
+  "lean-mcp": {
+   "name": "Lean",
+   "what": "checks mathematical proofs",
+   "nopage": true
+  },
+  "mattermost-mcp": {
+   "name": "Mattermost",
+   "what": "team chat channels and messages"
+  },
+  "ciso-assistant-api": {
+   "name": "CISO Assistant",
+   "what": "risks, controls and compliance assessments"
+  },
+  "jellyfin-mcp": {
+   "name": "Jellyfin",
+   "what": "the media library"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "incident-to-projects",
+   "aliases": [
+    "uc-q2"
+   ],
+   "owner": true,
+   "featured": 1,
+   "title": "Which code projects relate to this incident?",
+   "question": "Which GitLab projects are related to this ServiceNow incident, and is any of them failing right now?",
+   "asked_by": "An on-call engineer",
+   "who": [
+    "ops",
+    "dev"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "An incident record and a code host that know nothing of each other. Arbora reads them at once. The records are linked after a person approves a proposed link, and every later question can use that link.",
+   "steps": [
+    {
+     "id": "which",
+     "kind": "input",
+     "label": "Say which incident",
+     "short": "the incident number",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the incident number"
+     }
+    },
+    {
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_incident",
+     "agent": "servicenow-api/prompts/incident_responder",
+     "id": "incident",
+     "kind": "read",
+     "label": "Read the incident",
+     "short": "the incident",
+     "after": [
+      "which"
+     ]
+    },
+    {
+     "connector": "gitlab-api",
+     "tool": "gitlab_get_projects",
+     "records": "Project",
+     "id": "projects",
+     "kind": "read",
+     "label": "List the code projects",
+     "short": "the projects",
+     "after": []
+    },
+    {
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_cmdb_instances",
+     "records": "CmdbApplication",
+     "id": "app",
+     "kind": "read",
+     "label": "List the application configuration items",
+     "short": "the applications",
+     "after": []
+    },
+    {
+     "connector": "gitlab-api",
+     "tool": "gitlab_get_pipelines",
+     "after": [
+      "projects"
+     ],
+     "id": "pipes",
+     "kind": "read",
+     "label": "Read the latest pipelines",
+     "short": "the pipelines"
+    },
+    {
+     "engine": {
+      "crate": "medulla-h-query",
+      "label": "Answering questions over the engine's records",
+      "served": "Uql"
+     },
+     "after": [
+      "app",
+      "pipes"
+     ],
+     "id": "join",
+     "kind": "reason",
+     "label": "Match the incident's application to its projects",
+     "short": "the match"
+    }
+   ],
+   "joins": [
+    {
+     "kind": "approved-edge",
+     "between": [
+      "app",
+      "projects"
+     ],
+     "at": "join",
+     "on": "the application and the project that builds it, once a person approves the link; the names must match closely for the engine to propose it",
+     "row": {
+      "repo": "medulla",
+      "row": "MEDULLA-CQ-XSRC-R004.5"
+     },
+     "engine": "medulla-federation",
+     "guard": "crates/medulla-kernel/src/same_as_guard.rs"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "servicenow-api/prompts/incident_responder"
+   ],
+   "answer": {
+    "intro": "One project matches the failing application and its pipeline is broken.",
+    "statements": [
+     {
+      "text": "The incident names the application \"checkout-api\".",
+      "from": [
+       "incident",
+       "app"
+      ]
+     },
+     {
+      "text": "One code project has the same name, \"checkout-api\".",
+      "from": [
+       "projects",
+       "join"
+      ]
+     },
+     {
+      "text": "The latest pipeline of \"checkout-api\" failed shortly before the incident opened.",
+      "from": [
+       "pipes",
+       "incident"
+      ]
+     }
+    ]
+   },
+   "run_note": "The engine proposes the link only when the application and project names match closely; it is applied only after a person approves it. The link between the incident's item and a project is proposed by the engine and applied only after a person approves it.",
+   "core": 1,
+   "core_use_case": 1
+  },
+  {
+   "id": "shopping-list-from-meal-plan",
+   "aliases": [
+    "uc-q17"
+   ],
+   "owner": true,
+   "featured": 2,
+   "title": "Which items on my shopping task are already on the Mealie list?",
+   "question": "Which items on my shopping-list task in Nextcloud are already on my shopping list in Mealie?",
+   "asked_by": "Someone running a household",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out",
+    "keep-in-sync"
+   ],
+   "summary": "A task list in an app and a shopping list in another app. Arbora reads them at the same time and shows which task line is the same thing as a Mealie item, once a person has approved each link.",
+   "steps": [
+    {
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_list_calendars",
+     "id": "calendars",
+     "kind": "read",
+     "label": "Find the shopping calendar",
+     "short": "the calendars",
+     "after": []
+    },
+    {
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_list_tasks",
+     "after": [
+      "calendars"
+     ],
+     "id": "tasks",
+     "kind": "read",
+     "label": "Read the tasks of the shopping calendar",
+     "short": "the tasks"
+    },
+    {
+     "connector": "mealie-mcp",
+     "tool": "mealie_get_households_shopping_items",
+     "id": "items",
+     "kind": "read",
+     "label": "Read the shopping list items",
+     "short": "the items",
+     "after": []
+    },
+    {
+     "engine": {
+      "crate": "medulla-h-query",
+      "label": "Answering questions over the engine's records",
+      "served": "Uql"
+     },
+     "after": [
+      "tasks",
+      "items"
+     ],
+     "id": "match",
+     "kind": "reason",
+     "label": "Match task lines to list items",
+     "short": "the match"
+    }
+   ],
+   "joins": [
+    {
+     "kind": "approved-edge",
+     "between": [
+      "tasks",
+      "items"
+     ],
+     "at": "match",
+     "on": "the item name, once a person approves that a task line and a list item are the same thing",
+     "row": {
+      "repo": "medulla",
+      "row": "MEDULLA-CQ-XSRC-R004.5"
+     },
+     "engine": "medulla-federation",
+     "guard": "crates/medulla-kernel/src/same_as_guard.rs"
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "Most task lines are already on the Mealie list.",
+    "statements": [
+     {
+      "text": "\"Rice\" and \"coconut milk\" are on both lists.",
+      "from": [
+       "tasks",
+       "items",
+       "match"
+      ]
+     },
+     {
+      "text": "\"Batteries\" is on the task list but not on the Mealie list.",
+      "from": [
+       "tasks",
+       "match"
+      ]
+     }
+    ]
+   },
+   "run_note": "The link between a task line and a list item is proposed by the engine and applied only after a person approves it.",
+   "approvals": [],
+   "core": 1,
+   "core_use_case": 1
+  },
+  {
+   "id": "code-behind-incident",
+   "owner": true,
+   "title": "Which part of my code triggered this incident?",
+   "question": "Which part of my codebase is behind this ServiceNow incident?",
+   "asked_by": "A software engineer on call",
+   "who": [
+    "dev",
+    "ops"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "Join the incident to the code graph: the engine knows the code's own structure, so the answer can name files and functions, not just projects.",
+   "steps": [
+    {
+     "id": "which",
+     "kind": "input",
+     "label": "Say which incident and repository",
+     "short": "the incident number and the repository",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the incident number and the repository"
+     }
+    },
+    {
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_incident",
+     "agent": "servicenow-api/prompts/incident_responder",
+     "id": "incident",
+     "kind": "read",
+     "label": "Read the incident",
+     "short": "the incident",
+     "after": [
+      "which"
+     ]
+    },
+    {
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SDLC-R001.3"
+     },
+     "id": "code",
+     "kind": "read",
+     "label": "Look up the code graph of the repository",
+     "short": "the code graph",
+     "after": [
+      "which"
+     ]
+    },
+    {
+     "planned": {
+      "repo": "scion-sdk",
+      "row": "SCION-SOURCE-INGEST-R926.9"
+     },
+     "after": [
+      "incident",
+      "code"
+     ],
+     "id": "link",
+     "kind": "reason",
+     "label": "Link the incident to the code that changed",
+     "short": "the link"
+    }
+   ],
+   "agents": [
+    "servicenow-api/prompts/incident_responder"
+   ],
+   "answer": {
+    "intro": "The incident points at one module changed two days earlier.",
+    "statements": [
+     {
+      "text": "The failing service is built from the repository \"checkout-api\".",
+      "from": [
+       "incident"
+      ]
+     },
+     {
+      "text": "The module \"payments/retry\" changed two days before the incident opened.",
+      "from": [
+       "code",
+       "link"
+      ]
+     }
+    ]
+   },
+   "run_note": "The link from an incident to code is specified and not built.",
+   "aliases": [],
+   "featured": 0,
+   "joins": [],
+   "approvals": [],
+   "core": 0,
+   "core_use_case": 1
+  },
+  {
+   "id": "hand-a-task-to-agents",
+   "owner": true,
+   "featured": 0,
+   "title": "Hand a task to Arbora's agents and get a checked result",
+   "question": "Review the open pull requests on this repository and tell me which ones are safe to merge.",
+   "asked_by": "A developer using Claude or any assistant connected to Arbora",
+   "who": [
+    "dev",
+    "platform"
+   ],
+   "wants": [
+    "build",
+    "find-out"
+   ],
+   "summary": "Your assistant does not do the work itself. It hands the task to an Arbora agent that uses the connector's own written instructions, and the merge step asks you.",
+   "steps": [
+    {
+     "id": "repo",
+     "kind": "input",
+     "label": "Say which repository",
+     "short": "the repository",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the repository"
+     }
+    },
+    {
+     "connector": "github-agent",
+     "tool": "github_get_pull_requests",
+     "agent": "github-agent/prompts/github-mcp-release-manager",
+     "id": "prs",
+     "kind": "read",
+     "label": "Read the open pull requests",
+     "short": "the pull requests",
+     "after": [
+      "repo"
+     ]
+    },
+    {
+     "connector": "github-agent",
+     "tool": "github_list_check_runs_for_ref",
+     "id": "checks",
+     "kind": "read",
+     "label": "Read the check results of the default branch",
+     "short": "the checks",
+     "after": [
+      "repo"
+     ]
+    },
+    {
+     "assistant": true,
+     "after": [
+      "prs",
+      "checks"
+     ],
+     "id": "review",
+     "kind": "reason",
+     "label": "Judge which look safe to merge",
+     "short": "the review"
+    },
+    {
+     "connector": "github-agent",
+     "tool": "github_merge_pull_request",
+     "agent": "github-agent/prompts/github-mcp-release-manager",
+     "after": [
+      "review"
+     ],
+     "id": "merge",
+     "kind": "act",
+     "label": "Merge the pull request you approve",
+     "short": "the merge"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "merge",
+     "label": "Merge a pull request",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "github-agent",
+       "path": "github_agent/prompts/github-mcp-release-manager.json",
+       "quote": "Destructive or state-changing tools need the person's explicit agreement first"
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "github-agent/prompts/github-mcp-release-manager"
+   ],
+   "answer": {
+    "intro": "Three pull requests are worth a look.",
+    "statements": [
+     {
+      "text": "Pull requests 41, 43 and 44 are open and are not drafts.",
+      "from": [
+       "prs"
+      ]
+     },
+     {
+      "text": "The latest checks on the default branch pass, so a merge would not land on a failing base.",
+      "from": [
+       "checks"
+      ]
+     }
+    ]
+   },
+   "run_note": "The check read is on the GitHub connector's main branch and not yet in its newest release.",
+   "aliases": [],
+   "joins": [],
+   "core": 2,
+   "core_use_case": 2
+  },
+  {
+   "id": "research-from-many-sources",
+   "owner": true,
+   "featured": 4,
+   "title": "Research a topic across the web, papers and my feeds",
+   "question": "What is new in solid-state batteries this quarter, with sources I can check?",
+   "asked_by": "An analyst",
+   "who": [
+    "research"
+   ],
+   "wants": [
+    "learn",
+    "find-out"
+   ],
+   "summary": "Independent sources are searched at the same time. Their results are pulled together into a sourced brief, and the pages used can be sealed as copies.",
+   "steps": [
+    {
+     "connector": "searxng-mcp",
+     "tool": "web_search",
+     "agent": "searxng-mcp/prompts/searxng-research-analyst",
+     "id": "web",
+     "kind": "read",
+     "label": "Search the web",
+     "short": "the web search",
+     "after": []
+    },
+    {
+     "connector": "scholarx",
+     "tool": "scholarx_search",
+     "records": "Paper",
+     "id": "papers",
+     "kind": "read",
+     "label": "Search research papers",
+     "short": "the papers",
+     "after": []
+    },
+    {
+     "connector": "freshrss-agent",
+     "tool": "freshrss_stream_contents",
+     "stores": {
+      "path": "freshrss_agent/kg_ingest.py",
+      "quote": "FRESHRSS_KG_AUTO_INGEST",
+      "plain": "This read also stores a copy of each fetched item in the engine's knowledge graph, unless that is switched off."
+     },
+     "id": "feeds",
+     "kind": "read",
+     "label": "Read recent items in the feeds",
+     "short": "the feeds",
+     "after": []
+    },
+    {
+     "connector": "webarchiver",
+     "tool": "web_extract",
+     "after": [
+      "web"
+     ],
+     "id": "pages",
+     "kind": "read",
+     "label": "Read the pages that look most relevant",
+     "short": "the pages"
+    },
+    {
+     "agent": "arbora/prompts/builtin-research-analyst",
+     "after": [
+      "papers",
+      "feeds",
+      "pages"
+     ],
+     "id": "brief",
+     "kind": "reason",
+     "label": "Write a brief where every claim cites its source",
+     "short": "the brief"
+    },
+    {
+     "connector": "archivebox-api",
+     "tool": "archivebox_create_snapshot",
+     "agent": "archivebox-api/prompts/archivebox_operator",
+     "after": [
+      "brief"
+     ],
+     "id": "seal",
+     "kind": "act",
+     "label": "Keep a sealed copy of each page used",
+     "short": "the sealed copies"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "seal",
+     "label": "Seal copies of the pages",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "searxng-mcp/prompts/searxng-research-analyst",
+    "arbora/prompts/builtin-research-analyst",
+    "archivebox-api/prompts/archivebox_operator"
+   ],
+   "answer": {
+    "intro": "Three developments, each with a dated source.",
+    "statements": [
+     {
+      "text": "A new separator material is reported in two preprints.",
+      "from": [
+       "papers"
+      ]
+     },
+     {
+      "text": "A manufacturer announced a pilot line, according to a news feed item.",
+      "from": [
+       "feeds"
+      ]
+     },
+     {
+      "text": "The pilot line claim is also on the manufacturer's own page, read today.",
+      "from": [
+       "pages",
+       "web"
+      ]
+     }
+    ]
+   },
+   "run_note": "Reading the feeds also stores a copy of the items in the engine's knowledge graph, unless that is switched off.",
+   "aliases": [],
+   "joins": [],
+   "core": 4,
+   "core_use_case": 4
+  },
+  {
+   "id": "paper-trade-recommendation",
+   "owner": true,
+   "title": "Get a trade recommendation and decide myself",
+   "question": "Given my positions, what would you suggest buying or selling today? Show it as a proposal, do not place anything.",
+   "asked_by": "A private investor",
+   "who": [
+    "business"
+   ],
+   "wants": [
+    "plan",
+    "find-out"
+   ],
+   "summary": "Arbora reads your positions, then the quotes and news for them, and proposes. It does not place the order: that is a separate step outside this flow.",
+   "steps": [
+    {
+     "id": "when",
+     "kind": "input",
+     "label": "Say the as-of time and the currency",
+     "short": "the as-of time and currency",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the as-of time and currency"
+     }
+    },
+    {
+     "connector": "emerald-exchange",
+     "tool": "emerald_exchange_get_positions",
+     "id": "positions",
+     "kind": "read",
+     "label": "Read my positions",
+     "short": "the positions",
+     "after": [
+      "when"
+     ]
+    },
+    {
+     "connector": "emerald-exchange",
+     "tool": "emerald_exchange_get_quote",
+     "agent": "emerald-exchange/prompts/emerald-exchange-trading-desk",
+     "after": [
+      "positions"
+     ],
+     "id": "quotes",
+     "kind": "read",
+     "label": "Read current quotes for those holdings",
+     "short": "the quotes"
+    },
+    {
+     "connector": "emerald-exchange",
+     "tool": "emerald_exchange_get_stock_news",
+     "after": [
+      "positions"
+     ],
+     "id": "news",
+     "kind": "read",
+     "label": "Read recent news on those holdings (needs the Alpaca data backend)",
+     "short": "the news"
+    },
+    {
+     "assistant": true,
+     "after": [
+      "quotes",
+      "news"
+     ],
+     "id": "propose",
+     "kind": "reason",
+     "label": "Propose changes with reasons and risks",
+     "short": "the proposal"
+    }
+   ],
+   "agents": [
+    "emerald-exchange/prompts/emerald-exchange-trading-desk"
+   ],
+   "answer": {
+    "intro": "One reduction and one hold, shown as proposals only.",
+    "statements": [
+     {
+      "text": "Reduce the largest position by a fifth: it is a third of the portfolio.",
+      "from": [
+       "positions",
+       "propose"
+      ]
+     },
+     {
+      "text": "Hold the second position: the latest news does not change its outlook.",
+      "from": [
+       "news",
+       "quotes"
+      ]
+     }
+    ]
+   },
+   "run_note": "The news read works only with the Alpaca data backend, not the default paper backend. Placing an order is a separate step outside this flow: live orders ask a person by default, paper orders do not.",
+   "aliases": [],
+   "featured": 0,
+   "joins": [],
+   "approvals": [],
+   "core": 6,
+   "core_use_case": 6
+  },
+  {
+   "id": "muscle-gain-plan",
+   "owner": true,
+   "featured": 0,
+   "title": "Plan meals and workouts to build muscle",
+   "question": "Build me a four-week plan to gain muscle with calisthenics, with meals that hit my protein target.",
+   "asked_by": "Someone training at home",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "plan"
+   ],
+   "summary": "A workout planner and a meal planner work side by side. Saving the routine creates the routine itself; adding each day's exercises is not part of this flow.",
+   "steps": [
+    {
+     "connector": "wger-agent",
+     "tool": "wger_get_exercise_infos",
+     "agent": "wger-agent/prompts/wger-workout-planner",
+     "id": "exercises",
+     "kind": "read",
+     "label": "Search the exercise library for calisthenics",
+     "short": "the exercises",
+     "after": []
+    },
+    {
+     "connector": "mealie-mcp",
+     "tool": "mealie_get_recipes",
+     "agent": "mealie-mcp/prompts/mealie-recipe-curator",
+     "id": "recipes",
+     "kind": "read",
+     "label": "Browse the recipes",
+     "short": "the recipes",
+     "after": []
+    },
+    {
+     "connector": "wger-agent",
+     "tool": "wger_get_nutrition_plans",
+     "records": "NutritionPlan",
+     "agent": "wger-agent/prompts/wger-nutrition-coach",
+     "id": "targets",
+     "kind": "read",
+     "label": "Read my nutrition targets",
+     "short": "my targets",
+     "after": []
+    },
+    {
+     "assistant": true,
+     "after": [
+      "exercises",
+      "recipes",
+      "targets"
+     ],
+     "id": "plan",
+     "kind": "reason",
+     "label": "Fit meals to targets and exercises to the weeks",
+     "short": "the plan"
+    },
+    {
+     "connector": "wger-agent",
+     "tool": "wger_create_routine",
+     "agent": "wger-agent/prompts/wger-workout-planner",
+     "after": [
+      "plan"
+     ],
+     "id": "routine",
+     "kind": "act",
+     "label": "Save the routine",
+     "short": "the routine"
+    },
+    {
+     "connector": "mealie-mcp",
+     "tool": "mealie_post_households_mealplans",
+     "agent": "mealie-mcp/prompts/mealie-meal-planner",
+     "after": [
+      "plan"
+     ],
+     "id": "meals",
+     "kind": "act",
+     "label": "Put the meals on the meal plan",
+     "short": "the meals"
+    }
+   ],
+   "joins": [
+    {
+     "kind": "link-key",
+     "between": [
+      "targets",
+      "recipes"
+     ],
+     "at": "plan",
+     "contract": "meal-nutrition-link",
+     "on": "the nutrient",
+     "planned": {
+      "repo": "scion-sdk",
+      "row": "SCION-SOURCE-INGEST-R926.21"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "routine",
+     "label": "Save the routine",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "meals",
+     "label": "Add meals to the plan",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "wger-agent/prompts/wger-workout-planner",
+    "wger-agent/prompts/wger-nutrition-coach",
+    "mealie-mcp/prompts/mealie-recipe-curator",
+    "mealie-mcp/prompts/mealie-meal-planner"
+   ],
+   "answer": {
+    "intro": "A four-week plan: three training days a week and a daily meal pattern near 150 g of protein.",
+    "statements": [
+     {
+      "text": "Week 1 starts with push-ups, rows and squats, three sets each.",
+      "from": [
+       "exercises",
+       "plan"
+      ]
+     },
+     {
+      "text": "Dinners on training days are chosen from the recipes and checked against the protein target of the nutrition plan.",
+      "from": [
+       "recipes",
+       "targets"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each connector works on its own. Checking meals against nutrition targets across these systems is planned.",
+   "aliases": [],
+   "core": 7,
+   "core_use_case": 7
+  },
+  {
+   "id": "cut-and-cardio-plan",
+   "owner": true,
+   "title": "Plan a leaner, higher-endurance month",
+   "question": "Plan a month to lose weight and build endurance with cardio, and show how my weight is trending.",
+   "asked_by": "Someone training at home",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "plan",
+    "find-out"
+   ],
+   "summary": "A second plan with a different goal, to show the same machinery: progress is read from logged weights and sessions, then the plan is adapted. Saving creates the routine itself.",
+   "steps": [
+    {
+     "connector": "wger-agent",
+     "tool": "wger_get_weight_entries",
+     "agent": "wger-agent/prompts/wger-progress-tracker",
+     "id": "weights",
+     "kind": "read",
+     "label": "Read my weight entries",
+     "short": "my weights",
+     "after": []
+    },
+    {
+     "connector": "wger-agent",
+     "tool": "wger_get_workout_sessions",
+     "id": "sessions",
+     "kind": "read",
+     "label": "Read my logged workout sessions",
+     "short": "my sessions",
+     "after": []
+    },
+    {
+     "agent": "wger-agent/prompts/wger-workout-planner",
+     "after": [
+      "weights",
+      "sessions"
+     ],
+     "id": "adapt",
+     "kind": "reason",
+     "label": "Adapt the plan to the trend",
+     "short": "the adapted plan"
+    },
+    {
+     "connector": "wger-agent",
+     "tool": "wger_create_routine",
+     "agent": "wger-agent/prompts/wger-workout-planner",
+     "after": [
+      "adapt"
+     ],
+     "id": "save",
+     "kind": "act",
+     "label": "Save the new routine",
+     "short": "the routine"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "save",
+     "label": "Save the new routine",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "wger-agent/prompts/wger-progress-tracker",
+    "wger-agent/prompts/wger-workout-planner"
+   ],
+   "answer": {
+    "intro": "Weight is down slowly; training volume is flat.",
+    "statements": [
+     {
+      "text": "Weight fell by about 0.4 kg a week over the last month.",
+      "from": [
+       "weights"
+      ]
+     },
+     {
+      "text": "Four workout sessions were logged over the last month, so the plan adds shorter runs.",
+      "from": [
+       "sessions",
+       "adapt"
+      ]
+     }
+    ]
+   },
+   "run_note": "Saving creates the routine itself; it does not add each day's exercises.",
+   "aliases": [],
+   "featured": 0,
+   "joins": [],
+   "core": 7,
+   "core_use_case": 7
+  },
+  {
+   "id": "check-a-proof",
+   "owner": true,
+   "title": "Check a mathematical proof and keep the result",
+   "question": "Does this Lean declaration check, and can you record the result with its receipt?",
+   "asked_by": "A researcher or student",
+   "who": [
+    "research",
+    "dev"
+   ],
+   "wants": [
+    "find-out",
+    "learn"
+   ],
+   "summary": "Arbora asks the Lean checker whether a file or declaration in a Lean project holds, and the receipt is meant to be kept so the result can be re-examined later.",
+   "steps": [
+    {
+     "id": "decl",
+     "kind": "input",
+     "label": "Give the Lean file or declaration",
+     "short": "the file or declaration",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the file or declaration"
+     }
+    },
+    {
+     "connector": "lean-mcp",
+     "tool": "lean_check",
+     "records": "Theorem",
+     "agent": "lean-mcp/prompts/lean-verifier",
+     "id": "check",
+     "kind": "read",
+     "label": "Check a file or declaration in a Lean project",
+     "short": "the check",
+     "after": [
+      "decl"
+     ]
+    },
+    {
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-LEAN-JUSTIFICATION-R003"
+     },
+     "after": [
+      "check"
+     ],
+     "id": "record",
+     "kind": "act",
+     "label": "Record the claim with its receipt",
+     "short": "the record"
+    }
+   ],
+   "agents": [
+    "lean-mcp/prompts/lean-verifier"
+   ],
+   "answer": {
+    "intro": "The proof checks, and the receipt is kept.",
+    "statements": [
+     {
+      "text": "The theorem is accepted by Lean with no errors.",
+      "from": [
+       "check"
+      ]
+     },
+     {
+      "text": "The result is recorded as a claim with the check's receipt.",
+      "from": [
+       "record"
+      ]
+     }
+    ]
+   },
+   "run_note": "The Lean project must be on the connector's host. Keeping the receipt in the engine is specified and not built.",
+   "aliases": [],
+   "featured": 0,
+   "joins": [],
+   "approvals": [
+    {
+     "step": "record",
+     "label": "Record the claim in the engine",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "core": 8,
+   "core_use_case": 8
+  },
+  {
+   "id": "host-health-and-fix",
+   "owner": true,
+   "featured": 3,
+   "title": "Is this host healthy, and what needs fixing?",
+   "question": "How healthy is this host and its containers, and what needs attention first?",
+   "asked_by": "Whoever looks after the servers",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "The host, its containers and the alert system are asked at the same time. The restart is a separate step and a connector rule asks you first.",
+   "steps": [
+    {
+     "id": "host",
+     "kind": "input",
+     "label": "Say which host",
+     "short": "the host",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the host"
+     }
+    },
+    {
+     "connector": "systems-manager",
+     "tool": "sm_system_system_health_check",
+     "records": "HardwareNode",
+     "agent": "systems-manager/prompts/systems-manager-host-observer",
+     "id": "hosts",
+     "kind": "read",
+     "label": "Check the health of the host the connector runs on",
+     "short": "host health",
+     "after": [
+      "host"
+     ]
+    },
+    {
+     "connector": "container-manager-mcp",
+     "tool": "docker_list_containers",
+     "agent": "container-manager-mcp/prompts/container-manager-mcp-platform-observer",
+     "id": "containers",
+     "kind": "read",
+     "label": "List the containers and their state",
+     "short": "the containers",
+     "after": [
+      "host"
+     ]
+    },
+    {
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_get_alerts",
+     "agent": "lgtm-mcp/prompts/lgtm-mcp-on-call-responder",
+     "id": "alerts",
+     "kind": "read",
+     "label": "Read the firing alerts",
+     "short": "the alerts",
+     "after": []
+    },
+    {
+     "assistant": true,
+     "after": [
+      "hosts",
+      "containers",
+      "alerts"
+     ],
+     "id": "rank",
+     "kind": "reason",
+     "label": "Rank what needs attention first",
+     "short": "the ranking"
+    },
+    {
+     "connector": "systems-manager",
+     "tool": "sm_service_restart_service",
+     "agent": "systems-manager/prompts/systems-manager-operator",
+     "after": [
+      "rank"
+     ],
+     "id": "restart",
+     "kind": "act",
+     "label": "Restart the unhealthy service",
+     "short": "the restart"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "restart",
+     "label": "Restart a service",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "systems-manager",
+       "path": "systems_manager/prompts/systems-manager-operator.json",
+       "quote": "Run a host mutation without the requester's explicit confirmation of its impact."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "systems-manager/prompts/systems-manager-host-observer",
+    "container-manager-mcp/prompts/container-manager-mcp-platform-observer",
+    "lgtm-mcp/prompts/lgtm-mcp-on-call-responder",
+    "systems-manager/prompts/systems-manager-operator"
+   ],
+   "answer": {
+    "intro": "One thing needs attention first.",
+    "statements": [
+     {
+      "text": "The health check reports a nearly full disk on this host.",
+      "from": [
+       "hosts"
+      ]
+     },
+     {
+      "text": "Two containers are restarting repeatedly.",
+      "from": [
+       "containers"
+      ]
+     },
+     {
+      "text": "An alert has been firing for an hour.",
+      "from": [
+       "alerts"
+      ]
+     },
+     {
+      "text": "Proposed fix: restart the service the alert names. The restart asks you first.",
+      "from": [
+       "rank"
+      ]
+     }
+    ]
+   },
+   "run_note": "The health check covers the host the connector runs on. The ranking is written by your assistant, not by an agent.",
+   "aliases": [],
+   "joins": [],
+   "core": 9,
+   "core_use_case": 9
+  },
+  {
+   "id": "small-business-month-end",
+   "owner": true,
+   "title": "Run the books for a small business",
+   "question": "Which invoices are overdue, what stock is running low, and what do I owe this month?",
+   "asked_by": "A small-business owner",
+   "who": [
+    "business"
+   ],
+   "wants": [
+    "find-out",
+    "plan"
+   ],
+   "summary": "Sales, stock and accounts live in the same business system. Arbora reads them together and prepares what needs doing; submitting a payment entry is a separate step with its own rule.",
+   "steps": [
+    {
+     "connector": "erpnext-agent",
+     "tool": "erpnext_list_documents",
+     "records": "SalesInvoice",
+     "agent": "erpnext-agent/prompts/erp_operator",
+     "id": "invoices",
+     "kind": "read",
+     "label": "List the unpaid sales invoices",
+     "short": "the invoices",
+     "after": []
+    },
+    {
+     "connector": "erpnext-agent",
+     "tool": "erpnext_list_documents",
+     "id": "stock",
+     "kind": "read",
+     "label": "List the stock levels (bins)",
+     "short": "the stock",
+     "after": []
+    },
+    {
+     "connector": "erpnext-agent",
+     "tool": "erpnext_list_documents",
+     "id": "owed",
+     "kind": "read",
+     "label": "List the purchase invoices still to pay",
+     "short": "what is owed",
+     "after": []
+    },
+    {
+     "agent": "erpnext-agent/prompts/erp_operator",
+     "after": [
+      "invoices",
+      "stock",
+      "owed"
+     ],
+     "id": "summary",
+     "kind": "reason",
+     "label": "Summarise cash in, cash out and what to chase",
+     "short": "the summary"
+    },
+    {
+     "connector": "erpnext-agent",
+     "tool": "erpnext_create_document",
+     "agent": "erpnext-agent/prompts/erp_operator",
+     "after": [
+      "summary"
+     ],
+     "id": "draft",
+     "kind": "act",
+     "label": "Create a draft payment entry",
+     "short": "the draft"
+    },
+    {
+     "connector": "erpnext-agent",
+     "tool": "erpnext_submit_document",
+     "agent": "erpnext-agent/prompts/erp_operator",
+     "after": [
+      "draft"
+     ],
+     "id": "reminder",
+     "kind": "act",
+     "label": "Submit the draft payment entry",
+     "short": "the submission"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "draft",
+     "label": "Create a draft",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "reminder",
+     "label": "Submit a document",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "erpnext-agent",
+       "path": "erpnext_agent/prompts/erp_operator.json",
+       "quote": "Submitting, cancelling, deleting, payroll and the setup wizard need explicit approval."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "erpnext-agent/prompts/erp_operator"
+   ],
+   "answer": {
+    "intro": "Three invoices are overdue and one item is nearly out of stock.",
+    "statements": [
+     {
+      "text": "Three sales invoices are past due, the oldest by 21 days.",
+      "from": [
+       "invoices"
+      ]
+     },
+     {
+      "text": "One item has no stock left.",
+      "from": [
+       "stock"
+      ]
+     },
+     {
+      "text": "Two purchase invoices are still to pay this month.",
+      "from": [
+       "owed"
+      ]
+     }
+    ]
+   },
+   "run_note": "Needs an ERPNext site that the connector can reach.",
+   "aliases": [],
+   "featured": 0,
+   "joins": [],
+   "core": 10,
+   "core_use_case": 10
+  },
+  {
+   "id": "triage-and-heal",
+   "owner": true,
+   "title": "Triage a problem and fix it safely",
+   "question": "Something is wrong with this service. What is it, what is the fix, and can it be applied safely?",
+   "asked_by": "An on-call engineer",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "fix"
+   ],
+   "summary": "Today the reads work and your assistant writes the recommendation. Applying a fix on its own, inside a tested playbook a person has approved, is planned.",
+   "steps": [
+    {
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_get_alerts",
+     "agent": "lgtm-mcp/prompts/lgtm-mcp-on-call-responder",
+     "id": "alerts",
+     "kind": "read",
+     "label": "Read the firing alerts",
+     "short": "the alerts",
+     "after": []
+    },
+    {
+     "connector": "container-manager-mcp",
+     "tool": "k8s_list_events",
+     "agent": "container-manager-mcp/prompts/platform-reliability-engineer",
+     "id": "workloads",
+     "kind": "read",
+     "label": "Read the recent cluster events",
+     "short": "the cluster events",
+     "after": []
+    },
+    {
+     "assistant": true,
+     "after": [
+      "alerts",
+      "workloads"
+     ],
+     "id": "recommend",
+     "kind": "reason",
+     "label": "Recommend a next step",
+     "short": "the recommendation"
+    },
+    {
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R704.1"
+     },
+     "after": [
+      "recommend"
+     ],
+     "id": "heal",
+     "kind": "act",
+     "label": "Apply the approved playbook automatically",
+     "short": "the automatic fix"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "heal",
+     "label": "Apply a fix",
+     "who": "you, the person who asked, or once the playbook has been approved and tested",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "lgtm-mcp/prompts/lgtm-mcp-on-call-responder",
+    "container-manager-mcp/prompts/platform-reliability-engineer"
+   ],
+   "answer": {
+    "intro": "A recommendation, and no fix applied.",
+    "statements": [
+     {
+      "text": "The alert and a recent cluster event name the same workload.",
+      "from": [
+       "alerts",
+       "workloads"
+      ]
+     },
+     {
+      "text": "Recommended next step: look at the change that came just before the first event.",
+      "from": [
+       "recommend"
+      ]
+     }
+    ]
+   },
+   "run_note": "Your assistant writes the recommendation. Applying a fix automatically is specified and not built.",
+   "aliases": [],
+   "featured": 0,
+   "joins": [],
+   "core": 12,
+   "core_use_case": 12
+  },
+  {
+   "id": "agents-never-exceed-capacity",
+   "owner": true,
+   "title": "See and limit how many agents run at once",
+   "question": "How many agents are running right now, and are chats still guaranteed a place?",
+   "asked_by": "Whoever runs the model server",
+   "who": [
+    "platform",
+    "ops"
+   ],
+   "wants": [
+    "find-out",
+    "keep-in-sync"
+   ],
+   "summary": "A local model can serve only so many requests at a time. Arbora is meant to keep background work from crowding out chat and to show all running agents together.",
+   "steps": [
+    {
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-CAPACITY-R752"
+     },
+     "id": "limit",
+     "kind": "read",
+     "label": "Read the model endpoint's concurrency limit",
+     "short": "the limit",
+     "after": []
+    },
+    {
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-CAPACITY-R750.751"
+     },
+     "id": "running",
+     "kind": "read",
+     "label": "List the running agents",
+     "short": "the running agents",
+     "after": []
+    },
+    {
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-CAPACITY-R751"
+     },
+     "after": [
+      "limit",
+      "running"
+     ],
+     "id": "admit",
+     "kind": "reason",
+     "label": "Admit, queue or refuse each new run",
+     "short": "admission"
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "A single view of capacity.",
+    "statements": [
+     {
+      "text": "Fourteen of sixteen places are used by background work; two are held for chat.",
+      "from": [
+       "limit",
+       "running"
+      ]
+     },
+     {
+      "text": "The next background run waits in a queue until a place frees up.",
+      "from": [
+       "admit"
+      ]
+     }
+    ]
+   },
+   "run_note": "Specified and partly built.",
+   "aliases": [],
+   "featured": 0,
+   "joins": [],
+   "approvals": [],
+   "core": 11,
+   "core_use_case": 11
+  },
+  {
+   "id": "code-graphs-and-neural-development",
+   "owner": true,
+   "title": "Ingest code and let the engine check it",
+   "question": "Ingest this repository, check it against our rules, and show me what it contains.",
+   "asked_by": "A developer or architect",
+   "who": [
+    "dev",
+    "platform"
+   ],
+   "wants": [
+    "build",
+    "find-out"
+   ],
+   "summary": "Code is read into a graph that can be queried, checked against rules and reasoned over. The longer goal: changes written in the graph and saved to git.",
+   "steps": [
+    {
+     "id": "repo",
+     "kind": "input",
+     "label": "Say which repository",
+     "short": "the repository",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the repository"
+     }
+    },
+    {
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SDLC-R001.3"
+     },
+     "id": "ingest",
+     "kind": "read",
+     "label": "Read the repository into the code graph",
+     "short": "the repository",
+     "after": [
+      "repo"
+     ]
+    },
+    {
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SDLC-R001.3"
+     },
+     "id": "graph",
+     "kind": "read",
+     "label": "Query the code graph",
+     "short": "the code graph",
+     "after": []
+    },
+    {
+     "engine": {
+      "crate": "medulla-shacl",
+      "label": "Checking records against rules",
+      "served": "ShaclValidate"
+     },
+     "after": [
+      "ingest"
+     ],
+     "id": "rules",
+     "kind": "reason",
+     "label": "Check the code against the rules",
+     "short": "the rule check"
+    },
+    {
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SCM-R015.2"
+     },
+     "after": [
+      "rules",
+      "graph"
+     ],
+     "id": "write",
+     "kind": "act",
+     "label": "Write a change back to git",
+     "short": "the change in git"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "write",
+     "label": "Write the change to git",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "A map of the repository and any rule breaks.",
+    "statements": [
+     {
+      "text": "The repository has 212 modules in three languages.",
+      "from": [
+       "ingest",
+       "graph"
+      ]
+     },
+     {
+      "text": "Two modules break the rule that every public function has a test.",
+      "from": [
+       "rules"
+      ]
+     }
+    ]
+   },
+   "run_note": "Reading a repository into the engine, querying it and writing back are specified and not built.",
+   "aliases": [],
+   "featured": 0,
+   "joins": [],
+   "core": 3,
+   "core_use_case": 3
+  },
+  {
+   "id": "ecosystem-improves-itself",
+   "owner": true,
+   "title": "Let the ecosystem propose its own improvements",
+   "question": "What failed or was slow in recent agent runs, and what should change?",
+   "asked_by": "A platform owner",
+   "who": [
+    "platform"
+   ],
+   "wants": [
+    "build",
+    "find-out"
+   ],
+   "summary": "Arbora keeps traces of its own runs. From them a change to a prompt, a skill or a connector is proposed, and applying it is a separate step.",
+   "steps": [
+    {
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-ACP-R001.7"
+     },
+     "id": "traces",
+     "kind": "read",
+     "label": "Read recent agent run traces",
+     "short": "the traces",
+     "after": []
+    },
+    {
+     "assistant": true,
+     "after": [
+      "traces"
+     ],
+     "id": "propose",
+     "kind": "reason",
+     "label": "Propose a change and say why",
+     "short": "the proposal"
+    },
+    {
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R817.1"
+     },
+     "after": [
+      "propose"
+     ],
+     "id": "apply",
+     "kind": "act",
+     "label": "Apply the approved change",
+     "short": "the change"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "apply",
+     "label": "Apply a proposed change",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "One tool is failing often.",
+    "statements": [
+     {
+      "text": "The tool \"search\" failed in 12 of the last 100 runs, mostly on timeouts.",
+      "from": [
+       "traces"
+      ]
+     },
+     {
+      "text": "Proposal: raise its timeout and rewrite its description.",
+      "from": [
+       "propose"
+      ]
+     }
+    ]
+   },
+   "run_note": "Reading run traces and applying a change are specified and not built; your assistant would write the proposal.",
+   "aliases": [],
+   "featured": 0,
+   "joins": [],
+   "core": 5,
+   "core_use_case": 5
+  },
+  {
+   "id": "connector-prompts-in-the-standard-lists",
+   "owner": true,
+   "title": "Use a connector's prompts and skills from any assistant",
+   "question": "Which prompts and skills do the connected systems offer me?",
+   "asked_by": "Someone using Claude, Cursor or another assistant with Arbora",
+   "who": [
+    "platform",
+    "dev"
+   ],
+   "wants": [
+    "find-out",
+    "build"
+   ],
+   "summary": "Every connector ships agent prompts and skills. Arbora's standard prompt and resource lists include the items of every connector it has admitted, so any assistant can use them, not only the tools.",
+   "steps": [
+    {
+     "agent": "mealie-mcp/prompts/mealie-meal-planner",
+     "id": "mealie",
+     "kind": "read",
+     "label": "Read Mealie's meal-planner prompt",
+     "short": "Mealie's prompt",
+     "after": []
+    },
+    {
+     "agent": "nextcloud-agent/prompts/operator",
+     "id": "nextcloud",
+     "kind": "read",
+     "label": "Read Nextcloud's operator prompt",
+     "short": "Nextcloud's prompt",
+     "after": []
+    },
+    {
+     "after": [
+      "mealie",
+      "nextcloud"
+     ],
+     "id": "compose",
+     "kind": "read",
+     "label": "Read arbora's standard prompt list",
+     "short": "the standard lists",
+     "door": {
+      "surface": "prompts/list",
+      "test": "tests/mcp_server/test_door_lists_connector_content.py::test_standard_lists_include_admitted_connector_prompts_and_resources"
+     }
+    }
+   ],
+   "agents": [
+    "mealie-mcp/prompts/mealie-meal-planner",
+    "nextcloud-agent/prompts/operator"
+   ],
+   "answer": {
+    "intro": "One list of prompts and skills, each under the name of its system.",
+    "statements": [
+     {
+      "text": "Mealie serves a meal-planner prompt.",
+      "from": [
+       "mealie"
+      ]
+     },
+     {
+      "text": "Nextcloud serves an operator prompt.",
+      "from": [
+       "nextcloud"
+      ]
+     },
+     {
+      "text": "Both prompts appear in arbora's own prompt list, each under its system's name.",
+      "from": [
+       "compose"
+      ]
+     }
+    ]
+   },
+   "run_note": "The standard lists are served from arbora's main branch and are not in a release yet; a connector's items appear once the connector is admitted.",
+   "aliases": [],
+   "featured": 0,
+   "joins": [],
+   "approvals": [],
+   "core": 13,
+   "core_use_case": 13
+  },
+  {
+   "id": "plan-the-week-of-meals",
+   "aliases": [
+    "uc-q50"
+   ],
+   "featured": 0,
+   "title": "Plan the week's meals and fill the shopping list",
+   "question": "Plan dinners for the week around what we like, and add what I need to the shopping list.",
+   "asked_by": "Someone running a household",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "plan"
+   ],
+   "summary": "Recipes and the existing meal plan are read together, a week is proposed, and the list is filled once you agree.",
+   "steps": [
+    {
+     "connector": "mealie-mcp",
+     "tool": "mealie_get_recipes",
+     "agent": "mealie-mcp/prompts/mealie-recipe-curator",
+     "id": "recipes",
+     "kind": "read",
+     "label": "Read the recipe collection",
+     "short": "the recipes",
+     "after": []
+    },
+    {
+     "connector": "mealie-mcp",
+     "tool": "mealie_get_households_mealplans",
+     "records": "MealPlan",
+     "id": "plan",
+     "kind": "read",
+     "label": "Read the meal plan so far",
+     "short": "the plan so far",
+     "after": []
+    },
+    {
+     "connector": "mealie-mcp",
+     "tool": "mealie_get_households_shopping_lists",
+     "records": "ShoppingList",
+     "id": "lists",
+     "kind": "read",
+     "label": "Read the shopping lists",
+     "short": "the lists",
+     "after": []
+    },
+    {
+     "agent": "mealie-mcp/prompts/mealie-meal-planner",
+     "after": [
+      "recipes",
+      "plan"
+     ],
+     "id": "propose",
+     "kind": "reason",
+     "label": "Propose seven dinners",
+     "short": "the proposal"
+    },
+    {
+     "connector": "mealie-mcp",
+     "tool": "mealie_post_households_mealplans",
+     "agent": "mealie-mcp/prompts/mealie-meal-planner",
+     "after": [
+      "propose"
+     ],
+     "id": "add",
+     "kind": "act",
+     "label": "Add the dinners to the plan",
+     "short": "the dinners"
+    },
+    {
+     "connector": "mealie-mcp",
+     "tool": "mealie_add_recipe_ingredients_to_list",
+     "after": [
+      "propose",
+      "lists"
+     ],
+     "id": "list",
+     "kind": "act",
+     "label": "Add the ingredients to the shopping list",
+     "short": "the list"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "add",
+     "label": "Add dinners to the plan",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "list",
+     "label": "Fill the shopping list",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "mealie-mcp/prompts/mealie-recipe-curator",
+    "mealie-mcp/prompts/mealie-meal-planner"
+   ],
+   "answer": {
+    "intro": "Seven dinners, one per night, with no repeats.",
+    "statements": [
+     {
+      "text": "The dinners are drawn from the recipe collection, with no recipe repeated.",
+      "from": [
+       "recipes",
+       "propose"
+      ]
+     },
+     {
+      "text": "Tuesday and Thursday were already planned and are kept.",
+      "from": [
+       "plan"
+      ]
+     }
+    ]
+   },
+   "run_note": "Needs a Mealie site that the connector can reach.",
+   "owner": false,
+   "joins": [],
+   "core": 0
+  },
+  {
+   "id": "tidy-the-file-tree",
+   "title": "Tidy a shared folder without losing anything",
+   "question": "Find duplicate and stale files in the team folder and tell me what is safe to remove.",
+   "asked_by": "A team member who looks after files",
+   "who": [
+    "business",
+    "home"
+   ],
+   "wants": [
+    "fix",
+    "keep-in-sync"
+   ],
+   "summary": "Files and their version history are read, then anything deleted is a separate step; a connector rule asks you first, and deleted files can be restored from the trash.",
+   "steps": [
+    {
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_list_files",
+     "agent": "nextcloud-agent/prompts/file_steward",
+     "id": "files",
+     "kind": "read",
+     "label": "List the files in the folder",
+     "short": "the files",
+     "after": []
+    },
+    {
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_list_versions",
+     "after": [
+      "files"
+     ],
+     "id": "versions",
+     "kind": "read",
+     "label": "List earlier versions of a file, one file at a time",
+     "short": "earlier versions"
+    },
+    {
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_list_trash",
+     "id": "trash",
+     "kind": "read",
+     "label": "List what is already in the trash",
+     "short": "the trash",
+     "after": []
+    },
+    {
+     "agent": "nextcloud-agent/prompts/file_steward",
+     "after": [
+      "versions",
+      "trash"
+     ],
+     "id": "judge",
+     "kind": "reason",
+     "label": "Decide what looks like a duplicate or stale",
+     "short": "the verdict"
+    },
+    {
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_delete_item",
+     "after": [
+      "judge"
+     ],
+     "id": "delete",
+     "kind": "act",
+     "label": "Delete the files you agree to",
+     "short": "the deletions"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "delete",
+     "label": "Delete files",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "nextcloud-agent",
+       "path": "nextcloud_agent/prompts/file_steward.json",
+       "quote": "Destructive tools (delete, disable, dismiss, remove) need the person's explicit agreement"
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "nextcloud-agent/prompts/file_steward"
+   ],
+   "answer": {
+    "intro": "Eleven files can go; nothing is lost.",
+    "statements": [
+     {
+      "text": "Nine files in the folder have the same size as another file, so a person should compare them.",
+      "from": [
+       "files"
+      ]
+     },
+     {
+      "text": "Two files have earlier versions you could restore.",
+      "from": [
+       "versions"
+      ]
+     },
+     {
+      "text": "Anything removed can be restored from the trash.",
+      "from": [
+       "trash"
+      ]
+     }
+    ]
+   },
+   "run_note": "Needs a Nextcloud site that the connector can reach.",
+   "aliases": [],
+   "featured": 0,
+   "owner": false,
+   "joins": [],
+   "core": 0
+  },
+  {
+   "id": "secrets-behind-a-repository",
+   "aliases": [
+    "uc-q1"
+   ],
+   "featured": 0,
+   "title": "Which secrets protect this repository, and is one exposed?",
+   "question": "A token may have leaked from this repository. Which secrets belong to it, and are any alerts firing about them?",
+   "asked_by": "A security lead",
+   "who": [
+    "security",
+    "dev"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "The code host, the secret vault and the alerting system each know part of the picture. They are read at once; deleting a secret is a separate step with its own rule.",
+   "steps": [
+    {
+     "id": "repo",
+     "kind": "input",
+     "label": "Say which repository",
+     "short": "the repository",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the repository"
+     }
+    },
+    {
+     "connector": "github-agent",
+     "tool": "github_get_workflow_runs",
+     "agent": "github-agent/prompts/github-mcp-release-manager",
+     "id": "runs",
+     "kind": "read",
+     "label": "Read the repository's workflow runs",
+     "short": "the repository",
+     "after": [
+      "repo"
+     ]
+    },
+    {
+     "connector": "openbao-mcp",
+     "tool": "openbao_list_secrets",
+     "agent": "openbao-mcp/prompts/openbao-mcp-secrets-steward",
+     "id": "vault",
+     "kind": "read",
+     "label": "List the secrets in the vault mount",
+     "short": "the vault",
+     "after": []
+    },
+    {
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_get_alerts",
+     "records": "AlertGroup",
+     "id": "alerts",
+     "kind": "read",
+     "label": "Read the firing alerts",
+     "short": "the alerts",
+     "after": []
+    },
+    {
+     "engine": {
+      "crate": "medulla-h-query",
+      "label": "Answering questions over the engine's records",
+      "served": "Uql"
+     },
+     "after": [
+      "runs",
+      "vault",
+      "alerts"
+     ],
+     "id": "tie",
+     "kind": "reason",
+     "label": "Tie secrets and alerts to the repository",
+     "short": "the tie"
+    },
+    {
+     "connector": "openbao-mcp",
+     "tool": "openbao_delete_secret",
+     "agent": "openbao-mcp/prompts/openbao-mcp-secrets-steward",
+     "after": [
+      "tie"
+     ],
+     "id": "delete",
+     "kind": "act",
+     "label": "Delete the exposed secret",
+     "short": "the deletion"
+    }
+   ],
+   "joins": [
+    {
+     "kind": "link-key",
+     "between": [
+      "runs",
+      "vault"
+     ],
+     "at": "tie",
+     "contract": "secret-repo-reference",
+     "on": "the repository",
+     "planned": {
+      "repo": "scion-sdk",
+      "row": "SCION-SOURCE-INGEST-R926.14"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "delete",
+     "label": "Delete a secret",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "openbao-mcp",
+       "path": "openbao_mcp/prompts/openbao-mcp-secrets-steward.json",
+       "quote": "Destructive or state-changing tools need the person's explicit agreement first"
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "github-agent/prompts/github-mcp-release-manager",
+    "openbao-mcp/prompts/openbao-mcp-secrets-steward"
+   ],
+   "answer": {
+    "intro": "One secret is tied to the repository and an alert is firing.",
+    "statements": [
+     {
+      "text": "The repository's recent workflow runs include three failing ones.",
+      "from": [
+       "runs"
+      ]
+     },
+     {
+      "text": "Four secret paths are listed under the vault mount for the repository.",
+      "from": [
+       "vault",
+       "tie"
+      ]
+     },
+     {
+      "text": "An alert about a leaked credential has been firing since this morning.",
+      "from": [
+       "alerts"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each system can be read on its own. Answering across the shared repository key is planned.",
+   "owner": false,
+   "core": 0
+  },
+  {
+   "id": "offboard-a-person",
+   "aliases": [
+    "uc-q21"
+   ],
+   "title": "Remove a leaver's access without breaking anything",
+   "question": "This person is leaving today. Where do they have access, and remove it once I agree.",
+   "asked_by": "An IT administrator",
+   "who": [
+    "security",
+    "ops"
+   ],
+   "wants": [
+    "fix",
+    "keep-in-sync"
+   ],
+   "summary": "You give the person's sign-in name and code-host login; no key links these systems. Each removal is a separate, previewed step with its own rule.",
+   "steps": [
+    {
+     "id": "who",
+     "kind": "input",
+     "label": "Say who is leaving",
+     "short": "the person",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the person"
+     }
+    },
+    {
+     "connector": "keycloak-agent",
+     "tool": "keycloak_list_users",
+     "agent": "keycloak-agent/prompts/keycloak-mcp-identity-administrator",
+     "id": "find",
+     "kind": "read",
+     "label": "Find the person's sign-in account",
+     "short": "the search",
+     "after": [
+      "who"
+     ]
+    },
+    {
+     "connector": "keycloak-agent",
+     "tool": "keycloak_get_user",
+     "records": "User",
+     "agent": "keycloak-agent/prompts/keycloak-mcp-identity-administrator",
+     "after": [
+      "find"
+     ],
+     "id": "user",
+     "kind": "read",
+     "label": "Read the person's sign-in account",
+     "short": "the account"
+    },
+    {
+     "connector": "github-agent",
+     "tool": "github_get_org_members",
+     "id": "members",
+     "kind": "read",
+     "label": "Read the code-host organisation members",
+     "short": "the members",
+     "after": [
+      "who"
+     ]
+    },
+    {
+     "agent": "keycloak-agent/prompts/keycloak-mcp-identity-administrator",
+     "after": [
+      "user",
+      "members"
+     ],
+     "id": "plan",
+     "kind": "reason",
+     "label": "List every access to remove, in a safe order",
+     "short": "the plan"
+    },
+    {
+     "connector": "keycloak-agent",
+     "tool": "keycloak_delete_user",
+     "agent": "keycloak-agent/prompts/keycloak-mcp-identity-administrator",
+     "after": [
+      "plan"
+     ],
+     "id": "disable",
+     "kind": "act",
+     "label": "Delete the sign-in account",
+     "short": "the account removal"
+    },
+    {
+     "connector": "github-agent",
+     "tool": "github_remove_organization_member",
+     "after": [
+      "plan"
+     ],
+     "id": "remove",
+     "kind": "act",
+     "label": "Remove them from the code host",
+     "short": "the membership removal"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "disable",
+     "label": "Delete the account",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "keycloak-agent",
+       "path": "keycloak_agent/prompts/keycloak-mcp-identity-administrator.json",
+       "quote": "Destructive or state-changing tools need the person's explicit agreement first"
+      }
+     ]
+    },
+    {
+     "step": "remove",
+     "label": "Remove from the organisation",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "keycloak-agent/prompts/keycloak-mcp-identity-administrator"
+   ],
+   "answer": {
+    "intro": "Two places to clean up.",
+    "statements": [
+     {
+      "text": "The sign-in name you gave matches one account in the main realm.",
+      "from": [
+       "find",
+       "user"
+      ]
+     },
+     {
+      "text": "The code-host login you gave is a member of the organisation.",
+      "from": [
+       "members"
+      ]
+     },
+     {
+      "text": "Both removals are proposed as separate steps.",
+      "from": [
+       "plan"
+      ]
+     }
+    ]
+   },
+   "run_note": "You supply the sign-in name and the code-host login; no key links them.",
+   "featured": 6,
+   "owner": false,
+   "joins": [],
+   "core": 0
+  },
+  {
+   "id": "release-readiness",
+   "title": "Is this project ready to release?",
+   "question": "Are the open merge requests green, are there vulnerabilities, and can we cut a release?",
+   "asked_by": "A release manager",
+   "who": [
+    "dev"
+   ],
+   "wants": [
+    "find-out",
+    "build"
+   ],
+   "summary": "Merge requests, pipelines and security findings are separate reads that start together. The vulnerability read needs GitLab Ultimate. Creating the release is a separate step.",
+   "steps": [
+    {
+     "connector": "gitlab-api",
+     "tool": "gitlab_get_merge_requests",
+     "agent": "gitlab-api/prompts/gitlab-mcp-release-manager",
+     "id": "mrs",
+     "kind": "read",
+     "label": "Read the open merge requests",
+     "short": "the merge requests",
+     "after": []
+    },
+    {
+     "connector": "gitlab-api",
+     "tool": "gitlab_get_pipelines",
+     "id": "pipes",
+     "kind": "read",
+     "label": "Read the latest pipelines",
+     "short": "the pipelines",
+     "after": []
+    },
+    {
+     "connector": "gitlab-api",
+     "tool": "gitlab_get_project_vulnerabilities",
+     "id": "vulns",
+     "kind": "read",
+     "label": "Read the project's vulnerabilities (GitLab Ultimate)",
+     "short": "the vulnerabilities",
+     "after": []
+    },
+    {
+     "agent": "gitlab-api/prompts/gitlab-mcp-release-manager",
+     "after": [
+      "mrs",
+      "pipes",
+      "vulns"
+     ],
+     "id": "verdict",
+     "kind": "reason",
+     "label": "Decide whether a release is safe",
+     "short": "the verdict"
+    },
+    {
+     "connector": "gitlab-api",
+     "tool": "gitlab_create_release",
+     "agent": "gitlab-api/prompts/gitlab-mcp-release-manager",
+     "after": [
+      "verdict"
+     ],
+     "id": "release",
+     "kind": "act",
+     "label": "Create the release",
+     "short": "the release"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "release",
+     "label": "Create a release",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "gitlab-api/prompts/gitlab-mcp-release-manager"
+   ],
+   "answer": {
+    "intro": "Not yet: one open vulnerability.",
+    "statements": [
+     {
+      "text": "The latest pipeline of the project passed.",
+      "from": [
+       "pipes"
+      ]
+     },
+     {
+      "text": "One high-severity vulnerability is still open.",
+      "from": [
+       "vulns"
+      ]
+     }
+    ]
+   },
+   "run_note": "The vulnerability read needs GitLab Ultimate.",
+   "aliases": [],
+   "featured": 5,
+   "owner": false,
+   "joins": [],
+   "core": 0
+  },
+  {
+   "id": "triage-issues-and-vulnerabilities",
+   "title": "Triage the open issues and vulnerabilities",
+   "question": "Which open issues and vulnerabilities need attention first, and what should I do about each?",
+   "asked_by": "An engineering lead",
+   "who": [
+    "dev"
+   ],
+   "wants": [
+    "fix",
+    "plan"
+   ],
+   "summary": "Issues and vulnerabilities are read, ranked, and updating an issue is a separate step. The vulnerability read needs GitLab Ultimate.",
+   "steps": [
+    {
+     "connector": "gitlab-api",
+     "tool": "gitlab_get_issues",
+     "agent": "gitlab-api/prompts/gitlab-mcp-triage-lead",
+     "id": "issues",
+     "kind": "read",
+     "label": "Read the open issues",
+     "short": "the issues",
+     "after": []
+    },
+    {
+     "connector": "gitlab-api",
+     "tool": "gitlab_get_groups",
+     "id": "group",
+     "kind": "read",
+     "label": "Find the group",
+     "short": "the group",
+     "after": []
+    },
+    {
+     "connector": "gitlab-api",
+     "tool": "gitlab_get_group_vulnerabilities",
+     "agent": "gitlab-api/prompts/gitlab-mcp-triage-lead",
+     "after": [
+      "group"
+     ],
+     "id": "vulns",
+     "kind": "read",
+     "label": "Read the group's vulnerabilities (GitLab Ultimate)",
+     "short": "the vulnerabilities"
+    },
+    {
+     "agent": "gitlab-api/prompts/gitlab-mcp-triage-lead",
+     "after": [
+      "issues",
+      "vulns"
+     ],
+     "id": "rank",
+     "kind": "reason",
+     "label": "Rank by impact and age",
+     "short": "the ranking"
+    },
+    {
+     "connector": "gitlab-api",
+     "tool": "gitlab_update_issue",
+     "after": [
+      "rank"
+     ],
+     "id": "update",
+     "kind": "act",
+     "label": "Label and assign the top items",
+     "short": "the updates"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "update",
+     "label": "Update issues",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "gitlab-api/prompts/gitlab-mcp-triage-lead"
+   ],
+   "answer": {
+    "intro": "Five items first.",
+    "statements": [
+     {
+      "text": "Three issues have no owner and are older than a month.",
+      "from": [
+       "issues"
+      ]
+     },
+     {
+      "text": "Two vulnerabilities are high severity.",
+      "from": [
+       "vulns"
+      ]
+     }
+    ]
+   },
+   "run_note": "The vulnerability read needs GitLab Ultimate.",
+   "aliases": [],
+   "featured": 0,
+   "owner": false,
+   "joins": [],
+   "core": 0
+  },
+  {
+   "id": "unhealthy-workloads",
+   "title": "Which workloads are unhealthy, and restart the right one",
+   "question": "Which workloads in the cluster are unhealthy, and what is the smallest safe fix?",
+   "asked_by": "A platform engineer",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "fix"
+   ],
+   "summary": "Pods and recent cluster events are read together; a restart is proposed as a separate step.",
+   "steps": [
+    {
+     "connector": "container-manager-mcp",
+     "tool": "k8s_list_pods",
+     "agent": "container-manager-mcp/prompts/platform-reliability-engineer",
+     "id": "pods",
+     "kind": "read",
+     "label": "List the pods and their state",
+     "short": "the pods",
+     "after": []
+    },
+    {
+     "connector": "container-manager-mcp",
+     "tool": "k8s_list_events",
+     "id": "events",
+     "kind": "read",
+     "label": "Read the recent cluster events",
+     "short": "the events",
+     "after": []
+    },
+    {
+     "agent": "container-manager-mcp/prompts/platform-reliability-engineer",
+     "after": [
+      "pods",
+      "events"
+     ],
+     "id": "diagnose",
+     "kind": "reason",
+     "label": "Find the cause",
+     "short": "the diagnosis"
+    },
+    {
+     "connector": "container-manager-mcp",
+     "tool": "k8s_rollout_restart",
+     "agent": "container-manager-mcp/prompts/platform-reliability-engineer",
+     "after": [
+      "diagnose"
+     ],
+     "id": "fix",
+     "kind": "act",
+     "label": "Restart the deployment's rollout",
+     "short": "the restart"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "fix",
+     "label": "Change a deployment",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "container-manager-mcp/prompts/platform-reliability-engineer"
+   ],
+   "answer": {
+    "intro": "One deployment is crash-looping.",
+    "statements": [
+     {
+      "text": "Three pods of one deployment restarted more than five times.",
+      "from": [
+       "pods"
+      ]
+     },
+     {
+      "text": "Back-off events name the same pods.",
+      "from": [
+       "events"
+      ]
+     }
+    ]
+   },
+   "run_note": "Needs a cluster context the connector can reach.",
+   "aliases": [],
+   "featured": 0,
+   "owner": false,
+   "joins": [],
+   "core": 0
+  },
+  {
+   "id": "triage-my-feeds",
+   "title": "Triage my news feeds",
+   "question": "Which recent items are worth reading, and mark the rest as read.",
+   "asked_by": "Anyone who follows many feeds",
+   "who": [
+    "research",
+    "home"
+   ],
+   "wants": [
+    "learn"
+   ],
+   "summary": "A quick example on a system by itself: read, judge, and mark items as read in a separate step. Reading a feed also stores a copy of the items in the engine, as the step says.",
+   "steps": [
+    {
+     "connector": "freshrss-agent",
+     "tool": "freshrss_unread_count",
+     "agent": "freshrss-agent/prompts/freshrss-feed-reader",
+     "id": "count",
+     "kind": "read",
+     "label": "Count what is unread",
+     "short": "the count",
+     "after": []
+    },
+    {
+     "connector": "freshrss-agent",
+     "tool": "freshrss_stream_contents",
+     "stores": {
+      "path": "freshrss_agent/kg_ingest.py",
+      "quote": "FRESHRSS_KG_AUTO_INGEST",
+      "plain": "This read also stores a copy of each fetched item in the engine's knowledge graph, unless that is switched off."
+     },
+     "id": "items",
+     "kind": "read",
+     "label": "Read recent feed items",
+     "short": "the items",
+     "after": []
+    },
+    {
+     "agent": "freshrss-agent/prompts/freshrss-feed-reader",
+     "after": [
+      "count",
+      "items"
+     ],
+     "id": "judge",
+     "kind": "reason",
+     "label": "Pick the worthwhile items with a short summary each",
+     "short": "the picks"
+    },
+    {
+     "connector": "freshrss-agent",
+     "tool": "freshrss_mark_read",
+     "after": [
+      "judge"
+     ],
+     "id": "mark",
+     "kind": "act",
+     "label": "Mark the rest as read",
+     "short": "the marking"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "mark",
+     "label": "Mark items as read",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "freshrss-agent/prompts/freshrss-feed-reader"
+   ],
+   "answer": {
+    "intro": "Six of ninety items are worth reading.",
+    "statements": [
+     {
+      "text": "Ninety items are unread across twelve feeds.",
+      "from": [
+       "count"
+      ]
+     },
+     {
+      "text": "Six items match your usual topics; each has a one-line summary.",
+      "from": [
+       "items",
+       "judge"
+      ]
+     }
+    ]
+   },
+   "run_note": "Reading the feed also stores a copy of the items in the engine's knowledge graph, unless that is switched off.",
+   "aliases": [],
+   "featured": 0,
+   "owner": false,
+   "joins": [],
+   "core": 0
+  },
+  {
+   "id": "find-and-queue-papers",
+   "title": "Find the papers on a question and queue them for reading",
+   "question": "Find the relevant papers on this question, with source and identifier, and download the best three.",
+   "asked_by": "A researcher",
+   "who": [
+    "research"
+   ],
+   "wants": [
+    "learn"
+   ],
+   "summary": "Search and the list of recent papers start together; queueing a download is a separate step.",
+   "steps": [
+    {
+     "connector": "scholarx",
+     "tool": "scholarx_search",
+     "records": "Paper",
+     "agent": "scholarx/prompts/scholarx-research-scout",
+     "id": "search",
+     "kind": "read",
+     "label": "Search the paper sources",
+     "short": "the search",
+     "after": []
+    },
+    {
+     "connector": "scholarx",
+     "tool": "scholarx_get_recent_papers",
+     "id": "recent",
+     "kind": "read",
+     "label": "List recent papers",
+     "short": "recent papers",
+     "after": []
+    },
+    {
+     "agent": "scholarx/prompts/scholarx-research-scout",
+     "after": [
+      "search",
+      "recent"
+     ],
+     "id": "choose",
+     "kind": "reason",
+     "label": "Choose the best three",
+     "short": "the choice"
+    },
+    {
+     "connector": "scholarx",
+     "tool": "scholarx_queue_download",
+     "after": [
+      "choose"
+     ],
+     "id": "download",
+     "kind": "act",
+     "label": "Queue the downloads",
+     "short": "the downloads"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "download",
+     "label": "Download papers",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "scholarx/prompts/scholarx-research-scout"
+   ],
+   "answer": {
+    "intro": "Three papers, each with its source.",
+    "statements": [
+     {
+      "text": "Nineteen papers match; seven are from this year.",
+      "from": [
+       "search",
+       "recent"
+      ]
+     },
+     {
+      "text": "Three are recommended for their citations and recency.",
+      "from": [
+       "choose"
+      ]
+     }
+    ]
+   },
+   "run_note": "Needs the ScholarX connector's sources to be reachable.",
+   "aliases": [],
+   "featured": 0,
+   "owner": false,
+   "joins": [],
+   "core": 0
+  },
+  {
+   "id": "seal-competitor-pages",
+   "title": "Capture competitor pages as evidence",
+   "question": "Capture these competitor pages as they are today, and keep a sealed copy of each.",
+   "asked_by": "A market researcher",
+   "who": [
+    "research",
+    "business"
+   ],
+   "wants": [
+    "learn"
+   ],
+   "summary": "A page is read as text and as links while a sealed copy of it is kept; keeping the copy is a separate step.",
+   "steps": [
+    {
+     "id": "urls",
+     "kind": "input",
+     "label": "Give the page addresses",
+     "short": "the page addresses",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the page addresses"
+     }
+    },
+    {
+     "connector": "webarchiver",
+     "tool": "web_extract",
+     "agent": "webarchiver/prompts/webarchiver_market_researcher",
+     "id": "text",
+     "kind": "read",
+     "label": "Read the page text",
+     "short": "the text",
+     "after": [
+      "urls"
+     ]
+    },
+    {
+     "connector": "webarchiver",
+     "tool": "web_links",
+     "id": "links",
+     "kind": "read",
+     "label": "List the page's links",
+     "short": "the links",
+     "after": [
+      "urls"
+     ]
+    },
+    {
+     "connector": "archivebox-api",
+     "tool": "archivebox_create_snapshot",
+     "agent": "archivebox-api/prompts/archivebox_operator",
+     "id": "seal",
+     "kind": "act",
+     "label": "Keep a sealed copy",
+     "short": "the sealed copy",
+     "after": [
+      "urls"
+     ]
+    }
+   ],
+   "approvals": [
+    {
+     "step": "seal",
+     "label": "Seal copies",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "webarchiver/prompts/webarchiver_market_researcher",
+    "archivebox-api/prompts/archivebox_operator"
+   ],
+   "answer": {
+    "intro": "The pages are captured and sealed.",
+    "statements": [
+     {
+      "text": "The pricing page lists three plans.",
+      "from": [
+       "text"
+      ]
+     },
+     {
+      "text": "The page links to a changelog and a status page.",
+      "from": [
+       "links"
+      ]
+     },
+     {
+      "text": "Each page is stored as a sealed copy you can cite later.",
+      "from": [
+       "seal"
+      ]
+     }
+    ]
+   },
+   "run_note": "Needs an ArchiveBox the connector can reach.",
+   "aliases": [],
+   "featured": 0,
+   "owner": false,
+   "joins": [],
+   "core": 0
+  },
+  {
+   "id": "virtual-graph-across-systems",
+   "owner": true,
+   "title": "Ask across systems without copying their data",
+   "question": "Which services use this database, and who owns each of them? Read it where it lives, do not copy it anywhere.",
+   "asked_by": "A platform owner",
+   "who": [
+    "platform",
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The engine treats each attached source as a virtual graph. With a mapping you supply, it reads a SQL source in place and takes only the columns the question needs, so nothing is copied into the graph first.",
+   "steps": [
+    {
+     "engine": {
+      "crate": "medulla-virtual-graph",
+      "label": "Reading attached sources in place through a supplied mapping",
+      "served": "SourceCoverage"
+     },
+     "id": "choose",
+     "kind": "read",
+     "label": "Pick the attached source that holds each kind of record",
+     "short": "the source choice",
+     "after": []
+    },
+    {
+     "engine": {
+      "crate": "medulla-federation",
+      "label": "Reading a foreign database in place",
+      "served": "SparqlVirtual"
+     },
+     "after": [
+      "choose"
+     ],
+     "id": "ask",
+     "kind": "read",
+     "label": "Read each SQL source in place, taking only the columns the question needs",
+     "short": "the in-place reads"
+    },
+    {
+     "engine": {
+      "crate": "medulla-h-query",
+      "label": "Answering questions over the engine's records",
+      "served": "Uql"
+     },
+     "after": [
+      "ask"
+     ],
+     "id": "answer",
+     "kind": "reason",
+     "label": "Join the pieces into one answer and name the sources",
+     "short": "the joined answer"
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "Four services use the database; three have a named owner.",
+    "statements": [
+     {
+      "text": "The engine reports which attached sources cover services and owners.",
+      "from": [
+       "choose"
+      ]
+     },
+     {
+      "text": "For the SQL source, only the service and owner columns were read; no rows were copied into the graph.",
+      "from": [
+       "ask"
+      ]
+     },
+     {
+      "text": "One service has no owner recorded in the source.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "Which databases you can attach depends on your deployment and its build; you supply the mapping.",
+   "aliases": [],
+   "featured": 0,
+   "joins": [],
+   "core": 1,
+   "core_use_case": 1
+  }
+ ],
+ "core_use_cases": [
+  {
+   "id": "core-1",
+   "n": 1,
+   "title": "Ask across systems without copying data"
+  },
+  {
+   "id": "core-2",
+   "n": 2,
+   "title": "Delegate tasks to agents"
+  },
+  {
+   "id": "core-3",
+   "n": 3,
+   "title": "Ingest code and let the engine reason over it"
+  },
+  {
+   "id": "core-4",
+   "n": 4,
+   "title": "Research loops over many sources"
+  },
+  {
+   "id": "core-5",
+   "n": 5,
+   "title": "The ecosystem improves itself"
+  },
+  {
+   "id": "core-6",
+   "n": 6,
+   "title": "Trade recommendations and paper trading"
+  },
+  {
+   "id": "core-7",
+   "n": 7,
+   "title": "Workout and meal plans"
+  },
+  {
+   "id": "core-8",
+   "n": 8,
+   "title": "Check proofs and keep the result"
+  },
+  {
+   "id": "core-9",
+   "n": 9,
+   "title": "Keep hosts and services healthy"
+  },
+  {
+   "id": "core-10",
+   "n": 10,
+   "title": "Run a small business"
+  },
+  {
+   "id": "core-11",
+   "n": 11,
+   "title": "Run many agents within capacity"
+  },
+  {
+   "id": "core-12",
+   "n": 12,
+   "title": "Triage a problem and heal it safely"
+  },
+  {
+   "id": "core-13",
+   "n": 13,
+   "title": "Connector prompts and skills in the standard lists"
+  },
+  {
+   "id": "core-14",
+   "n": 14,
+   "title": "Cases that do things, not only answer"
+  }
+ ]
+}

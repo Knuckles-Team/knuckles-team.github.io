@@ -1,0 +1,94 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "arbora": {
+   "name": "Arbora",
+   "what": "the one front door; its own agents"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "what-did-my-agents-finish",
+   "title": "What did my agents finish, and what is waiting on me?",
+   "question": "Give me today's digest: which agent tasks are done today, which are waiting for my approval, which failed, and where did my work on my projects stop last?",
+   "asked_by": "The owner of an agent fleet",
+   "who": [
+    "platform",
+    "ops"
+   ],
+   "wants": [
+    "find-out",
+    "report"
+   ],
+   "summary": "The agent tasks and your workstreams are read at the same time, and the digest groups the tasks by state, picking out today's from their update times and names the agent behind each task.",
+   "steps": [
+    {
+     "id": "tasks",
+     "kind": "read",
+     "label": "List your agent tasks",
+     "short": "the agent tasks",
+     "after": [],
+     "operation": {
+      "id": "agents.tasks.list",
+      "effect": "read",
+      "scope": "kg:read"
+     }
+    },
+    {
+     "id": "ws",
+     "kind": "read",
+     "label": "List your workstreams",
+     "short": "your workstreams",
+     "after": [],
+     "operation": {
+      "id": "workstream.list",
+      "effect": "read",
+      "scope": "workstream:read"
+     }
+    },
+    {
+     "id": "dig",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-chief-of-staff",
+     "label": "Group the tasks by state and add where each workstream stopped",
+     "short": "the digest",
+     "after": [
+      "tasks",
+      "ws"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-chief-of-staff"
+   ],
+   "answer": {
+    "intro": "A short digest grouped by what finished, what waits on you and what failed.",
+    "statements": [
+     {
+      "text": "Each task is listed with its identifier, the agent that ran it, its state and the time it last changed.",
+      "from": [
+       "tasks"
+      ]
+     },
+     {
+      "text": "Tasks in the pending approval state, which the task protocol calls waiting for input, are listed as waiting on you; failed tasks, which include rejected and canceled ones, carry their error code.",
+      "from": [
+       "tasks",
+       "dig"
+      ]
+     },
+     {
+      "text": "Each workstream shows when it was last active and the summary saved at its last checkpoint.",
+      "from": [
+       "ws"
+      ]
+     }
+    ]
+   },
+   "run_note": "The steps here read your data. Dispatching a request to another agent is a separate step the agent takes through arbora, and arbora shows that call first."
+  }
+ ]
+}

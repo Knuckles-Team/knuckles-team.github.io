@@ -1,0 +1,913 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "lgtm-mcp": {
+   "name": "Grafana and Alertmanager",
+   "what": "dashboards, alerts and silences"
+  },
+  "paperless-ngx-mcp": {
+   "name": "Paperless-ngx",
+   "what": "a scanned-document archive"
+  },
+  "uptime-kuma-agent": {
+   "name": "Uptime Kuma",
+   "what": "service monitors and heartbeats"
+  },
+  "plane-agent": {
+   "name": "Plane",
+   "what": "projects, work items and cycles"
+  },
+  "servicenow-api": {
+   "name": "ServiceNow",
+   "what": "incidents, changes and the configuration database"
+  },
+  "erpnext-agent": {
+   "name": "ERPNext",
+   "what": "orders, leads, stock and accounts"
+  },
+  "nextcloud-agent": {
+   "name": "Nextcloud",
+   "what": "files, calendar and tasks"
+  },
+  "ciso-assistant-api": {
+   "name": "CISO Assistant",
+   "what": "risks, controls and compliance assessments"
+  },
+  "langfuse-agent": {
+   "name": "Langfuse",
+   "what": "traces, test sets and prompts of language-model apps"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "silence-the-noisy-alert",
+   "title": "Which alerts are noise, and can one be silenced safely?",
+   "question": "Which of the alerts Alertmanager holds are one problem repeated, and can the repeats be silenced until the fix lands?",
+   "asked_by": "An on-call engineer",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "fix"
+   ],
+   "summary": "The alerts Alertmanager holds are grouped before anyone is paged again. A silence is proposed with an exact match and an end time; creating it is the step that asks for your approval.",
+   "steps": [
+    {
+     "id": "alerts",
+     "kind": "read",
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_get_alerts",
+     "label": "Read the alerts Alertmanager holds",
+     "short": "the alerts",
+     "after": [],
+     "agent": "lgtm-mcp/prompts/lgtm-mcp-on-call-responder"
+    },
+    {
+     "id": "groups",
+     "kind": "read",
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_get_alert_groups",
+     "label": "Read the alert groups by receiver",
+     "short": "the groups",
+     "after": [],
+     "agent": "lgtm-mcp/prompts/lgtm-mcp-on-call-responder"
+    },
+    {
+     "id": "silences",
+     "kind": "read",
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_get_silences",
+     "label": "Read the silences already in place",
+     "short": "the silences",
+     "after": [],
+     "agent": "lgtm-mcp/prompts/lgtm-mcp-on-call-responder"
+    },
+    {
+     "id": "pick",
+     "kind": "reason",
+     "agent": "lgtm-mcp/prompts/lgtm-mcp-on-call-responder",
+     "label": "Choose the one exact match that covers only the repeats",
+     "short": "the match",
+     "after": [
+      "alerts",
+      "groups",
+      "silences"
+     ]
+    },
+    {
+     "id": "silence",
+     "kind": "act",
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_create_silence",
+     "agent": "lgtm-mcp/prompts/lgtm-mcp-on-call-responder",
+     "label": "Create the silence with an end time",
+     "short": "the silence",
+     "after": [
+      "pick"
+     ]
+    }
+   ],
+   "approvals": [
+    {
+     "step": "silence",
+     "label": "Create the silence",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "lgtm-mcp",
+       "path": "lgtm_mcp/prompts/lgtm-mcp-on-call-responder.json",
+       "quote": "You are the on-call responder. Group the firing alerts, silence only what you have matched exactly and expire a silence when the work ends."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "lgtm-mcp/prompts/lgtm-mcp-on-call-responder"
+   ],
+   "answer": {
+    "intro": "The repeats are one group and one silence covers them.",
+    "statements": [
+     {
+      "text": "The alerts fall into groups by receiver.",
+      "from": [
+       "alerts",
+       "groups"
+      ]
+     },
+     {
+      "text": "No existing silence already covers the repeats.",
+      "from": [
+       "silences"
+      ]
+     },
+     {
+      "text": "One exact match is proposed, with an end time, for your approval.",
+      "from": [
+       "pick"
+      ]
+     }
+    ]
+   },
+   "run_note": "The silence is created when you approve the proposed match and its end time."
+  },
+  {
+   "id": "find-and-file-a-document",
+   "title": "Where is that document, and is it filed properly?",
+   "question": "Which scanned document is the March electricity bill, and is it filed with the tags that exist for it?",
+   "asked_by": "A household or small-business owner",
+   "who": [
+    "home",
+    "business"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "The archive is searched and the matching document's record is read with its filing. A correction to documents is shown to you first.",
+   "steps": [
+    {
+     "id": "find",
+     "kind": "read",
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_global_search",
+     "label": "Search the archive",
+     "short": "the search",
+     "after": [],
+     "agent": "paperless-ngx-mcp/prompts/paperless-ngx-archivist"
+    },
+    {
+     "id": "doc",
+     "kind": "read",
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_get_document",
+     "label": "Read the document with its correspondent and tags",
+     "short": "the document",
+     "after": [
+      "find"
+     ],
+     "agent": "paperless-ngx-mcp/prompts/paperless-ngx-archivist"
+    },
+    {
+     "id": "tags",
+     "kind": "read",
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_list_tags",
+     "label": "List the tags in use",
+     "short": "the tags",
+     "after": [],
+     "agent": "paperless-ngx-mcp/prompts/paperless-ngx-archivist"
+    },
+    {
+     "id": "gap",
+     "kind": "reason",
+     "agent": "paperless-ngx-mcp/prompts/paperless-ngx-archivist",
+     "label": "Compare the document's tags with the tags that exist",
+     "short": "the comparison",
+     "after": [
+      "doc",
+      "tags"
+     ]
+    },
+    {
+     "id": "fix",
+     "kind": "act",
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_bulk_edit_documents",
+     "agent": "paperless-ngx-mcp/prompts/paperless-ngx-archivist",
+     "label": "Apply the corrected tags",
+     "short": "the edit",
+     "after": [
+      "gap"
+     ]
+    }
+   ],
+   "approvals": [
+    {
+     "step": "fix",
+     "label": "Edit the documents",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "paperless-ngx-mcp",
+       "path": "paperless_ngx_mcp/prompts/paperless-ngx-archivist.json",
+       "quote": "confirm any delete or bulk edit with the user first"
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "paperless-ngx-mcp/prompts/paperless-ngx-archivist"
+   ],
+   "answer": {
+    "intro": "The document is found and one correction is proposed.",
+    "statements": [
+     {
+      "text": "The search returns the document.",
+      "from": [
+       "find"
+      ]
+     },
+     {
+      "text": "The document's own tags and correspondent are read from its record.",
+      "from": [
+       "doc"
+      ]
+     },
+     {
+      "text": "A tag that exists but is not set on the document is proposed.",
+      "from": [
+       "gap",
+       "tags"
+      ]
+     },
+     {
+      "text": "The correction is shown to you before it is applied.",
+      "from": [
+       "gap"
+      ]
+     }
+    ]
+   },
+   "run_note": "The documents are changed when you confirm the edit."
+  },
+  {
+   "id": "outage-or-flapping",
+   "title": "Is this service down, or just flapping?",
+   "question": "Is the checkout service really down, or are one or two checks failing and recovering?",
+   "asked_by": "An on-call engineer",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "A failed check on its own is not an outage. The status changes, the average response time and the certificate are read for every monitor, and the answer for this service says which it is.",
+   "steps": [
+    {
+     "id": "mon",
+     "kind": "read",
+     "connector": "uptime-kuma-agent",
+     "tool": "uptime_kuma_get_monitors",
+     "label": "Find the monitors for the service",
+     "short": "the monitors",
+     "after": [],
+     "agent": "uptime-kuma-agent/prompts/uptime-kuma-agent-service-reliability-engineer"
+    },
+    {
+     "id": "beats",
+     "kind": "read",
+     "connector": "uptime-kuma-agent",
+     "tool": "uptime_kuma_get_important_heartbeats",
+     "label": "Read the recent status changes",
+     "short": "the status changes",
+     "after": [],
+     "agent": "uptime-kuma-agent/prompts/uptime-kuma-agent-service-reliability-engineer"
+    },
+    {
+     "id": "ping",
+     "kind": "read",
+     "connector": "uptime-kuma-agent",
+     "tool": "uptime_kuma_avg_ping",
+     "label": "Read the average response time",
+     "short": "the response time",
+     "after": [],
+     "agent": "uptime-kuma-agent/prompts/uptime-kuma-agent-service-reliability-engineer"
+    },
+    {
+     "id": "cert",
+     "kind": "read",
+     "connector": "uptime-kuma-agent",
+     "tool": "uptime_kuma_cert_info",
+     "label": "Read the certificate state",
+     "short": "the certificate",
+     "after": [],
+     "agent": "uptime-kuma-agent/prompts/uptime-kuma-agent-service-reliability-engineer"
+    },
+    {
+     "id": "verdict",
+     "kind": "reason",
+     "agent": "uptime-kuma-agent/prompts/uptime-kuma-agent-service-reliability-engineer",
+     "label": "Pick this service's monitor and tell a sustained failure from a flap",
+     "short": "the verdict",
+     "after": [
+      "mon",
+      "beats",
+      "ping",
+      "cert"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "uptime-kuma-agent/prompts/uptime-kuma-agent-service-reliability-engineer"
+   ],
+   "answer": {
+    "intro": "The checks are read together and a verdict is given for the service.",
+    "statements": [
+     {
+      "text": "The monitors that belong to the service are picked from the list.",
+      "from": [
+       "mon",
+       "verdict"
+      ]
+     },
+     {
+      "text": "The recent status changes show whether failures last or recover.",
+      "from": [
+       "beats"
+      ]
+     },
+     {
+      "text": "The average response time is read for the monitor.",
+      "from": [
+       "ping"
+      ]
+     },
+     {
+      "text": "The certificate state is read for the monitor.",
+      "from": [
+       "cert"
+      ]
+     },
+     {
+      "text": "No incident is declared from a single failed check.",
+      "from": [
+       "verdict"
+      ]
+     }
+    ]
+   },
+   "run_note": "Reads only; no monitor is paused, changed or deleted."
+  },
+  {
+   "id": "plan-the-next-cycle",
+   "title": "What should the next work cycle hold?",
+   "question": "Which work items fit the next two weeks, and what carries over from the current cycle?",
+   "asked_by": "A project lead",
+   "who": [
+    "dev",
+    "business"
+   ],
+   "wants": [
+    "plan"
+   ],
+   "summary": "The project's work items and the current cycle are read together; leftovers are listed with their assignees.",
+   "steps": [
+    {
+     "id": "proj",
+     "kind": "read",
+     "connector": "plane-agent",
+     "tool": "plane_list_projects",
+     "label": "List the projects",
+     "short": "the projects",
+     "after": [],
+     "agent": "plane-agent/prompts/plane-delivery-planner"
+    },
+    {
+     "id": "cycles",
+     "kind": "read",
+     "connector": "plane-agent",
+     "tool": "plane_list_cycles",
+     "label": "List the cycles",
+     "short": "the cycles",
+     "after": [
+      "proj"
+     ],
+     "agent": "plane-agent/prompts/plane-delivery-planner"
+    },
+    {
+     "id": "open",
+     "kind": "read",
+     "connector": "plane-agent",
+     "tool": "plane_list_work_items",
+     "label": "List the work items of the project",
+     "short": "the work items",
+     "after": [
+      "proj"
+     ],
+     "agent": "plane-agent/prompts/plane-delivery-planner"
+    },
+    {
+     "id": "current",
+     "kind": "read",
+     "connector": "plane-agent",
+     "tool": "plane_list_cycle_work_items",
+     "label": "Read what the current cycle holds",
+     "short": "the current cycle",
+     "after": [
+      "cycles"
+     ],
+     "agent": "plane-agent/prompts/plane-delivery-planner"
+    },
+    {
+     "id": "plan",
+     "kind": "reason",
+     "agent": "plane-agent/prompts/plane-delivery-planner",
+     "label": "Propose the next cycle and the carry-over",
+     "short": "the plan",
+     "after": [
+      "open",
+      "current"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "plane-agent/prompts/plane-delivery-planner"
+   ],
+   "answer": {
+    "intro": "A next cycle is proposed with the leftovers named.",
+    "statements": [
+     {
+      "text": "The current cycle holds the items read from it.",
+      "from": [
+       "current"
+      ]
+     },
+     {
+      "text": "Items of the project that are not in the current cycle are candidates for the next one.",
+      "from": [
+       "open",
+       "current"
+      ]
+     },
+     {
+      "text": "The proposal names each item that would carry over and its assignee.",
+      "from": [
+       "plan"
+      ]
+     }
+    ]
+   },
+   "run_note": "Reads and proposes only; creating the cycle or moving an item is a separate step you ask for."
+  },
+  {
+   "id": "recurring-incidents-one-problem",
+   "title": "Is this a one-off, or the same fault again?",
+   "question": "Have incidents like this one been opened before, and is there already a problem record for them?",
+   "asked_by": "A service desk lead",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "The incident and earlier incidents are read, and the existing problem records are checked first, so that a duplicate problem is not opened.",
+   "steps": [
+    {
+     "id": "which",
+     "kind": "input",
+     "label": "Say which incident",
+     "short": "the incident number",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the incident number"
+     }
+    },
+    {
+     "id": "inc",
+     "kind": "read",
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_incident",
+     "label": "Read the incident",
+     "short": "the incident",
+     "after": [
+      "which"
+     ],
+     "agent": "servicenow-api/prompts/incident_responder"
+    },
+    {
+     "id": "past",
+     "kind": "read",
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_incidents",
+     "label": "List earlier incidents",
+     "short": "the earlier incidents",
+     "after": [
+      "inc"
+     ],
+     "agent": "servicenow-api/prompts/incident_responder"
+    },
+    {
+     "id": "probs",
+     "kind": "read",
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_problems",
+     "label": "List the existing problem records",
+     "short": "the problems",
+     "after": [],
+     "agent": "servicenow-api/prompts/incident_responder"
+    },
+    {
+     "id": "cmp",
+     "kind": "reason",
+     "agent": "servicenow-api/prompts/incident_responder",
+     "label": "Decide whether the earlier incidents share a cause and a problem already exists",
+     "short": "the comparison",
+     "after": [
+      "past",
+      "probs"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "servicenow-api/prompts/incident_responder"
+   ],
+   "answer": {
+    "intro": "The earlier incidents are compared with the open problems.",
+    "statements": [
+     {
+      "text": "The incident names its affected item.",
+      "from": [
+       "inc"
+      ]
+     },
+     {
+      "text": "Earlier incidents on the same item are listed with their numbers.",
+      "from": [
+       "past"
+      ]
+     },
+     {
+      "text": "Whether a problem record already covers them is stated before any new one is proposed.",
+      "from": [
+       "probs",
+       "cmp"
+      ]
+     }
+    ]
+   },
+   "run_note": "Reads only; opening or changing a problem record is a separate, approved step."
+  },
+  {
+   "id": "follow-up-and-find-a-slot",
+   "title": "Which leads are overdue, and when can we call them?",
+   "question": "Which sales leads have no follow-up scheduled, and which day this week has room for the calls?",
+   "asked_by": "A small-business owner",
+   "who": [
+    "business"
+   ],
+   "wants": [
+    "plan",
+    "find-out"
+   ],
+   "summary": "Leads and their open follow-ups come from the business system and free time comes from the calendar. Each is read next to the other and a call list is proposed.",
+   "steps": [
+    {
+     "id": "leads",
+     "kind": "read",
+     "connector": "erpnext-agent",
+     "tool": "erpnext_list_leads",
+     "label": "List the leads (the first page the tool returns)",
+     "short": "the leads",
+     "after": [],
+     "agent": "erpnext-agent/prompts/sales_rep"
+    },
+    {
+     "id": "fu",
+     "kind": "read",
+     "connector": "erpnext-agent",
+     "tool": "erpnext_list_follow_ups",
+     "label": "List the open follow-up to-dos for leads (reference doctype Lead, first page)",
+     "short": "the open follow-ups",
+     "after": [],
+     "agent": "erpnext-agent/prompts/sales_rep"
+    },
+    {
+     "id": "overdue",
+     "kind": "reason",
+     "agent": "erpnext-agent/prompts/sales_rep",
+     "label": "Pick the leads with no open follow-up",
+     "short": "the overdue leads",
+     "after": [
+      "leads",
+      "fu"
+     ]
+    },
+    {
+     "id": "cals",
+     "kind": "read",
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_list_calendars",
+     "label": "List the calendars",
+     "short": "the calendars",
+     "after": [],
+     "agent": "nextcloud-agent/prompts/office_coordinator"
+    },
+    {
+     "id": "events",
+     "kind": "read",
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_list_events",
+     "label": "List this week's events",
+     "short": "the week",
+     "after": [
+      "cals"
+     ],
+     "agent": "nextcloud-agent/prompts/office_coordinator"
+    },
+    {
+     "id": "slots",
+     "kind": "reason",
+     "agent": "nextcloud-agent/prompts/office_coordinator",
+     "label": "Propose call slots in the free time",
+     "short": "the slots",
+     "after": [
+      "overdue",
+      "events"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "erpnext-agent/prompts/sales_rep",
+    "nextcloud-agent/prompts/office_coordinator"
+   ],
+   "answer": {
+    "intro": "A call list and the free slots are proposed.",
+    "statements": [
+     {
+      "text": "Some leads on the first page have no open follow-up.",
+      "from": [
+       "leads",
+       "fu",
+       "overdue"
+      ]
+     },
+     {
+      "text": "The calendar shows free time on some days this week.",
+      "from": [
+       "cals",
+       "events"
+      ]
+     },
+     {
+      "text": "Each such lead is paired with a proposed slot.",
+      "from": [
+       "slots"
+      ]
+     }
+    ]
+   },
+   "run_note": "Reads and proposes only; no invitation is sent and no lead record is changed. Only the first page of leads is read."
+  },
+  {
+   "id": "compliance-gaps-to-act-on",
+   "title": "Which compliance gaps have no one working on them?",
+   "question": "Which requirements of our current assessment are not met, and which of those have no applied control?",
+   "asked_by": "A security or compliance lead",
+   "who": [
+    "security"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "Assessments, their action plans and the applied controls are read together, so a gap that nobody owns shows up as a gap and not as a surprise at audit time.",
+   "steps": [
+    {
+     "id": "assess",
+     "kind": "read",
+     "connector": "ciso-assistant-api",
+     "tool": "ciso_assistant_api_compliance_assessments_list",
+     "label": "List the compliance assessments",
+     "short": "the assessments",
+     "after": [],
+     "agent": "ciso-assistant-api/prompts/grc_specialist"
+    },
+    {
+     "id": "plan",
+     "kind": "read",
+     "connector": "ciso-assistant-api",
+     "tool": "ciso_assistant_api_compliance_assessments_action_plan_list",
+     "label": "Read the applied controls of the assessment",
+     "short": "the assessment's controls",
+     "after": [
+      "assess"
+     ],
+     "agent": "ciso-assistant-api/prompts/grc_specialist"
+    },
+    {
+     "id": "req",
+     "kind": "read",
+     "connector": "ciso-assistant-api",
+     "tool": "ciso_assistant_api_requirement_assessments_list",
+     "agent": "ciso-assistant-api/prompts/grc_specialist",
+     "label": "List the requirement assessments and their results",
+     "short": "the requirements",
+     "after": [
+      "assess"
+     ]
+    },
+    {
+     "id": "ctl",
+     "kind": "read",
+     "connector": "ciso-assistant-api",
+     "tool": "ciso_assistant_api_applied_controls_list",
+     "label": "List the applied controls",
+     "short": "the controls",
+     "after": [],
+     "agent": "ciso-assistant-api/prompts/grc_specialist"
+    },
+    {
+     "id": "gap",
+     "kind": "reason",
+     "agent": "ciso-assistant-api/prompts/grc_specialist",
+     "label": "List the unmet requirements that have no control",
+     "short": "the gaps",
+     "after": [
+      "req",
+      "plan",
+      "ctl"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "ciso-assistant-api/prompts/grc_specialist"
+   ],
+   "answer": {
+    "intro": "The unowned gaps are listed.",
+    "statements": [
+     {
+      "text": "The requirement assessments show which requirements are not compliant.",
+      "from": [
+       "assess",
+       "req"
+      ]
+     },
+     {
+      "text": "Some of them are covered by no applied control.",
+      "from": [
+       "plan",
+       "ctl",
+       "gap"
+      ]
+     }
+    ]
+   },
+   "run_note": "Reads only; assigning a control or changing an assessment is a separate approved step."
+  },
+  {
+   "id": "which-answers-got-worse",
+   "title": "Did the second test run score better than the first?",
+   "question": "Did the later run on our test set score better than the earlier run, item by item?",
+   "asked_by": "An engineer who builds with language models",
+   "who": [
+    "dev",
+    "platform"
+   ],
+   "wants": [
+    "find-out",
+    "build"
+   ],
+   "summary": "Test sets, their runs, the run items and the scores are read from the observability tool, and the runs are compared item by item.",
+   "steps": [
+    {
+     "id": "sets",
+     "kind": "read",
+     "connector": "langfuse-agent",
+     "tool": "langfuse_datasets_list",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
+     "label": "List the test sets",
+     "short": "the test sets",
+     "after": []
+    },
+    {
+     "id": "runs",
+     "kind": "read",
+     "connector": "langfuse-agent",
+     "tool": "langfuse_datasets_get_runs",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
+     "label": "List the runs on one test set",
+     "short": "the runs",
+     "after": [
+      "sets"
+     ]
+    },
+    {
+     "id": "ritems",
+     "kind": "read",
+     "connector": "langfuse-agent",
+     "tool": "langfuse_datasets_get_run",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
+     "label": "Read each run with its items",
+     "short": "the run items",
+     "after": [
+      "runs"
+     ]
+    },
+    {
+     "id": "scores",
+     "kind": "read",
+     "connector": "langfuse-agent",
+     "tool": "langfuse_scores_get_many",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
+     "label": "Read the scores, one trace at a time",
+     "short": "the scores",
+     "after": [
+      "ritems"
+     ]
+    },
+    {
+     "id": "cmp",
+     "kind": "reason",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
+     "label": "Compare the scores of the two runs per item",
+     "short": "the comparison",
+     "after": [
+      "scores"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "langfuse-agent/prompts/langfuse-agent-evaluation-engineer"
+   ],
+   "answer": {
+    "intro": "The two runs are compared on the items they share.",
+    "statements": [
+     {
+      "text": "The runs of the test set are listed.",
+      "from": [
+       "runs"
+      ]
+     },
+     {
+      "text": "The items each run covered are read.",
+      "from": [
+       "ritems"
+      ]
+     },
+     {
+      "text": "The scores of those items are compared and the items where the later run scored lower are listed first.",
+      "from": [
+       "scores",
+       "cmp"
+      ]
+     }
+    ]
+   },
+   "run_note": "Reads only; which prompt version a run used is not read here, so the case compares runs and not versions."
+  }
+ ]
+}

@@ -1,0 +1,508 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "arbora": {
+   "name": "Arbora",
+   "what": "the one front door; its own agents"
+  },
+  "nextcloud-agent": {
+   "name": "Nextcloud",
+   "what": "files, calendar and tasks"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "which-agent-costs-most",
+   "title": "Which of my agents costs the most, and which sit idle?",
+   "question": "Over the last month, which of my agents used the most tokens and money, which had the most errors, and which agents exist but did nothing?",
+   "asked_by": "The owner of an agent fleet",
+   "who": [
+    "platform",
+    "ops"
+   ],
+   "wants": [
+    "find-out",
+    "plan"
+   ],
+   "summary": "Usage per agent, the registered agents and the run results per agent are read together and compared, and a short list of fixes is proposed for you to decide.",
+   "steps": [
+    {
+     "id": "use",
+     "kind": "read",
+     "label": "Read the usage per agent over the month",
+     "short": "the usage",
+     "after": [],
+     "operation": {
+      "id": "usage.read",
+      "effect": "read",
+      "scope": "usage:read"
+     }
+    },
+    {
+     "id": "lib",
+     "kind": "read",
+     "label": "List the registered agents",
+     "short": "the agents",
+     "after": [],
+     "operation": {
+      "id": "agents.library.list",
+      "effect": "read",
+      "scope": "agent:library-read"
+     }
+    },
+    {
+     "id": "runs",
+     "kind": "read",
+     "label": "Read the run results per agent",
+     "short": "the run results",
+     "after": [],
+     "operation": {
+      "id": "runs.metrics",
+      "effect": "read",
+      "scope": "telemetry:read"
+     }
+    },
+    {
+     "id": "map",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-fleet-ops",
+     "label": "Rank the agents by cost and errors and list the ones with no usage",
+     "short": "the ranking",
+     "after": [
+      "use",
+      "lib",
+      "runs"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "A ranked list of agents with a proposed fix for each finding.",
+    "statements": [
+     {
+      "text": "Each agent with usage is listed with its calls, tokens in and out, errors and slowest typical latency.",
+      "from": [
+       "use"
+      ]
+     },
+     {
+      "text": "The cost of an agent is shown in the currency the engine priced it in, and an unpriced or mixed-currency agent is shown with no cost rather than a guess.",
+      "from": [
+       "use"
+      ]
+     },
+     {
+      "text": "Registered agents that appear in no usage group are listed as idle candidates, matched by agent id.",
+      "from": [
+       "lib",
+       "use",
+       "map"
+      ]
+     },
+     {
+      "text": "Run results are shown per agent with their value and run count.",
+      "from": [
+       "runs"
+      ]
+     },
+     {
+      "text": "A one-line fix is proposed for each finding; pausing or moving anything is left to you.",
+      "from": [
+       "map"
+      ]
+     }
+    ]
+   },
+   "run_note": "This case reads and proposes only. The operator's own spending limits and the schedule of each agent are not read here, and the agent says so if asked for a forecast."
+  },
+  {
+   "id": "build-me-an-agent",
+   "title": "Build me an agent for a job I want off my plate",
+   "question": "Create an agent that checks my supplier invoices every Monday and tells me which are unpaid. Start from a template if one fits.",
+   "asked_by": "A small-business owner",
+   "who": [
+    "business",
+    "platform"
+   ],
+   "wants": [
+    "build"
+   ],
+   "summary": "The built-in templates are read, an agent for your job is drafted from the best fit, registered in your agent library when you agree, and read back.",
+   "steps": [
+    {
+     "id": "tpl",
+     "kind": "read",
+     "label": "List the built-in agents and templates",
+     "short": "the templates",
+     "after": [],
+     "operation": {
+      "id": "builtin.agents.list",
+      "effect": "read",
+      "scope": "agent:library-read"
+     }
+    },
+    {
+     "id": "draft",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-forge",
+     "label": "Draft a one-job agent from the best template and your answers",
+     "short": "the draft",
+     "after": [
+      "tpl"
+     ]
+    },
+    {
+     "id": "make",
+     "kind": "act",
+     "label": "Register the agent in your library",
+     "short": "the registered agent",
+     "after": [
+      "draft"
+     ],
+     "operation": {
+      "id": "agents.library.create",
+      "effect": "write",
+      "scope": "agent:library-write"
+     }
+    },
+    {
+     "id": "back",
+     "kind": "read",
+     "label": "Read the registered agent back",
+     "short": "the agent read back",
+     "after": [
+      "make"
+     ],
+     "operation": {
+      "id": "agents.library.get",
+      "effect": "read",
+      "scope": "agent:library-read"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "make",
+     "label": "Register the agent",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-forge.json",
+       "quote": "every write is previewed first and needs the operator's explicit approval"
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-forge"
+   ],
+   "answer": {
+    "intro": "A draft agent for one job, registered only after you approve it.",
+    "statements": [
+     {
+      "text": "The built-in agents and templates are listed with their role and mission, and the closest template is named.",
+      "from": [
+       "tpl"
+      ]
+     },
+     {
+      "text": "The draft has one role, one system prompt, its connector needs, its triggers and its guardrails, and a request for three jobs is split into three proposals.",
+      "from": [
+       "draft"
+      ]
+     },
+     {
+      "text": "After your approval the agent is registered in your library.",
+      "from": [
+       "make"
+      ]
+     },
+     {
+      "text": "The registered entry is read back with its role and version.",
+      "from": [
+       "back"
+      ]
+     }
+    ]
+   },
+   "run_note": "A test run of the new agent is a separate step the agent offers; it is not part of this case. Arbora shows the write first but asks no person; the approval comes from the agent's instructions, which ask for your explicit approval."
+  },
+  {
+   "id": "what-do-you-remember-about-me",
+   "title": "What does the system remember about me, and what should go?",
+   "question": "Show me what is stored in my memory and in the shared memory, point out duplicates or contradictions, and delete the entries I choose.",
+   "asked_by": "Any user",
+   "who": [
+    "home",
+    "security"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "The entries of your own memory and of the shared memory are read together, duplicates and contradictions are pointed out, and the entries you pick are deleted.",
+   "steps": [
+    {
+     "id": "own",
+     "kind": "read",
+     "label": "List the entries of your own memory",
+     "short": "your memory",
+     "after": [],
+     "operation": {
+      "id": "memory.list",
+      "effect": "read",
+      "scope": "kv:read"
+     }
+    },
+    {
+     "id": "shared",
+     "kind": "read",
+     "label": "List the entries of the shared memory",
+     "short": "the shared memory",
+     "after": [],
+     "operation": {
+      "id": "memory.list",
+      "effect": "read",
+      "scope": "kv:read"
+     }
+    },
+    {
+     "id": "cut",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-context-steward",
+     "label": "Point out duplicates and contradictions and propose a cut list",
+     "short": "the cut list",
+     "after": [
+      "own",
+      "shared"
+     ]
+    },
+    {
+     "id": "del",
+     "kind": "act",
+     "label": "Delete the entries you approved",
+     "short": "the deleted entries",
+     "after": [
+      "cut"
+     ],
+     "operation": {
+      "id": "memory.delete",
+      "effect": "write",
+      "scope": "kv:write"
+     },
+     "after_yes": [
+      "cut"
+     ]
+    }
+   ],
+   "approvals": [
+    {
+     "step": "del",
+     "label": "Delete memory entries",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-context-steward.json",
+       "quote": "which the operator approves line by line; you never apply a prune yourself"
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-context-steward"
+   ],
+   "answer": {
+    "intro": "The entries read are shown, and only the ones you approve are deleted.",
+    "statements": [
+     {
+      "text": "Each entry read from the default namespace of your memory and of the shared memory is shown with its key, its stored value and its version.",
+      "from": [
+       "own",
+       "shared"
+      ]
+     },
+     {
+      "text": "Entries whose values repeat or contradict each other are pointed out, and age is judged only where a value carries a date.",
+      "from": [
+       "cut"
+      ]
+     },
+     {
+      "text": "Each entry you approve is deleted, and the result says whether it existed.",
+      "from": [
+       "del"
+      ]
+     }
+    ]
+   },
+   "run_note": "Deleting from the shared memory also needs the shared-write grant. Only the default namespace is read, as the first page of entries; other namespaces and later pages are not. Facts held in the knowledge graph rather than in the memory entries are not read here, and the agent reports a scope it cannot see as unknown."
+  },
+  {
+   "id": "back-up-my-agents",
+   "title": "Back up my agents and tell me what changed since last time",
+   "question": "Save the definitions of all my agents and my prompts to backups/agents.json in my cloud storage, and tell me what changed since the previous backup.",
+   "asked_by": "The owner of an agent fleet",
+   "who": [
+    "platform",
+    "ops"
+   ],
+   "wants": [
+    "keep-in-sync",
+    "plan"
+   ],
+   "summary": "The agents, the prompts and the previous backup are read together, the differences are listed, and the new backup is written to the storage path you named.",
+   "steps": [
+    {
+     "id": "lib",
+     "kind": "read",
+     "label": "List the registered agents",
+     "short": "the agents",
+     "after": [],
+     "operation": {
+      "id": "agents.library.list",
+      "effect": "read",
+      "scope": "agent:library-read"
+     }
+    },
+    {
+     "id": "pr",
+     "kind": "read",
+     "label": "List the prompts",
+     "short": "the prompts",
+     "after": [],
+     "operation": {
+      "id": "prompts.list",
+      "effect": "read",
+      "scope": "kv:read"
+     }
+    },
+    {
+     "id": "prget",
+     "kind": "read",
+     "label": "Read the full text of each prompt",
+     "short": "the prompt texts",
+     "after": [
+      "pr"
+     ],
+     "operation": {
+      "id": "prompts.get",
+      "effect": "read",
+      "scope": "kv:read"
+     }
+    },
+    {
+     "id": "lget",
+     "kind": "read",
+     "label": "Read each agent definition in full",
+     "short": "the agent definitions",
+     "after": [
+      "lib"
+     ],
+     "operation": {
+      "id": "agents.library.get",
+      "effect": "read",
+      "scope": "agent:library-read"
+     }
+    },
+    {
+     "id": "old",
+     "kind": "read",
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_read_file",
+     "label": "Read the previous backup file",
+     "short": "the previous backup",
+     "after": []
+    },
+    {
+     "id": "diff",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-rebuild-kit",
+     "label": "List what changed, appeared or disappeared since the previous backup",
+     "short": "the differences",
+     "after": [
+      "lget",
+      "prget",
+      "old"
+     ]
+    },
+    {
+     "id": "save",
+     "kind": "act",
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_write_file",
+     "label": "Write the new backup file to the path in the question",
+     "short": "the new backup",
+     "after": [
+      "diff"
+     ]
+    }
+   ],
+   "approvals": [
+    {
+     "step": "save",
+     "label": "Write the backup file",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-rebuild-kit"
+   ],
+   "answer": {
+    "intro": "The backup is written and the differences are listed.",
+    "statements": [
+     {
+      "text": "Every registered agent is listed with its identifier, role and version, and the full text of each prompt is read.",
+      "from": [
+       "lget",
+       "prget"
+      ]
+     },
+     {
+      "text": "The agents and prompts that changed, appeared or disappeared since the previous backup are named.",
+      "from": [
+       "old",
+       "diff"
+      ]
+     },
+     {
+      "text": "The new backup is written to the path you named, and an existing file at that path keeps its old content as a version.",
+      "from": [
+       "save"
+      ]
+     }
+    ]
+   },
+   "run_note": "On the first backup there is no previous file, so the read finds nothing and the case lists everything as new. Restoring from a backup is a separate planned step that is not part of this case."
+  }
+ ]
+}

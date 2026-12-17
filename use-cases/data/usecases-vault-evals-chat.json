@@ -1,0 +1,373 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "vaultwarden-mcp": {
+   "name": "Vaultwarden",
+   "what": "a shared password vault"
+  },
+  "langfuse-agent": {
+   "name": "Langfuse",
+   "what": "traces, test sets and prompts of language-model apps"
+  },
+  "mattermost-mcp": {
+   "name": "Mattermost",
+   "what": "team chat channels and messages"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "duplicate-vault-items",
+   "title": "Which items in my password vault are duplicates?",
+   "question": "Which items in my personal vault are exact copies of each other, and can the extra copies go to the trash?",
+   "asked_by": "A household or small-team administrator",
+   "who": [
+    "security",
+    "home"
+   ],
+   "wants": [
+    "fix"
+   ],
+   "summary": "The vault is scanned for exact copies and for near-copies. Only ids and counts come back, never item contents. The extra exact copies go to the trash, which can be undone, after you agree.",
+   "steps": [
+    {
+     "id": "exact",
+     "kind": "read",
+     "connector": "vaultwarden-mcp",
+     "tool": "vaultwarden_maintenance_plan_deduplication",
+     "agent": "vaultwarden-mcp/prompts/vaultwarden-mcp-vault-curator",
+     "label": "Plan a check for exact copies",
+     "short": "the exact copies",
+     "after": []
+    },
+    {
+     "id": "near",
+     "kind": "read",
+     "connector": "vaultwarden-mcp",
+     "tool": "vaultwarden_maintenance_plan_deduplication",
+     "agent": "vaultwarden-mcp/prompts/vaultwarden-mcp-vault-curator",
+     "label": "Plan a check of near-copies for review",
+     "short": "the near-copies",
+     "after": []
+    },
+    {
+     "id": "trash",
+     "kind": "act",
+     "connector": "vaultwarden-mcp",
+     "tool": "vaultwarden_maintenance_apply_deduplication",
+     "agent": "vaultwarden-mcp/prompts/vaultwarden-mcp-vault-curator",
+     "label": "Move the extra exact copies to the trash (the tool plans again itself)",
+     "short": "the trashed copies",
+     "after": [],
+     "after_yes": [
+      "exact"
+     ]
+    }
+   ],
+   "approvals": [
+    {
+     "step": "trash",
+     "label": "Trash the extra copies",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "vaultwarden-mcp",
+       "path": "vaultwarden_mcp/prompts/vaultwarden-mcp-vault-curator.json",
+       "quote": "Apply a loose deduplication plan; review it with the person instead."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "vaultwarden-mcp/prompts/vaultwarden-mcp-vault-curator"
+   ],
+   "answer": {
+    "intro": "Exact copies are listed by id, and near-copies are left for you to review.",
+    "statements": [
+     {
+      "text": "The plan says how many items were scanned and how many groups of exact copies there are.",
+      "from": [
+       "exact"
+      ]
+     },
+     {
+      "text": "For each group, the item to keep and the copies to drop are named by id only.",
+      "from": [
+       "exact"
+      ]
+     },
+     {
+      "text": "Near-copies, which may differ in password or notes, are listed for review and never trashed automatically.",
+      "from": [
+       "near"
+      ]
+     },
+     {
+      "text": "After your yes, the extra exact copies are moved to the trash and the number moved is reported.",
+      "from": [
+       "trash"
+      ]
+     }
+    ]
+   },
+   "run_note": "The apply tool plans again itself and trashes only exact copies: same name, user, addresses, password and notes, whatever the folder. Items owned by an organisation are skipped, and trashed items can be restored. It refuses to run unless the assistant passes the confirm flag, which the agent's instructions say to set when you agree."
+  },
+  {
+   "id": "low-scores-to-test-set",
+   "title": "Turn my worst answers into a test set",
+   "question": "Take last week's answers that scored 0.5 or lower on correctness (a scale from 0 to 1) and put them into a test set called regressions-week-50.",
+   "asked_by": "An engineer who builds with language models",
+   "who": [
+    "dev",
+    "platform"
+   ],
+   "wants": [
+    "build"
+   ],
+   "summary": "Low scores are read, the traces behind them are read, and each is added to a new test set together with a link back to its trace.",
+   "steps": [
+    {
+     "id": "low",
+     "kind": "read",
+     "connector": "langfuse-agent",
+     "tool": "langfuse_scores_get_many",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
+     "label": "Read the correctness scores at or below the threshold in the question",
+     "short": "the low scores",
+     "after": []
+    },
+    {
+     "id": "trace",
+     "kind": "read",
+     "connector": "langfuse-agent",
+     "tool": "langfuse_trace_get",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
+     "label": "Read the trace behind each low score",
+     "short": "the traces",
+     "after": [
+      "low"
+     ]
+    },
+    {
+     "id": "ds",
+     "kind": "act",
+     "connector": "langfuse-agent",
+     "tool": "langfuse_datasets_create",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
+     "label": "Create the test set named in the question",
+     "short": "the test set",
+     "after": []
+    },
+    {
+     "id": "item",
+     "kind": "act",
+     "connector": "langfuse-agent",
+     "tool": "langfuse_dataset_items_create",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
+     "label": "Add each trace's input to the test set, linked to the trace",
+     "short": "the test items",
+     "after": [
+      "trace",
+      "ds"
+     ]
+    }
+   ],
+   "approvals": [
+    {
+     "step": "ds",
+     "label": "Create the test set",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "item",
+     "label": "Add the items",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "langfuse-agent/prompts/langfuse-agent-evaluation-engineer"
+   ],
+   "answer": {
+    "intro": "The low-scoring traces are now items of a new test set.",
+    "statements": [
+     {
+      "text": "The scores at or below the threshold name the traces they belong to; scores that name no trace are skipped.",
+      "from": [
+       "low"
+      ]
+     },
+     {
+      "text": "Each trace's input is read.",
+      "from": [
+       "trace"
+      ]
+     },
+     {
+      "text": "The test set exists under the name you gave.",
+      "from": [
+       "ds"
+      ]
+     },
+     {
+      "text": "Each input is added as an item that points back to its source trace.",
+      "from": [
+       "item",
+       "trace"
+      ]
+     }
+    ]
+   },
+   "run_note": "Only arbora's preview of each call guards these writes; the agent's approval list covers deleting items and runs, which this case does not do. Items carry the input of the trace and no expected answer unless you supply it."
+  },
+  {
+   "id": "channel-digest",
+   "title": "Summarise what I missed in a channel and share it",
+   "question": "Summarise what was said in the operations channel of the platform team since yesterday morning, and post the summary to the managers channel of the same team.",
+   "asked_by": "A team lead",
+   "who": [
+    "ops",
+    "business"
+   ],
+   "wants": [
+    "find-out",
+    "keep-in-sync"
+   ],
+   "summary": "The channels are found by name, the recent messages of the first are read, a summary is written, and it is posted to the second when you confirm the text.",
+   "steps": [
+    {
+     "id": "src",
+     "kind": "read",
+     "connector": "mattermost-mcp",
+     "tool": "mattermost_get_channel_by_name_for_team_name",
+     "agent": "mattermost-mcp/prompts/collaboration_specialist",
+     "label": "Find the channel to summarise by team and channel name",
+     "short": "the source channel",
+     "after": []
+    },
+    {
+     "id": "dst",
+     "kind": "read",
+     "connector": "mattermost-mcp",
+     "tool": "mattermost_get_channel_by_name_for_team_name",
+     "agent": "mattermost-mcp/prompts/collaboration_specialist",
+     "label": "Find the channel to post to by team and channel name",
+     "short": "the target channel",
+     "after": []
+    },
+    {
+     "id": "posts",
+     "kind": "read",
+     "connector": "mattermost-mcp",
+     "tool": "mattermost_get_posts_for_channel",
+     "agent": "mattermost-mcp/prompts/collaboration_specialist",
+     "label": "Read the posts created or edited since the time in the question",
+     "short": "the messages",
+     "after": [
+      "src"
+     ]
+    },
+    {
+     "id": "sum",
+     "kind": "reason",
+     "agent": "mattermost-mcp/prompts/collaboration_specialist",
+     "label": "Write the summary of the messages",
+     "short": "the summary",
+     "after": [
+      "posts"
+     ]
+    },
+    {
+     "id": "post",
+     "kind": "act",
+     "connector": "mattermost-mcp",
+     "tool": "mattermost_create_post",
+     "agent": "mattermost-mcp/prompts/collaboration_specialist",
+     "label": "Post the summary to the target channel",
+     "short": "the posted summary",
+     "after": [
+      "sum",
+      "dst"
+     ]
+    }
+   ],
+   "approvals": [
+    {
+     "step": "post",
+     "label": "Post the summary",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "mattermost-mcp/prompts/collaboration_specialist"
+   ],
+   "answer": {
+    "intro": "The summary is ready and is posted once you confirm the channel and the text.",
+    "statements": [
+     {
+      "text": "Both channels are found by their names.",
+      "from": [
+       "src",
+       "dst"
+      ]
+     },
+     {
+      "text": "The posts created or edited since the given time (system messages included) are read from the source channel, with the account id of each author.",
+      "from": [
+       "posts"
+      ]
+     },
+     {
+      "text": "The summary groups the messages by topic; authors are known only by account id here, so the summary does not name people.",
+      "from": [
+       "sum",
+       "posts"
+      ]
+     },
+     {
+      "text": "The summary is posted to the target channel as written.",
+      "from": [
+       "post",
+       "dst"
+      ]
+     }
+    ]
+   },
+   "run_note": "The agent's list of calls that need approval includes posting; it asks you to confirm the channel and the text, and arbora shows the call first. A long channel may return a large result."
+  }
+ ]
+}
