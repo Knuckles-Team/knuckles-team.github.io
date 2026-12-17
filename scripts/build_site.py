@@ -150,8 +150,10 @@ class Site:
             items = [p for p in reg["projects"] if p["group"] == group["id"]]
             if items:
                 cards = "".join(self.project_card(p) for p in items)
+                cols = columns_for(len(items))
                 groups.append(
-                    f'<div class="hub-group"><h3>{_e(group["title"])}</h3><ul class="hub-cards">{cards}</ul></div>'
+                    f'<div class="hub-group"><h3>{_e(group["title"])}</h3>'
+                    f'<ul class="hub-cards" style="--n:{cols}">{cards}</ul></div>'
                 )
         domains: dict[str, dict] = {}
         for c in reg["connectors"]:
@@ -354,6 +356,13 @@ def load_recordings(directory: Path, required: bool) -> dict[str, dict]:
             "SITE_BUILD_FAILED: the Use guide recording lacks a turn of the plan"
         )
     return found
+
+
+def columns_for(count: int) -> int:
+    """How many columns fill a group's rows with the fewest empty places (three to five, or the count when fewer)."""
+    if count <= 5:
+        return max(count, 1)
+    return min((3, 4, 5), key=lambda cols: (-count % cols, -cols))
 
 
 def build(

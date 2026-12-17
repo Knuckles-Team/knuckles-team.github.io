@@ -29,7 +29,9 @@ body.sx-page { line-height: 1.55; font-size: 16px; }
 .hub-section.guide > h2 + .g-get, .hub-section.guide > h2 + .g-routes, .hub-section.guide > h2 + .g-fig { margin-top: 20px; }
 .hub-group { margin-top: 28px; }
 .hub-group > h3 { font-size: 13px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--sx-quiet); font-weight: 650; margin-bottom: 12px; }
-.hub-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.hub-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 40em) { .hub-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hub-cards > li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 72em) { .hub-cards { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); } .hub-cards > li:last-child:nth-child(odd) { grid-column: auto; } }
 .hub-card {
   display: grid; grid-template-columns: 48px 1fr; gap: 4px 14px; align-content: start; padding: 18px; background: var(--card);
   border: 1px solid var(--border); border-radius: 16px; min-width: 0;
@@ -136,7 +138,6 @@ body.sx-page { --sx-max: 1160px; }
 .g-demand__arrow { align-self: center; text-align: center; font-size: 13px; color: var(--sx-quiet); max-width: 150px; padding: 0 !important; }
 .g-demand__arrow::before { content: "\2192"; display: block; font-size: 24px; }
 @media (max-width: 760px) {
-  .g-step { grid-template-columns: 1fr; gap: 8px; }
   .g-demand { grid-template-columns: 1fr; }
   .g-demand__arrow { max-width: none; }
   .g-demand__arrow::before { content: "\2193"; }
@@ -146,4 +147,25 @@ body.sx-page { --sx-max: 1160px; }
 .sk-group h2 small { font-size: 0.7em; color: var(--sx-quiet); font-weight: 500; }
 .sk-group[hidden] { display: none; }
 .hub tr[hidden] { display: none; }
-@media (max-width: 40em) { .g-cmd pre { white-space: pre-wrap; overflow-wrap: anywhere; } }
+
+/* guide pages: one narrower centred column, one text measure */
+.hub-page-head, .hub-section.guide { max-width: 58rem; margin-inline: auto; }
+.hub-page-head .hub-lede, .hub-section.guide > .hub-lede, .g-step p, .g-more p { max-width: 70ch; }
+.g-cmd pre, .g-out pre { white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
+.g-routes .btn-primary, .g-routes .btn-quiet { white-space: nowrap; }
+/* the calls underneath a turn: a small link, not a bar */
+.g-chat > .g-more { border: 0; background: none; margin: 0; }
+.g-chat > .g-more > summary { padding: 2px 4px; font-size: 13px; font-weight: 500; color: var(--sx-quiet); text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
+.g-chat > .g-more[open] > summary { color: var(--foreground); }
+.g-chat > .g-more > div { padding: 8px 0 0; }
+.g-steps + .g-src, .g-step + .g-src { margin-top: 20px; }
+@media (max-width: 40em) {
+  .g-step { grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; row-gap: 10px; align-items: center; }
+  .g-step > div { display: contents; }
+  .g-step > div > * { grid-column: 1 / -1; }
+  .g-step > div > h3 { grid-column: 2; grid-row: 1; padding-top: 0; }
+  .g-step > .g-n { grid-row: 1; grid-column: 1; width: 36px; height: 36px; }
+}
+.sk-more { display: inline; }
+.sk-more > summary { display: inline; cursor: pointer; color: var(--sx-quiet); font-size: 13px; margin-left: 8px; text-decoration: underline; text-underline-offset: 3px; }
+.sk-more > p { margin: 6px 0 0; max-width: 70ch; color: var(--sx-quiet); font-size: 14px; }

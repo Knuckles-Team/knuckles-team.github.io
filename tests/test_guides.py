@@ -230,3 +230,23 @@ def test_the_facts_check_runs_over_a_built_tree(tmp_path: Path) -> None:
         )
         == 0
     )
+
+
+@pytest.mark.spec("SITE-FRONT-R014")
+def test_a_skill_shows_its_first_sentence_and_keeps_the_rest_on_expand() -> None:
+    long = (
+        "Develop the engine without creating sprawl. Triggers on a crate, a gate or a helper. "
+        + "x" * 10
+    )
+    first, rest = skills_reference.summary(long)
+    assert first == "Develop the engine without creating sprawl." and rest.startswith(
+        "Triggers on"
+    )
+    cut, more = skills_reference.summary("A" * 100 + " " + "word " * 40)
+    assert len(cut) <= 164 and cut.endswith("...") and more
+    assert skills_reference.says_what_it_does(first)
+    assert not skills_reference.says_what_it_does(
+        "Use when the user asks for something about notebooks."
+    )
+    row = skills_reference._row({"name": "x", "description": long, "legacy": False})
+    assert "<details" in row and "Triggers on" in row.split("<details")[1]

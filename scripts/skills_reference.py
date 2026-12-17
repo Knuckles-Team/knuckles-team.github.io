@@ -64,8 +64,14 @@ def project_skills(checkout: Path) -> list[dict[str, str]]:
             continue
         data = parse_frontmatter(path.read_text(encoding="utf-8", errors="ignore"))
         name = data.get("name") or path.parent.name
+        text = path.read_text(encoding="utf-8", errors="ignore")
         found.setdefault(
-            name, {"name": name, "description": data.get("description", "")}
+            name,
+            {
+                "name": name,
+                "description": data.get("description", ""),
+                "legacy": "agent-packages" in text,
+            },
         )
     return sorted(found.values(), key=lambda s: s["name"])
 
@@ -85,6 +91,61 @@ def collect(root: Path, projects: list[dict]) -> list[dict]:
     return out
 
 
+SUMMARY_MAX = 160
+_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z`\"'(])")
+_MACHINE_START = re.compile(
+    r"^(use when|use this|triggers? on|trigger[:\s]|not for|only use|do not use|load (this|before))",
+    re.IGNORECASE,
+)
+
+
+def summary(description: str) -> tuple[str, str]:
+    """The first sentence, at most 160 characters, and the rest of the description (empty when nothing is left)."""
+    text = " ".join(description.split())
+    first, *rest = _SENTENCE.split(text, maxsplit=1)
+    if len(first) > SUMMARY_MAX:
+        cut = first[:SUMMARY_MAX].rsplit(" ", 1)[0].rstrip(",;:")
+        rest = [first[len(cut) :].strip() + (" " + rest[0] if rest else "")]
+        first = cut + "..."
+    return first, (rest[0] if rest else "")
+
+
+def says_what_it_does(description: str) -> bool:
+    """A first sentence a person can read: not empty, not a trigger rule for machines, not a bare label."""
+    first = summary(description)[0]
+    return (
+        len(first) >= 25
+        and not _MACHINE_START.match(first)
+        and "Triggers on" not in first
+    )
+
+
+def audit(groups: list[dict]) -> dict[str, list[str]]:
+    """Skills a person cannot read at a glance, and skills that still name the old package."""
+    weak = [
+        f"{g['slug']}/{s['name']}: {summary(s['description'])[0][:90]}"
+        for g in groups
+        for s in g["skills"]
+        if not says_what_it_does(s["description"])
+    ]
+    legacy = sorted({g["slug"] for g in groups for s in g["skills"] if s.get("legacy")})
+    return {"first_sentence_unclear": weak, "still_say_agent_packages": legacy}
+
+
+def _row(skill: dict) -> str:
+    first, rest = summary(skill["description"])
+    more = (
+        f'<details class="sk-more"><summary>More</summary><p>{_e(rest)}</p></details>'
+        if rest
+        else ""
+    )
+    return (
+        f'<tr data-text="{_e((skill["name"] + " " + skill["description"]).lower())}">'
+        f'<td data-label="Skill"><code>{_e(skill["name"])}</code></td>'
+        f'<td data-label="What it does">{_e(first)}{more}</td></tr>'
+    )
+
+
 def render(groups: list[dict]) -> str:
     """The page body: install steps first, then one searchable table per project."""
     total = sum(len(g["skills"]) for g in groups)
@@ -94,12 +155,7 @@ def render(groups: list[dict]) -> str:
     )
     tables = []
     for g in groups:
-        rows = "".join(
-            f'<tr data-text="{_e((s["name"] + " " + s["description"]).lower())}">'
-            f'<td data-label="Skill"><code>{_e(s["name"])}</code></td>'
-            f'<td data-label="What it does">{_e(s["description"])}</td></tr>'
-            for s in g["skills"]
-        )
+        rows = "".join(_row(s) for s in g["skills"])
         tables.append(
             f'<section class="sk-group" id="p-{_e(g["slug"])}"><h2>{_e(g["name"])} <small>{len(g["skills"])}</small></h2>'
             f"<table><thead><tr><th>Skill</th><th>What it does</th></tr></thead><tbody>{rows}</tbody></table></section>"
