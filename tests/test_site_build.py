@@ -186,7 +186,7 @@ def test_a_standalone_page_is_wrapped_once_and_keeps_its_content(
     source = tmp_path / "uc"
     source.mkdir()
     (source / "index.html").write_text(
-        "<!doctype html><html><head><title>t</title></head><body><main id='m'>Mine</main></body></html>",
+        "<!doctype html><html><head><title>t</title></head><body><header class="uc-shell" id="uc-shell"><span>x</span></header><main id='m'>Mine</main></body></html>",
         encoding="utf-8",
     )
     out = tmp_path / "out"
@@ -204,6 +204,7 @@ def test_a_standalone_page_is_wrapped_once_and_keeps_its_content(
         page.count("data-sx-header") == 1
         and "<main id='m'>Mine</main>" in page
         and page.count("shell.css") == 1
+        and "uc-shell" not in page
     )
     site = build_site.Site(PIPELINES, out, {}, "http://localhost:9")
     assert site.wrap_existing(page, section=None) == page  # idempotent

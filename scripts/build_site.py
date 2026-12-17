@@ -81,6 +81,14 @@ class Site:
         """Put a standalone page (use cases, status) under the shared shell; idempotent."""
         if "data-sx-header" in html:
             return html
+        # a standalone page may carry its own placeholder bar until it joins the shared header
+        html = re.sub(
+            r'<header class="uc-shell"[^>]*>.*?</header>\s*',
+            "",
+            html,
+            count=1,
+            flags=re.S,
+        )
         head = self.lib.head_assets()
         html = re.sub(r"</head>", head + "</head>", html, count=1, flags=re.I)
         html = re.sub(
