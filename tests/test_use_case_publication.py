@@ -1,0 +1,36 @@
+"""The Pages workflow builds the use-case directory before it publishes (ORG-CATALOGUE-R009)."""
+
+import re
+from pathlib import Path
+
+WORKFLOW = Path(__file__).resolve().parent.parent / ".github/workflows/pages.yml"
+
+
+def steps() -> list[str]:
+    """The workflow's steps as text, in order."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    return re.split(r"(?m)^      - (?=name:|uses:)", text)[1:]
+
+
+def position(parts: list[str], needle: str) -> int:
+    found = [i for i, part in enumerate(parts) if needle in part]
+    assert found, f"the Pages workflow has no step that runs or uses {needle}"
+    return found[0]
+
+
+def test_the_use_case_build_runs_before_the_site_is_published():
+    parts = steps()
+    fetch = position(parts, "use-cases/tools/fetch_sources.py")
+    dump = position(parts, "use-cases/tools/dump_operations.py")
+    build = position(parts, "use-cases/tools/build.py")
+    site = position(parts, "scripts/build_site.py")
+    publish = position(parts, "actions/upload-pages-artifact")
+    assert fetch < dump < build < site < publish
+
+
+def test_the_site_publishes_the_directory_the_use_case_build_wrote():
+    parts = steps()
+    out = re.search(r"use-cases/tools/build\.py[^\n]*?--out\s+(\S+)", parts[position(parts, "use-cases/tools/build.py")], re.S)
+    assert out, "the use-case build step names no --out directory"
+    site = parts[position(parts, "scripts/build_site.py")]
+    assert re.search(r"--use-cases\s+" + re.escape(out.group(1)) + r"(\s|$)", site)

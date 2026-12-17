@@ -12,7 +12,7 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R006`: `use-cases/tests/test_build.py::test_the_build_is_one_file_and_refuses_violations` — The page builds into one self-contained file and keeps the old anchors.
 - `ORG-CATALOGUE-R007`: `use-cases/tests/test_page_browser.py::test_detail_sections_come_in_order` — The index and the detail page explain themselves to a stranger.
 - `ORG-CATALOGUE-R008`: `use-cases/tests/test_page_browser.py::test_wires_match_dependencies_and_layout_holds` — The flow is drawn as the true dependency graph.
-- `ORG-CATALOGUE-R009`: `use-cases/tests/test_build.py::test_the_build_is_one_file_and_refuses_violations` — The build stops on a violation.
+- `ORG-CATALOGUE-R009`: `use-cases/tests/test_build.py::test_the_build_is_one_file_and_refuses_violations`, `tests/test_use_case_publication.py::test_the_use_case_build_runs_before_the_site_is_published` — The build stops on a violation.
 - `ORG-CATALOGUE-R010`: `use-cases/tests/test_page_browser.py::test_standing_jobs_are_listed_beside_questions` — Use cases are not only questions.
 - `ORG-CATALOGUE-R011`: `use-cases/tests/test_build.py::test_the_agents_directory_comes_from_the_prompts` — The agents directory is generated from the shipped prompts.
 - `ORG-CATALOGUE-R012`: `use-cases/tests/test_verify.py::test_data_files_merge_and_conflicts_fail` — The data splits into files and the index scales.
