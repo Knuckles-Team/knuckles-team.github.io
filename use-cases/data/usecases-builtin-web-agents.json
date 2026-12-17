@@ -1,0 +1,287 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "arbora": {
+   "name": "Arbora",
+   "what": "the one front door; its own agents"
+  },
+  "paperless-ngx-mcp": {
+   "name": "Paperless-ngx",
+   "what": "a scanned-document archive"
+  },
+  "searxng-mcp": {
+   "name": "SearXNG",
+   "what": "private web search"
+  },
+  "webarchiver": {
+   "name": "Web Archiver",
+   "what": "reads live web pages"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "is-this-price-real",
+   "title": "Is the price on this store page real?",
+   "question": "Is the price on https://shop-a.example/p/trail-shoe-9 really lower than on https://shop-b.example/p/trail-shoe-9, and are both in stock?",
+   "asked_by": "A shopper",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The store pages are read as a browser shows them, and the prices, stock lines and crossed-out prices on the pages are compared.",
+   "steps": [
+    {
+     "id": "a",
+     "kind": "read",
+     "connector": "webarchiver",
+     "tool": "web_render",
+     "label": "Read the first store page as a browser shows it",
+     "short": "the first page",
+     "after": []
+    },
+    {
+     "id": "b",
+     "kind": "read",
+     "connector": "webarchiver",
+     "tool": "web_render",
+     "label": "Read the second store page as a browser shows it",
+     "short": "the second page",
+     "after": []
+    },
+    {
+     "id": "cmp",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-deal-scout",
+     "label": "Compare price, crossed-out price, stock and shipping lines as the pages show them",
+     "short": "the comparison",
+     "after": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-deal-scout"
+   ],
+   "answer": {
+    "intro": "Only what the pages show is reported.",
+    "statements": [
+     {
+      "text": "Each page is read after its scripts ran, and the answer cites the final address and the time it was read.",
+      "from": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "text": "The price, any crossed-out price, the stock line and the shipping line are quoted from each page, and the cheaper page is named.",
+      "from": [
+       "cmp"
+      ]
+     },
+     {
+      "text": "A page that its site's robots file refuses, or that does not answer, is reported as blocked, and no price is guessed for it.",
+      "from": [
+       "a",
+       "b"
+      ]
+     }
+    ]
+   },
+   "run_note": "This reads the pages you name, now. Watching a list on a schedule, price history, and a ping when a deal appears are not part of this case, so a crossed-out price cannot be checked against past prices here and the agent says so. Pages are read without signing in, so a price shown only to members is not seen."
+  },
+  {
+   "id": "openings-on-careers-page",
+   "title": "Which matching openings are really on the employer's own site?",
+   "question": "On https://careers.acme.example, which backend engineer openings in Berlin are listed, and what does each posting ask for?",
+   "asked_by": "A job seeker",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The employer's careers page is read, its links are listed, and each posting link that matches is read in full so only openings on the employer's own pages are named.",
+   "steps": [
+    {
+     "id": "page",
+     "kind": "read",
+     "connector": "webarchiver",
+     "tool": "web_render",
+     "label": "Read the careers page as a browser shows it",
+     "short": "the careers page",
+     "after": []
+    },
+    {
+     "id": "links",
+     "kind": "read",
+     "connector": "webarchiver",
+     "tool": "web_links",
+     "label": "List the links on the careers page that stay on the employer's site",
+     "short": "the links",
+     "after": []
+    },
+    {
+     "id": "post",
+     "kind": "read",
+     "connector": "webarchiver",
+     "tool": "web_extract",
+     "label": "Read each posting link that matches the role and city in the question",
+     "short": "the postings",
+     "after": [
+      "links"
+     ]
+    },
+    {
+     "id": "pick",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-job-scout",
+     "label": "Name the openings that match, with the criteria applied",
+     "short": "the matching openings",
+     "after": [
+      "page",
+      "post"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-job-scout"
+   ],
+   "answer": {
+    "intro": "Only openings read on the employer's own pages are named.",
+    "statements": [
+     {
+      "text": "The careers page and the postings behind it are cited by final address and time read.",
+      "from": [
+       "page",
+       "post"
+      ]
+     },
+     {
+      "text": "Each matching posting is listed with its title, its address on the employer's site and what it asks for, quoted from the posting.",
+      "from": [
+       "post",
+       "pick"
+      ]
+     },
+     {
+      "text": "If nothing matches, the answer says so and repeats the role and city it applied.",
+      "from": [
+       "pick"
+      ]
+     }
+    ]
+   },
+   "run_note": "This covers finding and checking openings only. Applying, filling in a tracking sheet and tuning a resume have no tool behind them here, so they are not part of this case. Postings the site's robots file refuses are reported as blocked."
+  },
+  {
+   "id": "notice-against-the-law",
+   "title": "What does my notice say, and what does the law say about it?",
+   "question": "In my document archive there is a letter titled 'Notice to vacate'. What does it say, and what does the Ohio law on notice before eviction say about it?",
+   "asked_by": "A tenant",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out",
+    "learn"
+   ],
+   "summary": "The letter is found in the archive and read, the law is searched on the web and the best official page is read, and the answer sets the letter and the law side by side, graded by how well each part is checked.",
+   "steps": [
+    {
+     "id": "find",
+     "kind": "read",
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_global_search",
+     "label": "Search the archive for the title in the question",
+     "short": "the search",
+     "after": []
+    },
+    {
+     "id": "doc",
+     "kind": "read",
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_get_document",
+     "label": "Read the letter found",
+     "short": "the letter",
+     "after": [
+      "find"
+     ]
+    },
+    {
+     "id": "web",
+     "kind": "read",
+     "connector": "searxng-mcp",
+     "tool": "web_search",
+     "label": "Search the web for the state law on notice before eviction",
+     "short": "the web search",
+     "after": []
+    },
+    {
+     "id": "law",
+     "kind": "read",
+     "connector": "webarchiver",
+     "tool": "web_extract",
+     "label": "Read the best official page among the results",
+     "short": "the law page",
+     "after": [
+      "web"
+     ]
+    },
+    {
+     "id": "grade",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-legal-claims-counsel",
+     "label": "Set the letter beside the law, grade each statement and flag what needs a lawyer",
+     "short": "the graded answer",
+     "after": [
+      "doc",
+      "law"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-legal-claims-counsel"
+   ],
+   "answer": {
+    "intro": "Plain words, with each part graded.",
+    "statements": [
+     {
+      "text": "The letter is found in the archive and its text is read from the document record.",
+      "from": [
+       "find",
+       "doc"
+      ]
+     },
+     {
+      "text": "The law page is cited by final address and time read, and the passage on notice is quoted from it.",
+      "from": [
+       "web",
+       "law"
+      ]
+     },
+     {
+      "text": "Each statement is graded as stated by the letter, verified on the law page, or the agent's own reading; a date or deadline not found on the page is marked unverified.",
+      "from": [
+       "grade"
+      ]
+     },
+     {
+      "text": "The agent says it is not a lawyer and flags anything with legal effect for a human professional.",
+      "from": [
+       "grade"
+      ]
+     }
+    ]
+   },
+   "run_note": "Only what the archive holds and the web page shows is used. Claims after an accident, benefits checks and bill disputes need other documents and are not part of this case. Whether the law page is the current text is for a lawyer to confirm."
+  }
+ ]
+}

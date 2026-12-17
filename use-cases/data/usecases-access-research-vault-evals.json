@@ -1,0 +1,179 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "arbora": {
+   "name": "Arbora",
+   "what": "the one front door; its own agents"
+  },
+  "github-agent": {
+   "name": "GitHub",
+   "what": "code, pull requests, workflows and alerts"
+  },
+  "keycloak-agent": {
+   "name": "Keycloak",
+   "what": "sign-in, users, groups and roles"
+  },
+  "langfuse-agent": {
+   "name": "Langfuse",
+   "what": "traces, test sets and prompts of language-model apps"
+  },
+  "mattermost-mcp": {
+   "name": "Mattermost",
+   "what": "team chat channels and messages"
+  },
+  "vaultwarden-mcp": {
+   "name": "Vaultwarden",
+   "what": "a shared password vault"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "leaver-access-review",
+   "title": "This person is leaving: what access do they still hold?",
+   "question": "Maria Keller is leaving on Friday. Her sign-in name is exactly mkeller in the main realm, her login in our code-host organisation acme-labs is mkeller-dev and her chat name is maria.keller. What does she still have access to, and in what order should it be removed?",
+   "asked_by": "An IT or people-operations lead",
+   "who": [
+    "security",
+    "ops"
+   ],
+   "wants": [
+    "find-out",
+    "plan"
+   ],
+   "summary": "The names you give are looked up in the sign-in system, the code host and the team chat, and the accesses found are put in a removal order for an administrator to approve.",
+   "steps": [
+    {
+     "id": "find",
+     "kind": "read",
+     "connector": "keycloak-agent",
+     "tool": "keycloak_list_users",
+     "label": "Find the sign-in account by the sign-in name and realm in the question (the search matches part of a name, so the exact name is picked)",
+     "short": "the account search",
+     "after": []
+    },
+    {
+     "id": "user",
+     "kind": "read",
+     "connector": "keycloak-agent",
+     "tool": "keycloak_get_user",
+     "label": "Read that account",
+     "short": "the account",
+     "after": [
+      "find"
+     ]
+    },
+    {
+     "id": "groups",
+     "kind": "read",
+     "connector": "keycloak-agent",
+     "tool": "keycloak_agent_users_list_users_by_user_id_groups",
+     "label": "List the groups of that account",
+     "short": "the groups",
+     "after": [
+      "find"
+     ]
+    },
+    {
+     "id": "reach",
+     "kind": "read",
+     "label": "Check which connected systems are reachable",
+     "short": "the reachable systems",
+     "after": [],
+     "operation": {
+      "id": "fleet.servers",
+      "effect": "read",
+      "scope": "mcp:discover"
+     }
+    },
+    {
+     "id": "members",
+     "kind": "read",
+     "connector": "github-agent",
+     "tool": "github_get_org_members",
+     "label": "Read the members of the code-host organisation named in the question",
+     "short": "the code-host members",
+     "after": []
+    },
+    {
+     "id": "mm",
+     "kind": "read",
+     "connector": "mattermost-mcp",
+     "tool": "mattermost_get_user_by_username",
+     "label": "Find the chat account by the chat name in the question",
+     "short": "the chat account",
+     "after": []
+    },
+    {
+     "id": "chans",
+     "kind": "read",
+     "connector": "mattermost-mcp",
+     "tool": "mattermost_get_channels_for_user",
+     "label": "List the chat channels of that account",
+     "short": "the channels",
+     "after": [
+      "mm"
+     ]
+    },
+    {
+     "id": "plan",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-access-steward",
+     "label": "List every access found, in a safe removal order",
+     "short": "the removal order",
+     "after": [
+      "reach",
+      "user",
+      "groups",
+      "members",
+      "chans"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-access-steward"
+   ],
+   "answer": {
+    "intro": "The accesses found are listed, with the order to remove them.",
+    "statements": [
+     {
+      "text": "The sign-in account matching the name is found and read, including whether it is enabled, and the groups it belongs to are listed.",
+      "from": [
+       "find",
+       "user",
+       "groups"
+      ]
+     },
+     {
+      "text": "The code-host login you gave is, or is not, in the organisation's member list.",
+      "from": [
+       "members"
+      ]
+     },
+     {
+      "text": "The channels the chat account belongs to are listed; direct-message channels appear too, named by account ids.",
+      "from": [
+       "mm",
+       "chans"
+      ]
+     },
+     {
+      "text": "Systems that were not reachable are listed as unchecked, never as clean.",
+      "from": [
+       "reach"
+      ]
+     },
+     {
+      "text": "A removal order is proposed for an administrator to carry out by hand; no connector here can disable an account.",
+      "from": [
+       "plan"
+      ]
+     }
+    ]
+   },
+   "run_note": "The names come from you; no key links the accounts. The sign-in connector can delete an account but not disable it, and nothing here deletes anything, so the order is a proposal. These are the systems this case reads. The agent also reads roles and secret-store grants where connected, lists the systems it could not read as unchecked; the code-host list shows organisation membership only, not teams or repositories."
+  }
+ ]
+}

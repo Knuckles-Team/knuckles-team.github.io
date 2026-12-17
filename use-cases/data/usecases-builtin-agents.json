@@ -1,0 +1,556 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "arbora": {
+   "name": "Arbora",
+   "what": "the one front door; its own agents"
+  },
+  "freshrss-agent": {
+   "name": "FreshRSS",
+   "what": "news feeds"
+  },
+  "scholarx": {
+   "name": "ScholarX",
+   "what": "research papers"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "claims-with-two-sources",
+   "title": "Which claims are backed by two independent sources?",
+   "question": "What is claimed about the cost of solid-state batteries this year, and which claims are backed by more than one independent source?",
+   "asked_by": "An analyst",
+   "who": [
+    "research"
+   ],
+   "wants": [
+    "learn",
+    "find-out"
+   ],
+   "summary": "Findings stored earlier are looked up, research papers and feeds are read, the open web is researched and kept after arbora shows the call, and each claim is labelled supported or not before it is reported.",
+   "steps": [
+    {
+     "id": "stored",
+     "kind": "read",
+     "label": "Look up findings stored on the question",
+     "short": "the stored findings",
+     "after": [],
+     "operation": {
+      "id": "retrieval.search",
+      "effect": "read",
+      "scope": "memory:read"
+     }
+    },
+    {
+     "id": "fresh",
+     "kind": "read",
+     "label": "Ask how fresh the stored findings are",
+     "short": "the freshness",
+     "after": [],
+     "operation": {
+      "id": "retrieval.freshness",
+      "effect": "read",
+      "scope": "memory:read"
+     }
+    },
+    {
+     "connector": "scholarx",
+     "tool": "scholarx_search",
+     "records": "Paper",
+     "id": "papers",
+     "kind": "read",
+     "label": "Search research papers",
+     "short": "the papers",
+     "after": []
+    },
+    {
+     "connector": "freshrss-agent",
+     "tool": "freshrss_stream_contents",
+     "stores": {
+      "path": "freshrss_agent/kg_ingest.py",
+      "quote": "FRESHRSS_KG_AUTO_INGEST",
+      "plain": "This read also stores a copy of each fetched item in the engine's knowledge graph, unless that is switched off."
+     },
+     "id": "feeds",
+     "kind": "read",
+     "label": "Read recent items in the feeds",
+     "short": "the feeds",
+     "after": []
+    },
+    {
+     "id": "web",
+     "kind": "act",
+     "label": "Research the open web: fetch the best pages and keep what is read",
+     "short": "the web research",
+     "after": [],
+     "operation": {
+      "id": "research.web",
+      "effect": "write",
+      "scope": "ingest:write"
+     }
+    },
+    {
+     "id": "claims",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-research-loop",
+     "label": "Label each claim supported or single-source and list disagreements",
+     "short": "the labelled claims",
+     "after": [
+      "stored",
+      "fresh",
+      "papers",
+      "feeds",
+      "web"
+     ]
+    }
+   ],
+   "approvals": [
+    {
+     "step": "web",
+     "label": "Research the open web",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-research-loop.json",
+       "quote": "it stores what it ingests, so the host previews it first and you show the preview"
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-research-loop"
+   ],
+   "answer": {
+    "intro": "Each claim carries its sources and a label.",
+    "statements": [
+     {
+      "text": "Passages stored earlier on the question are listed with their references, and the freshness read says how fresh each source is.",
+      "from": [
+       "stored",
+       "fresh"
+      ]
+     },
+     {
+      "text": "Claims found in papers and in feed items are listed with the source of each.",
+      "from": [
+       "papers",
+       "feeds"
+      ]
+     },
+     {
+      "text": "The best web pages are fetched, kept in the knowledge graph, and returned as cited documents; pages read within the last day are not fetched again.",
+      "from": [
+       "web"
+      ]
+     },
+     {
+      "text": "A claim is called supported only when two independent sources state it; otherwise it is called single-source, and disagreements are listed.",
+      "from": [
+       "claims"
+      ]
+     }
+    ]
+   },
+   "run_note": "The web research stores what it ingests. Arbora shows the call first and asks no person itself; the agent is told to show you the preview. Reading the feeds also stores a copy of the items, unless that is switched off. Neither the paper search nor the feed read can filter by date or topic, so the agent selects afterwards."
+  },
+  {
+   "id": "who-touched-this-file",
+   "title": "What is in this file, which revision last touched it, and what depends on it?",
+   "question": "In the billing repository on main, what does src/invoice.py contain, which revision last touched it, which refs carry it, and what depends on it?",
+   "asked_by": "A developer",
+   "who": [
+    "dev"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The file, its directory, its last-touch revision and the refs that carry it are read from the indexed copy of the repository, and the code graph is asked what depends on it.",
+   "steps": [
+    {
+     "id": "tree",
+     "kind": "read",
+     "label": "List the directory of the file",
+     "short": "the directory",
+     "after": [],
+     "operation": {
+      "id": "source.tree",
+      "effect": "read",
+      "scope": "node:read"
+     }
+    },
+    {
+     "id": "blob",
+     "kind": "read",
+     "label": "Read the file",
+     "short": "the file",
+     "after": [],
+     "operation": {
+      "id": "source.blob",
+      "effect": "read",
+      "scope": "blob:read"
+     }
+    },
+    {
+     "id": "blame",
+     "kind": "read",
+     "label": "Read the revision that last touched the file",
+     "short": "the last-touch revision",
+     "after": [],
+     "operation": {
+      "id": "source.blame",
+      "effect": "read",
+      "scope": "node:read"
+     }
+    },
+    {
+     "id": "hist",
+     "kind": "read",
+     "label": "List the refs that carry the file",
+     "short": "the refs",
+     "after": [],
+     "operation": {
+      "id": "source.history",
+      "effect": "read",
+      "scope": "node:read"
+     }
+    },
+    {
+     "id": "deps",
+     "kind": "read",
+     "label": "Ask the code graph what depends on the file",
+     "short": "the dependents",
+     "after": [],
+     "operation": {
+      "id": "query.nl",
+      "effect": "read",
+      "scope": "query:nl"
+     }
+    },
+    {
+     "id": "report",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-code-cartographer",
+     "label": "Write the answer with path, revision and what is not covered",
+     "short": "the answer",
+     "after": [
+      "tree",
+      "blob",
+      "blame",
+      "hist",
+      "deps"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-code-cartographer"
+   ],
+   "answer": {
+    "intro": "The file is described with its path and revision as evidence.",
+    "statements": [
+     {
+      "text": "The file content is shown with its size and content digest.",
+      "from": [
+       "blob"
+      ]
+     },
+     {
+      "text": "The files next to it in the directory are listed with their digests and last-touch revisions.",
+      "from": [
+       "tree"
+      ]
+     },
+     {
+      "text": "The revision that last touched the file is named; this is per file, not per line, and no author is recorded.",
+      "from": [
+       "blame"
+      ]
+     },
+     {
+      "text": "Each ref that carries the file is listed with the revision it holds.",
+      "from": [
+       "hist"
+      ]
+     },
+     {
+      "text": "The engine turns the question into a query, which is shown as text with the rows it returned; dependents appear only where the code index holds them.",
+      "from": [
+       "deps"
+      ]
+     },
+     {
+      "text": "The answer says what is not covered, for example repositories or languages not indexed.",
+      "from": [
+       "report"
+      ]
+     }
+    ]
+   },
+   "run_note": "The repository must already be indexed. If it is not, the agent offers to index it, which arbora shows first, runs only when the assistant sends the plan reference back, and the agent asks you about; that step is not part of this case. Comparing revisions is not part of this case."
+  },
+  {
+   "id": "market-proposal-with-sizing",
+   "title": "What would you propose for this holding, and how large?",
+   "question": "In paper mode, what does the strategy recommend for my largest holding, how does my account look, and how large a position would the sizing rule give with a win rate of 55 percent and a win to loss ratio of 1.5? Do not place anything.",
+   "asked_by": "A private investor",
+   "who": [
+    "home",
+    "business"
+   ],
+   "wants": [
+    "plan",
+    "find-out"
+   ],
+   "summary": "The strategy recommendation, the account's positions and performance and the guide revision are read together, a position is sized from the inputs you state, and a proposal is written for you to accept or reject.",
+   "steps": [
+    {
+     "id": "rec",
+     "kind": "read",
+     "label": "Read the strategy recommendation for the largest holding",
+     "short": "the recommendation",
+     "after": [
+      "pos"
+     ],
+     "operation": {
+      "id": "market.recommendation.get",
+      "effect": "read",
+      "scope": "finance:read"
+     }
+    },
+    {
+     "id": "pos",
+     "kind": "read",
+     "label": "Read the account's positions as of now, in the account currency",
+     "short": "the positions",
+     "after": [],
+     "operation": {
+      "id": "market.positions",
+      "effect": "read",
+      "scope": "finance:read"
+     }
+    },
+    {
+     "id": "perf",
+     "kind": "read",
+     "label": "Read the account performance card for a range the agent states",
+     "short": "the performance",
+     "after": [],
+     "operation": {
+      "id": "market.performance",
+      "effect": "read",
+      "scope": "finance:read"
+     }
+    },
+    {
+     "id": "guide",
+     "kind": "read",
+     "label": "Read the revision of the guide the recommendations follow",
+     "short": "the guide",
+     "after": [],
+     "operation": {
+      "id": "finance.guide.get",
+      "effect": "read",
+      "scope": "finance:read"
+     }
+    },
+    {
+     "id": "size",
+     "kind": "read",
+     "label": "Size a position with the win rate and ratio stated in the question",
+     "short": "the size",
+     "after": [],
+     "operation": {
+      "id": "market.position_size",
+      "effect": "read",
+      "scope": "finance:read"
+     }
+    },
+    {
+     "id": "prop",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-market-strategist",
+     "label": "Write the proposal with its risks and the question you must answer",
+     "short": "the proposal",
+     "after": [
+      "rec",
+      "pos",
+      "perf",
+      "guide",
+      "size"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-market-strategist"
+   ],
+   "answer": {
+    "intro": "A proposal you can accept or reject; nothing is ordered.",
+    "statements": [
+     {
+      "text": "The recommendation is one of accumulate, hold, de-risk or abstain, with the strategy version and its evidence, or the reason it abstained.",
+      "from": [
+       "rec"
+      ]
+     },
+     {
+      "text": "The positions and the performance card are shown as the engine produced them, each with its as-of time, and a missing figure is shown as missing, never as zero.",
+      "from": [
+       "pos",
+       "perf"
+      ]
+     },
+     {
+      "text": "The guide revision, its reviewer and review date are named.",
+      "from": [
+       "guide"
+      ]
+     },
+     {
+      "text": "A position size is returned for the stated win rate and win to loss ratio; the agent shows the rule and every input it used so you can change one.",
+      "from": [
+       "size"
+      ]
+     },
+     {
+      "text": "The proposal states the mode and says the assistant cannot confirm it; confirming is your own act.",
+      "from": [
+       "prop"
+      ]
+     }
+    ]
+   },
+   "run_note": "These reads are served by arbora's main branch and are not in a release yet. The as-of time, currency, basis and range of the account reads are choices the agent states. The recommendation result has no order field and no operation here submits an order."
+  },
+  {
+   "id": "what-to-change-next",
+   "title": "What should change next, according to the evidence?",
+   "question": "Which skills have the most friction reports so far, how did runs perform last week, and what change would you propose that is not already recorded?",
+   "asked_by": "A platform engineer",
+   "who": [
+    "platform",
+    "dev"
+   ],
+   "wants": [
+    "find-out",
+    "build"
+   ],
+   "summary": "Friction reports, run results and the proposals already open are read together, the evidence behind the top group is read, and a ranked list of proposals is written for a person to decide.",
+   "steps": [
+    {
+     "id": "grp",
+     "kind": "read",
+     "label": "Read the friction groups, one per skill, with the most reports first (all time, no date window)",
+     "short": "the friction groups",
+     "after": [],
+     "operation": {
+      "id": "skills.friction.group",
+      "effect": "read",
+      "scope": "knowledge:flag"
+     }
+    },
+    {
+     "id": "runs",
+     "kind": "read",
+     "label": "Read the run results per agent or project",
+     "short": "the run results",
+     "after": [],
+     "operation": {
+      "id": "runs.metrics",
+      "effect": "read",
+      "scope": "telemetry:read"
+     }
+    },
+    {
+     "id": "open",
+     "kind": "read",
+     "label": "Read the proposals already recorded",
+     "short": "the open proposals",
+     "after": [],
+     "operation": {
+      "id": "evolution.proposals.list",
+      "effect": "read",
+      "scope": "loops:read"
+     }
+    },
+    {
+     "id": "ev",
+     "kind": "read",
+     "label": "Read the reports and moves of the top group",
+     "short": "the evidence",
+     "after": [
+      "grp"
+     ],
+     "operation": {
+      "id": "skills.friction.get",
+      "effect": "read",
+      "scope": "knowledge:flag"
+     }
+    },
+    {
+     "id": "prop",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-evolution-steward",
+     "label": "Write ranked proposals with their evidence and a measure",
+     "short": "the proposals",
+     "after": [
+      "grp",
+      "runs",
+      "open",
+      "ev"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-evolution-steward"
+   ],
+   "answer": {
+    "intro": "A short ranked list of proposals, none applied.",
+    "statements": [
+     {
+      "text": "The skills are listed with their report count, most reports first, with revision, distinct runs and state.",
+      "from": [
+       "grp"
+      ]
+     },
+     {
+      "text": "Run results are shown per agent or project with their value and run count, or the read says it cannot answer.",
+      "from": [
+       "runs"
+      ]
+     },
+     {
+      "text": "Recorded proposals are listed with their state, technique and revision, so a new idea is checked against them by technique and kind.",
+      "from": [
+       "open"
+      ]
+     },
+     {
+      "text": "For the top group the report ids and recorded moves are quoted as evidence.",
+      "from": [
+       "ev"
+      ]
+     },
+     {
+      "text": "Each proposal names its evidence and the measure that will show it worked; a person approves or vetoes it, and the agent does neither.",
+      "from": [
+       "prop"
+      ]
+     }
+    ]
+   },
+   "run_note": "These operations are served on arbora's main branch and are not in a release yet. The friction groups answer only once the engine release that enables their scope is pinned. The groups are per skill, with no date window and no cause, so the agent reports the all-time ranking; a cause with no report behind it is listed as a hypothesis and ranked last."
+  }
+ ]
+}

@@ -1,0 +1,590 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "arbora": {
+   "name": "Arbora",
+   "what": "the one front door; its own agents"
+  },
+  "firefly-iii-mcp": {
+   "name": "Firefly III",
+   "what": "personal finance: accounts, bills and transactions"
+  },
+  "freshrss-agent": {
+   "name": "FreshRSS",
+   "what": "news feeds"
+  },
+  "github-agent": {
+   "name": "GitHub",
+   "what": "code, pull requests, workflows and alerts"
+  },
+  "mealie-mcp": {
+   "name": "Mealie",
+   "what": "recipes, meal plans and shopping lists"
+  },
+  "microsoft-agent": {
+   "name": "Microsoft 365",
+   "what": "mail, calendar, files and Teams"
+  },
+  "searxng-mcp": {
+   "name": "SearXNG",
+   "what": "private web search"
+  },
+  "webarchiver": {
+   "name": "Web Archiver",
+   "what": "reads live web pages"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "pull-request-test-integrity",
+   "title": "Did this pull request quietly weaken any tests, and are its checks green?",
+   "question": "In the repository acme-labs/billing, review pull request 214: did it skip or loosen any tests, what do its checks say, and what have reviewers said?",
+   "asked_by": "A developer or engineering lead",
+   "who": [
+    "dev"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "The pull request is read, the newest commit on its branch is read with its changes, the checks on that commit and the reviews are read, and the agent reports test changes in the newest commit with the changed line and what the checks really say.",
+   "steps": [
+    {
+     "id": "pr",
+     "kind": "read",
+     "connector": "github-agent",
+     "tool": "github_get_pull_request",
+     "label": "Read the pull request named in the question",
+     "short": "the pull request",
+     "after": []
+    },
+    {
+     "id": "commit",
+     "kind": "read",
+     "connector": "github-agent",
+     "tool": "github_get_commit",
+     "label": "Read the newest commit of the pull request branch, with its changed files",
+     "short": "the commit",
+     "after": [
+      "pr"
+     ]
+    },
+    {
+     "id": "checks",
+     "kind": "read",
+     "connector": "github-agent",
+     "tool": "github_list_check_runs_for_ref",
+     "label": "Read the check runs of that commit",
+     "short": "the checks",
+     "after": [
+      "pr"
+     ]
+    },
+    {
+     "id": "reviews",
+     "kind": "read",
+     "connector": "github-agent",
+     "tool": "github_list_pull_request_reviews",
+     "label": "Read the reviews left on the pull request",
+     "short": "the reviews",
+     "after": []
+    },
+    {
+     "id": "report",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-dev-copilot",
+     "label": "Flag each skipped test or loosened check with the changed line, and say what the checks show",
+     "short": "the review",
+     "after": [
+      "pr",
+      "commit",
+      "checks",
+      "reviews"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-dev-copilot"
+   ],
+   "answer": {
+    "intro": "A review that quotes the changed lines and never claims green it did not see.",
+    "statements": [
+     {
+      "text": "The pull request is named with its title, state, draft flag, branch heads and link.",
+      "from": [
+       "pr"
+      ]
+     },
+     {
+      "text": "The files the newest commit changed are listed, and any test change that skips, narrows or loosens a check is quoted with its changed line.",
+      "from": [
+       "commit"
+      ]
+     },
+     {
+      "text": "Each check run is listed with its name, status and conclusion, so red checks are named and a missing check is not called green.",
+      "from": [
+       "checks"
+      ]
+     },
+     {
+      "text": "Each review is listed with its reviewer, state and the commit it was left on.",
+      "from": [
+       "reviews"
+      ]
+     },
+     {
+      "text": "Each finding carries its evidence, and the report says plainly if something could not be seen.",
+      "from": [
+       "report"
+      ]
+     }
+    ]
+   },
+   "run_note": "Only the newest commit of the branch is read with its changes, so a weakening made in an earlier commit of the same pull request is not seen; the agent says so. Nothing is pushed, merged or approved in this case."
+  },
+  {
+   "id": "bill-audit-against-promise",
+   "title": "Did any of my bills cost more than they should have?",
+   "question": "Compare my recurring bills with what I booked on each of them since the first of November. Which ones came in above the amount I expect, and what did I spend in total over that period?",
+   "asked_by": "A household member who keeps the books",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out",
+    "plan"
+   ],
+   "summary": "The recurring bills with their expected amounts are read, the payments booked on each bill are read, and the period's summary is read; the agent sets the latest payment against the earlier ones and the expected range and drafts a reply for any bill that came in high.",
+   "steps": [
+    {
+     "id": "bills",
+     "kind": "read",
+     "connector": "firefly-iii-mcp",
+     "tool": "firefly_iii_list_bill",
+     "label": "Read the recurring bills with their expected amounts",
+     "short": "the bills",
+     "after": []
+    },
+    {
+     "id": "paid",
+     "kind": "read",
+     "connector": "firefly-iii-mcp",
+     "tool": "firefly_iii_list_transaction_by_bill",
+     "label": "Read the transactions booked on a bill, for the period in the question",
+     "short": "the payments",
+     "after": [
+      "bills"
+     ]
+    },
+    {
+     "id": "summary",
+     "kind": "read",
+     "connector": "firefly-iii-mcp",
+     "tool": "firefly_iii_get_basic_summary",
+     "label": "Read the summary of the period in the question",
+     "short": "the period summary",
+     "after": []
+    },
+    {
+     "id": "audit",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-money-sentinel",
+     "label": "Compare the latest payment with earlier ones and with the expected range; draft a reply for any overcharge",
+     "short": "the audit",
+     "after": [
+      "bills",
+      "paid",
+      "summary"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-money-sentinel"
+   ],
+   "answer": {
+    "intro": "Each bill is listed with its expected range, its payments and a verdict.",
+    "statements": [
+     {
+      "text": "Each recurring bill is listed with its name, its lowest and highest expected amount, how often it repeats and whether it is active.",
+      "from": [
+       "bills"
+      ]
+     },
+     {
+      "text": "For each bill the booked payments are listed with date and amount, so the latest one is set against the earlier ones.",
+      "from": [
+       "paid"
+      ]
+     },
+     {
+      "text": "The period summary supplies the totals for the period, one per currency the ledger holds.",
+      "from": [
+       "summary"
+      ]
+     },
+     {
+      "text": "A bill whose latest payment is above its expected highest amount is flagged with the two figures that show it, and a reply to the vendor is drafted as text for you to approve; a figure with no source is labelled unverified and left out of totals.",
+      "from": [
+       "audit"
+      ]
+     }
+    ]
+   },
+   "run_note": "The ledger is read here and no money moves. The agent drafts the vendor reply as text; sending it is not part of this case. The date range is a choice the agent states, taken from the question."
+  },
+  {
+   "id": "week-meals-to-groceries",
+   "title": "What do I need to buy for this week's dinners?",
+   "question": "What dinners are planned from 2026-12-21 to 2026-12-27, and can you put the ingredients of the first planned dinner on my weekly shopping list?",
+   "asked_by": "A person who runs a household",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "plan",
+    "do"
+   ],
+   "summary": "The meal plan for the week and the household's shopping lists are read, the ingredients of the first planned dinner are added to the list after arbora shows the call, and the list is read back for the agent to group by food label.",
+   "steps": [
+    {
+     "id": "plan",
+     "kind": "read",
+     "connector": "mealie-mcp",
+     "tool": "mealie_get_households_mealplans",
+     "label": "Read the meal plan between the dates in the question",
+     "short": "the meal plan",
+     "after": []
+    },
+    {
+     "id": "lists",
+     "kind": "read",
+     "connector": "mealie-mcp",
+     "tool": "mealie_get_households_shopping_lists",
+     "label": "Read the household's shopping lists",
+     "short": "the shopping lists",
+     "after": []
+    },
+    {
+     "id": "add",
+     "kind": "act",
+     "connector": "mealie-mcp",
+     "tool": "mealie_add_single_recipe_ingredients_to_list",
+     "label": "Add the ingredients of the first planned dinner to the list you name",
+     "short": "the added ingredients",
+     "after": [
+      "plan",
+      "lists"
+     ]
+    },
+    {
+     "id": "items",
+     "kind": "read",
+     "connector": "mealie-mcp",
+     "tool": "mealie_get_households_shopping_items",
+     "label": "Read the items now on the shopping list",
+     "short": "the list items",
+     "after": [
+      "add"
+     ]
+    },
+    {
+     "id": "groceries",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-life-admin",
+     "label": "Group the list by food label where it has one, say which recipes are unverified, give each list an owner and a date",
+     "short": "the grocery list",
+     "after": [
+      "plan",
+      "items"
+     ]
+    }
+   ],
+   "approvals": [
+    {
+     "step": "add",
+     "label": "Add ingredients to the shopping list",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-life-admin.json",
+       "quote": "changes go through `act` with the operator's explicit approval, previewed first"
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-life-admin"
+   ],
+   "answer": {
+    "intro": "The week's dinners and a grocery list grouped by food label.",
+    "statements": [
+     {
+      "text": "The planned meals are listed by date and meal type, each with its recipe.",
+      "from": [
+       "plan"
+      ]
+     },
+     {
+      "text": "The household's shopping lists are listed with their ids, so the list you named is the one that is added to.",
+      "from": [
+       "lists"
+      ]
+     },
+     {
+      "text": "The ingredients of the first planned dinner are added to the chosen list, and the result of the call is reported.",
+      "from": [
+       "add"
+      ]
+     },
+     {
+      "text": "The items now on the list are read back so the grocery list shows what is really there.",
+      "from": [
+       "items"
+      ]
+     },
+     {
+      "text": "The agent groups the items by food label, and an item whose food has no label is left in an ungrouped part; a recipe whose source it cannot verify is labelled as such.",
+      "from": [
+       "groceries"
+      ]
+     }
+    ]
+   },
+   "run_note": "The add is a change to your shopping list, so arbora shows the call first and the agent's instructions say changes are approved by you first. Only the first planned dinner is added in this case; the others are left for you to ask for."
+  },
+  {
+   "id": "daily-topic-digest",
+   "title": "What happened on my topics today, and which claims can I trust?",
+   "question": "Give me today's digest on solid-state batteries: search the web, check my feed reader for new items, and open the best sources before you grade each claim.",
+   "asked_by": "Anyone who follows a topic",
+   "who": [
+    "home",
+    "research"
+   ],
+   "wants": [
+    "learn",
+    "find-out"
+   ],
+   "summary": "The web is searched for the topic, the newest items of the feed reader are read, the pages that look best are opened, and the agent writes a deduplicated digest with every claim graded and linked to a page it opened.",
+   "steps": [
+    {
+     "id": "web",
+     "kind": "read",
+     "connector": "searxng-mcp",
+     "tool": "web_search",
+     "label": "Search the web for the topic in the question",
+     "short": "the web results",
+     "after": []
+    },
+    {
+     "id": "unread",
+     "kind": "read",
+     "connector": "freshrss-agent",
+     "tool": "freshrss_unread_count",
+     "label": "Read the unread counts of the feeds",
+     "short": "the unread counts",
+     "after": []
+    },
+    {
+     "id": "feeds",
+     "kind": "read",
+     "connector": "freshrss-agent",
+     "tool": "freshrss_stream_contents",
+     "label": "Read the newest items of the reading list",
+     "short": "the feed items",
+     "after": [],
+     "stores": {
+      "path": "freshrss_agent/kg_ingest.py",
+      "quote": "FRESHRSS_KG_AUTO_INGEST",
+      "plain": "This read also stores a copy of each fetched item in the engine's knowledge graph, unless that is switched off."
+     }
+    },
+    {
+     "id": "pages",
+     "kind": "read",
+     "connector": "webarchiver",
+     "tool": "web_extract",
+     "label": "Open the pages that look most relevant",
+     "short": "the opened pages",
+     "after": [
+      "web"
+     ]
+    },
+    {
+     "id": "digest",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-radar-briefing",
+     "label": "Merge duplicates, grade each claim and write why it matters",
+     "short": "the digest",
+     "after": [
+      "web",
+      "unread",
+      "feeds",
+      "pages"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-radar-briefing"
+   ],
+   "answer": {
+    "intro": "One digest: a story is one entry, and each claim carries a grade and a link.",
+    "statements": [
+     {
+      "text": "The search results supply the candidate stories, each with its title, address and the engine that found it; engines that did not answer are listed.",
+      "from": [
+       "web"
+      ]
+     },
+     {
+      "text": "The unread counts say which feeds have new items, and the reading-list items, read newest first, supply titles, links and publish times.",
+      "from": [
+       "unread",
+       "feeds"
+      ]
+     },
+     {
+      "text": "Each opened page supplies its title, author, publish date and main text; only a page that was opened is linked as a source.",
+      "from": [
+       "pages"
+      ]
+     },
+     {
+      "text": "Stories found in several places become one entry, each claim is graded stated, observed or claimed, and a line says why it matters; a quiet day gives a one-line digest.",
+      "from": [
+       "digest"
+      ]
+     }
+    ]
+   },
+   "run_note": "Reading the feeds also stores a copy of the items, unless that is switched off. The search cannot filter by date, so the agent selects today's items afterwards. A page that the fetch policy refuses is reported as a coverage gap. Delivering the digest to a channel is not part of this case."
+  },
+  {
+   "id": "inbox-sweep-draft-reply",
+   "title": "What needs me in my inbox, and can you draft the reply?",
+   "question": "Sweep my inbox for the newest messages, tell me which need action, and save a draft message answering the school office about the trip form, without sending it.",
+   "asked_by": "A busy professional",
+   "who": [
+    "home",
+    "business"
+   ],
+   "wants": [
+    "do",
+    "plan"
+   ],
+   "summary": "The newest messages are read, the message the question points to is opened in full, and the agent sorts the messages and writes a reply text that is saved as a new draft after arbora shows the call.",
+   "steps": [
+    {
+     "id": "inbox",
+     "kind": "read",
+     "connector": "microsoft-agent",
+     "tool": "microsoft_list_mail_messages",
+     "label": "Read the newest messages in the mailbox, sorted by received time, newest first",
+     "short": "the newest messages",
+     "after": []
+    },
+    {
+     "id": "msg",
+     "kind": "read",
+     "connector": "microsoft-agent",
+     "tool": "microsoft_get_mail_message",
+     "label": "Open the message the question points to",
+     "short": "the message",
+     "after": [
+      "inbox"
+     ]
+    },
+    {
+     "id": "draft",
+     "kind": "act",
+     "connector": "microsoft-agent",
+     "tool": "microsoft_create_draft_email",
+     "label": "Save a new draft message with the reply text in the mailbox",
+     "short": "the saved draft",
+     "after": [
+      "msg"
+     ]
+    },
+    {
+     "id": "sorted",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-inbox-triage",
+     "label": "Sort messages as action, waiting, reference or junk and write the reply text",
+     "short": "the sorted inbox",
+     "after": [
+      "inbox",
+      "msg"
+     ]
+    }
+   ],
+   "approvals": [
+    {
+     "step": "draft",
+     "label": "Save a draft reply",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-inbox-triage.json",
+       "quote": "a draft is sent only after the operator approves that exact text through `act`"
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-inbox-triage"
+   ],
+   "answer": {
+    "intro": "A one-screen summary of what needs you, and a reply saved as a draft.",
+    "statements": [
+     {
+      "text": "The newest messages are listed with sender, subject, received time and a short preview.",
+      "from": [
+       "inbox"
+      ]
+     },
+     {
+      "text": "The message you pointed to is read in full, so the reply answers what it really says.",
+      "from": [
+       "msg"
+      ]
+     },
+     {
+      "text": "Each message is classed as action, waiting, reference or junk, and the action items are summarised.",
+      "from": [
+       "sorted"
+      ]
+     },
+     {
+      "text": "The reply text is saved as a new draft message in the mailbox, not attached to the original thread, and its result is reported; it is not sent.",
+      "from": [
+       "draft"
+      ]
+     }
+    ]
+   },
+   "run_note": "Saving a draft needs write access to be switched on for the mailbox; otherwise the call is refused and the agent says so. The agent drafts only; sending the exact text is a later call that needs your approval. Sorting is shown without deleting anything, and junk removal with a receipt is not part of this case."
+  }
+ ]
+}

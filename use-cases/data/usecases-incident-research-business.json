@@ -1,0 +1,703 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "arbora": {
+   "name": "Arbora",
+   "what": "the one front door; its own agents"
+  },
+  "camunda-mcp": {
+   "name": "Camunda",
+   "what": "business processes and their history"
+  },
+  "gitlab-api": {
+   "name": "GitLab",
+   "what": "code, merge requests, pipelines and issues"
+  },
+  "lgtm-mcp": {
+   "name": "Grafana and Alertmanager",
+   "what": "dashboards, alerts and silences"
+  },
+  "listmonk-api": {
+   "name": "Listmonk",
+   "what": "newsletter lists, templates and campaigns"
+  },
+  "scholarx": {
+   "name": "ScholarX",
+   "what": "research papers"
+  },
+  "servicenow-api": {
+   "name": "ServiceNow",
+   "what": "incidents, changes and the configuration database"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "verify-a-reference-list",
+   "title": "Are the references in my draft real papers?",
+   "question": "Here are the references of my draft. Which of them are real papers, which can I read openly, and can you keep the confirmed ones?",
+   "asked_by": "A researcher or student",
+   "who": [
+    "research"
+   ],
+   "wants": [
+    "find-out",
+    "learn"
+   ],
+   "summary": "Each reference is looked up in the paper sources that are switched on, and marked verified, paywalled or not found. The confirmed ones can then be stored if you agree.",
+   "steps": [
+    {
+     "id": "ver",
+     "kind": "read",
+     "connector": "scholarx",
+     "tool": "sx_verify_citations",
+     "agent": "scholarx/prompts/scholarx-citation-auditor",
+     "label": "Look up every reference in the paper sources, in batches the connector accepts",
+     "short": "the lookup",
+     "after": []
+    },
+    {
+     "id": "grp",
+     "kind": "reason",
+     "agent": "scholarx/prompts/scholarx-citation-auditor",
+     "label": "Group the references by status and mark repeats",
+     "short": "the grouping",
+     "after": [
+      "ver"
+     ]
+    },
+    {
+     "id": "keep",
+     "kind": "act",
+     "connector": "scholarx",
+     "tool": "sx_ingest_verified_citations",
+     "agent": "scholarx/prompts/scholarx-citation-auditor",
+     "label": "Send the lines again to store the found papers",
+     "short": "the stored papers",
+     "after": [],
+     "after_yes": [
+      "grp"
+     ]
+    }
+   ],
+   "approvals": [
+    {
+     "step": "keep",
+     "label": "Store the confirmed papers",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "scholarx",
+       "path": "scholarx/prompts/scholarx-citation-auditor.json",
+       "quote": "storing the confirmed papers in the knowledge graph needs an explicit yes after the count is stated"
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "scholarx/prompts/scholarx-citation-auditor"
+   ],
+   "answer": {
+    "intro": "Each reference has a verdict, and nothing is stored yet.",
+    "statements": [
+     {
+      "text": "A long list is checked in several batches. Each reference is marked verified (found, with an open-access link), paywalled (found, no open-access link) or not found.",
+      "from": [
+       "ver",
+       "grp"
+      ]
+     },
+     {
+      "text": "Found papers show their DOI, and verified ones show where to read them openly.",
+      "from": [
+       "ver"
+      ]
+     },
+     {
+      "text": "A reference no searched source confirmed is reported as not confirmed, with the sources that were searched, never as a paper that does not exist.",
+      "from": [
+       "ver"
+      ]
+     },
+     {
+      "text": "A reference that repeats an earlier one is marked as a repeat of it.",
+      "from": [
+       "ver",
+       "grp"
+      ]
+     },
+     {
+      "text": "Once you say yes, the lines are verified again and only the found papers (verified and paywalled) are stored; the receipt is empty when no knowledge-graph engine can be reached.",
+      "from": [
+       "keep"
+      ]
+     }
+    ]
+   },
+   "run_note": "The agent's instructions ask for your yes, once it has stated what would be stored. Arbora also shows the call first."
+  },
+  {
+   "id": "newsletter-draft-and-send",
+   "title": "Draft a newsletter for a list and send it after I approve",
+   "question": "Prepare the spring update for the customers list as a draft. The subject, the sender address and the body text are below, for Friday at nine. Show me what would go out, and schedule it only if I agree.",
+   "asked_by": "A small-business owner or community organiser",
+   "who": [
+    "business"
+   ],
+   "wants": [
+    "plan",
+    "fix"
+   ],
+   "summary": "The audience, the layout and earlier campaigns are read together. A draft is created and read back, and it is scheduled only on your say-so.",
+   "steps": [
+    {
+     "id": "lists",
+     "kind": "read",
+     "connector": "listmonk-api",
+     "tool": "listmonk_get_lists",
+     "agent": "listmonk-api/prompts/listmonk-campaign-manager",
+     "label": "List the mailing lists",
+     "short": "the lists",
+     "after": []
+    },
+    {
+     "id": "tpl",
+     "kind": "read",
+     "connector": "listmonk-api",
+     "tool": "listmonk_get_templates",
+     "agent": "listmonk-api/prompts/listmonk-campaign-manager",
+     "label": "List the layouts",
+     "short": "the layouts",
+     "after": []
+    },
+    {
+     "id": "prev",
+     "kind": "read",
+     "connector": "listmonk-api",
+     "tool": "listmonk_get_campaigns",
+     "agent": "listmonk-api/prompts/listmonk-campaign-manager",
+     "label": "List earlier campaigns to spot a duplicate",
+     "short": "the earlier campaigns",
+     "after": []
+    },
+    {
+     "id": "aud",
+     "kind": "read",
+     "connector": "listmonk-api",
+     "tool": "listmonk_get_list",
+     "agent": "listmonk-api/prompts/listmonk-campaign-manager",
+     "label": "Read the list named in the request",
+     "short": "the audience",
+     "after": [
+      "lists"
+     ]
+    },
+    {
+     "id": "draft",
+     "kind": "act",
+     "connector": "listmonk-api",
+     "tool": "listmonk_create_campaign",
+     "agent": "listmonk-api/prompts/listmonk-campaign-manager",
+     "label": "Create the draft from the subject, sender, body and time in the question, with the list and layout found",
+     "short": "the draft",
+     "after": [
+      "aud",
+      "tpl",
+      "prev"
+     ]
+    },
+    {
+     "id": "show",
+     "kind": "read",
+     "connector": "listmonk-api",
+     "tool": "listmonk_get_campaign",
+     "agent": "listmonk-api/prompts/listmonk-campaign-manager",
+     "label": "Read the draft back",
+     "short": "the draft read back",
+     "after": [
+      "draft"
+     ]
+    },
+    {
+     "id": "go",
+     "kind": "act",
+     "connector": "listmonk-api",
+     "tool": "listmonk_set_campaign_status",
+     "agent": "listmonk-api/prompts/listmonk-campaign-manager",
+     "label": "Set the campaign status to scheduled",
+     "short": "the schedule",
+     "after": [
+      "draft"
+     ],
+     "after_yes": [
+      "show"
+     ]
+    },
+    {
+     "id": "after",
+     "kind": "read",
+     "connector": "listmonk-api",
+     "tool": "listmonk_get_campaign",
+     "agent": "listmonk-api/prompts/listmonk-campaign-manager",
+     "label": "Read the campaign again",
+     "short": "the campaign afterwards",
+     "after": [
+      "go"
+     ]
+    }
+   ],
+   "approvals": [
+    {
+     "step": "draft",
+     "label": "Create the draft",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "go",
+     "label": "Schedule the campaign",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "listmonk-api",
+       "path": "listmonk_api/prompts/listmonk-campaign-manager.json",
+       "quote": "Never call listmonk_set_campaign_status with scheduled, running or cancelled without the person's approval of that exact campaign id, audience and time."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "listmonk-api/prompts/listmonk-campaign-manager"
+   ],
+   "answer": {
+    "intro": "A draft exists and nothing has been sent.",
+    "statements": [
+     {
+      "text": "The customers list was found by name, and the audience is that list.",
+      "from": [
+       "lists",
+       "aud"
+      ]
+     },
+     {
+      "text": "No earlier campaign has the same name.",
+      "from": [
+       "prev"
+      ]
+     },
+     {
+      "text": "The draft was created with that list, a layout from the layouts that exist and the subject, sender, body and time you gave.",
+      "from": [
+       "draft",
+       "tpl"
+      ]
+     },
+     {
+      "text": "The draft is shown with its subject, audience and status, which is still draft.",
+      "from": [
+       "show"
+      ]
+     },
+     {
+      "text": "After you approve the exact campaign and time, it is scheduled and the status read back shows it.",
+      "from": [
+       "go",
+       "after"
+      ]
+     }
+    ]
+   },
+   "run_note": "Creating the draft sends nothing. The same status tool can also start a send at once or cancel a scheduled send. The only guards are the agent's instructions, which ask for your approval of the exact campaign, audience and time, and arbora showing each call first."
+  },
+  {
+   "id": "where-processes-stall",
+   "title": "Where does our approval process slow down or fail?",
+   "question": "Where did the invoice approval process slow down or fail last quarter?",
+   "asked_by": "A process owner or operations manager",
+   "who": [
+    "business",
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The process is found in the workflow engine, then its volume, durations, per-step history and failures are read together for the period.",
+   "steps": [
+    {
+     "id": "def",
+     "kind": "read",
+     "connector": "camunda-mcp",
+     "tool": "camunda7_get_process_definitions",
+     "agent": "camunda-mcp/prompts/camunda-process-analyst",
+     "label": "Find the latest version of the process definition named in the question",
+     "short": "the definition",
+     "after": []
+    },
+    {
+     "id": "cnt",
+     "kind": "read",
+     "connector": "camunda-mcp",
+     "tool": "camunda7_get_historic_process_instances_count",
+     "agent": "camunda-mcp/prompts/camunda-process-analyst",
+     "label": "Count the instances in the period",
+     "short": "the instance count",
+     "after": [
+      "def"
+     ]
+    },
+    {
+     "id": "dur",
+     "kind": "read",
+     "connector": "camunda-mcp",
+     "tool": "camunda7_get_historic_process_instance_duration_report",
+     "agent": "camunda-mcp/prompts/camunda-process-analyst",
+     "label": "Read the duration report for the process",
+     "short": "the durations",
+     "after": [
+      "def"
+     ]
+    },
+    {
+     "id": "act",
+     "kind": "read",
+     "connector": "camunda-mcp",
+     "tool": "camunda7_get_historic_activity_statistics",
+     "agent": "camunda-mcp/prompts/camunda-process-analyst",
+     "label": "Read the history of each step of the definition",
+     "short": "the step statistics",
+     "after": [
+      "def"
+     ]
+    },
+    {
+     "id": "inc",
+     "kind": "read",
+     "connector": "camunda-mcp",
+     "tool": "camunda7_get_historic_incidents",
+     "agent": "camunda-mcp/prompts/camunda-process-analyst",
+     "label": "Read the failures of the process",
+     "short": "the incidents",
+     "after": [
+      "def"
+     ]
+    },
+    {
+     "id": "rep",
+     "kind": "reason",
+     "agent": "camunda-mcp/prompts/camunda-process-analyst",
+     "label": "Rank the steps and group the failures",
+     "short": "the ranking",
+     "after": [
+      "cnt",
+      "dur",
+      "act",
+      "inc"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "camunda-mcp/prompts/camunda-process-analyst"
+   ],
+   "answer": {
+    "intro": "The stuck and failing steps are named, with the figures the engine returned.",
+    "statements": [
+     {
+      "text": "The process was found by name and its latest version is used for the step figures.",
+      "from": [
+       "def"
+      ]
+     },
+     {
+      "text": "The number of instances in the period is the count the engine returned.",
+      "from": [
+       "cnt"
+      ]
+     },
+     {
+      "text": "The shortest, longest and average duration of finished instances are shown for the period.",
+      "from": [
+       "dur"
+      ]
+     },
+     {
+      "text": "The steps of that version with the most cancelled or still running instances are ranked.",
+      "from": [
+       "act",
+       "rep"
+      ]
+     },
+     {
+      "text": "Failures are grouped by kind and step, each with one message as written by the engine.",
+      "from": [
+       "inc",
+       "rep"
+      ]
+     }
+    ]
+   },
+   "run_note": "Time spent per step is not in these figures, and earlier versions of the process are not covered, so the agent says so rather than guessing."
+  },
+  {
+   "id": "propose-a-problem-record",
+   "title": "These incidents keep coming back; propose a problem record",
+   "question": "Which incidents on the payment gateway in the last month are really the same cause, and has anyone recorded it yet?",
+   "asked_by": "A service desk lead",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "Incidents and existing problem records are read together. A group of repeats with no record gets a proposed problem and a draft known-error text, created when you approve it.",
+   "steps": [
+    {
+     "id": "inc",
+     "kind": "read",
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_incidents",
+     "agent": "servicenow-api/prompts/servicenow-problem-manager",
+     "label": "List the incidents in the window and scope",
+     "short": "the incidents",
+     "after": []
+    },
+    {
+     "id": "prob",
+     "kind": "read",
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_problems",
+     "agent": "servicenow-api/prompts/servicenow-problem-manager",
+     "label": "List the existing problem records for the same scope",
+     "short": "the problems",
+     "after": []
+    },
+    {
+     "id": "grp",
+     "kind": "reason",
+     "agent": "servicenow-api/prompts/servicenow-problem-manager",
+     "label": "Group the incidents and compare each group with the records",
+     "short": "the groups",
+     "after": [
+      "inc",
+      "prob"
+     ]
+    },
+    {
+     "id": "make",
+     "kind": "act",
+     "connector": "servicenow-api",
+     "tool": "servicenow_create_problem",
+     "agent": "servicenow-api/prompts/servicenow-problem-manager",
+     "label": "Create the problem record from the approved proposal",
+     "short": "the problem record",
+     "after": [
+      "grp"
+     ]
+    },
+    {
+     "id": "back",
+     "kind": "read",
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_problem",
+     "agent": "servicenow-api/prompts/servicenow-problem-manager",
+     "label": "Read the new record back",
+     "short": "the record read back",
+     "after": [
+      "make"
+     ]
+    }
+   ],
+   "approvals": [
+    {
+     "step": "make",
+     "label": "Create the problem record",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "servicenow-api",
+       "path": "servicenow_api/prompts/servicenow-problem-manager.json",
+       "quote": "Create or change a problem without approval of the exact fields"
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "servicenow-api/prompts/servicenow-problem-manager"
+   ],
+   "answer": {
+    "intro": "One group of repeats has no record yet, and a problem is proposed for it.",
+    "statements": [
+     {
+      "text": "Incidents on the same configuration item, or with the same repeated wording, are grouped, and a group needs at least three to count as recurring; that threshold is the agent's own rule, not ServiceNow's.",
+      "from": [
+       "inc",
+       "grp"
+      ]
+     },
+     {
+      "text": "The group is compared with the existing problem records, and none covers it.",
+      "from": [
+       "prob",
+       "grp"
+      ]
+     },
+     {
+      "text": "A problem is proposed with the affected item, the incident numbers as evidence and a draft known-error text, marked as a draft.",
+      "from": [
+       "grp"
+      ]
+     },
+     {
+      "text": "After you approve the exact fields, the record is created and read back with its number.",
+      "from": [
+       "make",
+       "back"
+      ]
+     }
+    ]
+   },
+   "run_note": "Knowledge articles are not read in this case, and the connector cannot create them, so the known-error text is a draft for a person to publish."
+  },
+  {
+   "id": "investigate-an-incident",
+   "title": "What is affected by this incident, and what should happen next?",
+   "question": "Incident INC0012345 just opened. What is affected, what do the alerts and the code say, and what would you do next?",
+   "asked_by": "An on-call engineer",
+   "who": [
+    "ops",
+    "dev"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "The incident is read first. Then the alerts for its affected item and the code projects of that service are read together, followed by the latest pipelines of those projects. A recommended next step is proposed, not run.",
+   "steps": [
+    {
+     "id": "inc",
+     "kind": "read",
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_incidents",
+     "label": "Find the incident by the number in the question, with readable references",
+     "short": "the incident",
+     "after": []
+    },
+    {
+     "id": "alerts",
+     "kind": "read",
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_get_alerts",
+     "label": "Read the alerts Alertmanager holds",
+     "short": "the alerts",
+     "after": []
+    },
+    {
+     "id": "proj",
+     "kind": "read",
+     "connector": "gitlab-api",
+     "tool": "gitlab_get_projects",
+     "label": "Search the code projects by the affected item's name",
+     "short": "the projects",
+     "after": [
+      "inc"
+     ]
+    },
+    {
+     "id": "pipes",
+     "kind": "read",
+     "connector": "gitlab-api",
+     "tool": "gitlab_get_pipelines",
+     "label": "Read the most recent pipelines of each matching project",
+     "short": "the pipelines",
+     "after": [
+      "proj"
+     ]
+    },
+    {
+     "id": "brief",
+     "kind": "reason",
+     "agent": "arbora/prompts/builtin-incident-investigator",
+     "label": "Write the picture with a recommended step",
+     "short": "the picture",
+     "after": [
+      "inc",
+      "alerts",
+      "pipes"
+     ]
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-incident-investigator"
+   ],
+   "answer": {
+    "intro": "The affected service, its alerts and its code are laid side by side.",
+    "statements": [
+     {
+      "text": "The incident names an affected configuration item and an owner group.",
+      "from": [
+       "inc"
+      ]
+     },
+     {
+      "text": "The alerts Alertmanager holds are read, and those whose labels mention the item are listed as related, marked as inferred.",
+      "from": [
+       "alerts"
+      ]
+     },
+     {
+      "text": "Code projects whose names match the item are listed as related, marked as inferred from the name.",
+      "from": [
+       "proj",
+       "brief"
+      ]
+     },
+     {
+      "text": "Whether the latest pipeline of each of those projects passed or failed is shown.",
+      "from": [
+       "pipes"
+      ]
+     },
+     {
+      "text": "A recommended next step is proposed, with a playbook for you to approve step by step.",
+      "from": [
+       "brief"
+      ]
+     }
+    ]
+   },
+   "run_note": "Running any step of a proposed playbook goes through arbora's preview, and the agent's instructions ask for your yes to that exact step first."
+  }
+ ]
+}
