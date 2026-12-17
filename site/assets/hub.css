@@ -146,3 +146,4 @@ body.sx-page { --sx-max: 1160px; }
 .sk-group h2 small { font-size: 0.7em; color: var(--sx-quiet); font-weight: 500; }
 .sk-group[hidden] { display: none; }
 .hub tr[hidden] { display: none; }
+@media (max-width: 40em) { .g-cmd pre { white-space: pre-wrap; overflow-wrap: anywhere; } }
