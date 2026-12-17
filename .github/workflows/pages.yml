@@ -181,10 +181,16 @@ jobs:
           PYTHONPATH=generator python3 -c "from scripts.architecture_explorer.story_render import prepare_models"
           PYTHONPATH=generator python3 -c "from pipelines_hooks.specs.plan_conformance import template_text"
           PYTHONPATH=generator python3 -c "from scripts.pages_tokens import load_lock; load_lock()"
-      - name: Build the use-case explorer
-        # The catalogue and its builder still live in the organization repository
-        # until the use-case work moves them here; this step then reads local paths.
-        run: python3 org/scripts/build_usecase_explorer.py org/catalogue/questions.md org/site/use-cases/uc.json
+      - name: Fetch the use-case sources
+        run: python3 hub/use-cases/tools/fetch_sources.py --root ucsrc
+      - name: Dump the released operations
+        run: |
+          set -euo pipefail
+          python3 -m venv ucvenv
+          ucvenv/bin/pip install --quiet "arbora[overstory]"
+          ucvenv/bin/python hub/use-cases/tools/dump_operations.py --tree ucsrc/arbora/release --out ucsrc/arbora/operations-release.json
+      - name: Build the use-case pages
+        run: python3 hub/use-cases/tools/build.py --sources ucsrc --out hub/build/use-cases
       - name: Check the connector texts
         run: python3 hub/scripts/check_connector_copy.py hub/site/data/connector-copy.json
       - name: Fetch the skill sources
@@ -204,7 +210,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 hub/scripts/build_site.py --pipelines generator --out hub/build/site \
-            --status hub/build/status.html --use-cases org/site/use-cases --probe \
+            --status hub/build/status.html --use-cases hub/build/use-cases --probe \
             --skills-src skills-src --require-recordings
       - name: Compare the guides with the shared facts
         run: python3 hub/scripts/check_guide_facts.py skills-src/arbora/arbora/harness_plugins/guide_facts.toml hub/build/site
