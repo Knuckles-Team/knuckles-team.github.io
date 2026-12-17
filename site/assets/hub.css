@@ -74,3 +74,5 @@ body.sx-page { --sx-max: 1160px; }
 @media (min-width: 1700px) { body.sx-page { --sx-max: 1360px; } }
 @media (min-width: 2300px) { body.sx-page { --sx-max: 1600px; } }
 .hub-card[hidden], .hub-empty[hidden] { display: none; }
+
+.hub-card .hub-repo { margin: -4px 0 4px; font-size: 12px; color: var(--sx-quiet); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }

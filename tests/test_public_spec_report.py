@@ -153,9 +153,11 @@ def git_source_fixture(tmp_path: Path, land: bool = True, bind: bool = False) ->
     """A real temporary repository: specs, origin, a landing trailer, no status.json."""
     repo = tmp_path / "source"
     (repo / "specs" / "s").mkdir(parents=True)
-    run = lambda *a: subprocess.run(
-        ["git", "-C", str(repo), *a], check=True, capture_output=True
-    )
+    def run(*a):
+        return subprocess.run(
+            ["git", "-C", str(repo), *a], check=True, capture_output=True
+        )
+
     run("init", "-q", "-b", "main")
     run("config", "user.email", "t@example.com")
     run("config", "user.name", "Test")

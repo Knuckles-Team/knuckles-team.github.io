@@ -25,7 +25,9 @@ import ecosystem_registry  # noqa: E402
 
 
 def load_shell_lib(pipelines: Path):
-    spec = importlib.util.spec_from_file_location("site_shell", pipelines / "scripts" / "site_shell.py")
+    spec = importlib.util.spec_from_file_location(
+        "site_shell", pipelines / "scripts" / "site_shell.py"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -40,16 +42,30 @@ class Site:
 
     def __init__(self, pipelines: Path, out: Path, registry: dict, base: str) -> None:
         self.lib = load_shell_lib(pipelines)
-        self.shell = self.lib.load_shell(pipelines / "templates/mkdocs-theme/shell/shell.json")
+        self.shell = self.lib.load_shell(
+            pipelines / "templates/mkdocs-theme/shell/shell.json"
+        )
         self.out = out
         self.registry = registry
         self.base = base.rstrip("/")
         self.pages: list[str] = []
 
     # --- the shell -------------------------------------------------------------------------
-    def wrap(self, body: str, *, title: str, section: str | None, description: str = "", canonical: str = "") -> str:
+    def wrap(
+        self,
+        body: str,
+        *,
+        title: str,
+        section: str | None,
+        description: str = "",
+        canonical: str = "",
+    ) -> str:
         """A complete document: head assets, shared header, the body, shared footer."""
-        desc = f'<meta name="description" content="{_e(description)}">' if description else ""
+        desc = (
+            f'<meta name="description" content="{_e(description)}">'
+            if description
+            else ""
+        )
         canon = f'<link rel="canonical" href="{_e(canonical)}">' if canonical else ""
         return (
             '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
@@ -67,8 +83,23 @@ class Site:
             return html
         head = self.lib.head_assets()
         html = re.sub(r"</head>", head + "</head>", html, count=1, flags=re.I)
-        html = re.sub(r"(<body[^>]*>)", lambda m: m.group(1).replace('<body', '<body', 1) + self.lib.header_html(self.shell, section=section), html, count=1, flags=re.I)
-        html = re.sub(r"</body>", self.lib.footer_html(self.shell) + "</body>", html, count=1, flags=re.I)
+        html = re.sub(
+            r"(<body[^>]*>)",
+            lambda m: (
+                m.group(1).replace("<body", "<body", 1)
+                + self.lib.header_html(self.shell, section=section)
+            ),
+            html,
+            count=1,
+            flags=re.I,
+        )
+        html = re.sub(
+            r"</body>",
+            self.lib.footer_html(self.shell) + "</body>",
+            html,
+            count=1,
+            flags=re.I,
+        )
         return html
 
     def write(self, rel: str, text: str) -> None:
@@ -108,17 +139,34 @@ class Site:
             items = [p for p in reg["projects"] if p["group"] == group["id"]]
             if items:
                 cards = "".join(self.project_card(p) for p in items)
-                groups.append(f'<div class="hub-group"><h3>{_e(group["title"])}</h3><ul class="hub-cards">{cards}</ul></div>')
+                groups.append(
+                    f'<div class="hub-group"><h3>{_e(group["title"])}</h3><ul class="hub-cards">{cards}</ul></div>'
+                )
         domains: dict[str, dict] = {}
         for c in reg["connectors"]:
-            d = domains.setdefault(c["domain"], {"title": c["domain_title"], "count": 0})
+            d = domains.setdefault(
+                c["domain"], {"title": c["domain_title"], "count": 0}
+            )
             d["count"] += 1
         chips = "".join(
             f'<li><a class="hub-chip" href="/connectors/?domain={_e(k)}" target="_self">{_e(v["title"])} <small>{v["count"]}</small></a></li>'
             for k, v in sorted(domains.items(), key=lambda kv: -kv[1]["count"])
         )
         n = len(reg["connectors"])
-        marks = "".join(f'<img src="/assets/shell/icons/{k}.png" alt="">' for k in ("arbora", "medulla", "scion-sdk", "meristem", "overstory", "axil", "tuig", "understory", "arbora-city"))
+        marks = "".join(
+            f'<img src="/assets/shell/icons/{k}.png" alt="">'
+            for k in (
+                "arbora",
+                "medulla",
+                "scion-sdk",
+                "meristem",
+                "overstory",
+                "axil",
+                "tuig",
+                "understory",
+                "arbora-city",
+            )
+        )
         videos = [p for p in reg["projects"] + reg["connectors"] if p.get("video_url")]
         video_tile = (
             f'<a class="hub-tile" href="/videos/" target="_self"><h3>Videos</h3><p>{len(videos)} short films that show a project at work.</p></a>'
@@ -171,16 +219,22 @@ class Site:
         cards = []
         for c in reg["connectors"]:
             page = self._local(c["page_url"]) or c["repo_url"]
-            docs_link = f'<a href="{_e(page)}" target="_self">Documentation</a>' if c["page_url"] else ""
+            docs_link = (
+                f'<a href="{_e(page)}" target="_self">Documentation</a>'
+                if c["page_url"]
+                else ""
+            )
             cards.append(
-                f'<li class="hub-card hub-card--compact" data-domain="{_e(c["domain"])}" data-text="{_e((c["name"] + " " + c["purpose"] + " " + c["domain_title"]).lower())}">'
+                f'<li class="hub-card hub-card--compact" data-domain="{_e(c["domain"])}" data-text="{_e((c["name"] + " " + c["repo"] + " " + c["purpose"] + " " + c["domain_title"] + " " + " ".join(c["questions"])).lower())}">'
                 f'<img src="{_e(self._local(c["icon"]))}" alt="" width="40" height="40" loading="lazy">'
-                f'<h3><a href="{_e(page)}" target="_self">{_e(c["name"])}</a></h3><p>{_e(c["purpose"])}</p>'
+                f'<h3><a href="{_e(page)}" target="_self">{_e(c["name"])}</a></h3><p class="hub-repo">{_e(c["repo"])}</p><p>{_e(c["purpose"])}</p>'
                 f'<div class="hub-links">{docs_link}<a href="{_e(c["repo_url"])}">Source</a></div></li>'
             )
         domains: dict[str, dict] = {}
         for c in reg["connectors"]:
-            d = domains.setdefault(c["domain"], {"title": c["domain_title"], "count": 0})
+            d = domains.setdefault(
+                c["domain"], {"title": c["domain_title"], "count": 0}
+            )
             d["count"] += 1
         chips = "".join(
             f'<li><button class="hub-chip" type="button" data-domain-filter="{_e(k)}" aria-pressed="false">{_e(v["title"])} <small>{v["count"]}</small></button></li>'
@@ -193,9 +247,9 @@ class Site:
 </div>
 <section class="hub-section" style="padding-top:12px">
   <label class="sx-visually-hidden" for="cq">Search connectors</label>
-  <input class="hub-search" id="cq" type="search" placeholder="Search {len(reg['connectors'])} connectors" autocomplete="off">
+  <input class="hub-search" id="cq" type="search" placeholder="Search {len(reg["connectors"])} connectors" autocomplete="off">
   <ul class="hub-chips" id="domains">{chips}</ul>
-  <p class="hub-status" id="count" role="status" aria-live="polite">{len(reg['connectors'])} connectors</p>
+  <p class="hub-status" id="count" role="status" aria-live="polite">{len(reg["connectors"])} connectors</p>
   <ul class="hub-cards" id="list">{"".join(cards)}</ul>
   <p class="hub-empty" id="none" hidden>No connector matches. Try a shorter search or clear the domain.</p>
 </section>
@@ -252,14 +306,27 @@ CONNECTOR_JS = """
 """
 
 
-def build(pipelines: Path, out: Path, *, base: str, offline: bool, status: Path | None, usecases: Path | None, videos: Path | None, probe: bool = False) -> Site:
+def build(
+    pipelines: Path,
+    out: Path,
+    *,
+    base: str,
+    offline: bool,
+    status: Path | None,
+    usecases: Path | None,
+    videos: Path | None,
+    probe: bool = False,
+) -> Site:
     explorer = pipelines / "scripts/architecture_explorer"
-    shell = ecosystem_registry.load_json(pipelines / "templates/mkdocs-theme/shell/shell.json")
+    shell = ecosystem_registry.load_json(
+        pipelines / "templates/mkdocs-theme/shell/shell.json"
+    )
     registry = ecosystem_registry.build_registry(
         shell,
         ecosystem_registry.load_json(explorer / "registry.json"),
         ecosystem_registry.load_json(explorer / "model.json"),
         descriptions={} if offline else ecosystem_registry.fetch_descriptions(),
+        copy=ecosystem_registry.load_copy(),
         videos=ecosystem_registry.load_json(videos) if videos else None,
         origin=base.rstrip("/"),
     )
@@ -268,7 +335,10 @@ def build(pipelines: Path, out: Path, *, base: str, offline: bool, status: Path 
         failures, dropped = ecosystem_registry.probe_links(registry)
         problems += failures
         for line in dropped:
-            print(f"registry: {line}; the entry links its repository only", file=sys.stderr)
+            print(
+                f"registry: {line}; the entry links its repository only",
+                file=sys.stderr,
+            )
     if problems:
         raise SystemExit("ecosystem.json is not sound:\n" + "\n".join(problems))
     if out.exists():
@@ -281,13 +351,46 @@ def build(pipelines: Path, out: Path, *, base: str, offline: bool, status: Path 
     tokens = _tokens(pipelines)
     site.lib.copy_assets(out / "assets" / "shell", tokens_css=tokens)
     shutil.copy(ROOT / "site/assets/hub.css", out / "assets/hub.css")
-    site.write("index.html", site.wrap(site.home(), title="Arbora ecosystem", section=None, description="An open platform for building AI agents and connecting them to the systems you already run.", canonical=f"{site.base}/"))
-    site.write("connectors/index.html", site.wrap(site.connectors(), title="Connectors | Arbora ecosystem", section="connectors", description="Every connector, with a search and a domain filter."))
-    site.write("contribute/index.html", site.wrap(site.contribute(), title="Contribute | Arbora ecosystem", section=None))
-    site.write("videos/index.html", site.wrap(site.videos(), title="Videos | Arbora ecosystem", section="videos"))
-    site.write("404.html", site.wrap(site.not_found(), title="Page not found | Arbora ecosystem", section=None))
+    site.write(
+        "index.html",
+        site.wrap(
+            site.home(),
+            title="Arbora ecosystem",
+            section=None,
+            description="An open platform for building AI agents and connecting them to the systems you already run.",
+            canonical=f"{site.base}/",
+        ),
+    )
+    site.write(
+        "connectors/index.html",
+        site.wrap(
+            site.connectors(),
+            title="Connectors | Arbora ecosystem",
+            section="connectors",
+            description="Every connector, with a search and a domain filter.",
+        ),
+    )
+    site.write(
+        "contribute/index.html",
+        site.wrap(
+            site.contribute(), title="Contribute | Arbora ecosystem", section=None
+        ),
+    )
+    site.write(
+        "videos/index.html",
+        site.wrap(site.videos(), title="Videos | Arbora ecosystem", section="videos"),
+    )
+    site.write(
+        "404.html",
+        site.wrap(
+            site.not_found(), title="Page not found | Arbora ecosystem", section=None
+        ),
+    )
     if status and status.is_file():
-        site.write("status/index.html", site.wrap_existing(status.read_text(encoding="utf-8"), section=None))
+        site.write(
+            "status/index.html",
+            site.wrap_existing(status.read_text(encoding="utf-8"), section=None),
+        )
     else:
         site.write(
             "status/index.html",
@@ -303,20 +406,36 @@ def build(pipelines: Path, out: Path, *, base: str, offline: bool, status: Path 
                 if path.is_file():
                     rel = f"{target}/{path.relative_to(source).as_posix()}"
                     if path.suffix == ".html":
-                        site.write(rel, site.wrap_existing(path.read_text(encoding="utf-8"), section=section))
+                        site.write(
+                            rel,
+                            site.wrap_existing(
+                                path.read_text(encoding="utf-8"), section=section
+                            ),
+                        )
                     else:
                         (out / rel).parent.mkdir(parents=True, exist_ok=True)
                         shutil.copy(path, out / rel)
-    (out / "ecosystem.json").write_text(json.dumps(registry, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out / "ecosystem.json").write_text(
+        json.dumps(registry, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     (out / ".nojekyll").write_text("", encoding="utf-8")
     llms = ROOT / "site/llms.txt"
     if llms.is_file():
         shutil.copy(llms, out / "llms.txt")
-    urls = [f"{site.base}/" + p.removesuffix("index.html") for p in site.pages if p.endswith("index.html") and p != "index.html"]
+    urls = [
+        f"{site.base}/" + p.removesuffix("index.html")
+        for p in site.pages
+        if p.endswith("index.html") and p != "index.html"
+    ]
     urls = [f"{site.base}/"] + sorted(urls)
     sitemap = "".join(f"<url><loc>{_e(u)}</loc></url>" for u in urls)
-    (out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sitemap}</urlset>\n', encoding="utf-8")
-    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {site.base}/sitemap.xml\n", encoding="utf-8")
+    (out / "sitemap.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sitemap}</urlset>\n',
+        encoding="utf-8",
+    )
+    (out / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\nSitemap: {site.base}/sitemap.xml\n", encoding="utf-8"
+    )
     return site
 
 
@@ -325,7 +444,11 @@ def _tokens(pipelines: Path) -> str:
     from scripts.pages_tokens import token_css  # noqa: PLC0415
 
     css = token_css()
-    return css.replace(':root[data-theme="dark"]{', ':root[data-theme="dark"],[data-md-color-scheme="slate"]{', 1)
+    return css.replace(
+        ':root[data-theme="dark"]{',
+        ':root[data-theme="dark"],[data-md-color-scheme="slate"]{',
+        1,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -334,12 +457,33 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=ROOT / "build/site")
     parser.add_argument("--base-url", default=ecosystem_registry.ORIGIN)
     parser.add_argument("--offline", action="store_true")
-    parser.add_argument("--status", type=Path, help="a generated status page to publish at /status/")
-    parser.add_argument("--use-cases", type=Path, help="the use-case site directory to publish at /use-cases/")
-    parser.add_argument("--videos", type=Path, help="JSON map of published video addresses")
-    parser.add_argument("--probe", action="store_true", help="fail the build when a registry address does not answer")
+    parser.add_argument(
+        "--status", type=Path, help="a generated status page to publish at /status/"
+    )
+    parser.add_argument(
+        "--use-cases",
+        type=Path,
+        help="the use-case site directory to publish at /use-cases/",
+    )
+    parser.add_argument(
+        "--videos", type=Path, help="JSON map of published video addresses"
+    )
+    parser.add_argument(
+        "--probe",
+        action="store_true",
+        help="fail the build when a registry address does not answer",
+    )
     args = parser.parse_args(argv)
-    site = build(args.pipelines, args.out, base=args.base_url, offline=args.offline, status=args.status, usecases=args.use_cases, videos=args.videos, probe=args.probe)
+    site = build(
+        args.pipelines,
+        args.out,
+        base=args.base_url,
+        offline=args.offline,
+        status=args.status,
+        usecases=args.use_cases,
+        videos=args.videos,
+        probe=args.probe,
+    )
     print(f"site: {len(site.pages)} pages written to {args.out}")
     return 0
 

@@ -2,9 +2,7 @@
 
 from pathlib import Path
 
-WORKFLOW = (
-    Path(__file__).resolve().parents[1] / ".github/workflows/pages.yml"
-)
+WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/pages.yml"
 
 
 def test_site_workflow_builds_the_explorer_on_a_schedule():

@@ -36,7 +36,9 @@ LOCK_PATH = Path(__file__).resolve().with_name("site-tokens.lock.json")
 # and the architecture explorer carry their own token block: the first is
 # rendered by scripts/public_spec_report.py and the second is built by the
 # pipelines explorer generator, so neither is injected here.
-PAGES: tuple[str, ...] = ()  # every page is built; the shell carries the tokens (SITE-FRONT-R021)
+PAGES: tuple[
+    str, ...
+] = ()  # every page is built; the shell carries the tokens (SITE-FRONT-R021)
 
 BEGIN = "/*arbora-design-tokens:begin*/"
 END = "/*arbora-design-tokens:end*/"

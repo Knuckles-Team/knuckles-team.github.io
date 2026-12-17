@@ -26,12 +26,12 @@ DOMAIN_GLYPH = {
     "conn.media": "media",
     "conn.infra": "infrastructure",
     "conn.data": "data",
-    "conn.security": "identity",
-    "conn.business": "communication",
-    "conn.knowledge": "development",
+    "conn.security": "security",
+    "conn.business": "business",
+    "conn.knowledge": "knowledge",
     "conn.home": "home",
     "conn.finance": "finance",
-    "conn.world": "data",
+    "conn.world": "world",
 }
 FALLBACK_PURPOSE = "Connects {name} to the Arbora ecosystem."
 
@@ -57,13 +57,21 @@ def connector_domains(model: dict) -> dict[str, tuple[str, str]]:
     return placed
 
 
-def fetch_descriptions(org: str = ORG, *, opener=urllib.request.urlopen) -> dict[str, str]:
+def fetch_descriptions(
+    org: str = ORG, *, opener=urllib.request.urlopen
+) -> dict[str, str]:
     """Repository descriptions in two paged calls; an unreachable API yields none (static text stays)."""
     out: dict[str, str] = {}
     page = 1
     while page < 6:
         url = f"https://api.github.com/orgs/{org}/repos?per_page=100&type=public&page={page}"
-        request = urllib.request.Request(url, headers={"User-Agent": "site-registry/1.0", "Accept": "application/vnd.github+json"})
+        request = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "site-registry/1.0",
+                "Accept": "application/vnd.github+json",
+            },
+        )
         try:
             with opener(request, timeout=20) as response:
                 items = json.loads(response.read())
@@ -86,6 +94,18 @@ def clean_purpose(text: str) -> str:
     return first
 
 
+COPY_PATH = Path(__file__).resolve().parents[1] / "site/data/connector-copy.json"
+
+
+def load_copy(path: Path = COPY_PATH) -> dict[str, dict]:
+    """The connector texts (display name, sentence, example questions) keyed by repository."""
+    if not path.is_file():
+        return {}
+    return {
+        entry["repo"]: entry for entry in json.loads(path.read_text(encoding="utf-8"))
+    }
+
+
 def build_registry(
     shell: dict,
     registry: dict,
@@ -93,11 +113,13 @@ def build_registry(
     *,
     descriptions: dict[str, str] | None = None,
     videos: dict[str, str] | None = None,
+    copy: dict[str, dict] | None = None,
     origin: str = ORIGIN,
     now: datetime | None = None,
 ) -> dict:
     """The registry document. ``videos`` maps an id to an address that really exists."""
     descriptions = descriptions or {}
+    copy = copy or {}
     videos = videos or {}
     core = {p["slug"] for p in shell["projects"]}
     domains = connector_domains(model)
@@ -125,12 +147,18 @@ def build_registry(
         name = repo["name"]
         domain_id, domain_title = domains.get(name, ("conn.other", "Other connectors"))
         glyph = DOMAIN_GLYPH.get(domain_id, "data")
+        text = copy.get(name, {})
         entry = {
             "id": name,
-            "name": name,
+            "name": text.get("name") or name,
+            "repo": name,
             "domain": domain_id.removeprefix("conn."),
             "domain_title": domain_title,
-            "purpose": clean_purpose(descriptions.get(repo["slug"], "")) or FALLBACK_PURPOSE.format(name=name),
+            "purpose": text.get("sentence")
+            or clean_purpose(descriptions.get(repo["slug"], ""))
+            or FALLBACK_PURPOSE.format(name=name),
+            "questions": text.get("questions", []),
+            "known": text.get("known", 3),
             "icon": f"{origin}/assets/shell/icons/connector-{glyph}.svg",
             "page_url": f"{origin}/{repo['slug']}/",
             "repo_url": f"https://github.com/{ORG}/{repo['slug']}",
@@ -139,7 +167,7 @@ def build_registry(
         if name in videos:
             entry["video_url"] = videos[name]
         connectors.append(entry)
-    connectors.sort(key=lambda c: (c["domain"], c["name"]))
+    connectors.sort(key=lambda c: (c["domain"], -c["known"], c["name"].lower()))
     stamp = (now or datetime.now(UTC)).strftime("%Y-%m-%dT%H:%M:%SZ")
     return {
         "schema": SCHEMA,
@@ -153,7 +181,9 @@ def build_registry(
 
 def _answers(url: str, opener) -> int:
     """The HTTP status of a HEAD request; 0 when nothing answers."""
-    request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "site-registry/1.0"})
+    request = urllib.request.Request(
+        url, method="HEAD", headers={"User-Agent": "site-registry/1.0"}
+    )
     try:
         with opener(request, timeout=20) as response:
             return response.status
@@ -163,7 +193,9 @@ def _answers(url: str, opener) -> int:
         return 0
 
 
-def probe_links(document: dict, *, opener=urllib.request.urlopen, workers: int = 12) -> tuple[list[str], list[str]]:
+def probe_links(
+    document: dict, *, opener=urllib.request.urlopen, workers: int = 12
+) -> tuple[list[str], list[str]]:
     """Check every address in the registry.
 
     A documentation page that answers 404 has not been published yet: its address is dropped (the entry
@@ -189,7 +221,9 @@ def probe_links(document: dict, *, opener=urllib.request.urlopen, workers: int =
             dropped.append(f"{entry['id']}: {entry[key]} is not published")
             entry[key] = None
         else:
-            failures.append(f"{entry['id']}: {key} {entry[key]} answered {code or 'nothing'}")
+            failures.append(
+                f"{entry['id']}: {key} {entry[key]} answered {code or 'nothing'}"
+            )
     return failures, dropped
 
 
@@ -210,11 +244,20 @@ def validate(document: dict) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pipelines", type=Path, required=True, help="pipelines checkout (shell data and fleet inventory)")
+    parser.add_argument(
+        "--pipelines",
+        type=Path,
+        required=True,
+        help="pipelines checkout (shell data and fleet inventory)",
+    )
     parser.add_argument("--origin", default=ORIGIN)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--videos", type=Path, help="JSON map of id to a published video address")
-    parser.add_argument("--offline", action="store_true", help="do not read repository descriptions")
+    parser.add_argument(
+        "--videos", type=Path, help="JSON map of id to a published video address"
+    )
+    parser.add_argument(
+        "--offline", action="store_true", help="do not read repository descriptions"
+    )
     args = parser.parse_args(argv)
     shell = load_json(args.pipelines / "templates/mkdocs-theme/shell/shell.json")
     explorer = args.pipelines / "scripts/architecture_explorer"
@@ -223,6 +266,7 @@ def main(argv: list[str] | None = None) -> int:
         load_json(explorer / "registry.json"),
         load_json(explorer / "model.json"),
         descriptions={} if args.offline else fetch_descriptions(),
+        copy=load_copy(),
         videos=load_json(args.videos) if args.videos else None,
         origin=args.origin.rstrip("/"),
     )
@@ -231,8 +275,12 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(problems), file=sys.stderr)
         return 1
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"ecosystem.json: {len(document['projects'])} projects, {len(document['connectors'])} connectors")
+    args.out.write_text(
+        json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    print(
+        f"ecosystem.json: {len(document['projects'])} projects, {len(document['connectors'])} connectors"
+    )
     return 0
 
 

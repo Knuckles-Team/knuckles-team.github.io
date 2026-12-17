@@ -32,6 +32,7 @@ except ImportError:
     def register_summary(register: Any) -> str:
         return "<p>The register is rendered by the organization repository's tooling when the build can reach it.</p>"
 
+
 try:
     from .site_tokens import token_css
 except ImportError:  # direct script invocation from the workflow
