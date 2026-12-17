@@ -18,12 +18,12 @@ text = 'ask(op="eg.graph.GetNodesByLabel"'
 [[fact]]
 id = "plan-ref"
 skill = "using-arbora"
-text = 'resubmit.arguments'
+text = "`resubmit.arguments` exactly"
 
 [[fact]]
 id = "idempotency-key"
 skill = "using-arbora"
-text = 'idempotency_key'
+text = "`idempotency_key`"
 
 [[fact]]
 id = "checkpoint"
