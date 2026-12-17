@@ -22,6 +22,11 @@ def test_the_use_case_build_runs_before_the_site_is_published():
     parts = steps()
     fetch = position(parts, "use-cases/tools/fetch_sources.py")
     dump = position(parts, "use-cases/tools/dump_operations.py")
+    for which in ("release", "main"):
+        assert any(
+            "dump_operations.py" in part and f"--which {which}" in part
+            for part in parts
+        ), f"no step dumps the operations of the {which} tree"
     build = position(parts, "use-cases/tools/build.py")
     site = position(parts, "scripts/build_site.py")
     publish = position(parts, "actions/upload-pages-artifact")

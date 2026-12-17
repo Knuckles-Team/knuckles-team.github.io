@@ -35,7 +35,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sources import SPEC_ROW, Repo, Sources
+from sources import SPEC_ROW, OperationsDumpMissing, Repo, Sources
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_DATA = HERE.parent / "data"
@@ -605,12 +605,16 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                 report.fail(cid, "OPERATION_SOURCE", "arbora is not fetched")
                 continue
             op_id = operation["id"]
-            released = (
-                arbora.release.operations().get(op_id)
-                if arbora.release.exists()
-                else None
-            )
-            current = arbora.main.operations().get(op_id)
+            try:
+                released = (
+                    arbora.release.operations().get(op_id)
+                    if arbora.release.exists()
+                    else None
+                )
+                current = arbora.main.operations().get(op_id)
+            except OperationsDumpMissing as missing:
+                report.fail(cid, "OPERATION_DUMP", f"{sid}: {missing}")
+                continue
             spec = released or current
             if spec is None:
                 report.fail(

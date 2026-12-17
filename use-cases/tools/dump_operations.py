@@ -6,6 +6,12 @@ at the tree to read; the list comes from arbora's own registry factory, so it
 is the list the product serves and not a second copy of it.
 
     python3 dump_operations.py --tree <arbora checkout> --out operations.json
+    python3 dump_operations.py --root <sources> --which release   # <sources>/arbora/operations-release.json
+    python3 dump_operations.py --root <sources> --which main      # <sources>/arbora/operations-main.json
+
+Run it once for the released tree and once for main, each in an environment
+that has that tree's arbora and dependencies, so a case is checked against the
+set its availability names.
 """
 
 import argparse
@@ -16,9 +22,16 @@ from pathlib import Path
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tree", required=True, type=Path)
-    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--tree", type=Path)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--root", type=Path, help="the fetched sources")
+    parser.add_argument("--which", choices=("release", "main"))
     args = parser.parse_args()
+    if args.root and args.which:
+        args.tree = args.tree or args.root / "arbora" / args.which
+        args.out = args.out or args.root / "arbora" / f"operations-{args.which}.json"
+    if not args.tree or not args.out:
+        parser.error("give --tree and --out, or --root and --which")
     sys.path.insert(0, str(args.tree))
     from arbora.api.ops import get_registry, registry_factory
 

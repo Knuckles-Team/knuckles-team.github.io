@@ -7,7 +7,7 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R001`: `use-cases/tests/test_verify.py::test_graph_rules_reject_cycles_and_unapproved_acts` — Use cases are checked data, not prose.
 - `ORG-CATALOGUE-R002`: `use-cases/tests/test_verify.py::test_invented_names_are_rejected` — Every named connector, tool, agent, record class and engine feature is real.
 - `ORG-CATALOGUE-R003`: `use-cases/tests/test_verify.py::test_joins_need_a_shared_core_class` — Joins are one of three proven kinds.
-- `ORG-CATALOGUE-R004`: `use-cases/tests/test_verify.py::test_availability_is_the_weakest_step` — Availability is computed, never written.
+- `ORG-CATALOGUE-R004`: `use-cases/tests/test_verify.py::test_availability_is_the_weakest_step`, `use-cases/tests/test_verify.py::test_an_operation_only_on_main_needs_the_next_release_and_cannot_claim_more`, `use-cases/tests/test_verify.py::test_an_operation_in_neither_dump_is_refused_and_a_missing_dump_is_named` — Availability is computed, never written.
 - `ORG-CATALOGUE-R005`: `use-cases/tests/test_verify.py::test_an_unquoted_approval_rule_is_rejected` — Approval rules are quoted from where they are written.
 - `ORG-CATALOGUE-R006`: `use-cases/tests/test_build.py::test_the_build_is_one_file_and_refuses_violations` — The page builds into one self-contained file and keeps the old anchors.
 - `ORG-CATALOGUE-R007`: `use-cases/tests/test_page_browser.py::test_detail_sections_come_in_order` — The index and the detail page explain themselves to a stranger.
