@@ -1,10 +1,13 @@
-"""The organization site builds the canonical architecture explorer (SITE-FRONT-R003.1)."""
+"""The organization site builds the canonical architecture explorer (SITE-FRONT-R010)."""
 
 from pathlib import Path
+
+import pytest
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/pages.yml"
 
 
+@pytest.mark.spec("SITE-FRONT-R010")
 def test_site_workflow_builds_the_explorer_on_a_schedule():
     text = WORKFLOW.read_text()
     assert "cron: '7,37 * * * *'" in text
@@ -18,7 +21,7 @@ def test_site_workflow_builds_the_explorer_on_a_schedule():
 
 
 def test_architecture_sparse_checkout_covers_imports_before_network_build():
-    """SITE-FRONT-R003.1: validate the generator's complete sparse import closure."""
+    """SITE-FRONT-R010: validate the generator's complete sparse import closure."""
     text = WORKFLOW.read_text()
     checkout = text.split(
         "      - name: Checkout architecture explorer generator\n", 1
@@ -56,7 +59,7 @@ def test_architecture_sparse_checkout_covers_imports_before_network_build():
 
 
 def test_workflow_checks_out_releases_for_the_explorer():
-    """SITE-FRONT-R010.1: the explorer build reads release manifests from releases/ and fails without it."""
+    """SITE-FRONT-R010: the explorer build reads release manifests from releases/ and fails without it."""
     text = WORKFLOW.read_text()
     checkout = text.split(
         "      - name: Checkout architecture explorer generator\n", 1
@@ -69,8 +72,9 @@ def test_workflow_checks_out_releases_for_the_explorer():
     assert ".specify/templates" in entries
 
 
+@pytest.mark.spec("SITE-FRONT-R009")
 def test_canonical_build_requires_same_capture_source_chart_before_upload():
-    """SITE-FRONT-R003.1: the actual canonical caller must opt in, not only reusable Pages."""
+    """SITE-FRONT-R010: the actual canonical caller must opt in, not only reusable Pages."""
     text = WORKFLOW.read_text()
     build = text.split("      - name: Build architecture explorer\n", 1)[1].split(
         "      - name:", 1
@@ -95,7 +99,7 @@ def test_canonical_build_requires_same_capture_source_chart_before_upload():
     )
 
 
-# spec: SITE-FRONT-R009.3
+# spec: SITE-FRONT-R009
 def test_render_step_follows_the_generator_checkout_and_sets_pythonpath():
     """The render imports the generator package, and the hub clone is full depth."""
     text = WORKFLOW.read_text()
@@ -110,7 +114,7 @@ def test_render_step_follows_the_generator_checkout_and_sets_pythonpath():
     assert "          fetch-depth: 0\n" in hub
 
 
-# spec: SITE-FRONT-R010.2
+# spec: SITE-FRONT-R009
 def test_workflow_verifies_the_export_files_before_upload():
     """The Pages upload only happens after the export files prove their shape."""
     text = WORKFLOW.read_text()

@@ -85,6 +85,7 @@ def test_the_lock_pins_the_package_and_refuses_a_loose_pin(tmp_path):
 
 
 # spec: ORG-FRONT-R018.1
+@pytest.mark.spec("SITE-FRONT-R012")
 def test_the_fetch_verifies_before_parsing_and_refuses_tampered_bytes(tmp_path):
     payload = _tarball()
     lock = _lock(payload)

@@ -4,7 +4,7 @@
 Every page wears the shared shell (header, footer, tokens) from the pipelines checkout, so
 the hub, the explorer, the use cases and every documentation site look like one product.
 Pages a person or another builder authored as plain HTML (use cases, status) are wrapped
-the same way. Standard library only. See SITE-FRONT-R021 and SITE-FRONT-R022.
+the same way. Standard library only. See SITE-FRONT-R004 and SITE-FRONT-R005.
 """
 
 from __future__ import annotations

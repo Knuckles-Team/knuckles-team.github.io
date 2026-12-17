@@ -153,6 +153,7 @@ def git_source_fixture(tmp_path: Path, land: bool = True, bind: bool = False) ->
     """A real temporary repository: specs, origin, a landing trailer, no status.json."""
     repo = tmp_path / "source"
     (repo / "specs" / "s").mkdir(parents=True)
+
     def run(*a):
         return subprocess.run(
             ["git", "-C", str(repo), *a], check=True, capture_output=True
@@ -248,6 +249,7 @@ def test_spec_without_a_committed_manifest_is_evaluated_from_generated_status(
 
 
 # spec: ORG-FRONT-R009.4
+@pytest.mark.spec("SITE-FRONT-R007")
 def test_a_shallow_checkout_fails_the_render_with_status_uncomputable(
     tmp_path: Path, monkeypatch, capsys
 ):

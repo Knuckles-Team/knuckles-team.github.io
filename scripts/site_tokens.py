@@ -38,7 +38,7 @@ LOCK_PATH = Path(__file__).resolve().with_name("site-tokens.lock.json")
 # pipelines explorer generator, so neither is injected here.
 PAGES: tuple[
     str, ...
-] = ()  # every page is built; the shell carries the tokens (SITE-FRONT-R021)
+] = ()  # every page is built; the shell carries the tokens (SITE-FRONT-R004)
 
 BEGIN = "/*arbora-design-tokens:begin*/"
 END = "/*arbora-design-tokens:end*/"

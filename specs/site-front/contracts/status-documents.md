@@ -1,7 +1,7 @@
 # Status documents seam
 
 Provider: pipelines PIPE-GATES-R027
-Consumer: .github SITE-FRONT-R009.1
+Consumer: knuckles-team.github.io SITE-FRONT-R007
 
 ## Wire shape
 

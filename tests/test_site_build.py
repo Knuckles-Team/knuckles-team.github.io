@@ -1,4 +1,4 @@
-"""The front site build: registry, pages, shell, sitemap, redirect-free root (SITE-FRONT-R020..R023)."""
+"""The front site build: registry, pages, shell, sitemap, redirect-free root (SITE-FRONT-R001 to R006)."""
 
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ def _doc(**kw):
     return reg.build_registry(SHELL, REGISTRY, MODEL, origin="https://o.test", **kw)
 
 
-@pytest.mark.spec("SITE-FRONT-R020")
+@pytest.mark.spec("SITE-FRONT-R002")
 def test_registry_lists_projects_and_live_connectors_with_one_line_purposes() -> None:
     doc = _doc(descriptions={"c-one": "Reads the one system.\nSecond line."})
     assert [p["id"] for p in doc["projects"]] == ["alpha", "beta"]
@@ -89,14 +89,14 @@ def test_registry_lists_projects_and_live_connectors_with_one_line_purposes() ->
     assert reg.validate(doc) == []
 
 
-@pytest.mark.spec("SITE-FRONT-R020")
+@pytest.mark.spec("SITE-FRONT-R002")
 def test_a_video_address_appears_only_when_one_is_published() -> None:
     doc = _doc(videos={"c-one": "https://o.test/v/c-one.mp4"})
     assert doc["connectors"][0]["video_url"] == "https://o.test/v/c-one.mp4"
     assert all("video_url" not in p for p in doc["projects"])
 
 
-@pytest.mark.spec("SITE-FRONT-R020")
+@pytest.mark.spec("SITE-FRONT-R003")
 def test_probe_drops_an_unpublished_page_and_fails_on_a_dead_repository() -> None:
     import urllib.error
 
@@ -130,7 +130,8 @@ def test_probe_drops_an_unpublished_page_and_fails_on_a_dead_repository() -> Non
 
 
 @needs_pipelines
-@pytest.mark.spec("SITE-FRONT-R019")
+@pytest.mark.spec("SITE-FRONT-R001")
+@pytest.mark.spec("SITE-FRONT-R004")
 def test_the_build_writes_the_hub_directory_registry_and_sitemap(
     tmp_path: Path, monkeypatch
 ) -> None:
@@ -175,7 +176,7 @@ def test_the_build_writes_the_hub_directory_registry_and_sitemap(
 
 
 @needs_pipelines
-@pytest.mark.spec("SITE-FRONT-R022")
+@pytest.mark.spec("SITE-FRONT-R005")
 def test_a_standalone_page_is_wrapped_once_and_keeps_its_content(
     tmp_path: Path, monkeypatch
 ) -> None:
@@ -206,3 +207,49 @@ def test_a_standalone_page_is_wrapped_once_and_keeps_its_content(
     )
     site = build_site.Site(PIPELINES, out, {}, "http://localhost:9")
     assert site.wrap_existing(page, section=None) == page  # idempotent
+
+
+@pytest.mark.spec("SITE-FRONT-R006")
+def test_the_connector_texts_check_catches_a_missing_tool_and_a_generic_sentence() -> (
+    None
+):
+    import check_connector_copy as cc
+
+    good = {
+        "repo": "mealie-mcp",
+        "name": "Mealie",
+        "sentence": "Browse recipes, plan the week's meals and keep a shopping list in your self-hosted Mealie kitchen.",
+        "questions": [
+            "What is on this week's meal plan?",
+            "Find a vegetarian dinner recipe.",
+            "Add oat milk to the shopping list.",
+        ],
+        "uses_tools": ["get_foods"],
+        "changes_data": ["add_item"],
+        "known": 2,
+    }
+    tools = {"mealie-mcp": ["get_foods", "add_item"]}
+    assert cc.check([good], tools) == []
+    bad = dict(
+        good,
+        sentence="Connects mealie-mcp to the Arbora ecosystem.",
+        uses_tools=["nope"],
+    )
+    problems = cc.check([bad], tools)
+    assert any("sentence" in p for p in problems) and any(
+        "do not exist" in p for p in problems
+    )
+    assert any("must not contain" in p for p in problems)
+
+
+@pytest.mark.spec("SITE-FRONT-R011")
+def test_the_pointer_for_agents_names_the_public_addresses() -> None:
+    text = (Path(__file__).parents[1] / "site/llms.txt").read_text(encoding="utf-8")
+    for part in (
+        "/ecosystem.json",
+        "/connectors/",
+        "/use-cases/",
+        "/architecture/",
+        "export/rows.json",
+    ):
+        assert part in text

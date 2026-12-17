@@ -1,5 +1,7 @@
 """A requirement counts only when its own public evidence proves it."""
 
+import pytest
+
 from scripts.public_spec_report import evaluate_status, render, valid_evidence
 from scripts.requirement_progress import progress, requirement_rows
 
@@ -103,6 +105,7 @@ def entry(ident, state, landed=("abc1234",), tests=("t::a",)):
     }
 
 
+@pytest.mark.spec("SITE-FRONT-R008")
 def test_v2_verified_and_landed_count_as_delivered():
     found = v2(
         entry("X-R1", "VERIFIED"),

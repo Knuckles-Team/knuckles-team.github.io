@@ -185,6 +185,8 @@ jobs:
         # The catalogue and its builder still live in the organization repository
         # until the use-case work moves them here; this step then reads local paths.
         run: python3 org/scripts/build_usecase_explorer.py org/catalogue/questions.md org/site/use-cases/uc.json
+      - name: Check the connector texts
+        run: python3 hub/scripts/check_connector_copy.py hub/site/data/connector-copy.json
       - name: Build the front site
         env:
           PYTHONPATH: generator
