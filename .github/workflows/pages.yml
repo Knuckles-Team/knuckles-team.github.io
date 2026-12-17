@@ -186,9 +186,15 @@ jobs:
       - name: Dump the released operations
         run: |
           set -euo pipefail
-          python3 -m venv ucvenv
-          ucvenv/bin/pip install --quiet "arbora[overstory]"
-          ucvenv/bin/python hub/use-cases/tools/dump_operations.py --tree ucsrc/arbora/release --out ucsrc/arbora/operations-release.json
+          python3 -m venv ucvenv-release
+          ucvenv-release/bin/pip install --quiet "arbora[overstory]"
+          ucvenv-release/bin/python hub/use-cases/tools/dump_operations.py --root ucsrc --which release
+      - name: Dump the operations of the main branch
+        run: |
+          set -euo pipefail
+          python3 -m venv ucvenv-main
+          ucvenv-main/bin/pip install --quiet ./ucsrc/arbora/main
+          ucvenv-main/bin/python hub/use-cases/tools/dump_operations.py --root ucsrc --which main
       - name: Build the use-case pages
         run: python3 hub/use-cases/tools/build.py --sources ucsrc --out hub/build/use-cases
       - name: Check the connector texts
