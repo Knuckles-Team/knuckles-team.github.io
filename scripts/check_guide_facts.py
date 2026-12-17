@@ -28,7 +28,8 @@ def check(facts: list[dict], text: str) -> list[str]:
     problems = [
         f"missing fact {f.get('id', '?')}: {f['text']}"
         for f in facts
-        if f["text"] not in text
+        # a fact written for a Markdown skill wraps code in backticks; a page shows code in its own markup
+        if f["text"].replace("`", "") not in text
     ]
     problems += [
         f"forbidden shape on the pages: {bad}" for bad in FORBIDDEN if bad in text
