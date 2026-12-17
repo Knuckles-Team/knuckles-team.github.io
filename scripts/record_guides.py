@@ -173,7 +173,7 @@ def record_use(args: argparse.Namespace, work: Path) -> dict:
         raise RecordingFailed("arbora is not installed")
     rec: dict = {
         "release": {"arbora": version},
-        "recorded": datetime.date.today().isoformat(),
+        "recorded": datetime.datetime.now(datetime.UTC).date().isoformat(),
         "turns": [],
     }
     code, up, seconds = run(["arbora-sandbox", "up"], work, env, timeout=900)
@@ -324,7 +324,7 @@ def record_build(args: argparse.Namespace, work: Path) -> dict:
         raise RecordingFailed(f"the builder did not install: {cut(version, 400)}")
     rec: dict = {
         "release": {"scion-sdk": version.splitlines()[-1]},
-        "recorded": datetime.date.today().isoformat(),
+        "recorded": datetime.datetime.now(datetime.UTC).date().isoformat(),
         "routes": {},
     }
     pet = work / "pet"
