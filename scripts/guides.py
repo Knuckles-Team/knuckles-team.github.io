@@ -132,15 +132,13 @@ def use_page(rec: dict | None = None) -> str:
         + step(
             1,
             "Install",
-            "<p>You need Python 3.12 or newer, <code>uv</code> and Node.js.</p>"
+            "<p>You need Python 3.12 or newer and <code>uv</code>.</p>"
             + cmd(plans.INSTALL_COMMAND),
         )
         + step(
             2,
             "Start the sample copy",
-            "<p>In an empty folder, fetch the package the city view is drawn from, then start the copy.</p>"
-            + cmd(plans.CITY_COMMAND)
-            + cmd(plans.START_COMMAND)
+            cmd(plans.START_COMMAND)
             + "<p>It opens only on your own machine, and prints the address of a city view of what is connected "
             "and the line <code>mode: sandbox</code> when it is ready. "
             f"Stop it, and delete everything it made, with <code>{_e(plans.STOP_COMMAND)}</code>.</p>"

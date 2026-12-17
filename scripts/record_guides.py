@@ -196,9 +196,6 @@ def record_use(args: argparse.Namespace, work: Path) -> dict:
         "recorded": datetime.datetime.now(datetime.UTC).date().isoformat(),
         "turns": [],
     }
-    code, npm_out, _ = run(plans.CITY_COMMAND.split(), work, env, timeout=300)
-    if code:
-        raise RecordingFailed(f"{plans.CITY_COMMAND}: {cut(npm_out, 400)}")
     code, up, seconds = run(["arbora-sandbox", "up"], work, env, timeout=900)
     try:
         if code:
