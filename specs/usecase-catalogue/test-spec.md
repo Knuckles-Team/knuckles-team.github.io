@@ -20,3 +20,10 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R014`: `use-cases/tests/test_verify.py::test_an_operation_step_is_checked_against_the_served_operations` — A step can be a served arbora operation, and "after your yes" is its own edge.
 - `ORG-CATALOGUE-R015`: `use-cases/tests/test_build.py::test_the_build_publishes_one_versioned_catalogue` — The page publishes one versioned catalogue and its schema.
 - `ORG-CATALOGUE-R016`: `use-cases/tests/test_verify.py::test_an_owner_case_names_the_core_use_case_it_serves` — Core use cases are mapped; `use-cases/tests/test_verify.py::test_a_door_step_needs_a_test_in_arbora` — door steps need a test.
+- `ORG-CATALOGUE-R017`: `use-cases/tests/test_verify.py::test_the_meet_of_every_pair_of_availabilities_is_the_weaker` — the three-by-three meet table holds; `::test_a_record_with_a_stored_availability_is_refused` and `::test_a_missing_part_is_a_refusal_not_a_value` — availability is derived only.
+
+## Failure modes
+
+| Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
+|---|---|---|---|---|---|---|---|---|
+| `ORG-CATALOGUE-R017` | ORG-CATALOGUE-R017 (a record that stores an availability is refused AVAILABILITY_STORED) | ORG-CATALOGUE-R004 (a missing operations dump is refused by name) | n/a: the build reads fixed trees once | n/a: the build writes the catalogue once after every check | ORG-CATALOGUE-R017 (the same trees give the same availability) | n/a: a read of local trees | n/a: no principal is served | n/a: no stored state |
