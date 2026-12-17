@@ -1,0 +1,56 @@
+# A sample of the shared-facts file of the Arbora repository, for the offline tests.
+
+[[fact]]
+id = "find-intent"
+skill = "using-arbora"
+text = 'find(intent="list nodes by label")'
+
+[[fact]]
+id = "find-op"
+skill = "using-arbora"
+text = 'find(op="eg.graph.GetNodesByLabel")'
+
+[[fact]]
+id = "read"
+skill = "using-arbora"
+text = 'ask(op="eg.graph.GetNodesByLabel"'
+
+[[fact]]
+id = "plan-ref"
+skill = "using-arbora"
+text = 'resubmit.arguments'
+
+[[fact]]
+id = "idempotency-key"
+skill = "using-arbora"
+text = 'idempotency_key'
+
+[[fact]]
+id = "checkpoint"
+skill = "using-arbora"
+text = 'write(op="workstream.checkpoint"'
+
+[[fact]]
+id = "resume"
+skill = "using-arbora"
+text = 'ask(op="workstream.get"'
+
+[[fact]]
+id = "install-claude-code"
+skill = "using-arbora"
+text = 'arbora plugin install --harness claude-code'
+
+[[fact]]
+id = "profile-put"
+skill = "using-arbora"
+text = 'write(op="assistant.profile.put"'
+
+[[fact]]
+id = "agent-run"
+skill = "using-arbora"
+text = 'act(op="agents.run"'
+
+[[fact]]
+id = "library-create"
+skill = "using-arbora"
+text = 'act(op="agents.library.create"'

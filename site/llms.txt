@@ -1,6 +1,9 @@
 # Knuckles-Team front site: how to find the project map and contribute.
 Front site: https://knuckles-team.github.io/
 Project registry: https://knuckles-team.github.io/ecosystem.json
+Use Arbora: https://knuckles-team.github.io/use/
+Build with Arbora: https://knuckles-team.github.io/build/
+Skills reference: https://knuckles-team.github.io/skills/
 Connectors: https://knuckles-team.github.io/connectors/
 Use cases: https://knuckles-team.github.io/use-cases/
 Contribute: https://knuckles-team.github.io/contribute/

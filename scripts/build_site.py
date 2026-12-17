@@ -22,6 +22,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import ecosystem_registry  # noqa: E402
+import guides  # noqa: E402
+import skills_reference  # noqa: E402
 
 
 def load_shell_lib(pipelines: Path):
@@ -188,9 +190,10 @@ class Site:
   <h1>Agents that work with the systems you already run.</h1>
   <p class="hub-lede">Arbora is an open platform for building AI agents and connecting them to your tools. Every request is checked before it runs, and everything an agent does is kept as knowledge you can search and explain.</p>
   <div class="hub-actions">
-    <a class="btn-primary" href="/connectors/" target="_self">Browse {n} connectors</a>
+    <a class="btn-primary" href="/use/" target="_self">Use Arbora</a>
+    <a class="btn-primary" href="/build/" target="_self">Build with Arbora</a>
+    <a class="btn-quiet" href="/connectors/" target="_self">Browse {n} connectors</a>
     <a class="btn-quiet" href="/use-cases/" target="_self">See use cases</a>
-    <a class="btn-quiet" href="/architecture/" target="_self">Explore the architecture</a>
   </div>
 </section>
 <div class="hub-marks" aria-hidden="true">{marks}</div>
@@ -209,6 +212,8 @@ class Site:
 <section class="hub-section" id="explore">
   <h2>Look closer</h2>
   <div class="hub-explore">
+    <a class="hub-tile" href="/use/" target="_self"><h3>Use Arbora</h3><p>Connect your assistant once, ask in plain words, approve what changes.</p></a>
+    <a class="hub-tile" href="/build/" target="_self"><h3>Build with Arbora</h3><p>Connect a new system, create an agent or a skill, or change the platform.</p></a>
     <a class="hub-tile" href="/use-cases/" target="_self"><h3>Use cases</h3><p>Real jobs, and which projects and connectors do each part.</p></a>
     <a class="hub-tile" href="/architecture/" target="_self"><h3>Canopy</h3><p>A zoomable map of the whole ecosystem and the state of every requirement.</p></a>
     <a class="hub-tile" href="/status/" target="_self"><h3>Delivery status</h3><p>What each project has delivered and what is still open.</p></a>
@@ -251,7 +256,7 @@ class Site:
         return f"""
 <div class="hub-page-head">
   <h1>Connectors</h1>
-  <p class="hub-lede">Each connector links agents to one external system. Search by name or by what it does, or narrow by domain.</p>
+  <p class="hub-lede">Each connector links agents to one external system. Search by name or by what it does, or narrow by domain. Yours is missing? <a href="/build/#connector" target="_self">Build it in one go.</a></p>
 </div>
 <section class="hub-section" style="padding-top:12px">
   <label class="sx-visually-hidden" for="cq">Search connectors</label>
@@ -277,6 +282,21 @@ class Site:
     def contribute(self) -> str:
         fragment = (ROOT / "site/content/contribute.html").read_text(encoding="utf-8")
         return f'<div class="hub-page-head"><h1>Contribute</h1></div>{fragment}'
+
+    def skills(self, source: Path | None, *, offline: bool) -> str:
+        """The skills reference, generated from checkouts; a local build without them says so."""
+        if source and source.is_dir():
+            groups = skills_reference.collect(source, self.shell["projects"])
+            if groups:
+                return skills_reference.render(groups)
+        if not offline:
+            raise SystemExit(
+                "SITE_BUILD_FAILED: no skill checkouts to read; pass --skills-src"
+            )
+        return (
+            '<div class="hub-page-head"><h1>Skills</h1><p class="hub-lede">The published site reads this list from the '
+            "repositories on every build. This local build had no checkouts to read.</p></div>"
+        )
 
     def not_found(self) -> str:
         return (
@@ -324,6 +344,7 @@ def build(
     usecases: Path | None,
     videos: Path | None,
     probe: bool = False,
+    skills_src: Path | None = None,
 ) -> Site:
     explorer = pipelines / "scripts/architecture_explorer"
     shell = ecosystem_registry.load_json(
@@ -382,6 +403,32 @@ def build(
         "contribute/index.html",
         site.wrap(
             site.contribute(), title="Contribute | Arbora ecosystem", section=None
+        ),
+    )
+    for rel, body, title, section, text in (
+        (
+            "use/index.html",
+            guides.use_page(),
+            "Use Arbora | Arbora ecosystem",
+            "use",
+            "Connect your assistant once, ask in plain words, approve what changes.",
+        ),
+        (
+            "build/index.html",
+            guides.build_page(),
+            "Build with Arbora | Arbora ecosystem",
+            "build",
+            "Connect a system, create an agent or a skill, or change the platform.",
+        ),
+    ):
+        site.write(rel, site.wrap(body, title=title, section=section, description=text))
+    site.write(
+        "skills/index.html",
+        site.wrap(
+            site.skills(skills_src, offline=offline),
+            title="Skills | Arbora ecosystem",
+            section=None,
+            description="Every skill each project ships, searchable.",
         ),
     )
     site.write(
@@ -466,6 +513,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--base-url", default=ecosystem_registry.ORIGIN)
     parser.add_argument("--offline", action="store_true")
     parser.add_argument(
+        "--skills-src",
+        type=Path,
+        help="a directory with one checkout per project, read for the skills reference",
+    )
+    parser.add_argument(
         "--status", type=Path, help="a generated status page to publish at /status/"
     )
     parser.add_argument(
@@ -491,6 +543,7 @@ def main(argv: list[str] | None = None) -> int:
         usecases=args.use_cases,
         videos=args.videos,
         probe=args.probe,
+        skills_src=args.skills_src,
     )
     print(f"site: {len(site.pages)} pages written to {args.out}")
     return 0

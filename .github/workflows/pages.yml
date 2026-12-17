@@ -187,13 +187,22 @@ jobs:
         run: python3 org/scripts/build_usecase_explorer.py org/catalogue/questions.md org/site/use-cases/uc.json
       - name: Check the connector texts
         run: python3 hub/scripts/check_connector_copy.py hub/site/data/connector-copy.json
+      - name: Fetch the skill sources
+        run: |
+          set -euo pipefail
+          for slug in $(python3 -c "import json; print(*[p['slug'] for p in json.load(open('generator/templates/mkdocs-theme/shell/shell.json'))['projects']])"); do
+            git clone --depth 1 --quiet "https://github.com/Knuckles-Team/${slug}.git" "skills-src/${slug}"
+          done
       - name: Build the front site
         env:
           PYTHONPATH: generator
         run: |
           set -euo pipefail
           python3 hub/scripts/build_site.py --pipelines generator --out hub/build/site \
-            --status hub/build/status.html --use-cases org/site/use-cases --probe
+            --status hub/build/status.html --use-cases org/site/use-cases --probe \
+            --skills-src skills-src
+      - name: Compare the guides with the shared facts
+        run: python3 hub/scripts/check_guide_facts.py skills-src/arbora/arbora/harness_plugins/guide_facts.toml hub/build/site
       - name: Build architecture explorer
         env:
           GITHUB_TOKEN: ${{ github.token }}

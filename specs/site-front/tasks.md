@@ -12,3 +12,5 @@
 - [x] T010 [US1] SITE-FRONT-R010 Canopy is served at `/architecture/` with its export: built and bound to its test.
 - [x] T011 [US1] SITE-FRONT-R011 A plain-text pointer serves agents: built and bound to its test.
 - [x] T012 [US1] SITE-FRONT-R012 Page styles come from the pinned token package: built and bound to its test.
+- [x] T013 [US1] SITE-FRONT-R013 Use and Build are designed guides, not lists: built and bound to its test.
+- [x] T014 [US1] SITE-FRONT-R014 The guides share one facts file, and the skills reference is generated: built and bound to its test.
