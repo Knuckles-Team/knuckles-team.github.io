@@ -225,3 +225,4 @@ code{font:var(--text-meta) ui-monospace,SFMono-Regular,Menlo,monospace;backgroun
   .uc-grid>:nth-last-child(3):nth-child(4n+1),.uc-grid-feature>:nth-last-child(3):nth-child(4n+1),.uc-grid-fit>:nth-last-child(3):nth-child(4n+1){grid-column:span 4}
 }
 .uc-note{max-width:var(--measure-reading);color:var(--sx-quiet,var(--muted-foreground));font-size:var(--text-ui);margin:var(--space-3) 0}
+@media(max-width:40em){.uc-core li{grid-template-columns:minmax(0,1fr);justify-items:start}}
