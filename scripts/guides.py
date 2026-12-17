@@ -1,14 +1,17 @@
 """The designed guides: /use/ (use Arbora) and /build/ (build with and for Arbora).
 
 Each guide answers four questions in order: what a person gets, the shortest working path, one
-real example with its real output, and then depth on demand. Every command and answer on these
-pages was run by the authors of the owning project. A step recorded in a test process says so on
-the page. Standard library only. See SITE-FRONT-R013 and SITE-FRONT-R014.
+real example with its real output, and then depth on demand. A conversation or an output appears only
+when ``site/data/recordings`` holds a recording of it from a release (``record_guides.py``); without one the
+page shows the commands and nothing it has not seen. Standard library only. See SITE-FRONT-R013 to R015.
 """
 
 from __future__ import annotations
 
+import json
 from html import escape
+
+import guide_plans as plans
 
 _COPY = '<button class="g-copy" type="button" data-copy aria-label="Copy the command">Copy</button>'
 
@@ -25,18 +28,6 @@ def cmd(code: str, *, label: str = "") -> str:
 
 def output(text: str, *, label: str = "Answer") -> str:
     return f'<div class="g-out"><span class="g-cap">{_e(label)}</span><pre><code>{_e(text)}</code></pre></div>'
-
-
-def source(kind: str) -> str:
-    """Where a recorded step comes from; a test-process step is marked until it is re-recorded."""
-    if kind == "live":
-        return '<p class="g-src g-src--live">Recorded from a running server.</p>'
-    if kind == "test":
-        return (
-            '<p class="g-src g-src--test">Recorded in a test process with public sample content. '
-            "It is re-recorded against the deployed server after the release.</p>"
-        )
-    return '<p class="g-src g-src--live">Run from the released package.</p>'
 
 
 def step(n: int, title: str, body: str) -> str:
@@ -87,140 +78,124 @@ def verbs_picture() -> str:
     )
 
 
-def use_page() -> str:
-    connect = (
-        cmd("arbora plugin install --harness opencode", label="OpenCode")
-        + cmd("arbora plugin install --harness codex", label="Codex")
-        + cmd("arbora plugin install --harness grok", label="Grok")
-        + cmd("arbora plugin install --harness claude-code", label="Claude Code")
-        + "<p>Claude Code registers a local marketplace and then asks you to confirm one command in your own terminal: "
-        "<code>claude plugin install arbora@arbora-local</code>. Check any harness with "
-        "<code>arbora plugin status --harness &lt;id&gt;</code>, which answers <code>installed</code>.</p>"
+def chat(turn: dict, recorded: dict) -> str:
+    """One turn as a conversation: what the person said, what the assistant said back, and the calls underneath."""
+    saw = "".join(f"<p>{_e(p)}</p>" for p in recorded["saw"].split("\n\n") if p.strip())
+    calls = "".join(
+        cmd(f"{c['tool']}({json.dumps(c['input'], ensure_ascii=False)})")
+        + output(c["output"], label="What came back")
+        for c in recorded.get("calls", [])
     )
-    session = "".join(
-        [
-            step(
-                1,
-                "Connect",
-                "<p>Your assistant now lists six tools: <code>find</code>, <code>ask</code>, <code>why</code>, "
-                '<code>write</code>, <code>act</code> and <code>manage</code>. Each takes <code>op="&lt;operation id&gt;"</code> '
-                'with <code>params={...}</code>, or plain words in <code>intent="..."</code>. '
-                "<code>write</code>, <code>act</code> and <code>manage</code> preview first.</p>"
-                + source("live"),
-            ),
-            step(
-                2,
-                "Ask your first question",
-                "<p>Say what you want in your own words. Arbora lists the operations that fit.</p>"
-                + cmd('find(intent="list nodes by label")')
-                + output(
-                    '{"ok": true, "result": {"items": [{"op": "graph.nodes.list", "verb": "ask", "effect": "read",\n'
-                    '  "confirm": "none", "scopes": [...], "params_schema": {...},\n'
-                    '  "example": {"tool": "ask", "arguments": {"op": "graph.nodes.list", "params": {"label": "example"}}}}, ...]}}',
-                    label="Answer, shortened",
-                )
-                + "<p>Look at one operation, then call it.</p>"
-                + cmd('find(op="eg.graph.GetNodesByLabel")')
-                + cmd(
-                    'ask(op="eg.graph.GetNodesByLabel", params={"label": "Agent", "limit": 3})'
-                )
-                + output(
-                    '{"ok": true, "result": []}', label="Answer (an empty sample graph)"
-                )
-                + source("live"),
-            ),
-            step(
-                3,
-                "Arbora finds the capability by itself",
-                "<p>You do not need to know an operation name. Describe the job.</p>"
-                + cmd('find(intent="save an assistant profile")')
-                + "<p>The first item is <code>assistant.profile.put</code>, a <code>write</code> that changes data, "
-                "with an example call and a second example that shows how to approve it.</p>"
-                + source("live"),
-            ),
-            step(
-                4,
-                "Preview a change, then approve it",
-                "<p>A change never runs on the first call. Arbora answers with a plan and runs nothing.</p>"
-                + cmd(
-                    'write(op="fleet.city.edit_layer.put",\n'
-                    '      params={"edits": [{"pin": "building:one", "cell": "2:2"}], "base_version": 3},\n'
-                    '      idempotency_key="move-1")'
-                )
-                + output(
-                    '{"ok": true, "result": null, "meta": {"plan": {"op": "fleet.city.edit_layer.put", "effect": "write",\n'
-                    '  "plan_ref": "arbora_plan:e08c...", "expires_at_ms": ...,\n'
-                    '  "resubmit": {"tool": "write", "arguments": {"op": "...", "params": {...},\n'
-                    '                "plan_ref": "arbora_plan:e08c...", "execute": true}}}}}',
-                    label="Answer: the preview",
-                )
-                + "<p>Show the preview to the person. On approval, send <code>resubmit.arguments</code> exactly, "
-                "with the same <code>idempotency_key</code>.</p>"
-                + output(
-                    '{"ok": true, "result": {"value": {"actor": "person:one", "version": 4}}}',
-                    label="Answer: after approval",
-                )
-                + source("test"),
-            ),
-            step(
-                5,
-                "Hand a task to an agent",
-                "<p>Save a profile, then run it.</p>"
-                + cmd(
-                    'write(op="assistant.profile.put",\n'
-                    '      params={"profile_id": "release-notes", "name": "Release notes",\n'
-                    '              "instructions": "Summarise the merged changes since the last tag, one line each."},\n'
-                    '      idempotency_key="profile-1")'
-                )
-                + cmd(
-                    'act(op="agents.run",\n'
-                    '    params={"message": {"role": "user", "messageId": "m1",\n'
-                    '                        "parts": [{"kind": "text", "text": "Summarise v1.2"}]},\n'
-                    '            "assistant_profile_ref": "release-notes"},\n'
-                    '    idempotency_key="run-1")'
-                )
-                + "<p>A call without an <code>idempotency_key</code> is refused with <code>INVALID_ARGUMENT</code>. "
-                "A server where nobody is signed in refuses both calls with <code>ANONYMOUS_EFFECT_NOT_ADMITTED</code>; "
-                "sign in first.</p>"
-                + output(
-                    '{"ok": false, "error": {"code": "INTERNAL",\n'
-                    '  "details": {"unmapped_code": "ANONYMOUS_EFFECT_NOT_ADMITTED"}, "message": "Request refused"}}',
-                    label="Answer without a sign-in",
-                )
-                + source("test"),
-            ),
-            step(
-                6,
-                "Pause and pick up later",
-                "<p>Leave a note for the next session, then read it back.</p>"
-                + cmd(
-                    'write(op="workstream.checkpoint",\n'
-                    '      params={"harness_session_id": "s1", "workspace_root": "/path/to/project",\n'
-                    '              "summary": "what was done and what is left", "run_ids": [], "trigger": "manual"},\n'
-                    '      idempotency_key="handoff-1")'
-                )
-                + cmd(
-                    'ask(op="workstream.get", params={"workspace_root": "/path/to/project"})'
-                )
-                + "<p>A workstream that does not exist answers <code>WORKSTREAM_NOT_FOUND</code>.</p>"
-                + source("test"),
-            ),
-        ]
+    return (
+        f'<div class="g-chat"><div class="g-say"><span class="g-who">You</span><p>{_e(recorded["said"])}</p></div>'
+        f'<div class="g-reply"><span class="g-who">Your assistant</span>{saw}</div>'
+        + (details("What the assistant sent", calls) if calls else "")
+        + "</div>"
+    )
+
+
+def recorded_note(rec: dict | None, product: str) -> str:
+    """The one line that says which release a recording came from."""
+    if not rec:
+        return ""
+    return f'<p class="g-src g-src--live">Recorded with {_e(product)} {_e(rec["release"][product])} on {_e(rec["recorded"])}.</p>'
+
+
+def harness_commands() -> str:
+    boxes = "".join(
+        cmd(f"arbora plugin install --harness {hid}", label=name)
+        for name, hid in plans.HARNESSES
+    )
+    return f'<div class="g-harness">{boxes}</div>'
+
+
+def seconds_phrase(seconds: int) -> str:
+    if seconds < 90:
+        return f"about {max(5, round(seconds / 5) * 5)} seconds"
+    return f"about {round(seconds / 60)} minutes"
+
+
+def use_page(rec: dict | None = None) -> str:
+    """The Use guide. ``rec`` is the recording of a release; each conversation shows only when it holds the turn."""
+    rec = rec or {}
+    got = {t["id"]: t for t in rec.get("turns", [])}
+    up = rec.get("install")
+    start_seen = output(up["output"], label="What you should see") if up else ""
+    install = (
+        '<section class="hub-section guide" id="install"><h2>Install and start</h2>'
+        '<p class="hub-lede">Two commands put a private copy of Arbora on your own machine. It needs no sign-in and no credentials, '
+        "and the systems it connects to are sample ones, so nothing real is touched.</p>"
+        '<ol class="g-steps">'
+        + step(
+            1,
+            "Install",
+            "<p>You need Python 3.12 or newer and <code>uv</code>.</p>"
+            + cmd(plans.INSTALL_COMMAND),
+        )
+        + step(
+            2,
+            "Start the sample copy",
+            cmd(plans.START_COMMAND)
+            + "<p>It opens only on your own machine, and prints the address of a city view of what is connected "
+            "and the line <code>mode: sandbox</code> when it is ready. "
+            f"Stop it, and delete everything it made, with <code>{_e(plans.STOP_COMMAND)}</code>.</p>"
+            + start_seen,
+        )
+        + "</ol></section>"
+    )
+    connect = (
+        '<section class="hub-section guide" id="connect"><h2>Connect your assistant</h2>'
+        '<p class="hub-lede">One command for the assistant you use. It adds Arbora to that assistant.</p>'
+        + harness_commands()
+        + "<p>Claude Code asks you to confirm one more command in your own terminal: "
+        "<code>claude plugin install arbora@arbora-local</code>. To check any assistant, run "
+        "<code>arbora plugin status --harness &lt;name&gt;</code>; it answers <code>installed</code>.</p>"
+        + (
+            output(rec["connect"]["output"], label="What you should see")
+            if rec.get("connect")
+            else ""
+        )
+        + "</section>"
+    )
+    turns = [(t, got[t["id"]]) for t in plans.USE_TURNS if t["id"] in got]
+    conversation = ""
+    if turns:
+        items = "".join(
+            step(i, t["title"], f"<p>{_e(t['intro'])}</p>" + chat(t, r))
+            for i, (t, r) in enumerate(turns, 1)
+        )
+        conversation = (
+            '<section class="hub-section guide" id="example"><h2>A first conversation</h2>'
+            '<p class="hub-lede">One task, from the first question to picking it up the next day. '
+            "The sentences are what the person typed. The answers are what the assistant said back.</p>"
+            f'<ol class="g-steps">{items}</ol>'
+            + recorded_note(rec, "arbora")
+            + "</section>"
+        )
+    exact = details(
+        "The exact calls, for people who build on this",
+        "<p>Every step above is one of six tools. Ask what Arbora can do with "
+        '<code>find(intent="list nodes by label")</code>, look at one operation with '
+        '<code>find(op="eg.graph.GetNodesByLabel")</code>, and read with '
+        '<code>ask(op="eg.graph.GetNodesByLabel", params={"label": "Agent", "limit": 3})</code>.</p>'
+        "<p>A change is never run by the first call. Arbora answers with a plan. Show it to the person, and on approval send "
+        "<code>resubmit.arguments</code> exactly, with the same <code>idempotency_key</code>. A call without a key is refused.</p>"
+        '<p>To leave a note for the next session, send <code>write(op="workstream.checkpoint", ...)</code>; to read it back, '
+        '<code>ask(op="workstream.get", ...)</code>.</p>',
     )
     failures = (
         "<table><thead><tr><th>You see</th><th>What it means</th></tr></thead><tbody>"
-        '<tr><td data-label="You see"><code>AUTH_REQUIRED</code></td><td data-label="What it means">Sign in: <code>arbora plugin login --harness &lt;id&gt;</code>.</td></tr>'
+        '<tr><td data-label="You see"><code>AUTH_REQUIRED</code></td><td data-label="What it means">Sign in: <code>arbora plugin login --harness &lt;name&gt;</code>.</td></tr>'
         '<tr><td data-label="You see"><code>SCOPE_REQUIRED</code> or <code>SUBJECT_ACCESS_DENIED</code></td><td data-label="What it means">You do not have the grant for this operation. Ask whoever runs the server.</td></tr>'
-        '<tr><td data-label="You see">A preview came back</td><td data-label="What it means">Nothing ran. Resubmit with the <code>plan_ref</code> and <code>execute=true</code> after approval.</td></tr>'
-        '<tr><td data-label="You see"><code>ANONYMOUS_EFFECT_NOT_ADMITTED</code></td><td data-label="What it means">Nobody is signed in, so changes are refused. Sign in.</td></tr>'
+        '<tr><td data-label="You see">A preview came back</td><td data-label="What it means">Nothing ran. Approve it and the assistant sends the plan back to run it.</td></tr>'
         "</tbody></table>"
     )
     depth = (
-        details(
-            "My harness runs somewhere else",
-            "<p>For a hosted or remote harness, build a bundle that points at your server's address: "
-            + "</p>"
-            + cmd("arbora plugin bundle --harness <id> --endpoint <door url>")
+        exact
+        + details(
+            "My assistant runs somewhere else",
+            "<p>For a hosted or remote assistant, build a bundle that points at your server's address:</p>"
+            + cmd("arbora plugin bundle --harness <name> --endpoint <server address>")
             + "<p>The command prints the digest and the path of the bundle.</p>",
         )
         + details(
@@ -239,9 +214,8 @@ def use_page() -> str:
         + details("When something is refused", failures)
     )
     return (
-        '<div class="hub-page-head"><p class="hub-eyebrow">Use Arbora</p><h1>Ask in plain words. Approve what changes.</h1>'
-        '<p class="hub-lede">Connect your assistant once. Arbora finds the right capability, shows every change before it happens, '
-        "and lets you hand work to an agent and pick it up later.</p></div>"
+        '<div class="hub-page-head"><p class="hub-eyebrow">Use Arbora</p><h1>Ask your assistant. Approve what changes.</h1>'
+        '<p class="hub-lede">Arbora connects your AI assistant to the systems you run, and asks you before anything is changed.</p></div>'
         '<section class="hub-section guide"><h2>What you get</h2>'
         + get_cards(
             [
@@ -251,7 +225,7 @@ def use_page() -> str:
                 ),
                 (
                     "Nothing changes by surprise",
-                    "A change shows a preview and waits for your approval. You send the same call again to confirm.",
+                    "A change shows a preview and waits for your approval.",
                 ),
                 (
                     "Work that outlasts a session",
@@ -259,38 +233,58 @@ def use_page() -> str:
                 ),
             ]
         )
-        + '</section><section class="hub-section guide" id="connect"><h2>The shortest path: connect once</h2>'
-        '<p class="hub-lede">One command per assistant. Then ask your first question.</p>'
+        + "</section>"
+        + install
         + connect
-        + '</section><section class="hub-section guide" id="how"><h2>How it fits together</h2>'
+        + conversation
+        + '<section class="hub-section guide" id="how"><h2>How it fits together</h2>'
         + verbs_picture()
-        + '</section><section class="hub-section guide" id="example"><h2>One session, start to finish</h2>'
-        '<p class="hub-lede">The same session continues through six steps. Every answer is real, shortened where marked.</p>'
-        f'<ol class="g-steps">{session}</ol></section>'
-        '<section class="hub-section guide" id="more"><h2>More, when you need it</h2>'
+        + '</section><section class="hub-section guide" id="more"><h2>More, when you need it</h2>'
         + depth
         + '<p class="g-next">Want to add a system, an agent or a skill? <a class="btn-primary" href="/build/" target="_self">Build with Arbora</a></p></section>'
         + COPY_JS
     )
 
 
-def build_page() -> str:
+def build_page(rec: dict | None = None) -> str:
+    """The Build guide. ``rec`` is the recording of a builder release; outputs show only when it holds them."""
+    rec = rec or {}
+    routes_rec = rec.get("routes", {})
+    openapi, brief_route = routes_rec.get("openapi"), routes_rec.get("brief")
     routes = (
         '<ul class="g-routes">'
         '<li><span class="g-n" aria-hidden="true">A</span><h3>Connect a new system</h3>'
         "<p>Give an agent the tools of one outside system. Generated, tested and running in minutes.</p>"
         '<a class="btn-primary" href="#connector" target="_self">Build a connector</a></li>'
         '<li><span class="g-n" aria-hidden="true">B</span><h3>Create an agent or a skill</h3>'
-        "<p>Save a profile, try it, and publish it to the library. Or write one small skill.</p>"
+        "<p>Describe the job, try it, and publish it to the library. Or write one small skill.</p>"
         '<a class="btn-quiet" href="#agent" target="_self">Create an agent</a></li>'
         '<li><span class="g-n" aria-hidden="true">C</span><h3>Change the platform itself</h3>'
         "<p>Make a reviewed change in a project, with its specification, test and gates.</p>"
         '<a class="btn-quiet" href="#platform" target="_self">Change a project</a></li></ul>'
     )
+    api_out = ""
+    if openapi:
+        api_out = (
+            output(openapi["new"], label="What you should see")
+            + output(openapi["tests"], label="The generated tests")
+            + "<p>An MCP client then listed the tools "
+            + ", ".join(f"<code>{_e(t)}</code>" for t in openapi["tools"])
+            + f". From the first command to that list took {seconds_phrase(openapi['seconds'])} with the builder already installed.</p>"
+        )
+    brief_out = ""
+    if brief_route:
+        brief_out = (
+            output(brief_route["new"], label="What you should see")
+            + output(brief_route["tests"], label="The generated tests")
+            + f"<p>The server lists <code>{_e(brief_route['tools'][0])}</code>. Called on a file that holds the line "
+            "<q>hello connector</q>, it returns the digest <code>sha256sum</code> prints for the same file.</p>"
+            + output(brief_route["call"], label="What the tool returned")
+        )
     connector = (
         '<section class="hub-section guide" id="connector"><h2>Build a connector for anything</h2>'
-        '<p class="hub-lede">A connector gives an AI agent the tools of one outside system. Three routes, one builder. '
-        "The builder ships inside the SDK, so a connector is always generated for exactly the SDK release that runs the command.</p>"
+        '<p class="hub-lede">A connector gives an AI agent the tools of one outside system. There are three ways in, and one builder behind all of them. '
+        "The builder ships inside the SDK, so a connector is always generated for the SDK release that runs the command.</p>"
         '<ol class="g-steps">'
         + step(
             1,
@@ -300,74 +294,39 @@ def build_page() -> str:
             "connector covers the system, drafts the brief, generates, runs the generated tests and starts the server. Then it stops and shows "
             "you what needs your approval: the connector name, the record classes and joins, every tool that writes or deletes, and the "
             "environment variables that hold credentials. It does not push, publish or create credentials.</p>"
-            "<p>Your cost is one sentence and a review of that list. About 5 s to generate, about 25 s for the generated tests, "
-            "about 13 s until the server answered with its tool list.</p>"
-            + source("released"),
+            "<p>Your part is one sentence, and a review of that list.</p>",
         )
         + step(
             2,
             "Or run one command with an API schema",
             cmd(
-                'uvx --from "scion-sdk[builder]" scion-connector brief --openapi https://raw.githubusercontent.com/OAI/learn.openapis.org/main/examples/v3.0/petstore.yaml -o brief.yml\n'
+                f'uvx --from "scion-sdk[builder]" scion-connector brief --openapi {plans.BUILD_PETSTORE_SCHEMA} -o brief.yml\n'
                 'uvx --from "scion-sdk[builder]" scion-connector new brief.yml'
             )
-            + output(
-                "brief: wrote brief.yml\npetstore-connector: wrote 41 files under .",
-                label="Real output",
-            )
-            + "<p>The brief step took 75 s on a cold cache, because it installs the builder once, and under a second warm. "
-            "Generation took 4.3 s. The drafted brief names three operations read from the schema: <code>list_pets</code>, "
-            "<code>create_pets</code> and <code>show_pet_by_id</code>. Read the brief before you generate: the draft guesses the partner "
-            "connectors for the data joins by word overlap and the record class from the title, and both are yours to correct.</p>"
+            + "<p>The first command drafts a brief from the schema. Read it before you generate: the draft guesses the partner "
+            "connectors for the data joins by word overlap and the record class from the title, and both are yours to correct. "
+            "The second command writes the connector.</p>"
             + cmd(
-                "uv run --all-extras pytest\nuv run petstore-connector --transport stdio"
+                "cd petstore-connector\nuv run --all-extras pytest\nuv run petstore-connector --transport stdio"
             )
-            + output(
-                "27 passed",
-                label="Real output of the tests (25 s after a 45 s first install)",
-            )
-            + "<p>An MCP client listed three tools: <code>petstore_create_pets</code>, <code>petstore_list_pets</code> and "
-            "<code>petstore_show_pet_by_id</code>, 12.7 s from launch to the answer.</p>"
+            + api_out
             + details(
                 "Limits of the draft",
                 "<p>The draft reads OpenAPI 3 documents only. A schema with a path parameter and a body field of the same name is refused with "
                 "the code <code>SURFACE_PARAM_COLLISION</code>: rename in the brief, or write the brief by hand.</p>",
             )
-            + source("released"),
+            + recorded_note(rec, "scion-sdk"),
         )
         + step(
             3,
             "Or write the brief by hand",
             "<p>A brief is one YAML file: a name, a one-sentence description, a kind (<code>rest</code> or <code>cli</code>), what to call, "
             "and at least three joins that tie the connector's records to the shared core classes. This is also how you wrap a command-line tool. "
-            "Example for the standard checksum program:</p>"
-            + cmd(
-                "name: file-checksum\n"
-                "summary: SHA-256 checksums of local files over MCP.\n"
-                "description: Computes and verifies SHA-256 checksums of files with the sha256sum program.\n"
-                "kind: cli\n"
-                "cli:\n"
-                "  command: sha256sum\n"
-                "  timeout: 30\n"
-                "  vectors:\n"
-                "    - name: hash_file\n"
-                "      arguments: [path]\n"
-                '      args: ["{path}"]\n'
-                "      record: {class: ChecksumRecord, parent: Document}\n"
-                "joins: # three entries, each naming a question, two existing connectors, the join property and the core class it points at",
-                label="brief.yml",
-            )
+            "The example wraps the standard checksum program.</p>"
+            + details("brief.yml", cmd(plans.BUILD_CHECKSUM_BRIEF, label="brief.yml"))
             + cmd('uvx --from "scion-sdk[builder]" scion-connector new brief.yml')
-            + output(
-                "file-checksum-connector: wrote 41 files", label="Real output (4.4 s)"
-            )
-            + "<p>The generated tests passed (20 passed, about 50 s). The server listed one tool, <code>file_checksum_hash_file</code>, "
-            "13.2 s from launch. Called on a file holding the line <q>hello connector</q>, it returned the same digest <code>sha256sum</code> prints:</p>"
-            + output(
-                '{"exit_code":0,"stdout":"14df690fb30bc0554b51adc2e4623f34fa6a25b9b38200ed96d53adc27bca91f  sample.txt"}',
-                label="Real output",
-            )
-            + source("released"),
+            + brief_out
+            + (recorded_note(rec, "scion-sdk") if brief_route else ""),
         )
         + "</ol>"
         + details(
@@ -385,32 +344,44 @@ def build_page() -> str:
         '<ol class="g-steps">'
         + step(
             1,
-            "Save a profile",
-            cmd(
-                'write(op="assistant.profile.put",\n'
-                '      params={"profile_id": "release-notes", "name": "Release notes",\n'
-                '              "instructions": "Summarise the merged changes since the last tag, one line each."},\n'
-                '      idempotency_key="profile-1")'
+            "Describe the agent to your assistant",
+            "<p>Say: <q>Save an agent called release-notes. Its job is to summarise the merged changes since the last tag, one line each.</q></p>"
+            "<p>Your assistant saves the profile through Arbora and shows you the change first. You approve it.</p>"
+            + details(
+                "What the assistant sends",
+                cmd(
+                    'write(op="assistant.profile.put",\n'
+                    '      params={"profile_id": "release-notes", "name": "Release notes",\n'
+                    '              "instructions": "Summarise the merged changes since the last tag, one line each."},\n'
+                    '      idempotency_key="profile-1")'
+                ),
             ),
         )
         + step(
             2,
             "Try it",
-            cmd(
-                'act(op="agents.run",\n'
-                '    params={"message": {"role": "user", "messageId": "m1",\n'
-                '                        "parts": [{"kind": "text", "text": "Summarise v1.2"}]},\n'
-                '            "assistant_profile_ref": "release-notes"},\n'
-                '    idempotency_key="run-1")'
+            "<p>Say: <q>Run release-notes on version 1.2.</q> Arbora shows what it would start and waits for your approval.</p>"
+            + details(
+                "What the assistant sends",
+                cmd(
+                    'act(op="agents.run",\n'
+                    '    params={"message": {"role": "user", "messageId": "m1",\n'
+                    '                        "parts": [{"kind": "text", "text": "Summarise v1.2"}]},\n'
+                    '            "assistant_profile_ref": "release-notes"},\n'
+                    '    idempotency_key="run-1")'
+                ),
             )
-            + '<p>Both calls preview first. See <a href="/use/#example" target="_self">one session, start to finish</a> for what the preview looks like.</p>',
+            + '<p>For what a preview and an approval look like in a conversation, see <a href="/use/#example" target="_self">the first conversation</a>.</p>',
         )
         + step(
             3,
             "Publish it to the library",
-            '<p>Publish the profile as a library entry with <code>act(op="agents.library.create"</code>. The item is a digest-bound record: fill '
-            'the schema that <code>find(op="agents.library.create")</code> returns and never invent a digest. Read it back with the library get operation.</p>'
-            '<p class="g-src g-src--test">The call shapes were checked against the real operation registry. A real run needs a signed-in server and is re-recorded after the release.</p>',
+            "<p>Say: <q>Publish release-notes to the library.</q> The library entry is a record bound to a digest, so your assistant fills it from "
+            "the schema Arbora returns and never invents a digest.</p>"
+            + details(
+                "What the assistant sends",
+                '<p>It calls <code>act(op="agents.library.create", ...)</code>; <code>find(op="agents.library.create")</code> returns the schema.</p>',
+            ),
         )
         + "</ol>"
         + details(
@@ -427,21 +398,21 @@ def build_page() -> str:
     )
     platform = (
         '<section class="hub-section guide" id="platform"><h2>Change the platform itself</h2>'
-        '<p class="hub-lede">Every change starts as a requirement in the project that owns it, and ends as a small reviewed commit.</p>'
+        '<p class="hub-lede">Every change starts as a requirement in the project that owns it, and ends as a small reviewed pull request.</p>'
         '<ol class="g-steps">'
         + step(
             1,
-            "Get the project and a branch",
+            "Fork the project and make a branch",
             cmd(
-                "git clone <repo url> && cd <repo>\ngit worktree add ../<repo>-change -b feat/<topic> origin/main"
+                "gh repo fork Knuckles-Team/<repo> --clone && cd <repo>\ngit switch -c feat/<topic>"
             )
-            + "<p>Read <code>AGENTS.md</code> first.</p>",
+            + "<p>Read <code>AGENTS.md</code> first. It names the project's own rules.</p>",
         )
         + step(
             2,
             "Bootstrap",
             cmd("scripts/bootstrap.sh")
-            + "<p>It ends with <code>bootstrap: done</code> and installs the locked dependencies and the git hooks. About four minutes on a busy machine.</p>",
+            + "<p>It installs the locked dependencies and the git hooks, and ends with <code>bootstrap: done</code>.</p>",
         )
         + step(
             3,
@@ -458,8 +429,18 @@ def build_page() -> str:
         + step(
             5,
             "Run the gates and commit",
-            cmd("uvx pre-commit run --files <changed paths>\ngit add -- <path>")
-            + "<p>Stage explicit paths only. End the commit message with a <code>Spec: &lt;ROW&gt;</code> line directly above the <code>Co-Authored-By:</code> line. Never skip the hooks.</p>",
+            cmd(
+                "uvx pre-commit run --files <changed paths>\n"
+                "git add -- <changed paths>\n"
+                'git commit -m "feat(<area>): <what changes for the reader>" -m "Spec: <ROW>"'
+            )
+            + "<p>Stage explicit paths only. The message ends with a <code>Spec:</code> line that names the row. Never skip the hooks.</p>",
+        )
+        + step(
+            6,
+            "Open the pull request",
+            cmd("git push -u origin feat/<topic>\ngh pr create --fill --base main")
+            + "<p>The pull request runs the same gates in the project's pipeline. A maintainer reviews it and merges it when it is green.</p>",
         )
         + "</ol>"
         + details(
@@ -470,8 +451,8 @@ def build_page() -> str:
     )
     return (
         '<div class="hub-page-head"><p class="hub-eyebrow">Build with Arbora</p><h1>Connect a system. Create an agent. Change the platform.</h1>'
-        '<p class="hub-lede">Pick the route that matches what you want to make. Each one has a shortest working path, a real example '
-        "with its real output, and more detail when you need it.</p></div>"
+        '<p class="hub-lede">Pick what you want to make. Each route has the shortest way to a working result, '
+        "and more detail when you need it.</p></div>"
         '<section class="hub-section guide"><h2>What do you want to build?</h2>'
         + routes
         + "</section>"

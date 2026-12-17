@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 import tomllib
 from pathlib import Path
@@ -26,29 +27,149 @@ def _text(html: str) -> str:
     return unescape(re.sub(r"<[^>]+>", "", html))
 
 
+import guide_plans
+import record_guides
+
+USE_REC = {
+    "release": {"arbora": "9.9.9"},
+    "recorded": "2026-01-02",
+    "install": {"output": "mode: sandbox"},
+    "connect": {"output": "installed"},
+    "turns": [
+        {
+            "id": t["id"],
+            "said": t["said"],
+            "saw": "I found two records.\n\nOne is a bill.",
+            "calls": [
+                {
+                    "tool": "arbora_find",
+                    "input": {"intent": "records"},
+                    "output": '{"ok": true}',
+                }
+            ],
+        }
+        for t in guide_plans.USE_TURNS
+    ],
+}
+BUILD_REC = {
+    "release": {"scion-sdk": "9.9.9"},
+    "recorded": "2026-01-02",
+    "routes": {
+        "openapi": {
+            "new": "petstore-connector: wrote 41 files",
+            "tests": "27 passed",
+            "tools": ["petstore_list_pets"],
+            "seconds": 40,
+        },
+        "brief": {
+            "new": "file-checksum-connector: wrote 41 files",
+            "tests": "20 passed",
+            "tools": ["file_checksum_hash_file"],
+            "call": "digest",
+            "seconds": 30,
+        },
+    },
+}
+
+
 @pytest.mark.spec("SITE-FRONT-R013")
-def test_each_guide_answers_in_order_and_marks_what_was_recorded_in_a_test_process() -> (
-    None
-):
-    use, build = guides.use_page(), guides.build_page()
+def test_each_guide_answers_in_order_and_names_no_internal_process() -> None:
+    use, build = guides.use_page(USE_REC), guides.build_page(BUILD_REC)
     for page in (use, build):
         assert page.count('class="g-step"') >= 3 and "data-copy" in page
         assert page.index("<h2") < page.index("g-more")  # depth comes last
-    assert "What you get" in use and "The shortest path" in use
-    assert "One session, start to finish" in use
-    assert use.count("re-recorded against the deployed server") >= 2
+        for word in ("test process", "re-recorded", "Run from the released package"):
+            assert word not in page
+    assert (
+        use.index("Install and start")
+        < use.index("Connect your assistant")
+        < use.index("A first conversation")
+    )
     for route in (
         "Connect a new system",
         "Create an agent or a skill",
         "Change the platform itself",
     ):
         assert route in build
-    assert "Build a connector for anything" in build
+    assert "Open the pull request" in build and "gh pr create" in build
+
+
+@pytest.mark.spec("SITE-FRONT-R015")
+def test_a_conversation_and_an_output_show_only_with_a_recording() -> None:
+    bare = guides.use_page() + guides.build_page()
+    assert (
+        "A first conversation" not in bare
+        and "What you should see" not in bare
+        and "Recorded with" not in bare
+    )
+    assert "Install and start" in bare and "arbora-sandbox up" in bare
+    full = guides.use_page(USE_REC) + guides.build_page(BUILD_REC)
+    assert (
+        "Recorded with arbora 9.9.9 on 2026-01-02." in full
+        and "Recorded with scion-sdk 9.9.9" in full
+    )
+    assert "What the assistant sent" in full and "I found two records." in full
+    assert (
+        "27 passed" in full
+        and "idempotency_key="
+        not in _text(guides.use_page(USE_REC)).split("The exact calls")[0]
+    )
+
+
+@pytest.mark.spec("SITE-FRONT-R015")
+def test_publishing_needs_a_complete_recording(tmp_path: Path) -> None:
+    import build_site
+
+    with pytest.raises(SystemExit, match="no recording"):
+        build_site.load_recordings(tmp_path, True)
+    (tmp_path / "use.json").write_text(
+        json.dumps({**USE_REC, "turns": USE_REC["turns"][:2]}), encoding="utf-8"
+    )
+    (tmp_path / "build.json").write_text(json.dumps(BUILD_REC), encoding="utf-8")
+    with pytest.raises(SystemExit, match="lacks a turn"):
+        build_site.load_recordings(tmp_path, True)
+    assert set(build_site.load_recordings(tmp_path, False)) == {"use", "build"}
+
+
+@pytest.mark.spec("SITE-FRONT-R015")
+def test_the_recording_script_reads_a_turn_and_holds_it_to_the_plan() -> None:
+    stream = "\n".join(
+        json.dumps(e)
+        for e in (
+            {
+                "type": "text",
+                "sessionID": "ses_1",
+                "part": {"type": "text", "text": "Here is the plan, which files the bill under Household once you say yes."},
+            },
+            {
+                "type": "tool_use",
+                "sessionID": "ses_1",
+                "part": {
+                    "type": "tool",
+                    "tool": "arbora_write",
+                    "state": {
+                        "status": "completed",
+                        "input": {"op": "x"},
+                        "output": '{"meta": {"plan_ref": "p"}}',
+                    },
+                },
+            },
+        )
+    )
+    got = record_guides.parse_events(stream)
+    assert got["session"] == "ses_1" and got["calls"][0]["tool"] == "arbora_write"
+    turn = next(t for t in guide_plans.USE_TURNS if t["id"] == "preview")
+    record_guides.check_turn(turn, got)
+    approve = next(t for t in guide_plans.USE_TURNS if t["id"] == "approve")
+    with pytest.raises(SystemExit, match="nothing was executed"):
+        record_guides.check_turn(approve, got)
+    with pytest.raises(SystemExit, match="credential"):
+        record_guides.clean("token sk-abcdefghijklmnopqrstuv", Path("/x"), Path("/y"))
 
 
 @pytest.mark.spec("SITE-FRONT-R013")
 def test_a_command_is_shown_once_and_never_with_an_invented_name() -> None:
-    page = _text(guides.use_page() + guides.build_page())
+    page = _text(guides.use_page(USE_REC) + guides.build_page(BUILD_REC))
     assert "act(action=" not in page
     assert page.count("scion-connector new brief.yml") >= 2
 

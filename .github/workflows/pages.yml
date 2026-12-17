@@ -191,7 +191,12 @@ jobs:
         run: |
           set -euo pipefail
           for slug in $(python3 -c "import json; print(*[p['slug'] for p in json.load(open('generator/templates/mkdocs-theme/shell/shell.json'))['projects']])"); do
-            git clone --depth 1 --quiet "https://github.com/Knuckles-Team/${slug}.git" "skills-src/${slug}"
+            ref=""
+            # the shared facts file is read from arbora's integration branch while it carries them, else from main
+            if [ "${slug}" = "arbora" ] && git ls-remote --exit-code --heads "https://github.com/Knuckles-Team/arbora.git" integration/next >/dev/null 2>&1; then
+              ref="--branch integration/next"
+            fi
+            git clone --depth 1 --quiet ${ref} "https://github.com/Knuckles-Team/${slug}.git" "skills-src/${slug}"
           done
       - name: Build the front site
         env:
@@ -200,7 +205,7 @@ jobs:
           set -euo pipefail
           python3 hub/scripts/build_site.py --pipelines generator --out hub/build/site \
             --status hub/build/status.html --use-cases org/site/use-cases --probe \
-            --skills-src skills-src
+            --skills-src skills-src --require-recordings
       - name: Compare the guides with the shared facts
         run: python3 hub/scripts/check_guide_facts.py skills-src/arbora/arbora/harness_plugins/guide_facts.toml hub/build/site
       - name: Build architecture explorer

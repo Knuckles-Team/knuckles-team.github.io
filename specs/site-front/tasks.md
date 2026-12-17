@@ -14,3 +14,4 @@
 - [x] T012 [US1] SITE-FRONT-R012 Page styles come from the pinned token package: built and bound to its test.
 - [x] T013 [US1] SITE-FRONT-R013 Use and Build are designed guides, not lists: built and bound to its test.
 - [x] T014 [US1] SITE-FRONT-R014 The guides share one facts file, and the skills reference is generated: built and bound to its test.
+- [x] T015 [US1] SITE-FRONT-R015 A guide shows only what a release produced: built and bound to its tests.

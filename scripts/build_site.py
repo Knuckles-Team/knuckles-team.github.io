@@ -22,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import ecosystem_registry
+import guide_plans
 import guides
 import skills_reference
 
@@ -334,6 +335,27 @@ CONNECTOR_JS = """
 """
 
 
+def load_recordings(directory: Path, required: bool) -> dict[str, dict]:
+    """The recordings of the guides, by guide. A guide without one shows no output; publishing refuses that."""
+    found = {}
+    for guide in ("use", "build"):
+        path = directory / f"{guide}.json"
+        if path.is_file():
+            found[guide] = json.loads(path.read_text(encoding="utf-8"))
+    missing = [g for g in ("use", "build") if g not in found]
+    if required and missing:
+        raise SystemExit(
+            f"SITE_BUILD_FAILED: no recording of the {', '.join(missing)} guide in {directory}"
+        )
+    if required and len(found.get("use", {}).get("turns", [])) < len(
+        guide_plans.USE_TURNS
+    ):
+        raise SystemExit(
+            "SITE_BUILD_FAILED: the Use guide recording lacks a turn of the plan"
+        )
+    return found
+
+
 def build(
     pipelines: Path,
     out: Path,
@@ -345,7 +367,12 @@ def build(
     videos: Path | None,
     probe: bool = False,
     skills_src: Path | None = None,
+    recordings: Path | None = None,
+    require_recordings: bool = False,
 ) -> Site:
+    recs = load_recordings(
+        recordings or ROOT / "site/data/recordings", require_recordings
+    )
     explorer = pipelines / "scripts/architecture_explorer"
     shell = ecosystem_registry.load_json(
         pipelines / "templates/mkdocs-theme/shell/shell.json"
@@ -408,14 +435,14 @@ def build(
     for rel, body, title, section, text in (
         (
             "use/index.html",
-            guides.use_page(),
+            guides.use_page(recs.get("use")),
             "Use Arbora | Arbora ecosystem",
             "use",
             "Connect your assistant once, ask in plain words, approve what changes.",
         ),
         (
             "build/index.html",
-            guides.build_page(),
+            guides.build_page(recs.get("build")),
             "Build with Arbora | Arbora ecosystem",
             "build",
             "Connect a system, create an agent or a skill, or change the platform.",
@@ -529,6 +556,14 @@ def main(argv: list[str] | None = None) -> int:
         "--videos", type=Path, help="JSON map of published video addresses"
     )
     parser.add_argument(
+        "--recordings", type=Path, help="a directory with use.json and build.json"
+    )
+    parser.add_argument(
+        "--require-recordings",
+        action="store_true",
+        help="fail the build when a guide has no complete recording (publishing uses this)",
+    )
+    parser.add_argument(
         "--probe",
         action="store_true",
         help="fail the build when a registry address does not answer",
@@ -544,6 +579,8 @@ def main(argv: list[str] | None = None) -> int:
         videos=args.videos,
         probe=args.probe,
         skills_src=args.skills_src,
+        recordings=args.recordings,
+        require_recordings=args.require_recordings,
     )
     print(f"site: {len(site.pages)} pages written to {args.out}")
     return 0
