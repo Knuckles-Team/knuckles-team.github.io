@@ -40,7 +40,7 @@
         "fix",
         "keep-in-sync"
       ],
-      "summary": "Alerts from the platform, the hosts, the build lanes and the release train arrive as events, each recorded once per fingerprint. Metrics, logs and traces around each event are read in parallel, events are grouped by root cause and matched to a tested playbook, and a finding is written with its evidence. The owner is told once per root cause. A fix runs as an approved governed action, or without a person only for a playbook declared low risk that has worked before; a data-bearing target never does. The result is checked and the outcome is recorded. It also serves the host inventory and the self-evolution loop, which reviews the rules weekly.",
+      "summary": "Alerts from the platform, the hosts, the build lanes and the release train arrive as events, each recorded once per fingerprint. Metrics, logs and traces around each event are read in parallel, events are grouped by root cause and matched to a tested playbook, and a finding is written with its evidence. An agent decides first: noise is dropped or merged and never reaches your chat. What it escalates reaches the owner through the platform's own messaging as a question: what happened, what is proposed, yes or no. A fix runs as an approved governed action, or without a person only for a playbook declared low risk that has worked before; a data-bearing target never does. The result is checked and the outcome is recorded. It also serves the host inventory and the self-evolution loop, which reviews the rules weekly.",
       "steps": [
         {
           "id": "scope",
@@ -351,14 +351,14 @@
         {
           "id": "notify",
           "kind": "act",
-          "label": "Tell the owner once per root cause, and again only when the case escalates",
-          "short": "the notice",
+          "label": "Ask the owner yes or no, only for what the agent escalates",
+          "short": "the question",
           "after": [
             "propose"
           ],
           "planned": {
             "repo": "arbora",
-            "row": "ARBORA-MONITORING-R011"
+            "row": "ARBORA-MONITORING-R039"
           }
         },
         {
@@ -647,8 +647,8 @@
         },
         {
           "step": "notify",
-          "label": "Tell the owner",
-          "who": "nobody extra; the call is previewed and runs when your assistant sends the plan reference back",
+          "label": "Answer the question",
+          "who": "you, in your chat: your Yes approves that one plan once, for 30 minutes, and only from your own linked account; No runs nothing and the case stays with you",
           "rules": [
             {
               "repo": "arbora",
@@ -801,7 +801,7 @@
             ]
           },
           {
-            "text": "You are told once per root cause, and again only when the case escalates.",
+            "text": "Only what an agent escalates reaches your chat, as a yes or no question with the proposed action. A critical alert reaches you within 5 minutes and a warning within 15, marked untriaged if no agent decided in time.",
             "from": [
               "notify"
             ]
@@ -820,7 +820,7 @@
           }
         ]
       },
-      "run_note": "Everything in this case is specified and not built yet, so it is planned. A raw alert is never acted on: it becomes a case first. The same alert fired again joins the open case and does not page twice; a critical alert is paged to the owner from the alert manager over a path that does not depend on arbora or the engine (the owner-pager rows of the alert rules spec). Only a same-digest restart of a workload, an old-temp-file cleanup under declared paths, a rerun of a failed job and a defect record may run unasked, and only for a playbook the platform declares low risk and that has worked before. Anything that holds data, a node or the engine store, a rollback and every silence wider than the case's own alert or longer than 1 hour asks you first.",
+      "run_note": "Everything in this case is specified and not built yet, so it is planned. A raw alert is never acted on: it becomes a case first. The same alert fired again joins the open case and does not ask twice. No raw alert goes to the owner's chat: an agent drops or merges noise first, and a critical alert that no agent decides on within 5 minutes (15 for a warning) is sent to the owner marked untriaged through the platform's own messaging. One separate dead-man notice, sent from outside the platform, says when the triage path itself is down, naming what is down and how many alerts are pending and nothing else. Only a same-digest restart of a workload, an old-temp-file cleanup under declared paths, a rerun of a failed job and a defect record may run unasked, and only for a playbook the platform declares low risk and that has worked before. Anything that holds data, a node or the engine store, a rollback (which needs its own Yes) and every silence wider than the case's own alert or longer than 1 hour asks you first.",
       "standing": {
         "when": "an alert fires",
         "agent": "arbora/prompts/builtin-alert-triage",
