@@ -91,3 +91,13 @@
 
 /* Motion comes from the shared library: bands reveal, card lists stagger, filter changes run inside a view transition,
    and hover and press use .lift and .press. Nothing here animates by itself, so reduced motion needs no rule. */
+
+/* every tap target is at least 44 px tall (SITE-FRONT-R024) */
+.hub-chips .hub-chip, .cat-card__name, .hub-agent__name { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* on a phone the category rail is one scrolling row, so the first band stays in the first screen */
+@media (max-width: 640px) {
+  .hub-chips { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
+  .hub-chips > li { flex: none; scroll-snap-align: start; }
+  .hub-page-head .hub-lede { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}
