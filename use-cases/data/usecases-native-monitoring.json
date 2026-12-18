@@ -18,6 +18,10 @@
     "container-manager-mcp": {
       "name": "Container Manager",
       "what": "Docker, Podman and Kubernetes workloads"
+    },
+    "systems-manager": {
+      "name": "Systems Manager",
+      "what": "host health, services and software"
     }
   },
   "use_cases": [
@@ -165,7 +169,10 @@
             "admit",
             "gaps",
             "services",
-            "release",
+            "release_ci",
+            "release_train",
+            "release_smoke",
+            "release_creds",
             "heartbeat"
           ],
           "connector": "lgtm-mcp",
@@ -256,8 +263,8 @@
           ],
           "connector": "lgtm-mcp",
           "planned": {
-            "repo": "arbora",
-            "row": "ARBORA-MONITORING-R033"
+            "repo": "lgtm-mcp",
+            "row": "CONN-LGTM-MCP-TELEMETRY-R014"
           },
           "yes": [
             "propose"
@@ -276,8 +283,8 @@
             "propose"
           ],
           "planned": {
-            "repo": "arbora",
-            "row": "ARBORA-MONITORING-R033"
+            "repo": "lgtm-mcp",
+            "row": "CONN-LGTM-MCP-TELEMETRY-R008"
           }
         },
         {
@@ -383,16 +390,55 @@
           }
         },
         {
-          "id": "release",
+          "id": "release_ci",
           "kind": "read",
-          "label": "Read CI, release train, smoke and credential expiry signals",
-          "short": "the release signals",
+          "label": "Read the CI result of the default branch",
+          "short": "the CI result",
+          "after": [
+            "scope"
+          ],
+          "planned": {
+            "repo": "repository-manager",
+            "row": "RM-RELEASE-R033.1"
+          }
+        },
+        {
+          "id": "release_train",
+          "kind": "read",
+          "label": "Read the release train state",
+          "short": "the release train state",
           "after": [
             "scope"
           ],
           "planned": {
             "repo": "repository-manager",
             "row": "RM-RELEASE-R033.2"
+          }
+        },
+        {
+          "id": "release_smoke",
+          "kind": "read",
+          "label": "Read the prerelease smoke result",
+          "short": "the smoke result",
+          "after": [
+            "scope"
+          ],
+          "planned": {
+            "repo": "repository-manager",
+            "row": "RM-RELEASE-R033.3"
+          }
+        },
+        {
+          "id": "release_creds",
+          "kind": "read",
+          "label": "Read credential expiry by name and date",
+          "short": "the credential expiry",
+          "after": [
+            "scope"
+          ],
+          "planned": {
+            "repo": "repository-manager",
+            "row": "RM-RELEASE-R033.4"
           }
         },
         {
@@ -703,7 +749,10 @@
               "hosts",
               "gaps",
               "services",
-              "release"
+              "release_ci",
+              "release_train",
+              "release_smoke",
+              "release_creds"
             ]
           },
           {
@@ -771,7 +820,7 @@
           }
         ]
       },
-      "run_note": "Everything in this case is specified and not built yet, so it is planned. A raw alert is never acted on: it becomes a case first. The same alert fired again joins the open case and does not page twice; a critical alert also pages the owner directly from the alert manager, even when arbora is down. Only a same-digest restart of a workload, an old-temp-file cleanup under declared paths, a rerun of a failed job and a defect record may run unasked, and only for a playbook the platform declares low risk and that has worked before. Anything that holds data, a node or the engine store, a rollback and every silence asks you first.",
+      "run_note": "Everything in this case is specified and not built yet, so it is planned. A raw alert is never acted on: it becomes a case first. The same alert fired again joins the open case and does not page twice; a critical alert is paged to the owner from the alert manager over a path that does not depend on arbora or the engine (the owner-pager rows of the alert rules spec). Only a same-digest restart of a workload, an old-temp-file cleanup under declared paths, a rerun of a failed job and a defect record may run unasked, and only for a playbook the platform declares low risk and that has worked before. Anything that holds data, a node or the engine store, a rollback and every silence asks you first.",
       "standing": {
         "when": "an alert fires",
         "agent": "arbora/prompts/builtin-alert-triage",
