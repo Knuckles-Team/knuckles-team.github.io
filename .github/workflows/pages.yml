@@ -198,7 +198,11 @@ jobs:
           ucvenv-main/bin/uv pip install --quiet --python ucvenv-main/bin/python ./ucsrc/arbora/main
           ucvenv-main/bin/python hub/use-cases/tools/dump_operations.py --root ucsrc --which main
       - name: Build the use-case pages
-        run: python3 hub/use-cases/tools/build.py --sources ucsrc --out hub/build/use-cases --only-verified --omitted omitted-use-cases.json
+        run: |
+          set -euo pipefail
+          python3 hub/use-cases/tools/build.py --sources ucsrc --out hub/build/use-cases --publish-all --omitted omitted-use-cases.json
+          echo "causes listed for the cases that are not yet available:"
+          python3 -c "import json; d = json.load(open('omitted-use-cases.json')); print(json.dumps(d, indent=1)[:6000])"
       - name: Check the connector texts
         run: python3 hub/scripts/check_connector_copy.py hub/site/data/connector-copy.json
       - name: Fetch the skill sources
