@@ -149,6 +149,7 @@ def test_wires_match_dependencies_and_layout_holds(tmp_path):
 
 
 @pytest.mark.skipif(CHROME is None, reason="no headless Chrome available")
+# spec: ORG-CATALOGUE-R010
 def test_standing_jobs_are_listed_beside_questions(tmp_path):
     standing = {
         "when": "weekly audit",
