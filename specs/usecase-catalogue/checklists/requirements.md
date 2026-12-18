@@ -13,7 +13,6 @@ Governing spec: [spec.md](../spec.md). Rows: [requirements.md](../requirements.m
 - [x] CHK007 `ORG-CATALOGUE-R007` The index and the detail page explain themselves to a stranger. Verified by `use-cases/tests/test_page_browser.py::test_detail_sections_come_in_order`.
 - [x] CHK008 `ORG-CATALOGUE-R008` The flow is drawn as the true dependency graph. Verified by `use-cases/tests/test_page_browser.py::test_wires_match_dependencies_and_layout_holds`.
 - [x] CHK009 `ORG-CATALOGUE-R009` The publication builds from fetched sources and stops on violation. Verified by `use-cases/tests/test_build.py::test_the_build_is_one_file_and_refuses_violations` and `tests/test_use_case_publication.py::test_the_use_case_build_runs_before_the_site_is_published`.
-- [x] CHK010 `ORG-CATALOGUE-R010` Use cases are not only questions. Verified by `use-cases/tests/test_page_browser.py::test_standing_jobs_are_listed_beside_questions`.
 - [x] CHK011 `ORG-CATALOGUE-R011` The agents directory is generated from the shipped prompts. Verified by `use-cases/tests/test_build.py::test_the_agents_directory_comes_from_the_prompts`.
 - [x] CHK012 `ORG-CATALOGUE-R012` The data splits into files and the index scales. Verified by `use-cases/tests/test_verify.py::test_data_files_merge_and_conflicts_fail`.
 - [x] CHK013 `ORG-CATALOGUE-R013` Every step is something that can really run. Verified by `use-cases/tests/test_verify.py::test_an_agent_must_list_the_tool_of_its_step`.

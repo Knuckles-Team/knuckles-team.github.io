@@ -28,7 +28,7 @@ A visitor with no context opens a use case and sees the question, an example ans
 ## Requirements
 
 - **FR-001**: Every claim on the page is verified at build time against the fetched repositories. Rows: `ORG-CATALOGUE-R001`, `ORG-CATALOGUE-R002`, `ORG-CATALOGUE-R003`, `ORG-CATALOGUE-R004`, `ORG-CATALOGUE-R005`.
-- **FR-002**: The page is one self-contained file that explains itself and draws the true flow. Rows: `ORG-CATALOGUE-R006`, `ORG-CATALOGUE-R007`, `ORG-CATALOGUE-R008`, `ORG-CATALOGUE-R009`, `ORG-CATALOGUE-R010`, `ORG-CATALOGUE-R011`, `ORG-CATALOGUE-R012`, `ORG-CATALOGUE-R013`, `ORG-CATALOGUE-R014`, `ORG-CATALOGUE-R015`, `ORG-CATALOGUE-R016`.
+- **FR-002**: The page is one self-contained file that explains itself and draws the true flow. Rows: `ORG-CATALOGUE-R006`, `ORG-CATALOGUE-R007`, `ORG-CATALOGUE-R008`, `ORG-CATALOGUE-R009`, `ORG-CATALOGUE-R011`, `ORG-CATALOGUE-R012`, `ORG-CATALOGUE-R013`, `ORG-CATALOGUE-R014`, `ORG-CATALOGUE-R015`, `ORG-CATALOGUE-R016`.
 
 ## Success Criteria
 
