@@ -338,8 +338,8 @@
     "uc-q19"
    ],
    "title": "Where does our approval process slow down or fail?",
-   "question": "Where did the invoice approval process slow down or fail last quarter?",
-   "asked_by": "A process owner or operations manager",
+   "question": "Where did our invoice approval process slow down or fail last quarter? Show the steps that cost the most time and the failures, from the process engine.",
+   "asked_by": "Process owner in the finance department",
    "who": [
     "business",
     "ops"
@@ -348,6 +348,7 @@
     "find-out"
    ],
    "summary": "The process is found in the workflow engine, then its volume, durations, per-step history and failures are read together for the period.",
+   "situation": "The process owner of a finance department hears that supplier invoices take too long to approve. They ask their assistant where the process stalls. Arbora finds the latest version of the invoice approval process in the Camunda workflow engine, counts its instances in the quarter, reads the duration report, the history of each step and the failures. The agent ranks the steps and groups the failures. Time spent per step is not in these figures, and earlier versions of the process are not covered, so the agent says so rather than guessing.",
    "steps": [
     {
      "id": "def",
@@ -435,13 +436,13 @@
       ]
      },
      {
-      "text": "The number of instances in the period is the count the engine returned.",
+      "text": "The number of instances in the quarter is the count the engine returned.",
       "from": [
        "cnt"
       ]
      },
      {
-      "text": "The shortest, longest and average duration of finished instances are shown for the period.",
+      "text": "The shortest, longest and average duration of finished instances are shown for the quarter.",
       "from": [
        "dur"
       ]

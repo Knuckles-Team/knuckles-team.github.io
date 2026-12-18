@@ -172,8 +172,8 @@
    "owner": true,
    "featured": 1,
    "title": "Which code projects relate to this incident?",
-   "question": "Which GitLab projects are related to this ServiceNow incident, and is any of them failing right now?",
-   "asked_by": "An on-call engineer",
+   "question": "Incident INC0045127 just opened for our checkout service. Which GitLab project builds the application it names, and did that project's latest pipeline fail?",
+   "asked_by": "On-call engineer at a mid-sized online shop",
    "who": [
     "ops",
     "dev"
@@ -182,7 +182,8 @@
     "find-out",
     "fix"
    ],
-   "summary": "An incident record and a code host that know nothing of each other. Arbora reads them at once. The records are linked after a person approves a proposed link, and every later question can use that link.",
+   "summary": "An incident in ServiceNow and the code projects in GitLab know nothing of each other. Arbora reads them together and the engine proposes which project builds the failing application, once a person approves the link.",
+   "situation": "It is Tuesday evening at a mid-sized online shop. An incident for the checkout service has just opened in ServiceNow, and the engineer on call does not know which GitLab project builds the application it names. They give the incident number to their assistant. Arbora reads the incident and the application items from ServiceNow, lists the code projects and their latest pipelines from GitLab, and the engine proposes the project whose name matches the application. A person approves the proposed link before it is kept, and later questions can reuse it. Not yet released: the engine's list of linkable applications has no GitLab entry, so this link cannot be made yet.",
    "steps": [
     {
      "id": "which",
@@ -279,14 +280,14 @@
     "intro": "One project matches the failing application and its pipeline is broken.",
     "statements": [
      {
-      "text": "The incident names the application \"checkout-api\".",
+      "text": "Incident INC0045127 names the application \"checkout-api\".",
       "from": [
        "incident",
        "app"
       ]
      },
      {
-      "text": "One code project has the same name, \"checkout-api\".",
+      "text": "One GitLab project has the same name, \"checkout-api\".",
       "from": [
        "projects",
        "join"
@@ -313,8 +314,8 @@
    "owner": true,
    "featured": 2,
    "title": "Which items on my shopping task are already on the Mealie list?",
-   "question": "Which items on my shopping-list task in Nextcloud are already on my shopping list in Mealie?",
-   "asked_by": "Someone running a household",
+   "question": "My task list \"Weekend shopping\" in Nextcloud has the items I wrote down. Which of them are already on my shopping list in Mealie, so I do not buy them twice?",
+   "asked_by": "Parent who runs the household shopping",
    "who": [
     "home"
    ],
@@ -322,7 +323,8 @@
     "find-out",
     "keep-in-sync"
    ],
-   "summary": "A task list in an app and a shopping list in another app. Arbora reads them at the same time and shows which task line is the same thing as a Mealie item, once a person has approved each link.",
+   "summary": "A task list in an app and a shopping list in another app. Arbora reads the lists at the same time and shows which task line is the same thing as a Mealie item, once a person has approved each link.",
+   "situation": "A parent keeps a calendar of tasks in Nextcloud, including a task list named \"Weekend shopping\", and the family shopping list in Mealie, filled from the recipes of the week. Before driving to the store they ask their assistant which items are already covered. Arbora finds the shopping calendar and reads its tasks from Nextcloud, reads the items of the shopping list from Mealie, and the engine matches task lines to list items. Each match is only a proposal until the parent approves it. Not yet released: the engine's list of linkable applications has no Nextcloud entry, so this match cannot be made yet.",
    "steps": [
     {
      "connector": "nextcloud-agent",
@@ -416,8 +418,8 @@
    "id": "code-behind-incident",
    "owner": true,
    "title": "Which part of my code triggered this incident?",
-   "question": "Which part of my codebase is behind this ServiceNow incident?",
-   "asked_by": "A software engineer on call",
+   "question": "Incident INC0045127 says payments fail at checkout. Which module of the checkout-api repository changed just before it opened?",
+   "asked_by": "Software engineer on call for an online shop",
    "who": [
     "dev",
     "ops"
@@ -426,7 +428,8 @@
     "find-out",
     "fix"
    ],
-   "summary": "Join the incident to the code graph: the engine knows the code's own structure, so the answer can name files and functions, not just projects.",
+   "summary": "The incident is joined to the code graph of its repository. Because the engine knows the structure of the code, the answer can name modules and functions, not only projects.",
+   "situation": "The checkout service of an online shop starts failing payments, and an incident is opened in ServiceNow. The engineer on call gives the incident number and the repository name to their assistant. Arbora reads the incident from ServiceNow, looks up the code graph of the repository, and links the incident to the code that changed shortly before it opened. Not yet released: reading a repository into the engine's code graph and linking an incident to code are specified in the spec rows named below and are not built.",
    "steps": [
     {
      "id": "which",
@@ -483,7 +486,7 @@
     "servicenow-api/prompts/incident_responder"
    ],
    "answer": {
-    "intro": "The incident points at one module changed two days earlier.",
+    "intro": "The incident points at a module changed two days earlier.",
     "statements": [
      {
       "text": "The failing service is built from the repository \"checkout-api\".",
@@ -513,8 +516,8 @@
    "owner": true,
    "featured": 0,
    "title": "Hand a task to Arbora's agents and get a checked result",
-   "question": "Review the open pull requests on this repository and tell me which ones are safe to merge.",
-   "asked_by": "A developer using Claude or any assistant connected to Arbora",
+   "question": "Review the open pull requests on our billing repository and tell me which ones are safe to merge. Merge the ones I approve.",
+   "asked_by": "Developer on a small team who works through an AI assistant",
    "who": [
     "dev",
     "platform"
@@ -523,7 +526,8 @@
     "build",
     "find-out"
    ],
-   "summary": "Your assistant does not do the work itself. It hands the task to an Arbora agent that uses the connector's own written instructions, and the merge step asks you.",
+   "summary": "The assistant does not do the work itself. It hands the task to an Arbora agent that uses the connector's own written instructions, and the merge step asks first.",
+   "situation": "A developer on a small team has three pull requests waiting on the billing repository and asks their assistant, already connected to Arbora, to review them. The assistant hands the task to the GitHub agent that Arbora serves. The agent reads the open pull requests and the check results of the default branch, judges which look safe to merge, and proposes them. Merging a pull request is a separate step that asks the developer first. Not yet released: the check-results read is on the GitHub connector's main branch and is not in its newest release.",
    "steps": [
     {
      "id": "repo",
@@ -611,7 +615,7 @@
     "intro": "Three pull requests are worth a look.",
     "statements": [
      {
-      "text": "Pull requests 41, 43 and 44 are open and are not drafts.",
+      "text": "Pull requests 41, 43 and 44 on the billing repository are open and are not drafts.",
       "from": [
        "prs"
       ]
@@ -635,8 +639,8 @@
    "owner": true,
    "featured": 4,
    "title": "Research a topic across the web, papers and my feeds",
-   "question": "What is new in solid-state batteries this quarter, with sources I can check?",
-   "asked_by": "An analyst",
+   "question": "I write the monthly brief on solid-state batteries. What is new this quarter? Search the web, the paper sources and my feed reader, and give me sources I can check.",
+   "asked_by": "Industry analyst at a consultancy",
    "who": [
     "research"
    ],
@@ -645,6 +649,7 @@
     "find-out"
    ],
    "summary": "Independent sources are searched at the same time. Their results are pulled together into a sourced brief, and the pages used can be sealed as copies.",
+   "situation": "An analyst at a consultancy has an afternoon to update the quarterly brief on solid-state batteries. They ask their assistant for what is new, with sources. Arbora searches the web with SearXNG, searches research papers with ScholarX, reads the recent items of the analyst's feeds in FreshRSS, and reads the pages that look most relevant through Web Archiver. The agent writes a short brief in which every claim cites its source, and offers to keep a sealed copy of each page used in ArchiveBox, which asks the analyst first. Reading the feeds also stores a copy of the items in the engine's knowledge graph unless that is switched off.",
    "steps": [
     {
      "connector": "searxng-mcp",
@@ -741,13 +746,13 @@
     "intro": "Three developments, each with a dated source.",
     "statements": [
      {
-      "text": "A new separator material is reported in two preprints.",
+      "text": "A new separator material is reported in two preprints, found in the paper search.",
       "from": [
        "papers"
       ]
      },
      {
-      "text": "A manufacturer announced a pilot line, according to a news feed item.",
+      "text": "A manufacturer announced a pilot line, according to an item in the analyst's feeds.",
       "from": [
        "feeds"
       ]
@@ -771,8 +776,8 @@
    "id": "paper-trade-recommendation",
    "owner": true,
    "title": "Get a trade recommendation and decide myself",
-   "question": "Given my positions, what would you suggest buying or selling today? Show it as a proposal, do not place anything.",
-   "asked_by": "A private investor",
+   "question": "Using my paper account, what would you suggest buying or selling today? Show it as a proposal with reasons and risks, and do not place anything.",
+   "asked_by": "Private investor practising with a paper trading account",
    "who": [
     "business"
    ],
@@ -780,7 +785,8 @@
     "plan",
     "find-out"
    ],
-   "summary": "Arbora reads your positions, then the quotes and news for them, and proposes. It does not place the order: that is a separate step outside this flow.",
+   "summary": "Arbora reads the positions of the account, then the quotes and news for those holdings, and proposes changes with reasons. Placing an order is a separate step outside this flow.",
+   "situation": "A private investor is practising on a paper account before using real money. At the start of the day they ask their assistant what to do with their holdings, and they give the as-of time and the currency. Arbora reads the account's positions from Emerald Exchange, reads current quotes and recent news for those holdings, and proposes changes with a reason and a risk for each. The investor decides and trades themselves. The news read works only with the Alpaca data backend, not with the default paper backend.",
    "steps": [
     {
      "id": "when",
@@ -846,7 +852,7 @@
     "intro": "One reduction and one hold, shown as proposals only.",
     "statements": [
      {
-      "text": "Reduce the largest position by a fifth: it is a third of the portfolio.",
+      "text": "Reduce the largest position by a fifth: it is a third of the account.",
       "from": [
        "positions",
        "propose"
@@ -874,8 +880,8 @@
    "owner": true,
    "featured": 0,
    "title": "Plan meals and workouts to build muscle",
-   "question": "Build me a four-week plan to gain muscle with calisthenics, with meals that hit my protein target.",
-   "asked_by": "Someone training at home",
+   "question": "Build me a four-week calisthenics plan to gain muscle, three training days a week, with dinners that hit 150 g of protein a day.",
+   "asked_by": "Home trainee with no gym membership",
    "who": [
     "home"
    ],
@@ -883,6 +889,7 @@
     "plan"
    ],
    "summary": "A workout planner and a meal planner work side by side. Saving the routine creates the routine itself; adding each day's exercises is not part of this flow.",
+   "situation": "Someone who trains at home with a pull-up bar and floor space wants to build muscle over the next month and to eat for it. They ask their assistant for a plan. Arbora searches the exercise library of wger for calisthenics, browses the recipes in Mealie, and reads the nutrition targets from wger. The agent fits meals to the targets and exercises to the weeks. Saving the routine and putting the meals on the meal plan are separate steps that ask first. Checking meals against nutrition targets across the two systems is planned and not built.",
    "steps": [
     {
      "connector": "wger-agent",
@@ -1032,8 +1039,8 @@
    "id": "cut-and-cardio-plan",
    "owner": true,
    "title": "Plan a leaner, higher-endurance month",
-   "question": "Plan a month to lose weight and build endurance with cardio, and show how my weight is trending.",
-   "asked_by": "Someone training at home",
+   "question": "Plan the next month to lose weight and build endurance with cardio. Show how my weight has trended and adapt the plan to my logged sessions.",
+   "asked_by": "Home trainee working on endurance",
    "who": [
     "home"
    ],
@@ -1041,7 +1048,8 @@
     "plan",
     "find-out"
    ],
-   "summary": "A second plan with a different goal, to show the same machinery: progress is read from logged weights and sessions, then the plan is adapted. Saving creates the routine itself.",
+   "summary": "A second plan with a different goal shows the same machinery: progress is read from logged weights and sessions, then the plan is adapted. Saving creates the routine itself.",
+   "situation": "A home trainee has logged their weight and their workouts for a month in the workout app and wants the next month planned. They ask their assistant to look at the trend and adapt. Arbora reads the logged weight entries and the logged workout sessions from wger, the agent adapts the plan to what the logs show, and saving the new routine is a separate step that asks first. Saving creates the routine itself; it does not add each day's exercises.",
    "steps": [
     {
      "connector": "wger-agent",
@@ -1135,8 +1143,8 @@
    "id": "check-a-proof",
    "owner": true,
    "title": "Check a mathematical proof and keep the result",
-   "question": "Does this Lean declaration check, and can you record the result with its receipt?",
-   "asked_by": "A researcher or student",
+   "question": "Does the declaration `add_comm_example` in my file `Sums.lean` check, and can you record the result with its receipt?",
+   "asked_by": "Graduate student formalising a proof",
    "who": [
     "research",
     "dev"
@@ -1146,6 +1154,7 @@
     "learn"
    ],
    "summary": "Arbora asks the Lean checker whether a file or declaration in a Lean project holds, and the receipt is meant to be kept so the result can be re-examined later.",
+   "situation": "A graduate student is formalising a lemma in Lean and wants to know whether the declaration they just wrote is accepted, and to keep a record they can cite in the thesis. They give the file and the declaration name to their assistant. Arbora asks the Lean checker on the connector's host to check it. The Lean project must be on that host. Recording the claim with the check's receipt in the engine is a separate step that asks first. Not yet released: keeping the receipt in the engine is specified and not built.",
    "steps": [
     {
      "id": "decl",
@@ -1192,7 +1201,7 @@
     "intro": "The proof checks, and the receipt is kept.",
     "statements": [
      {
-      "text": "The theorem is accepted by Lean with no errors.",
+      "text": "The declaration `add_comm_example` is accepted by Lean with no errors.",
       "from": [
        "check"
       ]
@@ -1233,8 +1242,8 @@
    "owner": true,
    "featured": 3,
    "title": "Is this host healthy, and what needs fixing?",
-   "question": "How healthy is this host and its containers, and what needs attention first?",
-   "asked_by": "Whoever looks after the servers",
+   "question": "The server called \"media-box\" has been slow since this morning. How healthy is it and its containers, and what needs attention first?",
+   "asked_by": "Home-lab owner who runs a few servers",
    "who": [
     "ops"
    ],
@@ -1242,7 +1251,8 @@
     "find-out",
     "fix"
    ],
-   "summary": "The host, its containers and the alert system are asked at the same time. The restart is a separate step and a connector rule asks you first.",
+   "summary": "The host, its containers and the alert system are asked at the same time. The restart is a separate step and a connector rule asks first.",
+   "situation": "Someone who runs a media server at home notices it has been slow since the morning. They give the host name to their assistant. Arbora runs the health check of the host the connector runs on with Systems Manager, lists the containers with their state through Container Manager, and reads the alerts that are firing from Grafana and Alertmanager. Your assistant ranks what needs attention first; no agent writes the ranking. If a service needs a restart, the restart is a separate step and the connector's rule asks the owner first. The health check covers the host the connector runs on.",
    "steps": [
     {
      "id": "host",
@@ -1381,8 +1391,8 @@
    "id": "small-business-month-end",
    "owner": true,
    "title": "Run the books for a small business",
-   "question": "Which invoices are overdue, what stock is running low, and what do I owe this month?",
-   "asked_by": "A small-business owner",
+   "question": "It is month end at my workshop. Which sales invoices are overdue, which materials are running low, and which supplier invoices do I still have to pay this month?",
+   "asked_by": "Owner of a small furniture workshop",
    "who": [
     "business"
    ],
@@ -1391,6 +1401,7 @@
     "plan"
    ],
    "summary": "Sales, stock and accounts live in the same business system. Arbora reads them together and prepares what needs doing; submitting a payment entry is a separate step with its own rule.",
+   "situation": "The owner of a small furniture workshop closes the month in ERPNext and wants a short list of what to chase and what to pay. They ask their assistant. Arbora lists the unpaid sales invoices, the stock levels and the purchase invoices still to pay from the ERPNext site the connector can reach. The agent summarises cash in, cash out and what to chase, and can create a draft payment entry. Creating the draft and submitting it are separate steps that ask first.",
    "steps": [
     {
      "connector": "erpnext-agent",
@@ -1506,13 +1517,13 @@
       ]
      },
      {
-      "text": "One item has no stock left.",
+      "text": "Oak boards have no stock left.",
       "from": [
        "stock"
       ]
      },
      {
-      "text": "Two purchase invoices are still to pay this month.",
+      "text": "Two supplier invoices are still to pay this month.",
       "from": [
        "owed"
       ]
@@ -1530,8 +1541,8 @@
    "id": "triage-and-heal",
    "owner": true,
    "title": "Triage a problem and fix it safely",
-   "question": "Something is wrong with this service. What is it, what is the fix, and can it be applied safely?",
-   "asked_by": "An on-call engineer",
+   "question": "Customers report that booking confirmations are late. What is wrong with the booking service, what is the fix, and can it be applied safely?",
+   "asked_by": "On-call engineer for a booking service",
    "who": [
     "ops"
    ],
@@ -1539,6 +1550,7 @@
     "fix"
    ],
    "summary": "Today the reads work and your assistant writes the recommendation. Applying a fix on its own, inside a tested playbook a person has approved, is planned.",
+   "situation": "Late at night the booking service of a small travel company slows down. The engineer on call asks their assistant what is wrong. Arbora reads the alerts that are firing from Grafana and Alertmanager and the recent events of the cluster through Container Manager, and the assistant recommends a next step. Today it stops at the recommendation. Not yet released: applying the fix automatically, inside a playbook a person has approved, is specified and not built.",
    "steps": [
     {
      "connector": "lgtm-mcp",
@@ -1609,7 +1621,7 @@
     "intro": "A recommendation, and no fix applied.",
     "statements": [
      {
-      "text": "The alert and a recent cluster event name the same workload.",
+      "text": "The alert and a recent cluster event name the same workload, the booking worker.",
       "from": [
        "alerts",
        "workloads"
@@ -1634,8 +1646,8 @@
    "id": "agents-never-exceed-capacity",
    "owner": true,
    "title": "See and limit how many agents run at once",
-   "question": "How many agents are running right now, and are chats still guaranteed a place?",
-   "asked_by": "Whoever runs the model server",
+   "question": "Right now, how many agents are running on our model server, and is there still room for people to chat?",
+   "asked_by": "Person who runs the local model server for a team",
    "who": [
     "platform",
     "ops"
@@ -1645,6 +1657,7 @@
     "keep-in-sync"
    ],
    "summary": "A local model can serve only so many requests at a time. Arbora is meant to keep background work from crowding out chat and to show all running agents together.",
+   "situation": "A small team shares one local model server. When background agents pile up, chats slow to a crawl. The person who runs the server wants to see, in one place, the concurrency limit of the model endpoint, the agents that are running, and whether a new background run would be admitted, queued or refused so that chat keeps its places. Not yet released: all three steps are specified in the spec rows named below and are partly built.",
    "steps": [
     {
      "planned": {
@@ -1714,8 +1727,8 @@
    "id": "code-graphs-and-neural-development",
    "owner": true,
    "title": "Ingest code and let the engine check it",
-   "question": "Ingest this repository, check it against our rules, and show me what it contains.",
-   "asked_by": "A developer or architect",
+   "question": "Ingest our payments repository, check it against our rule that every public function has a test, and show me what it contains.",
+   "asked_by": "Software architect on a payments team",
    "who": [
     "dev",
     "platform"
@@ -1724,7 +1737,8 @@
     "build",
     "find-out"
    ],
-   "summary": "Code is read into a graph that can be queried, checked against rules and reasoned over. The longer goal: changes written in the graph and saved to git.",
+   "summary": "Code is read into a graph that can be queried, checked against rules and reasoned over. The longer goal is changes written in the graph and saved to git.",
+   "situation": "A software architect is about to take over a payments repository and wants to know what is in it and whether it follows the team's rules. They give the repository to their assistant. Arbora is meant to read the repository into the engine's code graph, query it, and check it against the rules; writing a change back to git is a further step that asks first. Not yet released: reading a repository into the engine, querying it and writing back are specified and not built.",
    "steps": [
     {
      "id": "repo",
@@ -1836,8 +1850,8 @@
    "id": "ecosystem-improves-itself",
    "owner": true,
    "title": "Let the ecosystem propose its own improvements",
-   "question": "What failed or was slow in recent agent runs, and what should change?",
-   "asked_by": "A platform owner",
+   "question": "Look at last week's agent runs. Which tools failed or were slow, and what should we change in a prompt, a skill or a connector?",
+   "asked_by": "Owner of a team's agent platform",
    "who": [
     "platform"
    ],
@@ -1846,6 +1860,7 @@
     "find-out"
    ],
    "summary": "Arbora keeps traces of its own runs. From them a change to a prompt, a skill or a connector is proposed, and applying it is a separate step.",
+   "situation": "The owner of a team's agent platform sees that some tasks take much longer than before. Once a week they ask their assistant to look at the recent agent runs and propose what to change. Arbora is meant to read the run traces, the assistant writes the proposal with its reason, and applying an approved change is a separate step that asks first. Not yet released: reading run traces and applying a change are specified and not built.",
    "steps": [
     {
      "planned": {
@@ -1927,8 +1942,8 @@
    "id": "connector-prompts-in-the-standard-lists",
    "owner": true,
    "title": "Use a connector's prompts and skills from any assistant",
-   "question": "Which prompts and skills do the connected systems offer me?",
-   "asked_by": "Someone using Claude, Cursor or another assistant with Arbora",
+   "question": "I just connected Mealie and Nextcloud to Arbora. Which prompts and skills do they offer me in my assistant?",
+   "asked_by": "Developer who uses an AI coding assistant with Arbora",
    "who": [
     "platform",
     "dev"
@@ -1938,6 +1953,7 @@
     "build"
    ],
    "summary": "Every connector ships agent prompts and skills. Arbora's standard prompt and resource lists include the items of every connector it has admitted, so any assistant can use them, not only the tools.",
+   "situation": "A developer has connected Mealie and Nextcloud to Arbora and works in an assistant such as Claude or Cursor. They want to see the written instructions each system ships, not only its tools. Arbora reads the meal-planner prompt of Mealie and the operator prompt of Nextcloud, and puts both into its own standard prompt list under the name of each system, where any assistant can find them. Not yet released: the standard lists are served from the main branch of arbora and are not in a release yet, and a connector's items appear once the connector is admitted.",
    "steps": [
     {
      "agent": "mealie-mcp/prompts/mealie-meal-planner",
@@ -2012,8 +2028,8 @@
    ],
    "featured": 0,
    "title": "Plan the week's meals and fill the shopping list",
-   "question": "Plan dinners for the week around what we like, and add what I need to the shopping list.",
-   "asked_by": "Someone running a household",
+   "question": "Plan dinners for next week from our Mealie recipes, keep what is already planned, and add what I need to the shopping list.",
+   "asked_by": "Parent who cooks for a family of four",
    "who": [
     "home"
    ],
@@ -2021,6 +2037,7 @@
     "plan"
    ],
    "summary": "Recipes and the existing meal plan are read together, a week is proposed, and the list is filled once you agree.",
+   "situation": "A parent who cooks for the family wants next week's dinners settled on Sunday evening. They ask their assistant. Arbora reads the recipe collection, the meal plan so far and the shopping lists from Mealie. The agent proposes dinners that keep what is already planned and repeat no recipe. Adding the dinners to the plan and adding their ingredients to the shopping list are separate steps that ask first. It needs a Mealie site that the connector can reach.",
    "steps": [
     {
      "connector": "mealie-mcp",
@@ -2148,8 +2165,8 @@
   {
    "id": "tidy-the-file-tree",
    "title": "Tidy a shared folder without losing anything",
-   "question": "Find duplicate and stale files in the team folder and tell me what is safe to remove.",
-   "asked_by": "A team member who looks after files",
+   "question": "Our shared \"Clients 2024\" folder in Nextcloud is full of copies. Find duplicate and stale files and tell me what is safe to remove.",
+   "asked_by": "Office manager of a small accounting firm",
    "who": [
     "business",
     "home"
@@ -2158,7 +2175,8 @@
     "fix",
     "keep-in-sync"
    ],
-   "summary": "Files and their version history are read, then anything deleted is a separate step; a connector rule asks you first, and deleted files can be restored from the trash.",
+   "summary": "Files and their version history are read, then anything deleted is a separate step; a connector rule asks first, and deleted files can be restored from the trash.",
+   "situation": "The office manager of a small accounting firm is asked to free up space in the shared Nextcloud folder \"Clients 2024\" without losing anything a client may need. They ask their assistant. Arbora lists the files of the folder, lists the earlier versions of a file one file at a time, and lists what is already in the trash. The agent decides which files look like duplicates or stale copies. Deleting files is a separate step that asks first, and deleted files can be restored from the trash.",
    "steps": [
     {
      "connector": "nextcloud-agent",
@@ -2274,8 +2292,8 @@
    ],
    "featured": 0,
    "title": "Which secrets protect this repository, and is one exposed?",
-   "question": "A token may have leaked from this repository. Which secrets belong to it, and are any alerts firing about them?",
-   "asked_by": "A security lead",
+   "question": "A deploy token may have leaked from our billing-service repository. Which secrets belong to that repository, and are any alerts firing about them?",
+   "asked_by": "Security lead at a software company",
    "who": [
     "security",
     "dev"
@@ -2285,6 +2303,7 @@
     "fix"
    ],
    "summary": "The code host, the secret vault and the alerting system each know part of the picture. They are read at once; deleting a secret is a separate step with its own rule.",
+   "situation": "A scanner flags a string in a public commit of the billing-service repository that looks like a deploy token. The security lead asks their assistant what the token could reach. Arbora reads the repository's workflow runs from GitHub, lists the secrets under the vault mount in OpenBao, and reads the firing alerts from Grafana and Alertmanager. The engine then ties secrets and alerts to the repository. Deleting a secret is a separate step that asks first. Each system can be read on its own; answering across the shared repository key is planned.",
    "steps": [
     {
      "id": "repo",
@@ -2433,8 +2452,8 @@
     "uc-q21"
    ],
    "title": "Remove a leaver's access without breaking anything",
-   "question": "This person is leaving today. Where do they have access, and remove it once I agree.",
-   "asked_by": "An IT administrator",
+   "question": "A contractor leaves the studio today. Their sign-in name is jdoe-design and their GitHub login is jdoe-dsgn. Show me everywhere they have access and remove it once I agree.",
+   "asked_by": "IT administrator at a small design studio",
    "who": [
     "security",
     "ops"
@@ -2443,7 +2462,8 @@
     "fix",
     "keep-in-sync"
    ],
-   "summary": "You give the person's sign-in name and code-host login; no key links these systems. Each removal is a separate, previewed step with its own rule.",
+   "summary": "You give the person's sign-in name and code-host login, because no key links these systems. Each removal is a separate, previewed step with its own rule.",
+   "situation": "The IT administrator of a small design studio hears on Friday morning that a contractor's last day is today. They give the contractor's sign-in name and code-host login to their assistant. Arbora searches the studio's Keycloak realm for the sign-in account and reads it, and reads the members of the GitHub organisation. The agent lists every access to remove, in a safe order. Deleting the sign-in account and removing the person from the organisation are separate steps, each previewed and each asking the administrator first.",
    "steps": [
     {
      "id": "who",
@@ -2569,14 +2589,14 @@
     "intro": "Two places to clean up.",
     "statements": [
      {
-      "text": "The sign-in name you gave matches one account in the main realm.",
+      "text": "The sign-in name jdoe-design matches one account in the main realm.",
       "from": [
        "find",
        "user"
       ]
      },
      {
-      "text": "The code-host login you gave is a member of the organisation.",
+      "text": "The login jdoe-dsgn is a member of the organisation.",
       "from": [
        "members"
       ]
@@ -2598,8 +2618,8 @@
   {
    "id": "release-readiness",
    "title": "Is this project ready to release?",
-   "question": "Are the open merge requests green, are there vulnerabilities, and can we cut a release?",
-   "asked_by": "A release manager",
+   "question": "We want to release the billing project this afternoon. Are the open merge requests green, are there open vulnerabilities, and can we cut the release?",
+   "asked_by": "Release manager of a software team",
    "who": [
     "dev"
    ],
@@ -2608,6 +2628,7 @@
     "build"
    ],
    "summary": "Merge requests, pipelines and security findings are separate reads that start together. The vulnerability read needs GitLab Ultimate. Creating the release is a separate step.",
+   "situation": "A release manager has promised a release of the billing project by the end of the day. They ask their assistant whether it is safe. Arbora reads the open merge requests, the latest pipelines and the project's vulnerabilities from GitLab, all at once. The agent decides whether a release is safe. Creating the release is a separate step that asks first. The vulnerability read needs GitLab Ultimate.",
    "steps": [
     {
      "connector": "gitlab-api",
@@ -2708,8 +2729,8 @@
   {
    "id": "triage-issues-and-vulnerabilities",
    "title": "Triage the open issues and vulnerabilities",
-   "question": "Which open issues and vulnerabilities need attention first, and what should I do about each?",
-   "asked_by": "An engineering lead",
+   "question": "Before Monday's planning, which open issues and vulnerabilities in our GitLab group need attention first, and what should I do about each?",
+   "asked_by": "Engineering lead of a platform team",
    "who": [
     "dev"
    ],
@@ -2718,6 +2739,7 @@
     "plan"
    ],
    "summary": "Issues and vulnerabilities are read, ranked, and updating an issue is a separate step. The vulnerability read needs GitLab Ultimate.",
+   "situation": "An engineering lead prepares Monday's planning for a platform team whose backlog has grown. They ask their assistant to rank what matters. Arbora reads the open issues, finds the group and reads the group's vulnerabilities from GitLab, and the agent ranks them by impact and age. Labelling and assigning the top items is a separate step that asks first. The vulnerability read needs GitLab Ultimate.",
    "steps": [
     {
      "connector": "gitlab-api",
@@ -2819,8 +2841,8 @@
   {
    "id": "unhealthy-workloads",
    "title": "Which workloads are unhealthy, and restart the right one",
-   "question": "Which workloads in the cluster are unhealthy, and what is the smallest safe fix?",
-   "asked_by": "A platform engineer",
+   "question": "Pods keep alerting in our staging cluster. Which workloads are unhealthy, and what is the smallest safe fix?",
+   "asked_by": "Platform engineer for an internal developer platform",
    "who": [
     "ops"
    ],
@@ -2828,6 +2850,7 @@
     "fix"
    ],
    "summary": "Pods and recent cluster events are read together; a restart is proposed as a separate step.",
+   "situation": "A platform engineer sees pods alerting in the staging cluster and wants the cause before touching anything. They ask their assistant. Arbora lists the pods with their state through Container Manager and reads the recent cluster events, and the agent finds the cause. If a restart of a deployment's rollout is the smallest fix, it is proposed as a separate step that asks first. It needs a cluster context the connector can reach.",
    "steps": [
     {
      "connector": "container-manager-mcp",
@@ -2918,8 +2941,8 @@
   {
    "id": "triage-my-feeds",
    "title": "Triage my news feeds",
-   "question": "Which recent items are worth reading, and mark the rest as read.",
-   "asked_by": "Anyone who follows many feeds",
+   "question": "I am behind on my feed reader after a week away. Which recent items are worth reading, with a line on each, and mark the rest as read.",
+   "asked_by": "Product manager who follows industry news",
    "who": [
     "research",
     "home"
@@ -2928,6 +2951,7 @@
     "learn"
    ],
    "summary": "A quick example on a system by itself: read, judge, and mark items as read in a separate step. Reading a feed also stores a copy of the items in the engine, as the step says.",
+   "situation": "A product manager comes back from a week away to a full feed reader. They ask their assistant to pick out what is worth reading. Arbora counts the unread items and reads the recent items from FreshRSS, and the agent picks the worthwhile ones with a short summary each. Marking the rest as read is a separate step that asks first. Reading the feed also stores a copy of the items in the engine's knowledge graph unless that is switched off.",
    "steps": [
     {
      "connector": "freshrss-agent",
@@ -3023,8 +3047,8 @@
   {
    "id": "find-and-queue-papers",
    "title": "Find the papers on a question and queue them for reading",
-   "question": "Find the relevant papers on this question, with source and identifier, and download the best three.",
-   "asked_by": "A researcher",
+   "question": "Find the relevant papers on federated learning for medical imaging, with source and identifier for each, and queue the best three for download.",
+   "asked_by": "Doctoral researcher starting a literature review",
    "who": [
     "research"
    ],
@@ -3032,6 +3056,7 @@
     "learn"
    ],
    "summary": "Search and the list of recent papers start together; queueing a download is a separate step.",
+   "situation": "A doctoral researcher begins the literature review of a thesis chapter on federated learning for medical imaging. They ask their assistant for the papers that matter. Arbora searches the paper sources and lists recent papers through ScholarX, and the agent chooses the best three. Queueing their download is a separate step that asks first. It needs the ScholarX connector's sources to be reachable.",
    "steps": [
     {
      "connector": "scholarx",
@@ -3123,8 +3148,8 @@
   {
    "id": "seal-competitor-pages",
    "title": "Capture competitor pages as evidence",
-   "question": "Capture these competitor pages as they are today, and keep a sealed copy of each.",
-   "asked_by": "A market researcher",
+   "question": "Capture the pricing and changelog pages of these three competitors as they are today, and keep a sealed copy of each so I can cite them later.",
+   "asked_by": "Market researcher at a software vendor",
    "who": [
     "research",
     "business"
@@ -3133,6 +3158,7 @@
     "learn"
    ],
    "summary": "A page is read as text and as links while a sealed copy of it is kept; keeping the copy is a separate step.",
+   "situation": "A market researcher at a software vendor is preparing a pricing comparison and wants proof of what the competitors' pages said today. They give the page addresses to their assistant. Arbora reads each page's text and lists its links through Web Archiver, and the sealed copy is kept in ArchiveBox. Keeping each copy is a separate step that asks first. It needs an ArchiveBox the connector can reach.",
    "steps": [
     {
      "id": "urls",
@@ -3235,8 +3261,8 @@
    "id": "virtual-graph-across-systems",
    "owner": true,
    "title": "Ask across systems without copying their data",
-   "question": "Which services use this database, and who owns each of them? Read it where it lives, do not copy it anywhere.",
-   "asked_by": "A platform owner",
+   "question": "Which services use the orders database, and who owns each of them? Read it where it lives and do not copy it anywhere.",
+   "asked_by": "Platform owner at a logistics company",
    "who": [
     "platform",
     "ops"
@@ -3245,6 +3271,7 @@
     "find-out"
    ],
    "summary": "The engine treats each attached source as a virtual graph. With a mapping you supply, it reads a SQL source in place and takes only the columns the question needs, so nothing is copied into the graph first.",
+   "situation": "The platform owner of a logistics company is asked which services depend on the orders database before it is migrated. The service register is a SQL database that must stay where it is. They ask their assistant. The engine picks the attached source that holds each kind of record, reads the SQL source in place and takes only the columns the question needs, and joins the pieces into one answer that names its sources. Which databases you can attach depends on your deployment and its build, and you supply the mapping.",
    "steps": [
     {
      "engine": {

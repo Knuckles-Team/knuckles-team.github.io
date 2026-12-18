@@ -300,6 +300,9 @@
         ]);
       }))
     ]);
+    if (c.situation) {
+      root.appendChild(section("The situation", "situation", [h("p", { class: "uc-situation", text: c.situation })]));
+    }
     root.appendChild(h("div", { class: "uc-two" }, [
       h("div", null, [h("h2", { class: "uc-h2", text: "The question" }), q]),
       h("div", null, [h("h2", { class: "uc-h2", text: "What comes back" }), ansEl])

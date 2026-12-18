@@ -221,8 +221,8 @@
     "uc-q14"
    ],
    "title": "Is my self-hosted infrastructure healthy, and what would fix it?",
-   "question": "Is this host healthy, are its containers running, can I still reach it over SSH, and what would you change?",
-   "asked_by": "A person who runs their own servers",
+   "question": "My server \"media-box\" stopped responding to the family. Is it healthy, are its containers running, can I still reach it over SSH, and what would you change?",
+   "asked_by": "Home-lab owner who runs their own servers",
    "who": [
     "ops"
    ],
@@ -231,6 +231,7 @@
     "fix"
    ],
    "summary": "The host's health, its containers, its SSH reachability and the firing alerts are read at once. The agent then ranks what is wrong and writes a proposed fix for each, and this case has no step that runs a fix.",
+   "situation": "Someone who runs their own servers at home gets a message that the family's media server has stopped responding. They give the host name to their assistant. Arbora runs the health check of the host with Systems Manager, lists the containers and their state through Container Manager, checks with Tunnel Manager that the host answers over SSH, and reads the firing alerts from Grafana and Alertmanager. The agent ranks what is wrong and writes a proposed fix for each. This case has no step that applies a fix; a fix is applied only by a separate request that Arbora shows first.",
    "steps": [
     {
      "id": "host",
@@ -308,7 +309,7 @@
     "intro": "A ranked list of findings with a proposed fix for each, none applied.",
     "statements": [
      {
-      "text": "The host's health check result is shown.",
+      "text": "The health check result of media-box is shown.",
       "from": [
        "health"
       ]

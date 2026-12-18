@@ -384,3 +384,15 @@ def test_publish_all_never_publishes_a_case_with_an_unexplained_violation(tmp_pa
     run, out, _ = _publish_all(tmp_path, doc)
     assert run.returncode != 0 and "TOOL_UNKNOWN" in run.stderr
     assert not (out / "index.html").exists()
+
+
+# spec: ORG-CATALOGUE-R019
+def test_the_situation_is_on_the_page_and_in_the_list_that_needs_no_script(tmp_path):
+    scene = "A tenant keeps a letter in the archive and asks what it says."
+    run, page = build(tmp_path, doc_with(situation=scene))
+    assert run.returncode == 0, run.stderr
+    html = page.read_text(encoding="utf-8")
+    assert embedded(html)["cases"][0]["situation"] == scene
+    assert re.search(r'<li id="demo">.*?' + re.escape(scene) + "</li>", html)
+    script = (USE_CASES / "site/app.js").read_text(encoding="utf-8")
+    assert '"The situation"' in script and "c.situation" in script

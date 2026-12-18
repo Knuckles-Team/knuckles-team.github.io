@@ -1129,7 +1129,7 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                 "AGENT_UNUSED",
                 f"{agent} does no step; remove it from the use case",
             )
-    for field in ("summary", "flow_intro", "run_note"):
+    for field in ("summary", "situation", "flow_intro", "run_note"):
         promise = PROMISE.search(case.get(field, "") or "")
         if promise:
             report.fail(
@@ -1137,7 +1137,12 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                 "GENERAL_PROMISE",
                 f"{field} makes a general promise ({promise.group(0)!r}); say what is enforced for each step",
             )
-        found = NUMBER_WORDS.search(case.get(field, "") or "")
+        # The situation is a story with real quantities; only the summary and the notes derive counts from the data.
+        found = (
+            None
+            if field == "situation"
+            else NUMBER_WORDS.search(case.get(field, "") or "")
+        )
         if found:
             report.fail(
                 cid,

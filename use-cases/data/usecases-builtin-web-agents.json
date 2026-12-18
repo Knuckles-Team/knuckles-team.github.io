@@ -195,7 +195,7 @@
    ],
    "title": "What does my notice say, and what does the law say about it?",
    "question": "In my document archive there is a letter titled 'Notice to vacate'. What does it say, and what does the Ohio law on notice before eviction say about it?",
-   "asked_by": "A tenant",
+   "asked_by": "Tenant who received a letter from a landlord",
    "who": [
     "home"
    ],
@@ -204,6 +204,7 @@
     "learn"
    ],
    "summary": "The letter is found in the archive and read, the law is searched on the web and the best official page is read, and the answer sets the letter and the law side by side, graded by how well each part is checked.",
+   "situation": "A tenant finds a letter from the landlord in the scanned documents they keep in Paperless-ngx and is not sure what it means. They ask their assistant. Arbora searches the archive for the title and reads the letter, searches the web through SearXNG for the state law on notice before eviction, and reads the best official page among the results through Web Archiver. The agent sets the letter beside the law and grades each statement. It says it is not a lawyer and flags anything with legal effect. Only what the archive holds and the page shows is used.",
    "steps": [
     {
      "id": "find",

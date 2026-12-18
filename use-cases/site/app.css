@@ -229,3 +229,5 @@ code{font:var(--text-meta) ui-monospace,SFMono-Regular,Menlo,monospace;backgroun
 
 .uc-card-stand{margin:0;font-size:var(--text-meta);font-weight:600;color:var(--status-info)}
 .uc-stand-run{margin:0 0 .5rem}
+
+.uc-situation{max-width:var(--measure-reading);line-height:1.6;margin:var(--space-2) 0}
