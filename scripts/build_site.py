@@ -189,6 +189,10 @@ class Site:
             if videos
             else ""
         )
+        begin = "".join(
+            f'<a class="hub-tile" href="{_e(x["url"])}" target="_self"><h3>{_e(x["title"])}</h3><p>{_e(x["who"])}</p></a>'
+            for x in load_paths()["paths"]
+        )
         return f"""
 <div class="hub-top">
 <section class="hub-hero">
@@ -204,6 +208,10 @@ class Site:
 </section>
 <div class="hub-marks" aria-hidden="true">{marks}</div>
 </div>
+<section class="hub-section" id="begin">
+  <h2>Where to begin</h2>
+  <div class="hub-begin">{begin}</div>
+</section>
 <section class="hub-section" id="projects">
   <h2>The projects</h2>
   <p class="hub-lede">Arbora is the one door in front of everything. Medulla remembers, Meristem runs a task, and the Scion SDK connects the outside world. You work through the interface that suits you.</p>
@@ -287,7 +295,22 @@ class Site:
 
     def contribute(self) -> str:
         fragment = (ROOT / "site/content/contribute.html").read_text(encoding="utf-8")
-        return f'<div class="hub-page-head"><h1>Contribute</h1></div>{fragment}'
+        return f'<div class="hub-page-head"><h1>Develop and contribute</h1></div>{path_box("develop")}{fragment}'
+
+    def content_page(self, name: str, title: str, path_id: str) -> str:
+        fragment = (ROOT / f"site/content/{name}.html").read_text(encoding="utf-8")
+        return f'<div class="hub-page-head"><h1>{_e(title)}</h1></div>{path_box(path_id)}{fragment}'
+
+    def start(self) -> str:
+        cards = "".join(
+            f'<a class="hub-tile" href="{_e(p["url"])}" target="_self"><h3>{_e(p["title"])}</h3>'
+            f'<p><strong>For:</strong> {_e(p["who"])}</p><p><strong>First step:</strong> {_e(p["first"])}</p></a>'
+            for p in load_paths()["paths"]
+        )
+        return (
+            '<div class="hub-page-head"><h1>Start here</h1><p class="hub-lede">Four paths. Pick the one that matches what you want to do.</p></div>'
+            f'<section class="hub-section"><div class="hub-begin">{cards}</div></section>'
+        )
 
     def skills(self, source: Path | None, *, offline: bool) -> str:
         """The skills reference, generated from checkouts; a local build without them says so."""
@@ -359,6 +382,42 @@ def load_recordings(directory: Path, required: bool) -> dict[str, dict]:
             "SITE_BUILD_FAILED: the Use guide recording lacks a turn of the plan"
         )
     return found
+
+
+def load_paths() -> dict:
+    return json.loads((ROOT / "site/data/paths.json").read_text(encoding="utf-8"))
+
+
+def path_box(path_id: str) -> str:
+    """Who a path is for, its first step and where it leads, shown first on the path's page."""
+    p = next(x for x in load_paths()["paths"] if x["id"] == path_id)
+    leads = "".join(f'<li><a href="{_e(u)}">{_e(label)}</a></li>' for label, u in p["leads"])
+    return (
+        f'<section class="hub-section path-box" id="path-{_e(path_id)}"><dl>'
+        f'<dt>Who this is for</dt><dd>{_e(p["who"])}</dd>'
+        f'<dt>First step</dt><dd>{_e(p["first"])}</dd></dl>'
+        f'<p><strong>Where it leads</strong></p><ul>{leads}</ul></section>'
+    )
+
+
+def agent_files(base: str) -> tuple[str, str]:
+    """The machine-readable routes (agent-index.json) and the llms.txt that opens with them."""
+    data = load_paths()
+    index = {
+        "site": base + "/",
+        "paths": [
+            {"id": p["id"], "title": p["title"], "url": base + p["url"], "for": p["who"], "first_step": p["first"]}
+            for p in data["paths"]
+        ],
+        "questions": [{"question": q["q"], "go_to": base + q["url"]} for q in data["questions"]],
+        "registry": base + "/ecosystem.json",
+    }
+    lines = ["# Knuckles-Team ecosystem: start here.", f"Site: {base}/", "", "Paths (pick one):"]
+    lines += [f"- {p['title']}: {base}{p['url']}  For: {p['who']}" for p in data["paths"]]
+    lines += ["", "Question -> page (one link each):"]
+    lines += [f"- {q['q']} {base}{q['url']}" for q in data["questions"]]
+    lines += ["", f"Machine-readable form of this list: {base}/agent-index.json", ""]
+    return json.dumps(index, indent=1) + "\n", "\n".join(lines) + "\n"
 
 
 def row_spans(count: int) -> list[int]:
@@ -440,6 +499,16 @@ def build(
         ),
     )
     site.write(
+        "start/index.html",
+        site.wrap(site.start(), title="Start here | Arbora ecosystem", section=None,
+                  description="Four paths: use, run, develop, publish."),
+    )
+    for name, title, pid in (("run", "Run a production instance", "run"), ("release", "Publish a release", "release")):
+        site.write(
+            f"{name}/index.html",
+            site.wrap(site.content_page(name, title, pid), title=f"{title} | Arbora ecosystem", section=None),
+        )
+    site.write(
         "contribute/index.html",
         site.wrap(
             site.contribute(), title="Contribute | Arbora ecosystem", section=None
@@ -448,7 +517,7 @@ def build(
     for rel, body, title, section, text in (
         (
             "use/index.html",
-            guides.use_page(recs.get("use")),
+            path_box("use") + guides.use_page(recs.get("use")),
             "Use Arbora | Arbora ecosystem",
             "use",
             "Connect your assistant once, ask in plain words, approve what changes.",
@@ -514,9 +583,11 @@ def build(
         json.dumps(registry, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     (out / ".nojekyll").write_text("", encoding="utf-8")
+    index_json, llms_head = agent_files(site.base)
+    (out / "agent-index.json").write_text(index_json, encoding="utf-8")
     llms = ROOT / "site/llms.txt"
-    if llms.is_file():
-        shutil.copy(llms, out / "llms.txt")
+    tail = llms.read_text(encoding="utf-8") if llms.is_file() else ""
+    (out / "llms.txt").write_text(llms_head + "\nReference\n---------\n" + tail, encoding="utf-8")
     urls = [
         f"{site.base}/" + p.removesuffix("index.html")
         for p in site.pages

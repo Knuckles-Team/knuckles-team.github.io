@@ -170,3 +170,13 @@ body.sx-page { --sx-max: 1160px; }
 .sk-more > summary { display: inline; cursor: pointer; color: var(--sx-quiet); font-size: 13px; margin-left: 8px; text-decoration: underline; text-underline-offset: 3px; }
 .sk-more > p { margin: 6px 0 0; max-width: 70ch; color: var(--sx-quiet); font-size: 14px; }
 .nb { white-space: nowrap; }
+.path-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 22px; margin-bottom: 24px; }
+.path-box dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0 0 10px; }
+.path-box dt { font-weight: 600; }
+.path-box dd { margin: 0; }
+.path-box ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 0; padding: 0; list-style: none; }
+@media (max-width: 40em) { .path-box dl { grid-template-columns: 1fr; } }
+.hub-begin { display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 64em) { .hub-begin { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 36em) { .hub-begin { grid-template-columns: 1fr; } }
+.path-box p { margin: 0 0 4px; }

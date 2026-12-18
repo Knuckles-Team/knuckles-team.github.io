@@ -1,0 +1,17 @@
+<section class="hub-section">
+<p class="hub-lede">Every release is built on our own build hosts, tested as the exact bytes that ship, signed off by the owner, and published only if the files match their recorded fingerprints.</p>
+<h2 id="steps">The steps</h2>
+<ol>
+<li><strong>Build on our own hosts.</strong> Hosted runners only build what our hosts cannot: macOS, Windows (for now) and aarch64.</li>
+<li><strong>Seal the candidate.</strong> The candidate set lists every file with its sha256 fingerprint and its exact platform tag.</li>
+<li><strong>Smoke the exact bytes.</strong> A Kubernetes prerelease smoke installs those files and writes one evidence record.</li>
+<li><strong>Sign off.</strong> The owner signs off the evidence. New evidence makes an old sign-off stale.</li>
+<li><strong>Publish by fingerprint.</strong> A file the evidence does not list is never uploaded. PyPI publishes from a short-lived in-cluster job that reads its token from the secret store. npm publishes through trusted publishing with provenance.</li>
+</ol>
+<h2 id="machine">The candidate states</h2>
+<p>A candidate is BUILT, SMOKING, EVIDENCED, SIGNED_OFF, PUBLISHING and then PUBLISHED. An upload that stops returns from PUBLISHING to SIGNED_OFF and re-runs with the same bytes. FAILED, WITHDRAWN and SUPERSEDED are terminal.</p>
+<h2 id="train">The release train</h2>
+<p>Packages release in the order of their declared dependencies, computed and never listed by hand.</p>
+<h2 id="more">The full statement</h2>
+<p>The <a href="https://github.com/Knuckles-Team/pipelines/blob/main/reference/release-process.md">release process</a> is the one statement. It is article XXXV of the <a href="https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md">constitution</a>.</p>
+</section>
