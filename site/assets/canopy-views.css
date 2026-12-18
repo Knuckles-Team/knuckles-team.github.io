@@ -1,19 +1,64 @@
-/* The secondary bar and the views of Canopy. Variables come from the shared tokens; no colour is written here. */
-.canopy-bar { margin: 0 auto 8px; max-width: 80rem; padding: 6px 12px; }
-.canopy-bar ul { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0; padding: 0; list-style: none; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.canopy-bar a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 999px; color: var(--foreground, inherit); background: var(--card, transparent); text-decoration: none; white-space: nowrap; }
-.canopy-bar a[aria-current="page"] { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
-.canopy-view { max-width: 80rem; margin: 0 auto; padding: 0 12px 48px; }
-.canopy-view h2 { margin: 28px 0 10px; }
-.canopy-table { overflow-x: auto; }
-.canopy-table table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-.canopy-table th, .canopy-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-.canopy-table thead th { color: var(--sx-quiet); font-weight: 600; }
-.canopy-note, .tour-count { color: var(--sx-quiet); }
-.tour-step { border: 1px solid var(--border); border-radius: 16px; background: var(--card, transparent); padding: 16px 20px; margin: 12px 0; max-width: 62rem; }
-.tour-step h2 { margin: 0 0 8px; }
-.tour-n { display: inline-flex; width: 1.8em; height: 1.8em; align-items: center; justify-content: center; border-radius: 50%; background: var(--primary); color: var(--primary-foreground); font-size: .8em; margin-right: 6px; }
-.canopy-rule { border: 1px solid var(--border); border-radius: 16px; padding: 12px 18px; margin: 0 0 16px; max-width: 62rem; }
-.open-bundle { border-top: 1px solid var(--border); padding: 8px 0; }
-.open-bundle small { color: var(--sx-quiet); font-weight: 400; }
-@media (max-width: 620px) { .canopy-view { padding: 0 8px 32px; } .canopy-table th, .canopy-table td { padding: 8px 6px; } }
+/* The bar and the views of Canopy (SITE-FRONT-R062 to R069), in design language v2. Colour, size, radius, space and
+   motion come only from tokens-v2.css. The map page carries its own theme, so the bar reads each value through a
+   private variable that falls back to the map's names. */
+.canopy-bar {
+  --cb-fg: var(--ink-1, var(--fg, CanvasText)); --cb-bg: var(--surf-1, var(--surface, Canvas)); --cb-line: var(--line-strong, var(--border, GrayText));
+  --cb-solid: var(--glacier-solid, var(--accent, Highlight)); --cb-on: var(--glacier-on, var(--bg, Canvas));
+  --cb-soft: var(--glacier-soft, var(--bg, Canvas)); --cb-r: var(--r-pill, 999px);
+  position: relative; z-index: 3; margin: 0 auto; width: var(--content, 100%); max-width: 100%; padding: var(--s-2, 8px) 0;
+  view-transition-name: canopy-bar;
+}
+.canopy-bar ul { display: flex; flex-wrap: nowrap; gap: var(--s-2, 8px); margin: 0; padding: 0 var(--s-1, 4px); list-style: none; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.canopy-bar ul::-webkit-scrollbar { display: none; }
+.canopy-bar a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-4, 16px); border: 1px solid var(--cb-line); border-radius: var(--cb-r);
+  color: var(--cb-fg) !important; background: var(--cb-bg); text-decoration: none; white-space: nowrap; font-weight: var(--w-medium, 500); font-size: var(--t-sm, .9rem);
+  transition: background var(--dur-fast, 160ms), border-color var(--dur-fast, 160ms), scale var(--dur-fast, 160ms) var(--ease-spring, ease);
+}
+.canopy-bar a:hover { background: var(--cb-soft); scale: 1.03; }
+.canopy-bar a:active { scale: .97; }
+.canopy-bar a[aria-current="page"] { background: var(--cb-solid); color: var(--cb-on) !important; border-color: transparent; view-transition-name: canopy-pill; }
+.canopy-bar a:focus-visible { outline: 2px solid var(--lagoon-ink, var(--cb-solid)); outline-offset: 2px; }
+::view-transition-group(canopy-bar) { animation-duration: 0s; }
+::view-transition-group(canopy-pill) { animation-duration: var(--dur-base, 260ms); animation-timing-function: var(--ease-out, ease-out); }
+@media (prefers-reduced-motion: reduce) { .canopy-bar a { transition: none; } .canopy-bar a:hover, .canopy-bar a:active { scale: none; } }
+
+.canopy-view { display: grid; gap: var(--s-5); padding-bottom: var(--s-8); }
+.canopy-view h2 { margin: var(--s-5) 0 var(--s-2); font-size: var(--t-xl); font-weight: var(--w-bold); }
+.canopy-view p { max-width: var(--w-prose, 70ch); }
+.canopy-view a { color: var(--sx-link); }
+.canopy-table { overflow-x: auto; background: var(--surf-1); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--elev-1); }
+.canopy-table table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+.canopy-table th, .canopy-table td { padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.canopy-table tbody tr:last-child > * { border-bottom: 0; }
+.canopy-table tbody tr { transition: background var(--dur-fast); }
+.canopy-table tbody tr:hover { background: var(--glacier-soft); color: var(--glacier-soft-ink); }
+.canopy-table thead th { color: var(--ink-2); font-weight: var(--w-bold); background: var(--surf-2); position: sticky; top: 0; }
+.canopy-table td:not(:first-child) { font-variant-numeric: tabular-nums; }
+.canopy-note { color: var(--ink-2); }
+.canopy-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+.canopy-tile { background: var(--surf-1); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s-4); box-shadow: var(--elev-1); }
+.canopy-tile strong { display: block; font-size: var(--t-2xl); font-weight: var(--w-black); color: var(--glacier-ink); line-height: var(--lh-tight); }
+.canopy-tile span { color: var(--ink-2); font-size: var(--t-sm); }
+.chip { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--s-2); border-radius: var(--r-pill); font-size: var(--t-xs); font-weight: var(--w-bold); white-space: nowrap; }
+.chip-ok { background: var(--ok-soft); color: var(--ok-soft-ink); }
+.chip-warn { background: var(--warn-soft); color: var(--warn-soft-ink); }
+.chip-danger { background: var(--danger-soft); color: var(--danger-soft-ink); }
+.chip-info { background: var(--info-soft); color: var(--info-soft-ink); }
+.chip-quiet { background: var(--surf-3); color: var(--ink-1); }
+.tour-step { display: grid; gap: var(--s-2); background: var(--surf-1); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--elev-1); padding: var(--s-5); max-width: var(--w-prose, 70ch); }
+.tour-step:hover { box-shadow: var(--elev-2); }
+.tour-step h2 { margin: 0; display: flex; align-items: center; gap: var(--s-3); font-size: var(--t-lg); }
+.tour-step p { margin: 0; }
+.tour-n { display: inline-flex; flex: none; width: 2em; height: 2em; align-items: center; justify-content: center; border-radius: 50%; background: var(--grad-ocean); color: var(--glacier-on); font-size: var(--t-sm); }
+.tour-count { color: var(--ink-2); }
+.canopy-rule { background: var(--surf-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s-4) var(--s-5); }
+.canopy-rule h2 { margin-top: 0; font-size: var(--t-lg); }
+.open-bundle { background: var(--surf-1); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s-3) var(--s-4); }
+.open-bundle h3 { margin: 0 0 var(--s-2); font-size: var(--t-md); }
+.open-bundle small { color: var(--ink-2); font-weight: var(--w-regular); }
+.open-bundle ol, .open-bundle ul { margin: var(--s-1) 0; padding-left: var(--s-5); }
+@media (max-width: 620px) {
+  .canopy-table th, .canopy-table td { padding: var(--s-2); }
+  .tour-step { padding: var(--s-4); border-radius: var(--r-md); }
+}

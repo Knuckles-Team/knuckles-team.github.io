@@ -56,7 +56,14 @@ def inject_bar(page: str) -> str:
         raise CanopyViewRefused(
             "CANOPY_DOCUMENT_MISSING: the map page has no application frame to carry the bar"
         )
-    return page.replace(marker, bar("map") + marker, 1)
+    # The map fills the window under its own header; the bar takes its height from the map, and the page change is a view transition.
+    fit = (
+        "<style>@view-transition{navigation:auto}:root{--canopy-bar-h:60px}"
+        ".canopy-bar{padding-inline:8px}"
+        ".app{height:calc(100vh - var(--sx-height,56px) - var(--canopy-bar-h));"
+        "height:calc(100dvh - var(--sx-height,56px) - var(--canopy-bar-h))}</style>"
+    )
+    return page.replace(marker, fit + bar("map") + marker, 1)
 
 
 def _read(canopy: Path, name: str) -> dict:
@@ -87,6 +94,33 @@ def _table(head: list[str], rows: list[list[str]], caption: str = "") -> str:
     th = "".join(f'<th scope="col">{h}</th>' for h in head)
     tr = "".join("<tr>" + "".join(cell for cell in r) + "</tr>" for r in rows)
     return f'<div class="canopy-table"><table>{cap}<thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
+
+
+def chip(kind: str, text) -> str:
+    """A status word on a soft tint; the word carries the meaning, never the colour alone."""
+    return f'<span class="chip chip-{kind}">{_e(text)}</span>'
+
+
+def tiles(items: list[tuple[int | float | str, str]]) -> str:
+    """Headline figures; a whole number counts up when the visitor allows motion."""
+    out = []
+    for value, label in items:
+        if isinstance(value, int):
+            num = f'<strong data-motion="count" data-to="{value}">{value:,}</strong>'
+        else:
+            num = f"<strong>{_e(value)}</strong>"
+        out.append(f'<li class="canopy-tile">{num}<span>{_e(label)}</span></li>')
+    return f'<ul class="canopy-tiles" data-motion="stagger">{"".join(out)}</ul>'
+
+
+_STATE_KIND = {
+    "behind": "warn",
+    "current": "ok",
+    "unreadable": "danger",
+    "not run": "quiet",
+    "passed": "ok",
+    "failed": "danger",
+}
 
 
 def _n(value) -> str:
@@ -149,12 +183,12 @@ def tour(canopy: Path, numbers: dict, data: dict) -> str:
         )
         link = f"{MAP}#node={step['node']}" if step["node"] != "root" else MAP
         cards.append(
-            f'<section class="tour-step" id="{_e(step["id"])}"><h2><span class="tour-n">{i}</span> {_e(step["title"])}</h2>'
+            f'<section class="tour-step" data-motion="reveal" id="{_e(step["id"])}"><h2><span class="tour-n">{i}</span> {_e(step["title"])}</h2>'
             f"<p>{_e(step['text'])}</p><p><strong>Owns:</strong> {_e(step['owns'])}</p>{never}{count}"
             f'<p><a class="btn-quiet" href="{_e(link)}">Show it on the map</a></p></section>'
         )
     flows = (
-        '<section class="tour-step" id="flows"><h2>Follow one request</h2>'
+        '<section class="tour-step" data-motion="reveal" id="flows"><h2>Follow one request</h2>'
         f'<p>On the <a href="{MAP}">map</a>, the Flows menu plays four paths step by step: a request through the door to the engine, '
         "an agent run, a connector joining the graph and a change shipping.</p></section>"
     )
@@ -189,7 +223,7 @@ def program_index(canopy: Path, numbers: dict) -> str:
             ]
         )
     rule = (
-        '<section class="canopy-rule"><h2>How a row gets its status</h2>'
+        '<section class="canopy-rule" data-motion="reveal"><h2>How a row gets its status</h2>'
         "<p>Status is computed, never written. A row is <strong>specified</strong> when it is written and not landed. "
         "It is <strong>landed</strong> when its implementing commit is on the default branch. It is <strong>verified</strong> when tests are bound to it. "
         "Each status is computed from the default branch at build time. A retired row leaves the percentage.</p>"
@@ -216,7 +250,17 @@ def program_index(canopy: Path, numbers: dict) -> str:
         "program",
         "Program: requirements, tasks, tests and status",
         "For every repository: how much is written, planned, tested and proven. Open a repository for its spec families.",
-        rule + table + drift,
+        tiles(
+            [
+                (numbers["repositories"]["scanned"], "repositories read"),
+                (numbers["rows"]["total"], "requirement rows"),
+                (numbers["rows"]["VERIFIED"], "verified rows"),
+                (numbers["rows"]["SPECIFIED"], "specified rows, still open"),
+            ]
+        )
+        + rule
+        + table
+        + drift,
     )
 
 
@@ -295,7 +339,7 @@ def constitution(canopy: Path) -> str:
             _th(_e(r["repo"])),
             _n(r["version"] or "none"),
             _n(r["inherits"] or "not stated"),
-            _t(_e(r["status"])),
+            _t(chip(_STATE_KIND.get(r["status"], "quiet"), r["status"])),
         ]
         for r in doc["repositories"]
     ]
@@ -337,7 +381,11 @@ def metrics(canopy: Path) -> str:
     row = lambda m: [
         _th(_e(m["label"])),
         _t(
-            f"<strong>{_e(_value(m))}</strong>"
+            (
+                chip("warn", "not measured")
+                if m["value"] is None
+                else f"<strong>{_e(_value(m))}</strong>"
+            )
             + (f"<br><small>{_e(m['detail'])}</small>" if m["detail"] else "")
         ),
         _t(_e(m["source"])),
@@ -367,7 +415,12 @@ def releases(data: dict, mets: dict) -> str:
             [
                 _th(f"{_e(r['phase'])}: {_e(r['name'])}"),
                 _t(_e(r["scenario"])),
-                _t(_e(r["scenario_state"])),
+                _t(
+                    chip(
+                        _STATE_KIND.get(r["scenario_state"], "quiet"),
+                        r["scenario_state"],
+                    )
+                ),
                 _t(f"{r['verified']:,} of {r['rows']:,} ({r['share']}%)"),
                 _t(repos),
             ]
@@ -424,7 +477,7 @@ def open_work(data: dict) -> str:
             )
             steps.append(f"<li><strong>{_e(step['repo'])}</strong><ul>{rows}</ul></li>")
         bundles.append(
-            f'<section class="open-bundle"><h3>{_e(b["id"].replace("bundle-", ""))} <small>priority {_e(b["priority"])}, {b["rows"]} rows</small></h3><ol>{"".join(steps)}</ol></section>'
+            f'<section class="open-bundle" data-motion="reveal"><h3>{_e(b["id"].replace("bundle-", ""))} <small>priority {_e(b["priority"])}, {b["rows"]} rows</small></h3><ol>{"".join(steps)}</ol></section>'
         )
     return _page(
         "open",
