@@ -19,8 +19,7 @@
     "ops"
    ],
    "wants": [
-    "find-out",
-    "report"
+    "find-out"
    ],
    "summary": "The agent tasks and your workstreams are read at the same time, and the digest groups the tasks by state, picking out today's from their update times and names the agent behind each task.",
    "steps": [
