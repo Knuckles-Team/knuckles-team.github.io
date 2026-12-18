@@ -1,0 +1,31 @@
+{
+  "steps": [
+    {"id": "what", "title": "What it is", "node": "root", "nodes": [],
+     "text": "People and agents ask questions and run work. Every request goes through one door. The answers cite their evidence.",
+     "owns": "The ecosystem is a set of repositories. Each owns one kind of requirement, and none owns two."},
+    {"id": "door", "title": "The door", "node": "arbora", "nodes": ["arbora"],
+     "text": "The door admits each request, checks who asks, and runs a served operation. Every front end uses the same operations.",
+     "owns": "Admission, authentication, approvals, served operations and the tool registry.",
+     "never": "Facts, storage and decisions. Those belong to the engine."},
+    {"id": "engine", "title": "The engine", "node": "eg", "nodes": ["eg"],
+     "text": "The engine stores facts with their provenance, answers queries and makes every choice. Callers ask it and never decide.",
+     "owns": "Facts, records, storage, query, retrieval, ingest, reasoning and decisions.",
+     "never": "Serving, routing and what a person sees."},
+    {"id": "harness", "title": "The harness", "node": "au", "nodes": ["au"],
+     "text": "The harness runs one agent task. It assembles context, calls tools, records each step and applies the decision it receives.",
+     "owns": "The run loop, context, fan-out, sandbox runs, replay and trace events.",
+     "never": "A server, a store or a planner."},
+    {"id": "connectors", "title": "Connectors", "node": "connectors", "nodes": ["sdk", "connectors"],
+     "text": "A connector gives agents one external system. The SDK holds the shared contracts, so each connector is small.",
+     "owns": "One external system's calls, mappings and tools, on top of the SDK.",
+     "never": "Serving to other callers, or domain maths and stores."},
+    {"id": "faces", "title": "The faces", "node": "webui", "nodes": ["webui", "geniusbot", "tui", "understory"],
+     "text": "A person meets the system in a browser, a desktop app, a terminal or a phone. Each face reads through the door.",
+     "owns": "What a person sees and does.",
+     "never": "Data access except through the door, and decisions."},
+    {"id": "built", "title": "How it is built and shipped", "node": "pipelines", "nodes": ["pipelines", "skills"],
+     "text": "Every change starts as a written requirement. Gates check it, and landed rows ship in a release built from published packages.",
+     "owns": "Gates, pages, release rules, the spec standard and the routing standard.",
+     "never": "The behaviour of any product repository."}
+  ]
+}

@@ -15,8 +15,13 @@ def test_site_workflow_builds_the_explorer_on_a_schedule():
     assert "repository: Knuckles-Team/pipelines\n          ref: main" in text
     assert "scripts/architecture_explorer\n" in text
     build = text.index("architecture_explorer/build.py --mode github")
-    assert "--page hub/build/site/architecture/index.html" in text[build:]
-    assert build < text.index("Upload Pages artifact")
+    assert "--page hub/build/canopy/index.html" in text[build:]
+    assert "--canopy hub/build/canopy" in text
+    assert (
+        build
+        < text.index("python3 hub/scripts/build_site.py")
+        < text.index("Upload Pages artifact")
+    )
     assert "--output hub/build/status.html" in text
 
 
@@ -85,7 +90,7 @@ def test_canonical_build_requires_same_capture_source_chart_before_upload():
         "--source-families generator/scripts/architecture_explorer/source-families.json"
         in build
     )
-    assert "--page hub/build/site/architecture/index.html" in build
+    assert "--page hub/build/canopy/index.html" in build
     assert "set -euo pipefail" in build
     assert "continue-on-error" not in build and "||" not in build
     assert "--redirect" not in build and "snapshot" not in build

@@ -55,7 +55,7 @@
         ],
         [
           "Open work",
-          "/status/#open-work"
+          "/architecture/open/"
         ],
         [
           "Build with Arbora",
@@ -142,13 +142,28 @@
     },
     {
       "q": "Where is the open work?",
-      "url": "/status/#open-work",
-      "expect": "Delivery status"
+      "url": "/architecture/open/",
+      "expect": "Open work"
     },
     {
       "q": "Where is the architecture?",
       "url": "/architecture/",
       "expect": "Canopy"
+    },
+    {
+      "q": "What rules is the ecosystem held to, and which gate enforces each?",
+      "url": "/architecture/constitution/",
+      "expect": "Constitution"
+    },
+    {
+      "q": "How much of the specified work is built and proven?",
+      "url": "/architecture/program/",
+      "expect": "Program"
+    },
+    {
+      "q": "Which metrics are measured, and which are not?",
+      "url": "/architecture/metrics/",
+      "expect": "not measured"
     }
   ]
 }

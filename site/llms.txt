@@ -9,6 +9,13 @@ Use cases: https://knuckles-team.github.io/use-cases/
 Agents: https://knuckles-team.github.io/agents/
 Contribute: https://knuckles-team.github.io/contribute/
 Architecture explorer: https://knuckles-team.github.io/architecture/
+Canopy tour: https://knuckles-team.github.io/architecture/tour/
+Canopy program (requirements, tasks, tests, status by repository): https://knuckles-team.github.io/architecture/program/
+Canopy constitution (articles and gates): https://knuckles-team.github.io/architecture/constitution/
+Canopy metrics (measured, or not measured with the source that would supply them): https://knuckles-team.github.io/architecture/metrics/
+Canopy releases: https://knuckles-team.github.io/architecture/releases/
+Open work (bundles of rows to start on): https://knuckles-team.github.io/architecture/open/
+Numbers (one account for home, status and Canopy): https://knuckles-team.github.io/architecture/export/numbers.json
 Contribution guide: https://github.com/Knuckles-Team/.github/blob/main/CONTRIBUTING.md
 Skills: https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills
 Spec details JSON: https://knuckles-team.github.io/architecture/spec-details/<repo>/<family>.json

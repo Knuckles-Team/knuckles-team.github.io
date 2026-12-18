@@ -21,9 +21,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+import canopy_pages
 import ecosystem_registry
 import guide_plans
 import guides
+import site_numbers
 import site_shader
 import skills_reference
 import status_split
@@ -124,7 +126,15 @@ def v2_head(*, pages: bool) -> str:
 class Site:
     """One build: the shell library, the registry document and the output directory."""
 
-    def __init__(self, pipelines: Path, out: Path, registry: dict, base: str) -> None:
+    def __init__(
+        self,
+        pipelines: Path,
+        out: Path,
+        registry: dict,
+        base: str,
+        numbers: dict | None = None,
+    ) -> None:
+        self.numbers = numbers
         self.lib = load_shell_lib(pipelines)
         self.shell = with_agents_nav(
             self.lib.load_shell(pipelines / "templates/mkdocs-theme/shell/shell.json")
@@ -217,6 +227,17 @@ class Site:
             f'<li class="hub-card{cls}"><img src="{_e(self._local(project["icon"]))}" alt="" width="48" height="48" loading="lazy">'
             f'<h3>{title}</h3><p>{_e(project["purpose"])}</p><div class="hub-links">{"".join(links)}</div></li>'
         )
+
+    def canopy_tile(self) -> str:
+        """The home tile for Canopy; its figures come from the one numbers document (SITE-FRONT-R060)."""
+        if self.numbers is None:
+            return "A zoomable map of the whole ecosystem and the state of every requirement."
+        return _e(site_numbers.canopy_tile(self.numbers))
+
+    def connector_scope(self) -> str:
+        if self.numbers is None:
+            return ""
+        return f'<p class="hub-status">{_e(site_numbers.connector_line(self.numbers))} {_e(site_numbers.scope(self.numbers))}</p>'
 
     def home(self) -> str:
         reg = self.registry
@@ -312,7 +333,7 @@ class Site:
     <a class="hub-tile lift" href="/use/" target="_self"><h3>Use Arbora</h3><p>Connect your assistant once, ask in plain words, approve what changes.</p></a>
     <a class="hub-tile lift" href="/build/" target="_self"><h3>Build with Arbora</h3><p>Connect a new system, create an agent or a skill, or change the platform.</p></a>
     <a class="hub-tile lift" href="/use-cases/" target="_self"><h3>Use cases</h3><p>Real jobs, and which projects and connectors do each part.</p></a>
-    <a class="hub-tile lift" href="/architecture/" target="_self"><h3>Canopy</h3><p>A zoomable map of the whole ecosystem and the state of every requirement.</p></a>
+    <a class="hub-tile lift" href="/architecture/" target="_self"><h3>Canopy</h3><p>{self.canopy_tile()}</p></a>
     <a class="hub-tile lift" href="/status/" target="_self"><h3>Delivery status</h3><p>What each project has delivered and what is still open.</p></a>
     {video_tile}
   </div>
@@ -376,6 +397,7 @@ class Site:
   <input class="hub-search" id="cq" type="search" placeholder="Search {len(reg["connectors"])} connectors" autocomplete="off">
   <ul class="hub-chips" id="domains" data-motion="stagger">{chips}</ul>
   <p class="hub-status" id="count" role="status" aria-live="polite">{len(reg["connectors"])} connectors</p>
+  {self.connector_scope()}
   <ul class="hub-plain hub-plain--col" id="list">{"".join(cards)}</ul>
   <p class="hub-empty" id="none" hidden>No connector matches. Try a shorter search or clear the domain.</p>
 </section>
@@ -574,6 +596,11 @@ def agent_files(base: str) -> tuple[str, str]:
             {"question": q["q"], "go_to": base + q["url"]} for q in data["questions"]
         ],
         "registry": base + "/ecosystem.json",
+        "canopy": [
+            {"id": v["id"], "url": base + v["href"], "answers": v["question"]}
+            for v in canopy_pages.views()
+        ],
+        "numbers": base + "/architecture/export/numbers.json",
     }
     lines = [
         "# Knuckles-Team ecosystem: start here.",
@@ -611,6 +638,7 @@ def build(
     skills_src: Path | None = None,
     recordings: Path | None = None,
     require_recordings: bool = False,
+    canopy: Path | None = None,
 ) -> Site:
     recs = load_recordings(
         recordings or ROOT / "site/data/recordings", require_recordings
@@ -639,10 +667,15 @@ def build(
             )
     if problems:
         raise SystemExit("ecosystem.json is not sound:\n" + "\n".join(problems))
+    numbers = site_numbers.load(canopy)
+    try:
+        site_numbers.check(numbers, registry)
+    except site_numbers.NumbersDisagree as exc:
+        raise SystemExit(str(exc)) from exc
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    site = Site(pipelines, out, registry, base)
+    site = Site(pipelines, out, registry, base, numbers)
     # shell assets (css, js, icons) and the tokens the whole origin shares
     from importlib import import_module  # noqa: F401
 
@@ -736,7 +769,9 @@ def build(
         ),
     )
     if status and status.is_file():
-        for rel, page in status_split.split(status.read_text(encoding="utf-8")).items():
+        for rel, page in status_split.split(
+            status.read_text(encoding="utf-8"), numbers
+        ).items():
             site.write(rel, site.wrap_existing(page, section=None))
     else:
         site.write(
@@ -772,6 +807,19 @@ def build(
             canonical=f"{site.base}/agents/",
         ),
     )
+    if canopy is not None:
+        shutil.copytree(canopy, out / "architecture", dirs_exist_ok=True)
+        index = out / "architecture/index.html"
+        index.write_text(
+            canopy_pages.inject_bar(index.read_text(encoding="utf-8")), encoding="utf-8"
+        )
+        shutil.copy(
+            ROOT / "site/assets/canopy-views.css", out / "assets/canopy-views.css"
+        )
+        try:
+            canopy_pages.write_all(site, out / "architecture", numbers)
+        except canopy_pages.CanopyViewRefused as exc:
+            raise SystemExit(str(exc)) from exc
     (out / "ecosystem.json").write_text(
         json.dumps(registry, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
     )
@@ -852,6 +900,11 @@ def main(argv: list[str] | None = None) -> int:
         help="fail the build when a guide has no complete recording (publishing uses this)",
     )
     parser.add_argument(
+        "--canopy",
+        type=Path,
+        help="a built Canopy directory to publish at /architecture/, with its views and the one numbers document",
+    )
+    parser.add_argument(
         "--probe",
         action="store_true",
         help="fail the build when a registry address does not answer",
@@ -869,6 +922,7 @@ def main(argv: list[str] | None = None) -> int:
         skills_src=args.skills_src,
         recordings=args.recordings,
         require_recordings=args.require_recordings,
+        canopy=args.canopy,
     )
     print(f"site: {len(site.pages)} pages written to {args.out}")
     return 0

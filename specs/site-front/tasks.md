@@ -33,3 +33,13 @@
 - [ ] T041 [US2] SITE-FRONT-R041 A layout check proves alignment and stability in a browser.
 - [ ] T042 [US2] SITE-FRONT-R042 The home hero adds a slow gradient effect that loads late, costs little and has a static fallback.
 - [ ] T043 [US2] SITE-FRONT-R043 The signature moments of the site hold their time budgets and their reduced-motion fallbacks.
+- [ ] T060 [US1] SITE-FRONT-R060 One account of the numbers: build it, bind the tests named on the row and run them.
+- [ ] T061 [US1] SITE-FRONT-R061 The status page states what it covers: build it, bind the tests named on the row and run them.
+- [ ] T062 [US1] SITE-FRONT-R062 Canopy has one bar of seven views: build it, bind the tests named on the row and run them.
+- [ ] T063 [US1] SITE-FRONT-R063 The tour explains the ecosystem in seven steps: build it, bind the tests named on the row and run them.
+- [ ] T064 [US1] SITE-FRONT-R064 The program view shows requirements, tasks, tests and status: build it, bind the tests named on the row and run them.
+- [ ] T065 [US1] SITE-FRONT-R065 The constitution view lists articles, gates and inheritance: build it, bind the tests named on the row and run them.
+- [ ] T066 [US1] SITE-FRONT-R066 The metrics view prints a figure only when a record backs it: build it, bind the tests named on the row and run them.
+- [ ] T067 [US1] SITE-FRONT-R067 The open-work view orders open rows into bundles: build it, bind the tests named on the row and run them.
+- [ ] T068 [US1] SITE-FRONT-R068 A cold start reaches each view: build it, bind the tests named on the row and run them.
+- [ ] T069 [US1] SITE-FRONT-R069 The releases view shows each phase and its scenario: build it, bind the tests named on the row and run them.
