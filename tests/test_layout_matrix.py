@@ -18,6 +18,8 @@ import build_site
 
 PIPELINES = Path(os.environ.get("PIPELINES_ROOT", ROOT.parent / "generator"))
 MATRIX = [
+    (2560, 1440),
+    (3440, 1440),
     (1280, 800),
     (1366, 768),
     (1440, 900),
@@ -36,6 +38,13 @@ CHECK = """() => {
   for (const el of document.querySelectorAll('.cat-card__name, .hub-agent__name, .hub-chip')) {
     const r = el.getBoundingClientRect();
     if (r.width && r.height < 43.5) bad.push('small target ' + (el.textContent || '').slice(0, 30) + ' ' + r.height);
+  }
+  if (innerWidth >= 1920) {
+    for (const list of document.querySelectorAll('.cat-cards, .hub-agents')) {
+      const lefts = new Set([...list.children].filter(c => !c.hidden).map(c => Math.round(c.getBoundingClientRect().left)));
+      const n = list.children.length;
+      if (n >= 6 && lefts.size < 3) bad.push('narrow list: ' + lefts.size + ' column(s) of ' + n + ' at ' + innerWidth);
+    }
   }
   const h = document.querySelector('main h1, h1'), card = document.querySelector('.cat-card:not([hidden]), .hub-agent');
   const first = card ? card.getBoundingClientRect() : null;

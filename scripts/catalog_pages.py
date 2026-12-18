@@ -124,7 +124,11 @@ class Catalog:
                 *self.copy.get(c["id"], {}).get("uses_tools", []),
             ]
         ).lower()
-        meter = f'<span class="cat-card__meta">{tools} tools</span>' if tools else ""
+        meter = (
+            f'<span class="cat-card__meta">{tools} tool{"" if tools == 1 else "s"}</span>'
+            if tools
+            else ""
+        )
         return (
             f'<li class="cat-card lift" data-domain="{_e(c["domain"])}" data-text="{_e(text)}">'
             f'<a class="cat-card__name" href="/connectors/{_e(c["id"])}/" target="_self">{_e(c["name"])}</a>'

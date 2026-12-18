@@ -101,3 +101,11 @@
   .hub-chips > li { flex: none; scroll-snap-align: start; }
   .hub-page-head .hub-lede { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }
+
+/* Wide screens get more columns, not a narrow list: the generic 72ch list rule must not reach these grids, and
+   the track width grows with the shared content width (1200, 1480, 1760 and 2120 px). */
+/* the selector outranks `.hub ul:not(.hub-cards):not(.hub-chips)` of hub.css, which caps lists at 72ch */
+.hub ul.cat-cards:not(.hub-chips):not(.hub-cards), .hub ul.hub-agents:not(.hub-chips):not(.hub-cards), .hub ul.cat-tools:not(.hub-chips):not(.hub-cards) { max-width: none; }
+.hub ul.cat-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.hub ul.hub-agents { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.hub-agent-group { min-width: 0; }
