@@ -271,3 +271,12 @@ def test_project_cards_fill_every_row() -> None:
             assert row <= 12
             row %= 12
         assert row == 0, f"{count} cards leave a short row"
+
+
+@pytest.mark.spec("SITE-FRONT-R015")
+def test_a_guide_without_a_recording_says_it_ships_with_the_next_release() -> None:
+    assert "ships with the next release" in guides.use_page()
+    assert "ships with the next release" in guides.build_page()
+    assert "ships with the next release" not in guides.use_page(
+        {"install": {"output": "ok"}, "turns": []}
+    )

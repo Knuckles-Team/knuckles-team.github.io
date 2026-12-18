@@ -182,3 +182,4 @@ body.sx-page { --sx-max: 1160px; }
 .path-box p { margin: 0 0 4px; }
 .hub-plain { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; } .hub-plain li { margin: 0; }
 .hub-plain--col { display: block; } .hub-plain--col li { margin: 8px 0; }
+.g-unreleased { background: var(--card); border: 1px solid var(--border); border-left: 4px solid #b58100; border-radius: 10px; padding: 10px 14px; max-width: 58rem; }

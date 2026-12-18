@@ -118,6 +118,12 @@ def seconds_phrase(seconds: int) -> str:
     return f"about {round(seconds / 60)} minutes"
 
 
+UNRELEASED = (
+    '<p class="g-unreleased"><strong>Next release.</strong> {what} ships with the next release. '
+    "These steps work once it is out; this page shows no recorded output until then.</p>"
+)
+
+
 def use_page(rec: dict | None = None) -> str:
     """The Use guide. ``rec`` is the recording of a release; each conversation shows only when it holds the turn."""
     rec = rec or {}
@@ -126,6 +132,8 @@ def use_page(rec: dict | None = None) -> str:
     start_seen = output(up["output"], label="What you should see") if up else ""
     install = (
         '<section class="hub-section guide" id="install"><h2>Install and start</h2>'
+        + ("" if up else UNRELEASED.format(what="The sample copy"))
+        + ""
         '<p class="hub-lede">Two commands put a private copy of Arbora on your own machine. It needs no sign-in and no credentials, '
         "and the systems it connects to are sample ones, so nothing real is touched.</p>"
         '<ol class="g-steps">'
@@ -286,6 +294,12 @@ def build_page(rec: dict | None = None) -> str:
         )
     connector = (
         '<section class="hub-section guide" id="connector"><h2>Build a connector for anything</h2>'
+        + (
+            ""
+            if routes_rec or rec.get("connector")
+            else UNRELEASED.format(what="The connector builder")
+        )
+        + ""
         '<p class="hub-lede">A connector gives an AI agent the tools of one outside system. There are three ways in, and one builder behind all of them. '
         "The builder ships inside the SDK, so a connector is always generated for the SDK release that runs the command.</p>"
         '<ol class="g-steps">'
