@@ -43,6 +43,8 @@ def embedded(html: str) -> dict:
     return json.loads(match.group(1).replace("<\\/", "</"))
 
 
+# spec: ORG-CATALOGUE-R006
+# spec: ORG-CATALOGUE-R009
 def test_the_build_is_one_file_and_refuses_violations(tmp_path):
     run, page = build(tmp_path, doc_with())
     assert run.returncode == 0, run.stderr
@@ -159,6 +161,7 @@ def test_a_planned_use_case_cannot_be_featured(tmp_path):
     assert run.returncode == 1
 
 
+# spec: ORG-CATALOGUE-R011
 def test_the_agents_directory_comes_from_the_prompts(tmp_path):
     run, page = build(tmp_path, doc_with())
     assert run.returncode == 0, run.stderr
@@ -184,6 +187,7 @@ def test_the_agents_directory_comes_from_the_prompts(tmp_path):
     )
 
 
+# spec: ORG-CATALOGUE-R015
 def test_the_build_publishes_one_versioned_catalogue(tmp_path):
     from jsonschema import Draft202012Validator
 

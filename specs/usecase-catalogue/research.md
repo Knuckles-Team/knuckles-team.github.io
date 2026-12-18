@@ -43,4 +43,3 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - Author: the authoring agent
 - Reviewer: the independent auditor, a different agent
 - R-1: the first audit found false and misleading rows. Closed by: ORG-CATALOGUE-R001
-

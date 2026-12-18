@@ -36,6 +36,7 @@ def test_a_true_use_case_passes(tmp_path, sources):
     assert results[0]["computed"] == "works_today"
 
 
+# spec: ORG-CATALOGUE-R001
 def test_graph_rules_reject_cycles_and_unapproved_acts(tmp_path, sources):
     codes, _ = run(
         tmp_path, sources, mutated(lambda c: c["steps"][0].update(after=["c"]))
@@ -49,6 +50,7 @@ def test_graph_rules_reject_cycles_and_unapproved_acts(tmp_path, sources):
     assert "STEP_DEPENDENCY_UNKNOWN" in codes
 
 
+# spec: ORG-CATALOGUE-R002
 def test_invented_names_are_rejected(tmp_path, sources):
     for field, value, code in (
         ("tool", "demo_get_unicorns", "TOOL_UNKNOWN"),
@@ -88,6 +90,7 @@ def test_a_read_step_cannot_name_a_write_tool(tmp_path, sources):
     assert "TOOL_KIND" in codes
 
 
+# spec: ORG-CATALOGUE-R004
 def test_availability_is_the_weakest_step(tmp_path, sources):
     _, results = run(
         tmp_path,
@@ -121,6 +124,7 @@ def test_planned_needs_an_existing_row(tmp_path, sources):
     assert "PLANNED_ROW" in codes
 
 
+# spec: ORG-CATALOGUE-R005
 def test_an_unquoted_approval_rule_is_rejected(tmp_path, sources):
     def bad(c):
         c["approvals"][0]["rules"][1]["quote"] = "Everything is allowed."
@@ -154,6 +158,7 @@ def test_private_wording_is_rejected(tmp_path, sources):
     assert "PUBLIC_PRIVATE" in codes
 
 
+# spec: ORG-CATALOGUE-R003
 def test_joins_need_a_shared_core_class(tmp_path, sources):
     join = {
         "kind": "shared-class",
@@ -204,6 +209,7 @@ def test_an_agent_must_do_a_step_and_prose_states_no_counts(tmp_path, sources):
     assert "NUMBER_IN_PROSE" in codes
 
 
+# spec: ORG-CATALOGUE-R012
 def test_data_files_merge_and_conflicts_fail(tmp_path):
     import json
 
@@ -254,6 +260,7 @@ def test_an_engine_step_needs_a_served_method_with_a_bound_test(tmp_path, source
         assert code in codes, name
 
 
+# spec: ORG-CATALOGUE-R013
 def test_an_agent_must_list_the_tool_of_its_step(tmp_path, sources):
     def other_tool(case):
         case["steps"][0] = dict(case["steps"][0], tool="demo_get_newer_things")
@@ -271,6 +278,7 @@ def test_general_promises_are_refused_in_prose(tmp_path, sources):
     assert "GENERAL_PROMISE" in codes
 
 
+# spec: ORG-CATALOGUE-R014
 def test_an_operation_step_is_checked_against_the_served_operations(tmp_path, sources):
     def operation(op_id, effect, scope, kind="read"):
         def change(case):
@@ -342,6 +350,7 @@ def test_an_input_step_says_where_it_comes_from(tmp_path, sources):
     assert "INPUT_SOURCE" in codes
 
 
+# spec: ORG-CATALOGUE-R016
 def test_an_owner_case_names_the_core_use_case_it_serves(tmp_path, sources):
     doc = doc_with(owner=True)
     doc["core_use_cases"] = [
@@ -400,6 +409,7 @@ def test_an_operation_in_the_release_dump_works_today(tmp_path, sources):
     assert results[0]["computed"] == "works_today"
 
 
+# spec: ORG-CATALOGUE-R004
 def test_an_operation_only_on_main_needs_the_next_release_and_cannot_claim_more(
     tmp_path, sources
 ):
@@ -423,6 +433,7 @@ def test_an_operation_only_on_main_needs_the_next_release_and_cannot_claim_more(
     assert "AVAILABILITY_STORED" in codes
 
 
+# spec: ORG-CATALOGUE-R004
 def test_an_operation_in_neither_dump_is_refused_and_a_missing_dump_is_named(
     tmp_path, sources
 ):
@@ -435,6 +446,7 @@ def test_an_operation_in_neither_dump_is_refused_and_a_missing_dump_is_named(
     assert "OPERATION_DUMP" in codes
 
 
+# spec: ORG-CATALOGUE-R017
 def test_the_meet_of_every_pair_of_availabilities_is_the_weaker():
     order = list(verify.Availability)
     assert [a.value for a in order] == ["planned", "next_release", "works_today"]
@@ -475,6 +487,7 @@ def _annotate(sources, tool, **hints):
         )
 
 
+# spec: ORG-CATALOGUE-R018
 def test_asks_follows_the_declared_effect_of_each_step(tmp_path, sources):
     src = verify.Sources(sources)
     step = {"kind": "act", "connector": "demo-agent", "tool": "demo_delete_thing"}

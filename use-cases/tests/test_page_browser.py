@@ -108,6 +108,7 @@ def _probe(page: Path, width: int, height: int, hash_: str) -> dict:
     return payload
 
 
+# spec: ORG-CATALOGUE-R007
 @pytest.mark.skipif(CHROME is None, reason="no headless Chrome available")
 def test_detail_sections_come_in_order(tmp_path):
     result = _probe(_page(tmp_path), 1440, 900, "#demo")
@@ -124,6 +125,7 @@ def test_detail_sections_come_in_order(tmp_path):
     assert positions == sorted(positions), headings
 
 
+# spec: ORG-CATALOGUE-R008
 @pytest.mark.skipif(CHROME is None, reason="no headless Chrome available")
 def test_wires_match_dependencies_and_layout_holds(tmp_path):
     page = _page(tmp_path)

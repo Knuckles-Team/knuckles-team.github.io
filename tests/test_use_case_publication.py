@@ -18,6 +18,7 @@ def position(parts: list[str], needle: str) -> int:
     return found[0]
 
 
+# spec: ORG-CATALOGUE-R009
 def test_the_use_case_build_runs_before_the_site_is_published():
     parts = steps()
     fetch = position(parts, "use-cases/tools/fetch_sources.py")
