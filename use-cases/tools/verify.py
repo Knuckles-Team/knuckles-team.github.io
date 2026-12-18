@@ -29,6 +29,7 @@ The computed availability is the answer the page shows. Standard library only.
 """
 
 import argparse
+import enum
 import json
 import re
 import sys
@@ -146,7 +147,61 @@ ACT_VERBS = frozenset(
     ]
 )
 
-AVAILABILITY_ORDER = {"planned": 0, "next_release": 1, "works_today": 2}
+ASKING_EFFECTS = frozenset({"approval_required", "destructive", "publishing"})
+OPERATION_EFFECT_CLASS = {
+    "read": "read",
+    "write": "write_safe",
+    "admin": "approval_required",
+    "destructive": "destructive",
+}
+
+
+def declared_effect(step: dict, sources: Sources) -> str | None:
+    """The effect class a step's operation or tool declares; None when it declares none.
+
+    An arbora operation declares its effect in the operations dump; a connector tool in its
+    server annotations or in the approval lists of its own prompts. Nothing is inferred
+    from a name."""
+    if step.get("operation"):
+        arbora = sources.repo("arbora")
+        for tree in (arbora.release, arbora.main):
+            if not tree.exists():
+                continue
+            try:
+                spec = tree.operations().get(step["operation"]["id"])
+            except OperationsDumpMissing:
+                continue
+            if spec:
+                return OPERATION_EFFECT_CLASS.get(spec["effect"])
+        return None
+    if step.get("tool") and step.get("connector"):
+        repo = sources.repo(step["connector"])
+        for tree in (repo.release, repo.main):
+            if tree.exists() and step["tool"] in tree.tool_effects():
+                return tree.tool_effects()[step["tool"]]
+    return None
+
+
+def asks_for(effect: str | None) -> bool:
+    """The one place that decides whether a step asks a person."""
+    return effect in ASKING_EFFECTS
+
+
+class Availability(enum.StrEnum):
+    """The one closed ordering of availability: planned < next_release < works_today.
+
+    A part found in no tree is not a value of this enumeration; it is a refusal
+    (PART_MISSING). ``weakest`` is the only meet."""
+
+    PLANNED = "planned"
+    NEXT_RELEASE = "next_release"
+    WORKS_TODAY = "works_today"
+
+    @property
+    def rank(self) -> int:
+        return list(type(self)).index(self)
+
+
 STEP_KINDS = {"read", "reason", "act", "input"}
 INPUT_FROM = {"person", "step", "record"}
 
@@ -259,6 +314,12 @@ def check_graph(case: dict, report: Report) -> None:
                 cid, "ACT_WITHOUT_APPROVAL", f"{step['id']} acts but names no approval"
             )
     for approval in case.get("approvals", []):
+        if "asks" in approval:
+            report.fail(
+                cid,
+                "ASKS_STORED",
+                f"{approval['step']}: whether a step asks a person is computed from its declared effect and its rules, never written",
+            )
         target = next((s for s in case["steps"] if s["id"] == approval["step"]), None)
         if target is None or target.get("kind") != "act":
             report.fail(
@@ -268,8 +329,8 @@ def check_graph(case: dict, report: Report) -> None:
             )
 
 
-def release_state(repo: Repo, kind: str, name: str) -> str:
-    """works_today / next_release / missing for a tool, prompt or crate."""
+def release_state(repo: Repo, kind: str, name: str) -> Availability | None:
+    """The availability of a tool, prompt or crate; None when it is in no tree."""
 
     def has(tree) -> bool:
         if kind == "tool":
@@ -283,14 +344,19 @@ def release_state(repo: Repo, kind: str, name: str) -> str:
         return False
 
     if repo.release.exists() and has(repo.release):
-        return "works_today"
+        return Availability.WORKS_TODAY
     if has(repo.main):
-        return "next_release"
-    return "missing"
+        return Availability.NEXT_RELEASE
+    return None
 
 
-def weakest(states: list[str]) -> str:
-    return min(states, key=lambda s: AVAILABILITY_ORDER[s]) if states else "works_today"
+def weakest(states: list[Availability]) -> Availability:
+    """The meet of the ordering; the meet of nothing is works_today."""
+    return (
+        min(states, key=lambda s: Availability(s).rank)
+        if states
+        else Availability.WORKS_TODAY
+    )
 
 
 def ancestors(tree_pack, tree_core, start: str) -> set[str]:
@@ -360,7 +426,7 @@ def check_join(case, join, steps, sources, medulla, note, report) -> None:
                 )
         in_release = core in medulla.release.core_classes()
         note(
-            "works_today" if in_release else "next_release",
+            Availability.WORKS_TODAY if in_release else Availability.NEXT_RELEASE,
             f"The shared kind {core} is {'in' if in_release else 'not yet in'} the released engine ({version_of(medulla)}).",
         )
     elif kind == "link-key":
@@ -410,7 +476,7 @@ def check_join(case, join, steps, sources, medulla, note, report) -> None:
                 f"{planned['row']} is not a spec row on {planned['repo']} main",
             )
         note(
-            "planned",
+            Availability.PLANNED,
             f"Each connector already writes the shared {join['on']} key, but the engine does not yet answer across it ({planned['row']}).",
         )
     elif kind == "approved-edge":
@@ -423,16 +489,16 @@ def check_join(case, join, steps, sources, medulla, note, report) -> None:
             )
         crate = join["engine"]
         state = release_state(medulla, "crate", crate)
-        if state == "missing":
+        if state is None:
             report.fail(cid, "ENGINE_CRATE", f"{crate} is not a medulla crate")
             return
         # The approval of a same-as link is enforced by a guard in the engine;
         # the join is as available as that guard is.
         guard = join["guard"]
         if (medulla.release.root / guard).is_file():
-            gstate = "works_today"
+            gstate = Availability.WORKS_TODAY
         elif (medulla.main.root / guard).is_file():
-            gstate = "next_release"
+            gstate = Availability.NEXT_RELEASE
         else:
             report.fail(cid, "JOIN_GUARD", f"{guard} is not a file of medulla")
             return
@@ -475,7 +541,7 @@ def check_join(case, join, steps, sources, medulla, note, report) -> None:
             f"Joining across a link a person has approved ({row['row']}) uses {crate} and its approval guard, "
             + (
                 "both in the released engine."
-                if final == "works_today"
+                if final == Availability.WORKS_TODAY
                 else f"not yet both in the released engine ({version_of(medulla)})."
             ),
         )
@@ -498,7 +564,7 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
         states.append((state, reason))
 
     def tool_reason(repo: Repo, state: str, what: str) -> str:
-        if state == "works_today":
+        if state == Availability.WORKS_TODAY:
             return f"{what} is in the released {repo.name} {version_of(repo)}."
         return f"{what} is on {repo.name} main but not yet in its newest release ({version_of(repo)})."
 
@@ -524,7 +590,7 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                 else f"the {planned['repo']} specification"
             )
             note(
-                "planned",
+                Availability.PLANNED,
                 f"{step['label']} is written down in {where} but not built yet.",
             )
             continue
@@ -583,12 +649,12 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
 
             if arbora.release.exists() and bound(arbora.release):
                 note(
-                    "works_today",
+                    Availability.WORKS_TODAY,
                     f"The door list {door['surface']} is served and tested in the released arbora ({version_of(arbora)}).",
                 )
             elif bound(arbora.main):
                 note(
-                    "next_release",
+                    Availability.NEXT_RELEASE,
                     f"The door list {door['surface']} is served and tested on the arbora main branch but not in its newest release ({version_of(arbora)}).",
                 )
             else:
@@ -650,12 +716,12 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                 )
             if released and op_id in arbora.release.operation_tested():
                 note(
-                    "works_today",
+                    Availability.WORKS_TODAY,
                     f"The operation {op_id} is served and tested in the released arbora ({version_of(arbora)}).",
                 )
             elif current and op_id in arbora.main.operation_tested():
                 note(
-                    "next_release",
+                    Availability.NEXT_RELEASE,
                     f"The operation {op_id} is served and tested on the arbora main branch but not in its newest release ({version_of(arbora)}).",
                 )
             else:
@@ -676,7 +742,7 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                 report.fail(cid, "ENGINE_SOURCE", "medulla is not fetched")
                 continue
             state = release_state(medulla, "crate", engine["crate"])
-            if state == "missing":
+            if state is None:
                 report.fail(
                     cid,
                     "ENGINE_CRATE",
@@ -699,9 +765,9 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                 )
                 continue
             if method in medulla.release.served_tested():
-                served = "works_today"
+                served = Availability.WORKS_TODAY
             elif method in medulla.main.served_tested():
-                served = "next_release"
+                served = Availability.NEXT_RELEASE
             else:
                 report.fail(
                     cid,
@@ -710,7 +776,7 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                 )
                 continue
             state = weakest([state, served])
-            if state == "works_today":
+            if state == Availability.WORKS_TODAY:
                 note(
                     state,
                     f"The engine call {method} is served and tested in the released engine ({version_of(medulla)}).",
@@ -771,7 +837,7 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
             )
         else:
             state = release_state(repo, "tool", tool)
-            if state == "missing":
+            if state is None:
                 report.fail(
                     cid,
                     "TOOL_UNKNOWN",
@@ -847,13 +913,13 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
             report.fail(cid, "AGENT_OWNER", f"{agent}: {owner} is not a repository")
             continue
         state = release_state(repo, "prompt", stem)
-        if state == "missing":
+        if state is None:
             report.fail(cid, "AGENT_UNKNOWN", f"{agent} is not a served prompt")
         elif not repo.main.prompts()[stem]["is_agent"]:
             report.fail(
                 cid, "AGENT_UNKNOWN", f"{agent} is a served prompt but not an agent"
             )
-        elif state == "works_today":
+        elif state == Availability.WORKS_TODAY:
             note(
                 state,
                 f"The agent {stem} is served by the released {owner} {version_of(repo)}.",
@@ -866,6 +932,7 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
     for join in case.get("joins", []):
         check_join(case, join, steps, sources, medulla, note, report)
     rules_meta: dict[str, list[dict]] = {}
+    asks: dict[str, bool] = {}
     for approval in case.get("approvals", []):
         if not approval.get("rules"):
             report.fail(
@@ -934,6 +1001,22 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                     }
                 )
         rules_meta[approval["step"]] = metas
+        asked_by_rule = any(m["rule"]["repo"] != "arbora" for m in metas)
+        effect = declared_effect(step, sources) if step else None
+        if effect is None and step and (step.get("tool") or step.get("operation")):
+            report.fail(
+                cid,
+                "EFFECT_UNDECLARED",
+                f"{approval['step']}: {step.get('tool') or step['operation']['id']} declares no effect, so whether it asks cannot be computed",
+            )
+        elif effect is not None and not asks_for(effect) and asked_by_rule:
+            report.fail(
+                cid,
+                "ASKS_EFFECT_DISAGREE",
+                f"{approval['step']}: a guardrail asks a person but the declared effect is {effect}; correct the declaration first",
+            )
+        # A planned step has no declaration yet; only the rule it will follow speaks.
+        asks[approval["step"]] = asks_for(effect) if effect else asked_by_rule
     used = {s.get("agent") for s in case["steps"] if s.get("agent")}
     for agent in case.get("agents", []):
         if agent not in used:
@@ -968,16 +1051,12 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
         if not statement["from"]:
             report.fail(cid, "ANSWER_EVIDENCE", "a statement cites no step")
     computed = weakest([st for st, _ in states])
-    # Availability is computed, never written. A claim in the data is allowed
-    # only as an assertion the sources must still back up.
-    claimed = case.get("availability", {}).get("claim", computed)
-    if claimed not in AVAILABILITY_ORDER:
-        report.fail(cid, "AVAILABILITY_WORD", f"unknown availability {claimed!r}")
-    elif claimed != computed:
+    # Availability is computed, never written: a record that stores one is refused.
+    if "availability" in case:
         report.fail(
             cid,
-            "AVAILABILITY_MISMATCH",
-            f"claims {claimed} but the sources prove {computed}",
+            "AVAILABILITY_STORED",
+            "a use case record holds no availability; it is computed from the trees",
         )
     match = PRIVATE.search(json.dumps(case, ensure_ascii=False))
     if match:
@@ -985,9 +1064,9 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
     return {
         "id": cid,
         "computed": computed,
-        "claimed": claimed,
         "reasons": states,
         "rules": rules_meta,
+        "asks": asks,
     }
 
 
@@ -1102,7 +1181,8 @@ def main() -> int:
         )
     counts: dict[str, int] = {}
     for result in results:
-        counts[result["computed"]] = counts.get(result["computed"], 0) + 1
+        word = str(result["computed"])
+        counts[word] = counts.get(word, 0) + 1
     print(
         f"{len(results)} use cases, {len(report.errors)} violations, availability {counts}"
     )

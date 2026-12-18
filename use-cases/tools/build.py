@@ -278,10 +278,7 @@ def resolve(
         )
         joins_at.setdefault(j["at"], []).append(text)
     approval_at = {a["step"]: a for a in case.get("approvals", [])}
-    asks = {
-        sid: any(m["rule"]["repo"] != "arbora" for m in metas)
-        for sid, metas in result["rules"].items()
-    }
+    asks = result["asks"]
     agents = [prompt_view(sources, r) for r in case.get("agents", [])]
     agent_by_ref = {a["ref"]: a for a in agents}
     steps_out, systems, crates = [], [], {}
