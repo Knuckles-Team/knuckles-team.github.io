@@ -1,0 +1,917 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "arbora": {
+   "name": "Arbora",
+   "what": "the one front door; its own agents"
+  },
+  "keycloak-agent": {
+   "name": "Keycloak",
+   "what": "sign-in, users, groups and roles"
+  },
+  "gitlab-api": {
+   "name": "GitLab",
+   "what": "code, merge requests, pipelines and issues"
+  },
+  "jellyfin-mcp": {
+   "name": "Jellyfin",
+   "what": "the media library"
+  },
+  "gramps-mcp": {
+   "name": "Gramps",
+   "what": "family tree and genealogy records"
+  },
+  "wger-agent": {
+   "name": "wger",
+   "what": "workouts, body measurements and nutrition"
+  },
+  "mealie-mcp": {
+   "name": "Mealie",
+   "what": "recipes, meal plans and shopping lists"
+  },
+  "cloudflare-mcp": {
+   "name": "Cloudflare",
+   "what": "edge access rules, tunnels and DNS"
+  },
+  "arr-mcp": {
+   "name": "The arr suite",
+   "what": "music, film and show managers and their download sources"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "onboard-a-person",
+   "title": "Add this person to my home services",
+   "question": "Add Maria Keller (maria@example.org) to my sign-in system, my code host, my media server, my family-tree site, my fitness journal and my recipe site, and let her reach them from outside the house.",
+   "asked_by": "The person who runs a household or a small team",
+   "who": [
+    "home",
+    "security"
+   ],
+   "wants": [
+    "plan",
+    "keep-in-sync"
+   ],
+   "summary": "The person is looked up in the sign-in system and created only when absent, given the regular group and nothing wider, and sent a link, usable once, to choose a password. Each service then gets her account the way it supports sign-in: linked ahead of time where the service never creates accounts itself, or created at her first sign-in. Last, her address is added to the outside-access rule. Every change is shown first and approved by you; a step that fails leaves the run resumable.",
+   "steps": [
+    {
+     "id": "who",
+     "kind": "input",
+     "label": "Say who the person is",
+     "short": "the person",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the name, the email address and the services"
+     }
+    },
+    {
+     "id": "find",
+     "kind": "read",
+     "label": "Look the person up in the sign-in system by exact email",
+     "short": "the account search",
+     "after": [
+      "who"
+     ],
+     "planned": {
+      "repo": "keycloak-agent",
+      "row": "CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R007"
+     }
+    },
+    {
+     "id": "ensure",
+     "kind": "act",
+     "label": "Create the account when absent, with a name and no password",
+     "short": "the account",
+     "after": [
+      "find"
+     ],
+     "planned": {
+      "repo": "keycloak-agent",
+      "row": "CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R008"
+     }
+    },
+    {
+     "id": "group",
+     "kind": "act",
+     "label": "Add the account to the regular group, never an administrator role",
+     "short": "the group",
+     "after": [
+      "ensure"
+     ],
+     "planned": {
+      "repo": "keycloak-agent",
+      "row": "CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R010"
+     }
+    },
+    {
+     "id": "link",
+     "kind": "act",
+     "label": "Send the link, usable once, to choose a password",
+     "short": "the password link",
+     "after": [
+      "group"
+     ],
+     "planned": {
+      "repo": "keycloak-agent",
+      "row": "CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R012"
+     }
+    },
+    {
+     "id": "gl_find",
+     "kind": "read",
+     "label": "Look the person up in the code host",
+     "short": "the code-host account",
+     "after": [
+      "group"
+     ],
+     "planned": {
+      "repo": "gitlab-api",
+      "row": "CONN-GITLAB-API-R009.1"
+     }
+    },
+    {
+     "id": "gl",
+     "kind": "act",
+     "label": "Create the code-host account linked to the sign-in account, with no password and no administrator flag",
+     "short": "the code-host account",
+     "after": [
+      "gl_find"
+     ],
+     "planned": {
+      "repo": "gitlab-api",
+      "row": "CONN-GITLAB-API-R009.2"
+     }
+    },
+    {
+     "id": "jf_find",
+     "kind": "read",
+     "label": "Look the person up on the media server",
+     "short": "the media account",
+     "after": [
+      "group"
+     ],
+     "planned": {
+      "repo": "jellyfin-mcp",
+      "row": "CONN-JELLYFIN-MCP-R009"
+     }
+    },
+    {
+     "id": "jf",
+     "kind": "act",
+     "label": "Create the media account as a regular user limited to the named libraries",
+     "short": "the media account",
+     "after": [
+      "jf_find"
+     ],
+     "planned": {
+      "repo": "jellyfin-mcp",
+      "row": "CONN-JELLYFIN-MCP-R008"
+     }
+    },
+    {
+     "id": "gr_find",
+     "kind": "read",
+     "label": "Look the person up in the family-tree site",
+     "short": "the family-tree account",
+     "after": [
+      "group"
+     ],
+     "planned": {
+      "repo": "gramps-mcp",
+      "row": "CONN-GRAMPS-MCP-CONNECTOR-CONTENT-R021"
+     }
+    },
+    {
+     "id": "wg",
+     "kind": "read",
+     "label": "Read how the fitness journal creates accounts",
+     "short": "the account model",
+     "after": [
+      "group"
+     ],
+     "planned": {
+      "repo": "wger-agent",
+      "row": "CONN-WGER-AGENT-CONNECTOR-CONTENT-R022"
+     }
+    },
+    {
+     "id": "me_find",
+     "kind": "read",
+     "label": "Look the person up in the recipe site",
+     "short": "the recipe account",
+     "after": [
+      "group"
+     ],
+     "planned": {
+      "repo": "mealie-mcp",
+      "row": "CONN-MEALIE-MCP-CONNECTOR-CONTENT-R021"
+     }
+    },
+    {
+     "id": "edge_find",
+     "kind": "read",
+     "label": "Find the outside-access rule that covers each service address",
+     "short": "the access rules",
+     "after": [
+      "jf",
+      "gl"
+     ],
+     "planned": {
+      "repo": "cloudflare-mcp",
+      "row": "CONN-CLOUDFLARE-MCP-R018.1"
+     }
+    },
+    {
+     "id": "edge",
+     "kind": "act",
+     "label": "Add the person's email to the outside-access rule, nothing else in it",
+     "short": "the outside access",
+     "after": [
+      "edge_find",
+      "link"
+     ],
+     "planned": {
+      "repo": "cloudflare-mcp",
+      "row": "CONN-CLOUDFLARE-MCP-R018.3"
+     }
+    },
+    {
+     "id": "verify",
+     "kind": "reason",
+     "label": "Read every system again and report each service as done, already there, waiting for first sign-in or failed",
+     "short": "the report",
+     "after": [
+      "edge",
+      "gr_find",
+      "wg",
+      "me_find"
+     ],
+     "agent": "arbora/prompts/builtin-access-steward"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "ensure",
+     "label": "Create the sign-in account",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-access-steward.json",
+       "quote": "you change nothing without approval of the exact change"
+      }
+     ]
+    },
+    {
+     "step": "group",
+     "label": "Add her to the regular group",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-access-steward.json",
+       "quote": "you change nothing without approval of the exact change"
+      }
+     ]
+    },
+    {
+     "step": "link",
+     "label": "Send her the password link",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-access-steward.json",
+       "quote": "you change nothing without approval of the exact change"
+      }
+     ]
+    },
+    {
+     "step": "gl",
+     "label": "Create the linked code-host account",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-access-steward.json",
+       "quote": "you change nothing without approval of the exact change"
+      }
+     ]
+    },
+    {
+     "step": "jf",
+     "label": "Create the media account",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-access-steward.json",
+       "quote": "you change nothing without approval of the exact change"
+      }
+     ]
+    },
+    {
+     "step": "edge",
+     "label": "Let her address through the outside-access rule",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-access-steward.json",
+       "quote": "you change nothing without approval of the exact change"
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-access-steward"
+   ],
+   "answer": {
+    "intro": "One report per service: done, already there, waiting for her first sign-in, or failed with the step to resume.",
+    "statements": [
+     {
+      "text": "The sign-in account is found or created, with the regular group only.",
+      "from": [
+       "find",
+       "ensure",
+       "group"
+      ]
+     },
+     {
+      "text": "She is sent a link usable once; no password is shown to anyone.",
+      "from": [
+       "link"
+      ]
+     },
+     {
+      "text": "The code-host and media accounts exist, linked to her sign-in, with no administrator rights.",
+      "from": [
+       "gl_find",
+       "gl",
+       "jf_find",
+       "jf"
+      ]
+     },
+     {
+      "text": "The family-tree, fitness and recipe sites create her account at her first sign-in through the group, and are listed as waiting for it.",
+      "from": [
+       "gr_find",
+       "wg",
+       "me_find"
+      ]
+     },
+     {
+      "text": "Her address is in the outside-access rule and the rule is read back.",
+      "from": [
+       "edge_find",
+       "edge"
+      ]
+     },
+     {
+      "text": "A failed step is named with the point to resume from, and nothing is left half done without saying so.",
+      "from": [
+       "verify"
+      ]
+     }
+    ]
+   },
+   "run_note": "The run is a governed action with a record for each step, so asking again resumes it and repeats nothing. Services that create accounts at first sign-in cannot be checked until she has signed in. Local passwords are used nowhere in this case. The example person and address are made up."
+  },
+  {
+   "id": "offboard-a-person-from-home-services",
+   "title": "This person no longer needs my services",
+   "question": "Maria Keller (maria@example.org) no longer needs access. Turn off her sign-in, her outside access and her accounts, and keep her history.",
+   "asked_by": "The person who runs a household or a small team",
+   "who": [
+    "home",
+    "security"
+   ],
+   "wants": [
+    "fix",
+    "keep-in-sync"
+   ],
+   "summary": "The reverse of adding a person. Her sign-in is turned off and her sessions ended first, then her outside access is removed, then each service account is blocked or disabled. Nothing is deleted unless you approve that as a separate step.",
+   "steps": [
+    {
+     "id": "who",
+     "kind": "input",
+     "label": "Say who the person is",
+     "short": "the person",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the name and the email address"
+     }
+    },
+    {
+     "id": "find",
+     "kind": "read",
+     "label": "Look the person up in the sign-in system by exact email",
+     "short": "the account search",
+     "after": [
+      "who"
+     ],
+     "planned": {
+      "repo": "keycloak-agent",
+      "row": "CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R007"
+     }
+    },
+    {
+     "id": "off",
+     "kind": "act",
+     "label": "Turn the sign-in account off",
+     "short": "the account state",
+     "after": [
+      "find"
+     ],
+     "planned": {
+      "repo": "keycloak-agent",
+      "row": "CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R009"
+     }
+    },
+    {
+     "id": "out",
+     "kind": "act",
+     "label": "End her open sessions",
+     "short": "the sessions",
+     "after": [
+      "off"
+     ],
+     "planned": {
+      "repo": "keycloak-agent",
+      "row": "CONN-KEYCLOAK-AGENT-CONNECTOR-IDENTITY-R013"
+     }
+    },
+    {
+     "id": "edge",
+     "kind": "act",
+     "label": "Remove her address from the outside-access rule, nothing else in it",
+     "short": "the outside access",
+     "after": [
+      "off"
+     ],
+     "planned": {
+      "repo": "cloudflare-mcp",
+      "row": "CONN-CLOUDFLARE-MCP-R018.4"
+     }
+    },
+    {
+     "id": "gl",
+     "kind": "act",
+     "label": "Block the code-host account",
+     "short": "the code-host account",
+     "after": [
+      "out"
+     ],
+     "planned": {
+      "repo": "gitlab-api",
+      "row": "CONN-GITLAB-API-R009.3"
+     }
+    },
+    {
+     "id": "jf",
+     "kind": "act",
+     "label": "Disable the media account",
+     "short": "the media account",
+     "after": [
+      "out"
+     ],
+     "planned": {
+      "repo": "jellyfin-mcp",
+      "row": "CONN-JELLYFIN-MCP-R008"
+     }
+    },
+    {
+     "id": "gr",
+     "kind": "act",
+     "label": "Set the family-tree account to disabled",
+     "short": "the family-tree account",
+     "after": [
+      "out"
+     ],
+     "planned": {
+      "repo": "gramps-mcp",
+      "row": "CONN-GRAMPS-MCP-CONNECTOR-CONTENT-R023"
+     }
+    },
+    {
+     "id": "verify",
+     "kind": "reason",
+     "label": "Read every system again and report what is off, what is already off and what failed",
+     "short": "the report",
+     "after": [
+      "edge",
+      "gl",
+      "jf",
+      "gr"
+     ],
+     "agent": "arbora/prompts/builtin-access-steward"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "off",
+     "label": "Turn the sign-in account off",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-access-steward.json",
+       "quote": "you change nothing without approval of the exact change"
+      }
+     ]
+    },
+    {
+     "step": "out",
+     "label": "End her sessions",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-access-steward.json",
+       "quote": "you change nothing without approval of the exact change"
+      }
+     ]
+    },
+    {
+     "step": "edge",
+     "label": "Remove her outside access",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-access-steward.json",
+       "quote": "you change nothing without approval of the exact change"
+      }
+     ]
+    },
+    {
+     "step": "gl",
+     "label": "Block the code-host account",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-access-steward.json",
+       "quote": "you change nothing without approval of the exact change"
+      }
+     ]
+    },
+    {
+     "step": "jf",
+     "label": "Disable the media account",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-access-steward.json",
+       "quote": "you change nothing without approval of the exact change"
+      }
+     ]
+    },
+    {
+     "step": "gr",
+     "label": "Disable the family-tree account",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-access-steward.json",
+       "quote": "you change nothing without approval of the exact change"
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-access-steward"
+   ],
+   "answer": {
+    "intro": "One report per system: off, already off, or failed with the step to resume.",
+    "statements": [
+     {
+      "text": "The sign-in account is off and her sessions are ended before anything else changes.",
+      "from": [
+       "find",
+       "off",
+       "out"
+      ]
+     },
+     {
+      "text": "Her address is out of the outside-access rule and the rule is read back.",
+      "from": [
+       "edge"
+      ]
+     },
+     {
+      "text": "The code-host, media and family-tree accounts are blocked or disabled and keep their history.",
+      "from": [
+       "gl",
+       "jf",
+       "gr"
+      ]
+     },
+     {
+      "text": "Deleting an account is not part of this run; it is offered as its own approval.",
+      "from": [
+       "verify"
+      ]
+     }
+    ]
+   },
+   "run_note": "Disabling is the default because it can be undone. The recipe site and the fitness journal have no disabled state, so they close with the sign-in account; removing a recipe account is a separate destructive step you approve on its own. The example person and address are made up."
+  },
+  {
+   "id": "song-list-to-playlist",
+   "title": "Turn this list of songs into a playlist",
+   "question": "Here are the Christmas songs of two singers, one per line. Find the ones in my music library, ask for the ones I do not have, and build a playlist in this order. Tell me what is missing.",
+   "asked_by": "A person who keeps a music library",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "plan",
+    "keep-in-sync"
+   ],
+   "summary": "Each line of the list is matched against the media library by title, artist and version, and a line that matches several songs is reported, not guessed. Songs the library lacks are requested as albums from the music manager, using the download sources you have set up, and followed until they are imported. The playlist is created in the given order and completed on later runs as songs arrive.",
+   "steps": [
+    {
+     "id": "list",
+     "kind": "input",
+     "label": "Paste the list or upload a CSV",
+     "short": "the song list",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the song list, one per line as title - artist, or a CSV with title, artist, version"
+     }
+    },
+    {
+     "id": "match",
+     "kind": "read",
+     "label": "Match every line against the media library",
+     "short": "the matches",
+     "after": [
+      "list"
+     ],
+     "planned": {
+      "repo": "jellyfin-mcp",
+      "row": "CONN-JELLYFIN-MCP-R011"
+     }
+    },
+    {
+     "id": "ready",
+     "kind": "read",
+     "label": "Check that the music manager has a root folder, profiles, an indexer and a download client",
+     "short": "the readiness",
+     "after": [
+      "match"
+     ],
+     "planned": {
+      "repo": "arr-mcp",
+      "row": "CONN-ARR-MCP-SUITE-R015"
+     }
+    },
+    {
+     "id": "resolve",
+     "kind": "read",
+     "label": "Find the album that holds each missing song, preferring the studio album",
+     "short": "the albums",
+     "after": [
+      "match"
+     ],
+     "planned": {
+      "repo": "arr-mcp",
+      "row": "CONN-ARR-MCP-SUITE-R016"
+     }
+    },
+    {
+     "id": "request",
+     "kind": "act",
+     "label": "Request each chosen album",
+     "short": "the requests",
+     "after": [
+      "ready",
+      "resolve"
+     ],
+     "planned": {
+      "repo": "arr-mcp",
+      "row": "CONN-ARR-MCP-SUITE-R017"
+     }
+    },
+    {
+     "id": "progress",
+     "kind": "read",
+     "label": "Follow each requested album until it is imported",
+     "short": "the progress",
+     "after": [
+      "request"
+     ],
+     "planned": {
+      "repo": "arr-mcp",
+      "row": "CONN-ARR-MCP-SUITE-R018"
+     }
+    },
+    {
+     "id": "playlist",
+     "kind": "act",
+     "label": "Create the playlist, or add the songs now present, in the given order",
+     "short": "the playlist",
+     "after": [
+      "match",
+      "progress"
+     ],
+     "planned": {
+      "repo": "jellyfin-mcp",
+      "row": "CONN-JELLYFIN-MCP-R012"
+     }
+    },
+    {
+     "id": "report",
+     "kind": "reason",
+     "label": "Report what was found, requested, still pending, ambiguous and unmatched",
+     "short": "the report",
+     "after": [
+      "playlist"
+     ],
+     "agent": "arbora/prompts/builtin-life-admin"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "request",
+     "label": "Request the albums",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-life-admin.json",
+       "quote": "changes go through `act` with the operator's explicit approval, previewed first"
+      }
+     ]
+    },
+    {
+     "step": "playlist",
+     "label": "Create or change the playlist",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-life-admin.json",
+       "quote": "changes go through `act` with the operator's explicit approval, previewed first"
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-life-admin"
+   ],
+   "answer": {
+    "intro": "Four lists: found, requested, still pending, and unmatched or ambiguous.",
+    "statements": [
+     {
+      "text": "Each line is matched, ambiguous with its candidates, or missing.",
+      "from": [
+       "match"
+      ]
+     },
+     {
+      "text": "The albums asked for are named, and a request is refused when no download source is set up.",
+      "from": [
+       "ready",
+       "resolve",
+       "request"
+      ]
+     },
+     {
+      "text": "Each requested album is shown as searching, downloading, importing, imported or failed.",
+      "from": [
+       "progress"
+      ]
+     },
+     {
+      "text": "The playlist holds the songs now present in the list's order; later runs add the rest.",
+      "from": [
+       "playlist"
+      ]
+     },
+     {
+      "text": "What is still pending, ambiguous or unmatched is listed with the reason.",
+      "from": [
+       "report"
+      ]
+     }
+    ]
+   },
+   "run_note": "A near tie between similar songs is reported and left for you to choose. The same list, run again, resumes: it requests nothing twice and adds no song twice. The standing form re-runs it on a schedule, showing any new request for approval and never running it by itself.",
+   "standing": {
+    "when": "a song list has pending songs",
+    "agent": "arbora/prompts/builtin-life-admin",
+    "operations": [
+     "schedules.create",
+     "schedules.runs"
+    ]
+   }
+  }
+ ]
+}
