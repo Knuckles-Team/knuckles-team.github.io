@@ -25,6 +25,7 @@ import ecosystem_registry
 import guide_plans
 import guides
 import skills_reference
+import status_split
 
 
 def load_shell_lib(pipelines: Path):
@@ -211,6 +212,7 @@ class Site:
 <section class="hub-section" id="begin">
   <h2>Where to begin</h2>
   <div class="hub-begin">{begin}</div>
+  <p class="hub-lede">Changing something? The <a href="/contribute/#owner" target="_self">ownership table on the contribute page</a> names the repository that owns each kind of change: the web interface (overstory), the query language and storage engine (medulla), a connector (its own repository).</p>
 </section>
 <section class="hub-section" id="projects">
   <h2>The projects</h2>
@@ -612,10 +614,8 @@ def build(
         ),
     )
     if status and status.is_file():
-        site.write(
-            "status/index.html",
-            site.wrap_existing(status.read_text(encoding="utf-8"), section=None),
-        )
+        for rel, page in status_split.split(status.read_text(encoding="utf-8")).items():
+            site.write(rel, site.wrap_existing(page, section=None))
     else:
         site.write(
             "status/index.html",

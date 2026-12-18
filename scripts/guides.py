@@ -415,7 +415,8 @@ def build_page(rec: dict | None = None) -> str:
     )
     platform = (
         '<section class="hub-section guide" id="platform"><h2>Change the platform itself</h2>'
-        '<p class="hub-lede">Every change starts as a requirement in the project that owns it, and ends as a small reviewed pull request.</p>'
+        '<p class="hub-lede">Every change starts as a requirement in the project that owns it, and ends as a small reviewed pull request. '
+        '<a href="/contribute/#owner" target="_self">The ownership table</a> names that project, and the <a href="https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md">ecosystem boundaries</a> hold the full rule.</p>'
         '<ol class="g-steps">'
         + step(
             1,

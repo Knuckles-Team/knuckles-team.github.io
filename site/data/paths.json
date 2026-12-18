@@ -50,12 +50,12 @@
       "first": "Find which repository owns the change, then write the requirement in that repository before any code.",
       "leads": [
         [
-          "Which repository owns what (ownership routing)",
-          "https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md"
+          "Which repository owns what (the ownership table)",
+          "/contribute/#owner"
         ],
         [
           "Open work",
-          "/status/?open=1"
+          "/status/#open-work"
         ],
         [
           "Build with Arbora",
@@ -116,7 +116,7 @@
       "expect": "Kubernetes"
     },
     {
-      "q": "Which repository owns a feature?",
+      "q": "Which repository owns a change, such as the web interface, the query language or a connector?",
       "url": "/contribute/",
       "expect": "ecosystem boundaries"
     },
@@ -142,7 +142,7 @@
     },
     {
       "q": "Where is the open work?",
-      "url": "/status/?open=1",
+      "url": "/status/#open-work",
       "expect": "Delivery status"
     },
     {
