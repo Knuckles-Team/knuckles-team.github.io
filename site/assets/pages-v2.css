@@ -57,7 +57,10 @@ body.sx-page {
 .hub-section > h2::before, .g-head h2::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 4px; margin-bottom: var(--s-3); background: var(--grad-fruit); }
 .hub-group > h3 { color: var(--ink-3); }
 
-/* cards and tiles */
+/* cards and tiles: every card of a group has the same width; from 1600px a group is one row of equal cards */
+.hub .hub-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--gap); }
+.hub .hub-cards > li, .hub .hub-cards > li:last-child:nth-child(odd) { grid-column: auto; }
+@media (min-width: 1600px) { .hub .hub-cards[style*="--n"] { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } }
 .hub-cards { gap: var(--gap); }
 .hub-card { background: var(--surf-1); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s-5); box-shadow: inset 0 3px 0 var(--hv, var(--glacier-vivid)), var(--elev-1); grid-template-columns: 56px 1fr; gap: var(--s-1) var(--s-4); }
 .hub-card:hover { border-color: var(--hv, var(--glacier-vivid)); }
@@ -74,8 +77,9 @@ body.sx-page {
 .hub-tile h3 { color: var(--glacier-ink); }
 .hub-tile p { color: var(--ink-2); }
 .hub-explore, .hub-begin { gap: var(--gap); }
-.hub-explore, .hub-begin { display: flex; flex-wrap: wrap; }
-.hub-explore > .hub-tile, .hub-begin > .hub-tile { flex: 1 1 clamp(240px, 22%, 420px); min-width: 0; }
+.hub-explore, .hub-begin { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .hub-explore, .hub-begin { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .hub-begin { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hub-explore { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .hub-section > .hub-begin + .hub-lede { margin-top: var(--s-5); }
 .hub-explore .hub-tile:nth-child(5n+2)::before { background: var(--grad-canopy); }
 .hub-explore .hub-tile:nth-child(5n+3)::before { background: var(--grad-fruit); }
@@ -191,3 +195,13 @@ body.sx-page {
   .hub-plain--col { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: var(--s-2) var(--s-6); }
   .hub-plain--col li { margin: 0; padding: var(--s-2) 0; border-bottom: 1px solid var(--line); }
 }
+
+/* the home hero effect: a static gradient is the poster, the canvas fades in over it */
+body.sx-page { position: relative; }
+.hero-fx {
+  position: absolute; top: 0; left: 50%; width: 100vw; height: min(820px, 92vh); translate: -50% 0; z-index: -1; pointer-events: none;
+  opacity: 0; transition: opacity var(--dur-scene) var(--ease-out);
+  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent); mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+.hero-fx[data-live] { opacity: .4; }
+.hero-fx canvas { display: block; width: 100% !important; height: 100% !important; }

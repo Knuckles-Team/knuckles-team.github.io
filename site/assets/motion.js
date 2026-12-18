@@ -98,11 +98,14 @@
     ev.stopImmediatePropagation();
     var dark = root.getAttribute("data-theme") === "dark" ||
       (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    api.transition(function () {
+    root.classList.add("vt-theme");
+    var run = api.transition(function () {
       var next = dark ? "light" : "dark";
       root.setAttribute("data-theme", next);
       try { localStorage.setItem("sx-theme", next); } catch (e) { /* storage may be blocked */ }
     });
+    if (run && run.finished) run.finished.then(function () { root.classList.remove("vt-theme"); }, function () { root.classList.remove("vt-theme"); });
+    else root.classList.remove("vt-theme");
   }, true);
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { api.init(); });

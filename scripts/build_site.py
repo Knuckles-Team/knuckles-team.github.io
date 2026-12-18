@@ -24,6 +24,7 @@ sys.path.insert(0, str(HERE))
 import ecosystem_registry
 import guide_plans
 import guides
+import site_shader
 import skills_reference
 import status_split
 
@@ -230,7 +231,7 @@ class Site:
                 )
                 groups.append(
                     f'<div class="hub-group"><h3>{_e(group["title"])}</h3>'
-                    f'<ul class="hub-cards" data-motion="stagger">{cards}</ul></div>'
+                    f'<ul class="hub-cards" data-motion="stagger" style="--n:{len(items)}">{cards}</ul></div>'
                 )
         domains: dict[str, dict] = {}
         for c in reg["connectors"]:
@@ -268,6 +269,8 @@ class Site:
             for x in load_paths()["paths"]
         )
         return f"""
+<div class="hero-fx" data-hero-fx aria-hidden="true"></div>
+<script src="/assets/hero-fx.js" defer></script>
 <div class="hub-top">
 <section class="hub-hero" data-motion="stagger">
   <p class="hub-eyebrow"><span class="hub-dot" aria-hidden="true"></span>Arbora ecosystem</p>
@@ -421,7 +424,7 @@ class Site:
         items = [p for p in reg["projects"] + reg["connectors"] if p.get("video_url")]
         if items:
             cards = "".join(self.project_card(p, compact=True) for p in items)
-            body = f'<ul class="hub-cards">{cards}</ul>'
+            body = f'<ul class="hub-cards" data-motion="stagger">{cards}</ul>'
         else:
             body = '<p class="hub-empty">No video is published yet. When a project publishes one, it appears here and on that project\'s page.</p>'
         return f'<div class="hub-page-head"><h1>Videos</h1><p class="hub-lede">Short films that show a project at work.</p></div><section class="hub-section">{body}</section>'
@@ -645,8 +648,11 @@ def build(
 
     tokens = _tokens(pipelines)
     site.lib.copy_assets(out / "assets" / "shell", tokens_css=tokens)
-    for name in ("hub.css", *V2_FILES):
+    for name in ("hub.css", "hero-fx.js", *V2_FILES):
         shutil.copy(ROOT / "site/assets" / name, out / "assets" / name)
+    vendored = _shader()
+    if vendored:
+        site_shader.write(vendored, out / "assets/vendor/paper-shaders")
     site.write(
         "index.html",
         site.wrap(
@@ -792,6 +798,15 @@ def build(
         f"User-agent: *\nAllow: /\nSitemap: {site.base}/sitemap.xml\n", encoding="utf-8"
     )
     return site
+
+
+def _shader() -> dict[str, bytes]:
+    """The pinned hero effect, verified; an unreachable registry leaves the hero on its static gradient."""
+    try:
+        return site_shader.vendor_files()
+    except Exception as error:  # the page works without the effect
+        print(f"site: the hero effect was not vendored ({error})", file=sys.stderr)
+        return {}
 
 
 def _tokens(pipelines: Path) -> str:

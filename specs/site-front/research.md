@@ -40,6 +40,16 @@
 - A site that reads live data from the platform at view time. Rejected: the front page must work with no server and no credential.
 - A committed registry file kept by hand. Rejected: it drifts from the repositories; the registry is generated.
 
+## Design language v2
+
+- A single green wash. Rejected: the owner found the site muted and mono green. The palette is seven hues (glacier, lagoon, jungle, mango, dragonfruit, passionfruit, berry) on alpine-snow and white-sand surfaces, deep lagoon night in dark mode. Primary is glacier blue; green is one biome.
+- A scroll or animation engine (GSAP, Lenis, anime.js, Theatre.js) for page motion. Rejected: the site is static and multi-page, browsers now do view transitions, scroll-linked effects and registered properties natively, and every engine adds a dependency and a licence to track.
+- Lottie or Rive runtimes. Rejected: they need WebAssembly and add a runtime for animations that hand-authored SVG with CSS already covers.
+- Particle and 3D libraries (three.js, tsParticles, Pixi). Rejected for the site: no surface needs them; the city owns its own renderer.
+- A number-flow element for counters. Rejected for now: a registered CSS property needs no script; revisit if a custom element is acceptable.
+- Shader effects: one only. The mesh-gradient shader of the paper-design package gives the hero water-like depth in about 10 KB compressed, pauses itself when hidden, and has a static equivalent, so the poster and the live effect look alike. Pinned exactly (pre-1.0).
+- A footer. Removed: nothing in it was required; the Contribute page and the Projects menu hold the links.
+
 ## Review
 
 Author: sonnet lane

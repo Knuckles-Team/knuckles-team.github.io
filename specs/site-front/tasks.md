@@ -31,3 +31,5 @@
 - [ ] T039 [US2] SITE-FRONT-R039 The Build guide uses the screen at 1600 pixels and wider.
 - [ ] T040 [US2] SITE-FRONT-R040 Every page inherits design language v2.
 - [ ] T041 [US2] SITE-FRONT-R041 A layout check proves alignment and stability in a browser.
+- [ ] T042 [US2] SITE-FRONT-R042 The home hero adds a slow gradient effect that loads late, costs little and has a static fallback.
+- [ ] T043 [US2] SITE-FRONT-R043 The signature moments of the site hold their time budgets and their reduced-motion fallbacks.

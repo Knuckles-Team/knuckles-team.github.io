@@ -73,7 +73,12 @@ body.sx-page .hub { padding-bottom: var(--s-9); }
 ::view-transition-old(root) { animation: sx-out var(--dur-base) var(--ease-in-out) both; }
 ::view-transition-new(root) { animation: sx-in var(--dur-slow) var(--ease-out) both; }
 ::view-transition-group(sx-header) { animation-duration: 0s; }
-::view-transition-group(sx-tab) { animation-duration: var(--dur-slow); animation-timing-function: var(--ease-spring); }
+::view-transition-group(sx-tab) { animation-duration: var(--dur-fast); animation-timing-function: var(--ease-out); }
+/* a colour-theme change is a plain 300 ms cross-fade, with no slide */
+html.vt-theme::view-transition-old(root) { animation: sx-fade-out 300ms var(--ease-in-out) both; }
+html.vt-theme::view-transition-new(root) { animation: sx-fade-in 300ms var(--ease-in-out) both; }
+@keyframes sx-fade-out { to { opacity: 0; } }
+@keyframes sx-fade-in { from { opacity: 0; } }
 @keyframes sx-out { to { opacity: 0; transform: translateY(-8px); } }
 @keyframes sx-in { from { opacity: 0; transform: translateY(var(--reveal-distance, 18px)); } }
 @media (prefers-reduced-motion: reduce) {

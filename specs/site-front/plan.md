@@ -64,3 +64,17 @@ The Pages workflow runs `scripts/build_site.py` (`main`), which calls `build`, `
 - `contracts/shell.md`: the shared shell, owned by PIPE-PAGES-R090, used by SITE-FRONT-R001 and SITE-FRONT-R004.
 - `contracts/status-documents.md`: the generated status documents, owned by PIPE-GATES-R027, used by SITE-FRONT-R007.
 - `contracts/canopy-publishing.md`: the explorer and its export, published by SITE-FRONT-R010.
+
+## Design language v2 (SITE-FRONT-R032 to R043)
+
+- Tokens: `site/assets/tokens-v2.css` is loaded after the pinned package tokens and re-maps the shared names the shell reads. The biome families and the feature-motion scale were added to the package source (OVERSTORY-DESIGN-R015.7); until a package version carrying them is published and pinned in `scripts/site-tokens.lock.json`, the site keeps this file as the staging copy. After that bump the hue values are deleted from the file and only the role mapping (primary, status, category, group) stays here.
+- Motion stack: CSS transitions and keyframes, the Web Animations API where needed, cross-document view transitions for tab changes, and a registered `@property` integer for counters. No animation engine, no scroll library, no particle or vector runtime. Pages call only `motion.reveal`, `motion.stagger`, `motion.draw`, `motion.count`, `motion.transition` and `motion.init`, so the implementation behind them can change without touching a page.
+- Effect layer: one shader effect from the paper-design shaders package (Apache-2.0, vanilla), pinned to the exact version 0.0.84 because the package is pre-1.0, vendored through `scripts/site_shader.py` with the same lock-and-integrity mechanism as the tokens, lazily loaded on the home page only. Five of its modules are kept (about 35 KB raw, 10.4 KB compressed against a 30 KB budget) with its LICENSE and NOTICE files. Re-measure on every bump.
+- Shell: the header, tab bar and search keep one geometry. Canopy is built by the pipelines explorer builder, which still marks its header wide; `scripts/architecture_shell.py` drops that class after the build. The lasting fix is for the explorer builder to stop emitting it; this step is then a no-op.
+- Proof: `scripts/check_contrast.py` (unit tested) and `scripts/check_layout.py` (manual, needs a browser).
+
+## Cross-repo seams (design language v2)
+
+- `OVERSTORY-DESIGN-R015.7` (overstory, `packages/design-tokens`): the palette and motion scale this site stages in `tokens-v2.css`. Published as `@knuckles-team/arbora-design-tokens`.
+- `PIPE-PAGES-R090` (pipelines): the shared shell stylesheet and script this site layers `shell-v2.css` over; the explorer builder owns the wide header class this site removes after the build.
+

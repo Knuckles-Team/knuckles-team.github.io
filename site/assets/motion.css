@@ -7,7 +7,7 @@
 /* reveal and stagger */
 .mo [data-motion="reveal"], .mo [data-motion="stagger"] > * {
   opacity: 0; transform: translate3d(0, var(--reveal-distance), 0);
-  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
   transition-delay: calc(var(--i, 0) * var(--stagger));
 }
 .mo [data-motion="reveal"].is-in, .mo [data-motion="stagger"].is-in > * { opacity: 1; transform: none; }

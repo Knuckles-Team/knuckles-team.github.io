@@ -35,6 +35,8 @@ Governing spec: [spec.md](spec.md). Each row is bound to the test named beside i
 - T-SITE-FRONT-R039: SITE-FRONT-R039 | Test: `tests/test_guides.py::test_the_build_guide_declares_wide_screen_columns`. Observation: Columns appear from 1600 pixels.
 - T-SITE-FRONT-R040: SITE-FRONT-R040 | Test: `tests/test_shell_v2.py::test_every_built_page_links_the_v2_files_in_order`. Observation: Each built page links the four files.
 - T-SITE-FRONT-R041: SITE-FRONT-R041 | Test: `tests/test_shell_v2.py::test_the_layout_check_is_a_manual_check_and_is_not_run_by_ci`. Observation: The script exists and is not part of CI.
+- T-SITE-FRONT-R042: SITE-FRONT-R042 | Test: `tests/test_hero_fx.py::test_the_effect_loads_late_and_only_where_motion_and_data_are_allowed`. Observation: The static gradient stays when any condition fails.
+- T-SITE-FRONT-R043: SITE-FRONT-R043 | Test: `tests/test_motion_library.py::test_the_signature_moments_hold_their_budgets`. Observation: Each budget is a token value or a stated number in the stylesheet.
 
 ## Failure modes
 
@@ -71,3 +73,5 @@ Governing spec: [spec.md](spec.md). Each row is bound to the test named beside i
 | `SITE-FRONT-R039` | SITE-FRONT-R039 | n/a: the build reads fixed files | n/a: the pipelines checkout is a build input | n/a: one sequential build step | n/a: a build writes the whole tree or nothing | n/a: the build is deterministic | n/a: one pass over a small tree | n/a: public content only | n/a: the next build replaces the tree |
 | `SITE-FRONT-R040` | SITE-FRONT-R040 | n/a: the build reads fixed files | n/a: the pipelines checkout is a build input | n/a: one sequential build step | n/a: a build writes the whole tree or nothing | n/a: the build is deterministic | n/a: one pass over a small tree | n/a: public content only | n/a: the next build replaces the tree |
 | `SITE-FRONT-R041` | SITE-FRONT-R041 | n/a: the build reads fixed files | n/a: the pipelines checkout is a build input | n/a: one sequential build step | n/a: a build writes the whole tree or nothing | n/a: the build is deterministic | n/a: one pass over a small tree | n/a: public content only | n/a: the next build replaces the tree |
+| `SITE-FRONT-R042` | SITE-FRONT-R042 | n/a: the build reads fixed files | n/a: the pipelines checkout is a build input | n/a: one sequential build step | n/a: a build writes the whole tree or nothing | n/a: the build is deterministic | n/a: one pass over a small tree | n/a: public content only | n/a: the next build replaces the tree |
+| `SITE-FRONT-R043` | SITE-FRONT-R043 | n/a: the build reads fixed files | n/a: the pipelines checkout is a build input | n/a: one sequential build step | n/a: a build writes the whole tree or nothing | n/a: the build is deterministic | n/a: one pass over a small tree | n/a: public content only | n/a: the next build replaces the tree |

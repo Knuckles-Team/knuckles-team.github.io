@@ -150,7 +150,7 @@ def test_the_build_writes_the_hub_directory_registry_and_sitemap(
         videos=None,
     )
     home = (tmp_path / "index.html").read_text(encoding="utf-8")
-    assert home.count("data-sx-header") == 1 and home.count('<footer') == 0
+    assert home.count("data-sx-header") == 1 and home.count("<footer") == 0
     assert (
         "Agents that work with the systems you already run." in home
         and "Videos</h3>" not in home
