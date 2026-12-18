@@ -55,7 +55,7 @@
         ],
         [
           "Open work",
-          "/status/"
+          "/status/?open=1"
         ],
         [
           "Build with Arbora",
@@ -142,7 +142,7 @@
     },
     {
       "q": "Where is the open work?",
-      "url": "/status/",
+      "url": "/status/?open=1",
       "expect": "Delivery status"
     },
     {

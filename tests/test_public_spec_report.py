@@ -376,3 +376,11 @@ def test_renamed_repositories_keep_the_workflow_checkout_paths():
             in workflow
         )
         assert f"--repo {new}=sources/{old} " in workflow
+
+
+# spec: SITE-FRONT-R008
+def test_the_status_page_can_show_only_specs_with_open_requirements(tmp_path: Path):
+    _, rows = committed_specs(git_source_fixture(tmp_path, bind=True), REPO)
+    page = render({REPO: SHA}, rows)
+    assert 'data-open="0"' in page
+    assert 'id="open"' in page and "get('open') === '1'" in page

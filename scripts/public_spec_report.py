@@ -361,6 +361,15 @@ def breakdown(done: dict[str, int]) -> str:
     )
 
 
+def open_count(row: dict[str, Any]) -> int:
+    """How many requirements of a specification are still open."""
+    return sum(
+        1
+        for item in row["requirements"]
+        if item["state"] not in {"LANDED", "VERIFIED", "CLOSED", "RETIRED"}
+    )
+
+
 def progress_cell(row: dict[str, Any]) -> str:
     """Delivered count, percentage, and the requirements still open."""
     done = progress(row["requirements"])
@@ -471,7 +480,7 @@ def render(
             else ""
         )
         body.append(
-            f'<tr data-repo="{repo}" data-delivery="{escape(row["delivery"])}" data-acceptance="{escape(row["acceptance"])}">'
+            f'<tr data-repo="{repo}" data-delivery="{escape(row["delivery"])}" data-acceptance="{escape(row["acceptance"])}" data-open="{open_count(row)}">'
             f'<td data-label="Specification"><a href="{spec_url}">{escape(row["spec_id"])}</a></td>'
             f'<td data-label="Owner">{repo}</td>'
             f'<td data-label="Delivery">{badge(row["delivery"])}</td>'
@@ -555,6 +564,7 @@ table td, table tbody th {{ border: 0; padding: var(--space-1) 0; }}
 table td::before, table tbody th::before {{ content: attr(data-label); display: block; font-size: var(--text-meta); line-height: var(--text-meta-leading); color: var(--muted-foreground); }}
 label {{ display: block; margin: var(--space-2) 0; }}
 input,select {{ width: 100%; }}
+input[type=checkbox] {{ width: auto; min-height: 0; }}
 }}
 </style></head><body>
 <main><p><a href="./">Arbora ecosystem</a> · <a href="https://github.com/Knuckles-Team/.github/blob/main/CONTRIBUTING.md">Contribute</a></p><h1>Arbora public specification status</h1>
@@ -573,20 +583,24 @@ input,select {{ width: 100%; }}
 <label>Repository <select id="repo"><option value="">All</option>{"".join(f'<option value="{escape(repo)}">{escape(repo)}</option>' for repo in REPOS)}</select></label>
 <label>Delivery <select id="delivery"><option value="">All</option>{"".join(f"<option>{escape(s)}</option>" for s in sorted(DELIVERY))}</select></label>
 <label>Acceptance <select id="acceptance"><option value="">All</option>{"".join(f"<option>{escape(s)}</option>" for s in sorted(ACCEPTANCE))}</select></label>
+<label><input id="open" type="checkbox"> Only specifications with open requirements</label>
 <p id="visible" aria-live="polite"></p>
 <table><thead><tr><th>Specification</th><th>Owner</th><th>Delivery</th><th>Acceptance</th><th>Requirements delivered</th><th>Public evidence / issue</th></tr></thead><tbody>{"".join(body)}</tbody></table>
 {register_section}
 <details><summary>Source revisions</summary><ul>{source_rows}</ul></details></main>
 <script>
 const controls = ['search','repo','delivery','acceptance'].map(id => document.getElementById(id));
+const openOnly = document.getElementById('open');
+if (new URLSearchParams(location.search).get('open') === '1' || location.hash === '#open') openOnly.checked = true;
 function filter() {{ let count = 0; for (const row of document.querySelectorAll('tbody tr')) {{
   const show = row.textContent.toLowerCase().includes(controls[0].value.toLowerCase()) &&
     (!controls[1].value || row.dataset.repo === controls[1].value) &&
     (!controls[2].value || row.dataset.delivery === controls[2].value) &&
-    (!controls[3].value || row.dataset.acceptance === controls[3].value);
+    (!controls[3].value || row.dataset.acceptance === controls[3].value) &&
+    (!openOnly.checked || Number(row.dataset.open) > 0);
   row.hidden = !show; if (show) count++;
 }} document.getElementById('visible').textContent = `${{count}} matching specs`; }}
-controls.forEach(control => control.addEventListener('input', filter)); filter();
+controls.concat([openOnly]).forEach(control => control.addEventListener('input', filter)); filter();
 </script></body></html>
 """
 
