@@ -82,7 +82,13 @@ def build_sources(root: Path) -> Path:
         )
         _write(
             arbora / tree / "tests" / "test_ops.py",
-            'ASKED = "demo.ask"\nOTHER = "demo.write"\n',
+            'ASKED = "demo.ask"\nOTHER = "demo.write"\nSCH = ["schedules.create", "schedules.runs"]\n',
+        )
+        _write(
+            arbora / tree / "arbora" / "builtin_agents" / "catalog.json",
+            json.dumps(
+                {"agents": [{"prompt": "demo-steward", "triggers": ["weekly audit"]}]}
+            ),
         )
         _write(
             arbora / f"operations-{tree}.json",
@@ -91,6 +97,11 @@ def build_sources(root: Path) -> Path:
                     "demo.ask": {"effect": "read", "scopes": ["demo:read"]},
                     "demo.write": {"effect": "write", "scopes": ["demo:write"]},
                     "demo.unnamed": {"effect": "read", "scopes": ["demo:read"]},
+                    "schedules.create": {
+                        "effect": "write",
+                        "scopes": ["loops:control"],
+                    },
+                    "schedules.runs": {"effect": "read", "scopes": ["loops:read"]},
                 }
             ),
         )

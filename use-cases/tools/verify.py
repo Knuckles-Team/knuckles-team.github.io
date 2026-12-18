@@ -553,6 +553,72 @@ def version_of(repo: Repo) -> str:
     return repo.meta.get("release_tag") or "no release"
 
 
+STANDING_OPERATIONS = ("schedules.create", "schedules.runs")
+
+
+def check_standing(case: dict, sources: Sources, report: Report, note) -> None:
+    """A standing job runs on its own: its trigger is one its built-in agent declares,
+    and arbora serves the operations that set it up and list what each run produced."""
+    standing = case.get("standing")
+    if not standing:
+        return
+    cid = case["id"]
+    agent = standing["agent"]
+    stem = agent.partition("/prompts/")[2]
+    if agent not in case.get("agents", []):
+        report.fail(cid, "STANDING_AGENT", f"{agent} is not an agent of this case")
+    arbora = sources.repo("arbora")
+    if not arbora.exists:
+        report.fail(cid, "OPERATION_SOURCE", "arbora is not fetched")
+        return
+    when = standing["when"]
+    if arbora.release.exists() and when in arbora.release.builtin_triggers().get(
+        stem, ()
+    ):
+        note(
+            Availability.WORKS_TODAY,
+            f"The agent {stem} declares the trigger '{when}' in the released arbora.",
+        )
+    elif when in arbora.main.builtin_triggers().get(stem, ()):
+        note(
+            Availability.NEXT_RELEASE,
+            f"The agent {stem} declares the trigger '{when}' on the arbora main branch only.",
+        )
+    else:
+        report.fail(cid, "STANDING_TRIGGER", f"{stem} declares no trigger '{when}'")
+    if set(standing["operations"]) != set(STANDING_OPERATIONS):
+        report.fail(
+            cid,
+            "STANDING_OPERATION",
+            f"a standing job names {', '.join(STANDING_OPERATIONS)}",
+        )
+    for op_id in standing["operations"]:
+        try:
+            released = (
+                arbora.release.operations().get(op_id)
+                if arbora.release.exists()
+                else None
+            )
+            current = arbora.main.operations().get(op_id)
+        except OperationsDumpMissing as missing:
+            report.fail(cid, "OPERATION_DUMP", str(missing))
+            return
+        if released and op_id in arbora.release.operation_tested():
+            note(
+                Availability.WORKS_TODAY,
+                f"The operation {op_id} is served and tested in the released arbora.",
+            )
+        elif current and op_id in arbora.main.operation_tested():
+            note(
+                Availability.NEXT_RELEASE,
+                f"The operation {op_id} is served and tested on the arbora main branch only.",
+            )
+        else:
+            report.fail(
+                cid, "STANDING_OPERATION", f"{op_id} is not a tested arbora operation"
+            )
+
+
 def check_case(case: dict, sources: Sources, report: Report) -> dict:
     cid = case["id"]
     states: list[tuple[str, str]] = []
@@ -929,6 +995,7 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                 state,
                 f"The agent {stem} is on {owner} main but not in its newest release ({version_of(repo)}).",
             )
+    check_standing(case, sources, report, note)
     for join in case.get("joins", []):
         check_join(case, join, steps, sources, medulla, note, report)
     rules_meta: dict[str, list[dict]] = {}

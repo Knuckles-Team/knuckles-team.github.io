@@ -88,7 +88,15 @@
      }
     ]
    },
-   "run_note": "The steps here read your data. Dispatching a request to another agent is a separate step the agent takes through arbora, and arbora shows that call first."
+   "run_note": "The steps here read your data. Dispatching a request to another agent is a separate step the agent takes through arbora, and arbora shows that call first.",
+   "standing": {
+    "when": "daily digest schedule",
+    "agent": "arbora/prompts/builtin-chief-of-staff",
+    "operations": [
+     "schedules.create",
+     "schedules.runs"
+    ]
+   }
   }
  ]
 }

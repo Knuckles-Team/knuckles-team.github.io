@@ -329,6 +329,19 @@ class Tree:
         return frozenset(names)
 
     @memo
+    def builtin_triggers(self) -> dict[str, frozenset[str]]:
+        """What starts each built-in agent, as the agent catalogue of this tree declares it."""
+        found: dict[str, frozenset[str]] = {}
+        for path in sorted(self.root.glob("*/builtin_agents/catalog.json")):
+            try:
+                doc = json.loads(path.read_text(encoding="utf-8"))
+            except ValueError:
+                continue
+            for agent in doc.get("agents", []):
+                found[agent.get("prompt", "")] = frozenset(agent.get("triggers", []))
+        return found
+
+    @memo
     def tool_effects(self) -> dict[str, str]:
         """The effect class the connector itself declares for a tool, and only that.
 

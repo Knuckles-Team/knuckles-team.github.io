@@ -3,6 +3,7 @@
 import glob
 import html as html_mod
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -51,6 +52,8 @@ addEventListener('load',function(){setTimeout(function(){
     out.innerWidth=innerWidth;
     out.headings=q('#uc-app h2').map(function(e){return e.textContent});
     out.wires=q('.uc-wire').map(function(e){return e.getAttribute('data-from')+'>'+e.getAttribute('data-to')});
+    out.stand=q('.uc-stand-run').map(function(e){return e.textContent});
+    out.cardStand=q('.uc-card-stand').map(function(e){return e.textContent});
     out.narrow=!!document.querySelector('.uc-narrow');
     var a=document.getElementById('step-a'),b=document.getElementById('step-b');
     if(a&&b){out.sideBySide=Math.abs(a.getBoundingClientRect().left-b.getBoundingClientRect().left)<4}
@@ -61,9 +64,12 @@ addEventListener('load',function(){setTimeout(function(){
 </script>"""
 
 
-def _page(tmp_path):
+def _page(tmp_path, standing=None):
     sources = build_sources(tmp_path / "src")
-    data = write_doc(tmp_path / "data.json", doc_with())
+    data = write_doc(
+        tmp_path / "data.json",
+        doc_with(**({"standing": standing} if standing else {})),
+    )
     out = tmp_path / "out"
     subprocess.run(
         [
@@ -140,3 +146,29 @@ def test_wires_match_dependencies_and_layout_holds(tmp_path):
             assert result["narrow"], "a phone gets grouped stages"
     old = _probe(page, 1440, 900, "#uc-q99")
     assert "The question" in old["headings"], "an old anchor opens its use case"
+
+
+@pytest.mark.skipif(CHROME is None, reason="no headless Chrome available")
+def test_standing_jobs_are_listed_beside_questions(tmp_path):
+    standing = {
+        "when": "weekly audit",
+        "agent": "demo-agent/prompts/demo-steward",
+        "operations": ["schedules.create", "schedules.runs"],
+    }
+    page = _page(tmp_path, standing)
+    data = json.loads(
+        re.search(
+            r'<script type="application/json" id="uc-data">(.*?)</script>',
+            page.read_text(encoding="utf-8"),
+            re.DOTALL,
+        ).group(1)
+    )
+    case = next(c for c in data["cases"] if c["id"] == "demo")
+    assert case["standing"] == {
+        "when": "weekly audit",
+        "agent": "demo-agent/prompts/demo-steward",
+    }
+    detail = _probe(page, 1440, 900, "#demo")
+    assert any("weekly audit" in t for t in detail["stand"])
+    index = _probe(page, 1440, 900, "")
+    assert any("weekly audit" in t for t in index["cardStand"])
