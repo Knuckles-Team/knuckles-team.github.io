@@ -318,6 +318,11 @@ def resolve(
                 else ("your assistant" if s.get("assistant") else ""),
                 "planned": bool(s.get("planned")),
                 "planned_row": (s.get("planned") or {}).get("row", ""),
+                "planned_link": (
+                    row_link(sources, s["planned"]["repo"], s["planned"]["row"])
+                    if s.get("planned")
+                    else ""
+                ),
                 "join": "; ".join(joins_at.get(s["id"], [])),
                 "approval": (
                     ""
@@ -635,6 +640,85 @@ def claims(
     return rows
 
 
+def drop_unpublished_agents(
+    doc: dict, sources: Sources
+) -> tuple[dict, dict[str, list]]:
+    """Take out what names an agent no public tree serves, with the rules quoted from it.
+
+    The case keeps everything else; each removal is returned as a cause so the page and the
+    omitted list can say what is missing. Nothing is invented and nothing is hidden."""
+    causes: dict[str, list] = {}
+
+    def served(ref: str) -> bool:
+        owner, _, stem = ref.partition("/prompts/")
+        repo = sources.repo(owner)
+        if not repo.exists:
+            return False
+        return stem in repo.main.prompts() or (
+            repo.release.exists() and stem in repo.release.prompts()
+        )
+
+    for case in doc["use_cases"]:
+        gone = {a for a in case.get("agents", []) if not served(a)}
+        if not gone:
+            continue
+        found = causes.setdefault(case["id"], [])
+        for ref in sorted(gone):
+            found.append(
+                {
+                    "code": "AGENT_UNKNOWN",
+                    "message": f"The agent {ref.partition('/prompts/')[2]} is not in a public release or on a public main branch yet.",
+                }
+            )
+        case["agents"] = [a for a in case["agents"] if a not in gone]
+        for step in case["steps"]:
+            if step.get("agent") in gone:
+                del step["agent"]
+                if step["kind"] == "reason" and not step.get("connector"):
+                    step["assistant"] = True
+        stems = {a.partition("/prompts/")[2] for a in gone}
+        for approval in case.get("approvals", []):
+            kept = []
+            for rule in approval.get("rules", []):
+                if Path(rule.get("path", "")).stem in stems:
+                    found.append(
+                        {
+                            "code": "APPROVAL_QUOTE",
+                            "message": f"The rule quoted from {Path(rule['path']).stem} is left out until that agent is published.",
+                        }
+                    )
+                else:
+                    kept.append(rule)
+            approval["rules"] = kept
+        standing = case.get("standing")
+        if standing and standing["agent"] in gone:
+            del case["standing"]
+            found.append(
+                {
+                    "code": "STANDING_TRIGGER",
+                    "message": f"The standing form (starts on: {standing['when']}) is left out until its agent is published.",
+                }
+            )
+    return doc, causes
+
+
+def row_link(sources: Sources, repo: str, row: str) -> str:
+    """The spec file that holds a planned row, as a link; the repository's specs when the row is not on main yet."""
+    name = "knuckles-team.github.io" if repo == "this" else repo
+    base = f"{ORG_REPOS}/{name}"
+    if repo == "this":
+        return f"{base}/blob/main/specs/usecase-catalogue/requirements.md"
+    tree = sources.repo(repo)
+    hit = tree.main.find(f"`{row}`") if tree.exists else None
+    if hit:
+        return (
+            f"{base}/blob/main/{hit[0]}#L{hit[1]}"
+            if hit[1]
+            else f"{base}/blob/main/{hit[0]}"
+        )
+    return f"{base}/tree/main/specs"
+
+
 def head_sha() -> str:
     return (
         os.environ.get("GITHUB_SHA")
@@ -719,10 +803,22 @@ def build(
     omitted_path: Path | None = None,
     catalogue_out: Path | None = None,
     catalogue_name: str = "",
+    publish_all: bool = False,
 ) -> int:
     data_path = data_path or ROOT / "data"
+    doc: dict | None = None
+    causes: dict[str, list] = {}
     try:
-        report, results = verify.verify(data_path, sources_root)
+        if publish_all:
+            doc = verify.load_doc(data_path)
+            doc, causes = drop_unpublished_agents(doc, Sources(sources_root))
+            report, results = verify.verify_doc(doc, sources_root, allow_gaps=True)
+            for gap in report.gaps:
+                causes.setdefault(gap["use_case"], []).append(
+                    {"code": gap["code"], "message": gap["message"]}
+                )
+        else:
+            report, results = verify.verify(data_path, sources_root)
     except verify.DataError as error:
         print(f"DATA_FILES  {error}", file=sys.stderr)
         return 1
@@ -746,7 +842,26 @@ def build(
             file=sys.stderr,
         )
         return 1
-    doc = verify.load_doc(data_path)
+    if doc is None:
+        doc = verify.load_doc(data_path)
+    if publish_all:
+        # Everything is published with an honest status. A case with a gap is at most Planned,
+        # and a part that exists only on a public main is Planned too unless the main trees
+        # were passed as the release candidate.
+        for r in results:
+            if r["id"] in causes or (
+                r["computed"] == "next_release" and not Sources.main_overrides
+            ):
+                r["computed"] = verify.Availability.PLANNED
+                for cause in causes.get(r["id"], []):
+                    r["reasons"].append((verify.Availability.PLANNED, cause["message"]))
+                if r["id"] not in causes:
+                    r["reasons"].append(
+                        (
+                            verify.Availability.PLANNED,
+                            "Everything named is on a public main branch, and the next release is not cut yet.",
+                        )
+                    )
     if omitted:
         doc["use_cases"] = [c for c in doc["use_cases"] if c["id"] not in omitted]
         print(f"OMITTED {len(omitted)}: {' '.join(omitted)}")
@@ -762,6 +877,10 @@ def build(
         resolve(c, by_id[c["id"]], sources, labels, cores) for c in doc["use_cases"]
     ]
     for c in cases:
+        if publish_all:
+            c["missing"] = [x["message"] for x in causes.get(c["id"], [])]
+            if c["featured"] and c["avail"]["word"] == "planned":
+                c["featured"] = 0
         if c["featured"] and c["avail"]["word"] == "planned":
             print(
                 f"FEATURED_PLANNED  {c['id']}: a planned use case cannot be featured",
@@ -815,11 +934,46 @@ def build(
         (out / "agents" / f"{owner}.json").write_text(
             json.dumps(texts, ensure_ascii=False, sort_keys=True), encoding="utf-8"
         )
-    published = catalogue.document(doc, cases, sources, systems, head_sha())
+    strict_doc = doc
+    if publish_all:
+        # The document arbora serves holds only what the released sources prove.
+        proven = {
+            c["id"]
+            for c in cases
+            if c["id"] not in causes and c["avail"]["word"] == "works_today"
+        }
+        strict_doc = {
+            **doc,
+            "use_cases": [c for c in doc["use_cases"] if c["id"] in proven],
+        }
+    published = catalogue.document(strict_doc, cases, sources, systems, head_sha())
     problems = catalogue.validate(published)
     if problems:
         print("CATALOGUE_INVALID  " + problems[0], file=sys.stderr)
         return 1
+    if publish_all:
+        words = [c["avail"]["word"] for c in cases]
+        gaps = [
+            {
+                "id": cid,
+                "kind": (
+                    "effect_table_unreleased"
+                    if any(x["code"] == "EFFECT_UNDECLARED" for x in found)
+                    else "part_not_public_yet"
+                ),
+                "causes": found,
+            }
+            for cid, found in sorted(causes.items())
+        ]
+        print(
+            f"PUBLISHED {len(cases)}: available {len(published['use_cases'])}, "
+            f"planned {words.count('planned')}, next release {words.count('next_release')}, "
+            f"with a cause listed {len(gaps)}"
+        )
+        if omitted_path:
+            omitted_path.write_text(
+                json.dumps(gaps, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
     (out / "catalogue").mkdir(exist_ok=True)
     (out / "catalogue" / "usecases.v2.json").write_text(
         json.dumps(published, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
@@ -891,14 +1045,27 @@ def main() -> int:
         help="publish only the use cases the sources prove and name the ones left out",
     )
     parser.add_argument(
-        "--omitted", type=Path, help="write the ids left out by --only-verified"
+        "--omitted",
+        type=Path,
+        help="write the ids left out by --only-verified, or the causes listed by --publish-all",
+    )
+    parser.add_argument(
+        "--publish-all",
+        action="store_true",
+        help="publish every use case with an honest status; a case with a part that is not public yet is Planned and its causes are listed",
     )
     args = parser.parse_args()
     if args.catalogue_out:
-        if args.only_verified or not args.catalogue_name.endswith(".json"):
+        if (
+            args.only_verified
+            or args.publish_all
+            or not args.catalogue_name.endswith(".json")
+        ):
             parser.error(
                 "--catalogue-out is strict: give --catalogue-name NAME.json and no --only-verified"
             )
+    elif args.only_verified and args.publish_all:
+        parser.error("--only-verified and --publish-all exclude each other")
     elif not args.out:
         parser.error("--out is required unless --catalogue-out is given")
     for item in args.main_tree:
@@ -913,6 +1080,7 @@ def main() -> int:
         args.omitted,
         args.catalogue_out,
         args.catalogue_name,
+        args.publish_all,
     )
 
 

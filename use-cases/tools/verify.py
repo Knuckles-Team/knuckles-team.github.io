@@ -232,12 +232,35 @@ def spec_rows(sources: Sources, name: str) -> frozenset[str]:
     return sources.repo(name).main.spec_rows()
 
 
+#: Violations that only say a named part is not in the public sources yet: an agent, a rule
+#: quoted from it, a spec row, a test, a tool effect, a linkable application or a trigger.
+GAP_CODES = frozenset(
+    {
+        "AGENT_UNKNOWN",
+        "APPROVAL_QUOTE",
+        "DOOR_UNTESTED",
+        "EFFECT_UNDECLARED",
+        "JOIN_APP_NOT_LINKABLE",
+        "OPERATION_UNTESTED",
+        "PLANNED_REPO",
+        "PLANNED_ROW",
+        "STANDING_TRIGGER",
+    }
+)
+
+
 class Report:
-    def __init__(self):
+    def __init__(self, allow_gaps: bool = False):
         self.errors: list[dict] = []
+        self.gaps: list[dict] = []
+        self.allow_gaps = allow_gaps
 
     def fail(self, case: str, code: str, message: str) -> None:
-        self.errors.append({"use_case": case, "code": code, "message": message})
+        entry = {"use_case": case, "code": code, "message": message}
+        if self.allow_gaps and code in GAP_CODES:
+            self.gaps.append(entry)
+        else:
+            self.errors.append(entry)
 
 
 def verb_of(tool: str, prefix: str) -> str:
@@ -1131,6 +1154,9 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                 )
         if not statement["from"]:
             report.fail(cid, "ANSWER_EVIDENCE", "a statement cites no step")
+    for gap in report.gaps:
+        if gap["use_case"] == cid:
+            states.append((Availability.PLANNED, gap["message"]))
     computed = weakest([st for st, _ in states])
     # Availability is computed, never written: a record that stores one is refused.
     if "availability" in case:
@@ -1202,9 +1228,16 @@ def load_doc(path: Path) -> dict:
 
 
 def verify(data_path: Path, sources_root: Path) -> tuple[Report, list[dict]]:
-    doc = load_doc(data_path)
+    return verify_doc(load_doc(data_path), sources_root)
+
+
+def verify_doc(
+    doc: dict, sources_root: Path, allow_gaps: bool = False
+) -> tuple[Report, list[dict]]:
+    """Check a merged document. With ``allow_gaps`` a violation that only says a part is not
+    in the public sources yet is recorded as a gap, and its case can be at most Planned."""
     sources = Sources(sources_root)
-    report = Report()
+    report = Report(allow_gaps)
     results = []
     seen: set[str] = set()
     core = {c["n"]: c for c in doc.get("core_use_cases", [])}
