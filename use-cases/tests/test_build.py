@@ -1,6 +1,7 @@
 """The build is one self-contained file and refuses unverified claims (ORG-CATALOGUE-R006, R009)."""
 
 import copy
+import hashlib
 import json
 import re
 import subprocess
@@ -259,3 +260,40 @@ def test_only_verified_publishes_the_proven_cases_and_names_the_rest(tmp_path):
     assert ids == ["demo"]
     published = json.loads((out / "catalogue" / "usecases.v2.json").read_text())
     assert [c["id"] for c in published["use_cases"]] == ["demo"]
+
+
+def test_a_release_candidate_writes_a_strict_catalogue_and_its_digest(tmp_path):
+    sources = build_sources(tmp_path / "src")
+    data = write_doc(tmp_path / "data.json", doc_with())
+    target = tmp_path / "rc"
+    cmd = [
+        sys.executable,
+        str(USE_CASES / "tools/build.py"),
+        "--sources",
+        str(sources),
+        "--data",
+        str(data),
+        "--catalogue-out",
+        str(target),
+        "--catalogue-name",
+        "usecases.v2.0.1.12.json",
+    ]
+    run = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    assert run.returncode == 0, run.stderr
+    document = target / "usecases.v2.0.1.12.json"
+    digest = json.loads((target / "usecases.v2.0.1.12.sha256.json").read_text())
+    assert digest["sha256"] == hashlib.sha256(document.read_bytes()).hexdigest()
+    assert digest["use_cases"] == 1
+    assert sorted(p.name for p in target.iterdir()) == [
+        "usecases.v2.0.1.12.json",
+        "usecases.v2.0.1.12.sha256.json",
+    ]
+    lenient = subprocess.run(
+        [*cmd, "--only-verified"], capture_output=True, text=True, check=False
+    )
+    assert lenient.returncode != 0
+    broken = doc_with()
+    broken["use_cases"][0]["steps"][0]["tool"] = "demo_get_nothing"
+    write_doc(data, broken)
+    strict = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    assert strict.returncode != 0 and "TOOL_UNKNOWN" in strict.stderr
