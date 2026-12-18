@@ -20,7 +20,9 @@ LOCAL = {"/": None}
 
 def _text(url: str) -> str:
     """The text a page carries: a built fragment or the generated pages that hold the route."""
-    name = {"/run/": "run", "/release/": "release", "/contribute/": "contribute"}.get(url)
+    name = {"/run/": "run", "/release/": "release", "/contribute/": "contribute"}.get(
+        url
+    )
     if name:
         return (ROOT / f"site/content/{name}.html").read_text(encoding="utf-8")
     return ""
@@ -41,7 +43,9 @@ def test_the_agent_index_lists_each_path_and_each_question_with_an_absolute_link
     index_json, llms = build_site.agent_files(BASE)
     index = json.loads(index_json)
     assert [p["id"] for p in index["paths"]] == [p["id"] for p in DATA["paths"]]
-    for link in [p["url"] for p in index["paths"]] + [q["go_to"] for q in index["questions"]]:
+    for link in [p["url"] for p in index["paths"]] + [
+        q["go_to"] for q in index["questions"]
+    ]:
         assert link.startswith(BASE + "/")
         assert link in llms
 
@@ -53,11 +57,27 @@ def test_every_cold_start_question_has_one_expected_page_in_the_agent_index():
     assert len(asked) == len(DATA["questions"]) >= 10
     for q in DATA["questions"]:
         assert asked[q["q"]] == BASE + q["url"]
-    for needed in ("what is this", "run it", "owns", "add a connector", "publish", "open work"):
+    for needed in (
+        "what is this",
+        "run it",
+        "owns",
+        "add a connector",
+        "publish",
+        "open work",
+    ):
         assert any(needed in q["q"].lower() for q in DATA["questions"]), needed
 
 
 # spec: SITE-FRONT-R017
-@pytest.mark.parametrize("question", [q for q in DATA["questions"] if q["url"] in ("/run/", "/release/", "/contribute/")])
+@pytest.mark.parametrize(
+    "question",
+    [
+        q
+        for q in DATA["questions"]
+        if q["url"] in ("/run/", "/release/", "/contribute/")
+    ],
+)
 def test_a_cold_start_page_carries_the_text_that_answers_its_question(question):
-    assert re.search(re.escape(question["expect"]), _text(question["url"]), re.I)
+    assert re.search(
+        re.escape(question["expect"]), _text(question["url"]), re.IGNORECASE
+    )

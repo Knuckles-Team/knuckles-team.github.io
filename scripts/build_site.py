@@ -304,7 +304,7 @@ class Site:
     def start(self) -> str:
         cards = "".join(
             f'<a class="hub-tile" href="{_e(p["url"])}" target="_self"><h3>{_e(p["title"])}</h3>'
-            f'<p><strong>For:</strong> {_e(p["who"])}</p><p><strong>First step:</strong> {_e(p["first"])}</p></a>'
+            f"<p><strong>For:</strong> {_e(p['who'])}</p><p><strong>First step:</strong> {_e(p['first'])}</p></a>"
             for p in load_paths()["paths"]
         )
         return (
@@ -391,12 +391,14 @@ def load_paths() -> dict:
 def path_box(path_id: str) -> str:
     """Who a path is for, its first step and where it leads, shown first on the path's page."""
     p = next(x for x in load_paths()["paths"] if x["id"] == path_id)
-    leads = "".join(f'<li><a href="{_e(u)}">{_e(label)}</a></li>' for label, u in p["leads"])
+    leads = "".join(
+        f'<li><a href="{_e(u)}">{_e(label)}</a></li>' for label, u in p["leads"]
+    )
     return (
         f'<section class="hub-section path-box" id="path-{_e(path_id)}"><dl>'
-        f'<dt>Who this is for</dt><dd>{_e(p["who"])}</dd>'
-        f'<dt>First step</dt><dd>{_e(p["first"])}</dd></dl>'
-        f'<p><strong>Where it leads</strong></p><ul>{leads}</ul></section>'
+        f"<dt>Who this is for</dt><dd>{_e(p['who'])}</dd>"
+        f"<dt>First step</dt><dd>{_e(p['first'])}</dd></dl>"
+        f"<p><strong>Where it leads</strong></p><ul>{leads}</ul></section>"
     )
 
 
@@ -406,14 +408,29 @@ def agent_files(base: str) -> tuple[str, str]:
     index = {
         "site": base + "/",
         "paths": [
-            {"id": p["id"], "title": p["title"], "url": base + p["url"], "for": p["who"], "first_step": p["first"]}
+            {
+                "id": p["id"],
+                "title": p["title"],
+                "url": base + p["url"],
+                "for": p["who"],
+                "first_step": p["first"],
+            }
             for p in data["paths"]
         ],
-        "questions": [{"question": q["q"], "go_to": base + q["url"]} for q in data["questions"]],
+        "questions": [
+            {"question": q["q"], "go_to": base + q["url"]} for q in data["questions"]
+        ],
         "registry": base + "/ecosystem.json",
     }
-    lines = ["# Knuckles-Team ecosystem: start here.", f"Site: {base}/", "", "Paths (pick one):"]
-    lines += [f"- {p['title']}: {base}{p['url']}  For: {p['who']}" for p in data["paths"]]
+    lines = [
+        "# Knuckles-Team ecosystem: start here.",
+        f"Site: {base}/",
+        "",
+        "Paths (pick one):",
+    ]
+    lines += [
+        f"- {p['title']}: {base}{p['url']}  For: {p['who']}" for p in data["paths"]
+    ]
     lines += ["", "Question -> page (one link each):"]
     lines += [f"- {q['q']} {base}{q['url']}" for q in data["questions"]]
     lines += ["", f"Machine-readable form of this list: {base}/agent-index.json", ""]
@@ -500,13 +517,24 @@ def build(
     )
     site.write(
         "start/index.html",
-        site.wrap(site.start(), title="Start here | Arbora ecosystem", section=None,
-                  description="Four paths: use, run, develop, publish."),
+        site.wrap(
+            site.start(),
+            title="Start here | Arbora ecosystem",
+            section=None,
+            description="Four paths: use, run, develop, publish.",
+        ),
     )
-    for name, title, pid in (("run", "Run a production instance", "run"), ("release", "Publish a release", "release")):
+    for name, title, pid in (
+        ("run", "Run a production instance", "run"),
+        ("release", "Publish a release", "release"),
+    ):
         site.write(
             f"{name}/index.html",
-            site.wrap(site.content_page(name, title, pid), title=f"{title} | Arbora ecosystem", section=None),
+            site.wrap(
+                site.content_page(name, title, pid),
+                title=f"{title} | Arbora ecosystem",
+                section=None,
+            ),
         )
     site.write(
         "contribute/index.html",
@@ -587,7 +615,9 @@ def build(
     (out / "agent-index.json").write_text(index_json, encoding="utf-8")
     llms = ROOT / "site/llms.txt"
     tail = llms.read_text(encoding="utf-8") if llms.is_file() else ""
-    (out / "llms.txt").write_text(llms_head + "\nReference\n---------\n" + tail, encoding="utf-8")
+    (out / "llms.txt").write_text(
+        llms_head + "\nReference\n---------\n" + tail, encoding="utf-8"
+    )
     urls = [
         f"{site.base}/" + p.removesuffix("index.html")
         for p in site.pages
