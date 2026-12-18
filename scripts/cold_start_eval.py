@@ -192,14 +192,24 @@ def norm_path(url: str) -> str:
 
 
 def grade(scenario: dict, run: dict) -> dict:
-    """Pass: a landing page was reached, and every rubric item is in the answer."""
+    """Pass: the answer is right and comes from a page that carries it, and every rubric item is in it.
+
+    A page carries the answer when it is a landing page that was fetched, or a page the scenario
+    lists in ``answered_from`` that was fetched and is named in the answer as its source.
+    """
     reached = {
         norm_path(p["url"]) for p in run["pages"] if p["status"] in ("200", "404")
     }
     ok_pages = {norm_path(p["url"]) for p in run["pages"] if p["status"] == "200"}
     landing = scenario["landing"]
-    landed = any(x in reached for x in landing)
     answer = run["answer"]
+    cited = {
+        norm_path(m)
+        for m in re.findall(r"(?:https?://[^\s)\]]+|(?<![\w./])/[\w./#?=-]*)", answer)
+    }
+    landed = any(x in reached for x in landing) or any(
+        x in reached and x in cited for x in scenario.get("answered_from", [])
+    )
     missing = [
         item["fact"]
         for item in scenario["rubric"]

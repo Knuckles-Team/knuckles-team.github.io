@@ -121,3 +121,29 @@ def test_the_cold_start_script_is_a_manual_check_and_is_not_run_by_ci():
         encoding="utf-8"
     )
     assert (ROOT / "scripts/cold_start_eval.py").is_file()
+
+
+# spec: SITE-FRONT-R017
+def test_an_answer_from_a_page_that_carries_it_passes_when_it_names_that_page():
+    import cold_start_eval
+
+    scenario = {
+        "landing": ["/contribute/"],
+        "answered_from": ["/"],
+        "rubric": [{"fact": "names overstory", "any": ["overstory"]}],
+    }
+    pages = [{"url": "https://example.test/", "status": "200"}]
+    cited = cold_start_eval.grade(
+        scenario, {"pages": pages, "answer": "Overstory. Source: https://example.test/"}
+    )
+    assert cited["passed"]
+    uncited = cold_start_eval.grade(scenario, {"pages": pages, "answer": "Overstory."})
+    assert not uncited["passed"]
+    elsewhere = cold_start_eval.grade(
+        scenario,
+        {
+            "pages": [{"url": "https://example.test/use/", "status": "200"}],
+            "answer": "Overstory. Source: https://example.test/use/",
+        },
+    )
+    assert not elsewhere["passed"]

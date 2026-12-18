@@ -193,6 +193,9 @@
    "landing": [
     "/contribute/"
    ],
+   "answered_from": [
+    "/"
+   ],
    "rubric": [
     {
      "fact": "says the connector's own repository owns it",
@@ -220,6 +223,9 @@
    "task": "Which repository owns a change to how the query language is evaluated in the engine?",
    "landing": [
     "/contribute/"
+   ],
+   "answered_from": [
+    "/"
    ],
    "rubric": [
     {
@@ -251,6 +257,9 @@
    "task": "Which repository owns a change to the browser user interface?",
    "landing": [
     "/contribute/"
+   ],
+   "answered_from": [
+    "/"
    ],
    "rubric": [
     {
