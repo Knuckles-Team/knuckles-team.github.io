@@ -274,6 +274,37 @@ class Tree:
         return found
 
     @memo
+    def declared_tools(self) -> frozenset[str]:
+        """The tools the connector itself registers: decorated server functions and the contract tables, nothing derived.
+
+        ``tools`` adds names written in prompts and names derived from API client methods, which is right for checking
+        that a named tool is real and wrong for counting what a connector serves."""
+        names: set[str] = set()
+        for pkg in self.packages():
+            base = self.root / pkg
+            declared = [base / "connector_contracts.py", base / "connector_sources.py"]
+            declared += sorted((base / "contracts").glob("*.py"))
+            for path in declared:
+                if path.is_file():
+                    names.update(TOOL_ARG.findall(path.read_text(encoding="utf-8")))
+            for path in base.rglob("*.py"):
+                names.update(
+                    DECORATED.findall(
+                        path.read_text(encoding="utf-8", errors="replace")
+                    )
+                )
+        for path in sorted((self.root / "content" / "snapshots").glob("*.tools.json")):
+            try:
+                snap = json.loads(path.read_text(encoding="utf-8"))
+            except ValueError:
+                continue
+            names.update(
+                f"{snap.get('app', path.name)}_{t['name']}"
+                for t in snap.get("tools", [])
+            )
+        return frozenset(names)
+
+    @memo
     def tools(self) -> frozenset[str]:
         """Tool names the connector declares (SDK-checked contracts, sources)
         plus operations derived from its API client methods."""

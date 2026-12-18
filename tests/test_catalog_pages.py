@@ -65,9 +65,24 @@ COPY = {
             "Which item changed last?",
             "Add one more item.",
         ],
-        "uses_tools": ["demo_list_items", "demo_add_item"],
-        "changes_data": ["demo_add_item"],
         "known": 2,
+    },
+    "lost-mcp": {
+        "repo": "lost-mcp",
+        "system": "the Lost system",
+        "sentence": "Finds things that were mislaid in your own Lost system and says where they were last seen.",
+        "questions": [
+            "What is missing?",
+            "Where was it last seen?",
+            "Mark this item as found.",
+        ],
+        "known": 2,
+    },
+}
+TOOL_FACTS = {
+    "demo-mcp": {
+        "tools_main": ["demo_list_items", "demo_add_item"],
+        "effects": {"demo_list_items": "read", "demo_add_item": "write_safe"},
     }
 }
 
@@ -165,7 +180,9 @@ def test_a_title_that_repeats_a_package_name_is_reported_not_rewritten() -> None
 @pytest.mark.spec("SITE-FRONT-R023")
 def test_a_connector_the_model_does_not_place_fails_the_build() -> None:
     with pytest.raises(reg.RegistryError, match="CONNECTOR_UNPLACED"):
-        reg.build_registry(SHELL, REGISTRY, _model("demo-mcp"), origin="https://o.test")
+        reg.build_registry(
+            SHELL, REGISTRY, _model("demo-mcp"), copy=COPY, origin="https://o.test"
+        )
     doc = _registry()
     doc["connectors"][0]["id"] = "media"
     doc["connectors"][0]["name"] = "media"
@@ -217,7 +234,9 @@ def test_every_connector_is_in_its_category_band_under_its_given_name() -> None:
         page.count('<li class="cat-card lift"') == 2
         and 'href="/connectors/demo-mcp/"' in page
     )
-    assert "Connects the Demo system" in page and "2 tools" in page
+    assert "Connects the Demo system" in page
+    with_facts = _catalog(facts=TOOL_FACTS).connectors_index()
+    assert "2 tools" in with_facts
 
 
 @pytest.mark.spec("SITE-FRONT-R024")
@@ -236,6 +255,7 @@ def test_the_page_carries_every_section_from_the_repository_data() -> None:
             "archived": False,
             "tools_released": ["demo_list_items"],
             "tools_main": ["demo_list_items", "demo_add_item"],
+            "effects": {"demo_list_items": "read", "demo_add_item": "write_safe"},
             "resources": ["items"],
             "spec_rows": 4,
         }
@@ -452,3 +472,60 @@ def test_every_category_takes_one_hue_family_through_tokens_only() -> None:
         assert f'[data-cat="{key}"]' in css and f"--cat-{key}:" in css
     for name in sorted(set(re.findall(r"var\((--cat-[a-z]+-[a-z-]+)\)", css))):
         assert f"{name}:" in tokens, f"{name} is not a design token"
+
+
+@pytest.mark.spec("SITE-FRONT-R006")
+def test_a_count_equal_to_the_fetch_page_size_is_refused_and_counts_come_from_facts() -> (
+    None
+):
+    size = catalog_pages.TOOL_PAGE_SIZE
+    assert size == 60
+    names = [f"t{i}" for i in range(size)]
+    catalog = _catalog(facts={"demo-mcp": {"tools_main": names}})
+    with pytest.raises(ValueError, match="TOOL_COUNT_AT_PAGE_SIZE"):
+        catalog.connectors_index()
+    ok = _catalog(facts={"demo-mcp": {"tools_main": names[:-1]}}).connectors_index()
+    assert "59 tools" in ok
+    # a connector text carries no list that a count could be taken from
+    copy_file = Path(__file__).parents[1] / "site/data/connector-copy.json"
+    for entry in json.loads(copy_file.read_text(encoding="utf-8")):
+        assert not any(isinstance(v, list) and len(v) == size for v in entry.values())
+        assert "uses_tools" not in entry and "changes_data" not in entry
+    # released tools win over the default branch, and the card says the same number as the page
+    both = _catalog(
+        facts={"demo-mcp": {"tools_released": ["a"], "tools_main": ["a", "b"]}}
+    )
+    assert "1 tool" in both.connectors_index()
+
+
+@pytest.mark.spec("SITE-FRONT-R026")
+def test_the_connector_count_is_the_numbers_document_and_a_disagreement_fails_the_build(
+    tmp_path: Path,
+) -> None:
+    doc = {"repositories": {"connectors": 2}}
+    ok = catalog_pages.Catalog(
+        _registry(),
+        copy=COPY,
+        usecases=None,
+        agents=[],
+        details={},
+        facts={},
+        numbers=doc,
+    )
+    assert "Search 2 connectors" in ok.connectors_index()
+    with pytest.raises(ValueError, match="NUMBERS_DISAGREE"):
+        catalog_pages.Catalog(
+            _registry(),
+            copy=COPY,
+            usecases=None,
+            agents=[],
+            details={},
+            facts={},
+            numbers={"repositories": {"connectors": 114}},
+        )
+    with pytest.raises(ValueError, match="NUMBERS_DISAGREE"):
+        catalog_pages.load_numbers(tmp_path)
+    (tmp_path / "export").mkdir()
+    (tmp_path / "export/numbers.json").write_text(json.dumps(doc), encoding="utf-8")
+    assert catalog_pages.load_numbers(tmp_path) == doc
+    assert catalog_pages.load_numbers(None) is None

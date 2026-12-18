@@ -203,7 +203,8 @@ def connector_facts(sources: Sources, sources_root: Path) -> dict:
     """What the fetched repositories state about each connector, and nothing else (SITE-FRONT-R025).
 
     ``version`` is the newest release tag, ``archived`` the forge flag, ``tools_released`` the tools its release tree
-    declares and ``tools_main`` those on its default branch, and ``spec_rows`` the number of requirement rows in its
+    registers and ``tools_main`` those on its default branch (registered tools only, never derived names), ``effects`` the
+    effect class the connector declares for a tool, and ``spec_rows`` the number of requirement rows in its
     ``specs`` tree. A fact the sources do not hold is absent, never guessed; the page omits what is absent.
     """
     found: dict[str, dict] = {}
@@ -217,8 +218,10 @@ def connector_facts(sources: Sources, sources_root: Path) -> dict:
         if repo.meta.get("release_tag"):
             facts["version"] = repo.meta["release_tag"]
         if repo.release.exists():
-            facts["tools_released"] = sorted(repo.release.tools())
-        facts["tools_main"] = sorted(repo.main.tools())
+            facts["tools_released"] = sorted(repo.release.declared_tools())
+        facts["tools_main"] = sorted(repo.main.declared_tools())
+        effects = repo.main.tool_effects()
+        facts["effects"] = {t: effects[t] for t in facts["tools_main"] if t in effects}
         rows = len(repo.main.spec_rows())
         if rows:
             facts["spec_rows"] = rows

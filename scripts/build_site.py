@@ -480,6 +480,13 @@ def row_spans(count: int) -> list[int]:
     return [12 // size for size in sizes for _ in range(size)]
 
 
+def _numbers(canopy: Path | None) -> dict | None:
+    try:
+        return catalog_pages.load_numbers(canopy)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+
+
 def build(
     pipelines: Path,
     out: Path,
@@ -493,6 +500,7 @@ def build(
     skills_src: Path | None = None,
     recordings: Path | None = None,
     require_recordings: bool = False,
+    canopy: Path | None = None,
 ) -> Site:
     recs = load_recordings(
         recordings or ROOT / "site/data/recordings", require_recordings
@@ -505,7 +513,6 @@ def build(
         shell,
         ecosystem_registry.load_json(explorer / "registry.json"),
         ecosystem_registry.load_json(explorer / "model.json"),
-        descriptions={} if offline else ecosystem_registry.fetch_descriptions(),
         copy=ecosystem_registry.load_copy(),
         videos=ecosystem_registry.load_json(videos) if videos else None,
         origin=base.rstrip("/"),
@@ -651,6 +658,7 @@ def build(
         agents=load_agents(usecases),
         details=catalog_pages.load_details(usecases),
         facts=catalog_pages.load_facts(usecases),
+        numbers=_numbers(canopy),
     )
     catalog.write(site)
     site.unsourced = catalog.unsourced
@@ -688,7 +696,7 @@ def _shader() -> dict[str, bytes]:
     """The pinned hero effect, verified; an unreachable registry leaves the hero on its static gradient."""
     try:
         return site_shader.vendor_files()
-    except Exception as error:  # the page works without the effect
+    except Exception as error:  # noqa: BLE001 - the page works without the effect
         print(f"site: the hero effect was not vendored ({error})", file=sys.stderr)
         return {}
 
@@ -740,6 +748,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="fail the build when a registry address does not answer",
     )
+    parser.add_argument(
+        "--canopy",
+        type=Path,
+        help="a built Canopy tree; its export/numbers.json is the one count of connectors",
+    )
     args = parser.parse_args(argv)
     site = build(
         args.pipelines,
@@ -753,6 +766,7 @@ def main(argv: list[str] | None = None) -> int:
         skills_src=args.skills_src,
         recordings=args.recordings,
         require_recordings=args.require_recordings,
+        canopy=args.canopy,
     )
     print(f"site: {len(site.pages)} pages written to {args.out}")
     return 0

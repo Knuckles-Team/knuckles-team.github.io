@@ -438,3 +438,40 @@ def test_the_build_writes_connector_facts_from_the_fetched_sources_only(tmp_path
     assert "resources" not in demo, (
         "a fact the sources do not hold is absent, never guessed"
     )
+
+
+# spec: SITE-FRONT-R024
+def test_declared_tools_counts_registered_tools_from_every_place_a_connector_declares_them(
+    tmp_path,
+):
+    sys.path.insert(0, str(Path(__file__).parents[1] / "tools"))
+    import sources
+
+    root = tmp_path / "main"
+    pkg = root / "demo_pkg"
+    (pkg / "prompts").mkdir(parents=True)
+    (pkg / "contracts").mkdir()
+    (pkg / "contracts" / "one.py").write_text(
+        'STEPS = (ToolStep("demo_alpha_one"), ToolStep("demo_alpha_two"))\n',
+        encoding="utf-8",
+    )
+    (pkg / "server.py").write_text(
+        '@mcp.tool(\n    title="x",\n)\nasync def handshake():\n    pass\n\n'
+        "@server.tool()\ndef other_tool():\n    pass\n",
+        encoding="utf-8",
+    )
+    snap = root / "content" / "snapshots"
+    snap.mkdir(parents=True)
+    (snap / "app.tools.json").write_text(
+        json.dumps({"app": "app", "tools": [{"name": "go"}, {"name": "stop"}]}),
+        encoding="utf-8",
+    )
+    found = sources.Tree(root).declared_tools()
+    assert found == {
+        "demo_alpha_one",
+        "demo_alpha_two",
+        "other_tool",
+        "app_go",
+        "app_stop",
+        "handshake",
+    }

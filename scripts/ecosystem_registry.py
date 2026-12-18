@@ -6,7 +6,7 @@ A connector is named as it was given: ``name`` equals ``id``, the package name; 
 The registry is the one machine-readable list the shared site header, the hub and the
 connector directory read. Projects come from the shared shell data in pipelines; connectors
 come from the fleet inventory the architecture explorer already reads (its registry and model),
-and each connector's one-line purpose is the description of its repository. A video address
+and each connector's sentence and system come from the checked connector texts (a connector without them fails the build). A video address
 appears only for an entry whose video was really published. Standard library only. See SITE-FRONT-R020.
 """
 
@@ -35,7 +35,6 @@ DOMAIN_GLYPH = {
     "conn.finance": "finance",
     "conn.world": "world",
 }
-FALLBACK_PURPOSE = "Connects {name} to the Arbora ecosystem."
 
 
 class RegistryError(ValueError):
@@ -86,43 +85,6 @@ def categories(model: dict) -> list[dict]:
     return out
 
 
-def fetch_descriptions(
-    org: str = ORG, *, opener=urllib.request.urlopen
-) -> dict[str, str]:
-    """Repository descriptions in two paged calls; an unreachable API yields none (static text stays)."""
-    out: dict[str, str] = {}
-    page = 1
-    while page < 6:
-        url = f"https://api.github.com/orgs/{org}/repos?per_page=100&type=public&page={page}"
-        request = urllib.request.Request(
-            url,
-            headers={
-                "User-Agent": "site-registry/1.0",
-                "Accept": "application/vnd.github+json",
-            },
-        )
-        try:
-            with opener(request, timeout=20) as response:
-                items = json.loads(response.read())
-        except (OSError, ValueError):
-            return out
-        if not items:
-            break
-        for item in items:
-            if item.get("description"):
-                out[item["name"]] = item["description"].strip()
-        page += 1
-    return out
-
-
-def clean_purpose(text: str) -> str:
-    """One calm sentence: the first line, no trailing full stop noise, bounded length."""
-    first = " ".join(text.split())
-    if len(first) > 140:
-        first = first[:137].rsplit(" ", 1)[0] + "..."
-    return first
-
-
 COPY_PATH = Path(__file__).resolve().parents[1] / "site/data/connector-copy.json"
 
 
@@ -140,14 +102,12 @@ def build_registry(
     registry: dict,
     model: dict,
     *,
-    descriptions: dict[str, str] | None = None,
     videos: dict[str, str] | None = None,
     copy: dict[str, dict] | None = None,
     origin: str = ORIGIN,
     now: datetime | None = None,
 ) -> dict:
     """The registry document. ``videos`` maps an id to an address that really exists."""
-    descriptions = descriptions or {}
     copy = copy or {}
     videos = videos or {}
     core = {p["slug"] for p in shell["projects"]}
@@ -181,19 +141,22 @@ def build_registry(
             )
         domain_id, domain_title = domains[name]
         glyph = DOMAIN_GLYPH.get(domain_id, "data")
-        text = copy.get(name, {})
+        text = copy.get(name)
+        if not text:
+            raise RegistryError(
+                f"CONNECTOR_COPY_MISSING: {name} has no entry in site/data/connector-copy.json "
+                "(its system, one sentence and three questions are written from its README)"
+            )
         entry = {
             "id": name,
             "name": name,  # the name it was given (SITE-FRONT-R022)
-            "system": text.get("system") or "",
+            "system": text["system"],
             "repo": name,
             "domain": domain_id.removeprefix("conn."),
             "domain_title": domain_title,
-            "purpose": text.get("sentence")
-            or clean_purpose(descriptions.get(repo["slug"], ""))
-            or FALLBACK_PURPOSE.format(name=name),
-            "questions": text.get("questions", []),
-            "known": text.get("known", 3),
+            "purpose": text["sentence"],
+            "questions": text["questions"],
+            "known": text["known"],
             "icon": f"{origin}/assets/shell/icons/connector-{glyph}.svg",
             "page_url": f"{origin}/{repo['slug']}/",
             "hub_url": f"{origin}/connectors/{name}/",
@@ -300,9 +263,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--videos", type=Path, help="JSON map of id to a published video address"
     )
-    parser.add_argument(
-        "--offline", action="store_true", help="do not read repository descriptions"
-    )
     args = parser.parse_args(argv)
     shell = load_json(args.pipelines / "templates/mkdocs-theme/shell/shell.json")
     explorer = args.pipelines / "scripts/architecture_explorer"
@@ -310,7 +270,6 @@ def main(argv: list[str] | None = None) -> int:
         shell,
         load_json(explorer / "registry.json"),
         load_json(explorer / "model.json"),
-        descriptions={} if args.offline else fetch_descriptions(),
         copy=load_copy(),
         videos=load_json(args.videos) if args.videos else None,
         origin=args.origin.rstrip("/"),

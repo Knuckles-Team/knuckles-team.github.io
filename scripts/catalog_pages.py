@@ -16,6 +16,8 @@ from html import escape
 from pathlib import Path
 
 AGENT_PAGE = "/agents/"
+# The size at which an earlier text list was cut. A tool count that equals it means a list was truncated, not counted.
+TOOL_PAGE_SIZE = 60
 SOURCE_LABEL = "Source (opens in a new tab)"
 INSTALL_THROUGH_ARBORA = "arbora plugin install --harness <your harness>"
 
@@ -58,6 +60,30 @@ def band_style(key: str) -> str:
 PACKAGE_WORD = re.compile(r"\b\w+-(?:mcp|api|agent|connector)\b", re.IGNORECASE)
 
 
+def load_numbers(canopy: Path | None) -> dict | None:
+    """The numbers document of a built Canopy tree (``export/numbers.json``), or None when no tree is given."""
+    if canopy is None:
+        return None
+    path = canopy / "export" / "numbers.json"
+    if not path.is_file():
+        raise ValueError(
+            f"NUMBERS_DISAGREE: {path} is missing; Canopy must be built first"
+        )
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def check_numbers(numbers: dict | None, registry: dict) -> None:
+    """The directory lists exactly the connectors that the numbers document counts (registered, live, not core)."""
+    if numbers is None:
+        return
+    listed = len(registry["connectors"])
+    counted = numbers["repositories"]["connectors"]
+    if listed != counted:
+        raise ValueError(
+            f"NUMBERS_DISAGREE: the directory lists {listed} connectors and the numbers document counts {counted}"
+        )
+
+
 class Catalog:
     """Builds the pages from the registry, the connector texts, the use cases and the agent data."""
 
@@ -70,7 +96,10 @@ class Catalog:
         agents: list[dict],
         details: dict[str, dict],
         facts: dict[str, dict],
+        numbers: dict | None = None,
     ) -> None:
+        check_numbers(numbers, registry)
+        self.numbers = numbers
         self.registry = registry
         self.copy = copy
         self.cases = (usecases or {}).get("use_cases", [])
@@ -106,9 +135,26 @@ class Catalog:
             for section, pages in sorted(self.missing.items())
         ]
 
+    def served_tools(self, repo: str) -> list[str]:
+        """The tools a connector registers in its newest release, or on its default branch when none is released.
+
+        The count shown anywhere is the length of this list. It comes from the connector's own source (the use-case
+        build writes it), never from the connector texts, whose lists are examples and may be cut short.
+        """
+        facts = self.facts.get(repo, {})
+        found = facts.get("tools_released")
+        names = list(found if found is not None else facts.get("tools_main", []))
+        if len(names) == TOOL_PAGE_SIZE:
+            raise ValueError(
+                f"TOOL_COUNT_AT_PAGE_SIZE: {repo} shows exactly {TOOL_PAGE_SIZE} tools, "
+                "the size at which lists were cut; count the connector's registered tools instead"
+            )
+        return names
+
     # --- the Connectors tab -----------------------------------------------------------------
     def connector_card(self, c: dict) -> str:
-        tools = len(self.copy.get(c["id"], {}).get("uses_tools", []))
+        names = self.served_tools(c["id"])
+        tools = len(names)
         system = (
             f'<span class="cat-card__system">Connects {_e(c["system"])}</span>'
             if c["system"]
@@ -121,7 +167,7 @@ class Catalog:
                 c["purpose"],
                 c["domain_title"],
                 *c["questions"],
-                *self.copy.get(c["id"], {}).get("uses_tools", []),
+                *names,
             ]
         ).lower()
         meter = (
@@ -154,7 +200,11 @@ class Catalog:
                 f'<a class="cat-band__more" href="/connectors/{_e(cat["key"])}/" target="_self">Only this category</a></header>'
                 f'<ul class="cat-cards" data-motion="stagger">{"".join(self.connector_card(c) for c in members)}</ul></section>'
             )
-        n = len(reg["connectors"])
+        n = (
+            self.numbers["repositories"]["connectors"]
+            if self.numbers
+            else len(reg["connectors"])
+        )
         return f"""
 <div class="hub-page-head">
   <h1>Connectors</h1>
@@ -233,29 +283,25 @@ class Catalog:
         return f'<section class="hub-section" data-motion="reveal" id="what"><h2>What it does</h2><p>{_e(c["purpose"])}</p>{asks}</section>'
 
     def _tools(self, c: dict, text: dict, facts: dict) -> str:
-        tools = text.get("uses_tools", [])
+        tools = self.served_tools(c["id"])
         if not tools:
             self.note(f"/connectors/{c['id']}/", "tools")
             return ""
-        changes = set(text.get("changes_data", []))
         released = (
-            set(facts.get("tools_released", []))
+            set(facts["tools_released"])
             if facts.get("tools_released") is not None
             else None
         )
+        main = set(facts.get("tools_main", []))
+        effects = facts.get("effects", {})
+        changing = {"write_safe", "destructive", "approval_required"}
 
         def row(tool: str) -> str:
-            mark = ""
-            if released is not None:
-                mark = (
-                    ' <small class="cat-state">released</small>'
-                    if tool in released
-                    else ' <small class="cat-state">next release</small>'
-                )
-            return f"<li><code>{_e(tool)}</code>{mark}</li>"
+            return f"<li><code>{_e(tool)}</code></li>"
 
-        reads = [t for t in tools if t not in changes]
-        writes = [t for t in tools if t in changes]
+        reads = [t for t in tools if effects.get(t) == "read"]
+        writes = [t for t in tools if effects.get(t) in changing]
+        other = [t for t in tools if t not in reads and t not in writes]
 
         def group(title: str, items: list[str], note: str) -> str:
             if not items:
@@ -267,10 +313,17 @@ class Catalog:
                 )
             return f'<div class="cat-toolgroup"><h3>{_e(title)} <small>{len(items)}</small></h3><p>{_e(note)}</p>{body}</div>'
 
+        pending = (
+            f'<p class="cat-state">{len(main - released)} more on the default branch for the next release.</p>'
+            if released is not None and main - released
+            else ""
+        )
         return (
             f'<section class="hub-section" data-motion="reveal" id="tools"><h2>Tools <small>{len(tools)}</small></h2>'
             f"{group('Read data', reads, 'These look things up and change nothing.')}"
-            f"{group('Change data', writes, 'Each one asks for a person to approve it first.')}</section>"
+            f"{group('Change data', writes, 'Each one asks for a person to approve it first.')}"
+            f"{group('Effect not declared', other, 'The connector does not state whether these read or change data.') if (reads or writes) else group('All tools', other, 'The connector does not declare which of these read or change data.')}"
+            f"{pending}</section>"
         )
 
     def _resources(self, page: str, facts: dict) -> str:
@@ -511,7 +564,7 @@ class Catalog:
                 }
             )
         for c in self.registry["connectors"]:
-            tools = " ".join(self.copy.get(c["id"], {}).get("uses_tools", []))
+            tools = " ".join(self.served_tools(c["id"]))
             entries.append(
                 {
                     "kind": "connector",

@@ -61,13 +61,29 @@ MODEL = {
 }
 
 
+COPY = {
+    "c-one": {
+        "repo": "c-one",
+        "system": "the One system",
+        "sentence": "Reads the one system and lists what it holds, for anyone who needs the records.",
+        "questions": [
+            "What is in the one system?",
+            "Which record changed last?",
+            "List the newest records.",
+        ],
+        "known": 2,
+    }
+}
+
+
 def _doc(**kw):
+    kw.setdefault("copy", COPY)
     return reg.build_registry(SHELL, REGISTRY, MODEL, origin="https://o.test", **kw)
 
 
 @pytest.mark.spec("SITE-FRONT-R002")
 def test_registry_lists_projects_and_live_connectors_with_one_line_purposes() -> None:
-    doc = _doc(descriptions={"c-one": "Reads the one system.\nSecond line."})
+    doc = _doc()
     assert [p["id"] for p in doc["projects"]] == ["alpha", "beta"]
     assert (
         doc["projects"][1]["page_url"] is None
@@ -78,7 +94,7 @@ def test_registry_lists_projects_and_live_connectors_with_one_line_purposes() ->
     ]  # archived and core entries stay out
     connector = doc["connectors"][0]
     assert (
-        connector["purpose"] == "Reads the one system. Second line."
+        connector["purpose"] == COPY["c-one"]["sentence"]
         and connector["domain"] == "media"
     )
     assert (
@@ -211,9 +227,7 @@ def test_a_standalone_page_is_wrapped_once_and_keeps_its_content(
 
 
 @pytest.mark.spec("SITE-FRONT-R006")
-def test_the_connector_texts_check_catches_a_missing_tool_and_a_generic_sentence() -> (
-    None
-):
+def test_the_connector_texts_check_catches_a_tool_list_and_a_generic_sentence() -> None:
     import check_connector_copy as cc
 
     good = {
@@ -225,20 +239,17 @@ def test_the_connector_texts_check_catches_a_missing_tool_and_a_generic_sentence
             "Find a vegetarian dinner recipe.",
             "Add oat milk to the shopping list.",
         ],
-        "uses_tools": ["get_foods"],
-        "changes_data": ["add_item"],
         "known": 2,
     }
-    tools = {"mealie-mcp": ["get_foods", "add_item"]}
-    assert cc.check([good], tools) == []
+    assert cc.check([good]) == []
     bad = dict(
         good,
         sentence="Connects mealie-mcp to the Arbora ecosystem.",
         uses_tools=["nope"],
     )
-    problems = cc.check([bad], tools)
+    problems = cc.check([bad])
     assert any("sentence" in p for p in problems) and any(
-        "do not exist" in p for p in problems
+        "come from the connector's own source" in p for p in problems
     )
     assert any("must not contain" in p for p in problems)
 
@@ -254,3 +265,27 @@ def test_the_pointer_for_agents_names_the_public_addresses() -> None:
         "export/rows.json",
     ):
         assert part in text
+
+
+@pytest.mark.spec("SITE-FRONT-R006")
+def test_no_connector_text_carries_a_tool_list_and_every_live_connector_has_its_text() -> (
+    None
+):
+    data = json.loads(
+        (Path(__file__).parents[1] / "site/data/connector-copy.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert all(
+        set(e) == {"repo", "system", "sentence", "questions", "known"} for e in data
+    )
+    assert all(e["system"].strip() and e["system"] != e["repo"] for e in data)
+    assert len({e["repo"] for e in data}) == len(data)
+
+
+@pytest.mark.spec("SITE-FRONT-R006")
+def test_a_connector_without_its_text_fails_the_build_instead_of_getting_a_generic_sentence() -> (
+    None
+):
+    with pytest.raises(reg.RegistryError, match="CONNECTOR_COPY_MISSING"):
+        reg.build_registry(SHELL, REGISTRY, MODEL, copy={}, origin="https://o.test")
