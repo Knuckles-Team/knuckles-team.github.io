@@ -78,7 +78,19 @@ def blob(sources: Sources, repo: str, path: str, line: int = 0) -> str:
 def prompt_view(sources: Sources, ref: str) -> dict:
     owner, _, stem = ref.partition("/prompts/")
     repo = sources.repo(owner)
-    p = repo.main.prompts()[stem]
+    p = repo.main.prompts().get(stem) if repo.exists else None
+    if p is None:
+        # Planned cases keep the agent they name; it is marked as not yet released.
+        return {
+            "ref": ref,
+            "owner": owner,
+            "builtin": owner == "arbora",
+            "id": f"{owner}/{stem}",
+            "name": stem.replace("-", " ").capitalize(),
+            "role_line": "Not yet released: no public release or public main branch serves this agent. It is shown as the case is written.",
+            "unreleased": True,
+            "steps": [],
+        }
     return {
         "ref": ref,
         "owner": owner,
@@ -317,6 +329,7 @@ def resolve(
                 if agent
                 else ("your assistant" if s.get("assistant") else ""),
                 "planned": bool(s.get("planned")),
+                "unreleased": bool(agent and agent.get("unreleased")),
                 "planned_row": (s.get("planned") or {}).get("row", ""),
                 "planned_link": (
                     row_link(sources, s["planned"]["repo"], s["planned"]["row"])
@@ -356,9 +369,10 @@ def resolve(
             "who": a["who"]
             if asks.get(a["step"])
             else "your assistant's own permission prompt; nothing in the connector forces a person to confirm this one",
-            "rules": [
-                rule_view(sources, m) for m in result["rules"].get(a["step"], [])
-            ],
+            "rules": [rule_view(sources, m) for m in result["rules"].get(a["step"], [])]
+            + unreleased_rules(
+                a, {m["rule"]["quote"] for m in result["rules"].get(a["step"], [])}
+            ),
         }
         for a in case.get("approvals", [])
     ]
@@ -640,66 +654,31 @@ def claims(
     return rows
 
 
-def drop_unpublished_agents(
-    doc: dict, sources: Sources
-) -> tuple[dict, dict[str, list]]:
-    """Take out what names an agent no public tree serves, with the rules quoted from it.
-
-    The case keeps everything else; each removal is returned as a cause so the page and the
-    omitted list can say what is missing. Nothing is invented and nothing is hidden."""
-    causes: dict[str, list] = {}
-
-    def served(ref: str) -> bool:
-        owner, _, stem = ref.partition("/prompts/")
-        repo = sources.repo(owner)
-        if not repo.exists:
-            return False
-        return stem in repo.main.prompts() or (
-            repo.release.exists() and stem in repo.release.prompts()
-        )
-
-    for case in doc["use_cases"]:
-        gone = {a for a in case.get("agents", []) if not served(a)}
-        if not gone:
+def unreleased_rules(approval: dict, proven: set[str]) -> list[dict]:
+    """A rule the case quotes from a part no public tree holds yet: shown as written, attributed to its file, labelled unreleased, never counted as proven."""
+    out = []
+    for rule in approval.get("rules", []):
+        if rule["quote"] in proven:
             continue
-        found = causes.setdefault(case["id"], [])
-        for ref in sorted(gone):
-            found.append(
-                {
-                    "code": "AGENT_UNKNOWN",
-                    "message": f"The agent {ref.partition('/prompts/')[2]} is not in a public release or on a public main branch yet.",
-                }
-            )
-        case["agents"] = [a for a in case["agents"] if a not in gone]
-        for step in case["steps"]:
-            if step.get("agent") in gone:
-                del step["agent"]
-                if step["kind"] == "reason" and not step.get("connector"):
-                    step["assistant"] = True
-        stems = {a.partition("/prompts/")[2] for a in gone}
-        for approval in case.get("approvals", []):
-            kept = []
-            for rule in approval.get("rules", []):
-                if Path(rule.get("path", "")).stem in stems:
-                    found.append(
-                        {
-                            "code": "APPROVAL_QUOTE",
-                            "message": f"The rule quoted from {Path(rule['path']).stem} is left out until that agent is published.",
-                        }
-                    )
-                else:
-                    kept.append(rule)
-            approval["rules"] = kept
-        standing = case.get("standing")
-        if standing and standing["agent"] in gone:
-            del case["standing"]
-            found.append(
-                {
-                    "code": "STANDING_TRIGGER",
-                    "message": f"The standing form (starts on: {standing['when']}) is left out until its agent is published.",
-                }
-            )
-    return doc, causes
+        out.append(
+            {
+                "plain": rule.get("plain") or rule["quote"],
+                "polarity": "unreleased",
+                "exact": rule["quote"],
+                "source_label": f"{rule['repo']}: {Path(rule['path']).name} (not yet released)",
+                "source_url": f"{ORG_REPOS}/{rule['repo']}/tree/main/specs",
+                "unreleased": True,
+            }
+        )
+    return out
+
+
+def cause_url(code: str, message: str) -> str:
+    """The owning repository's specs, read from the repository a violation names."""
+    hit = re.match(r"([\w-]+)/prompts/", message) if code == "AGENT_UNKNOWN" else None
+    if code == "APPROVAL_QUOTE":
+        hit = re.match(r"([\w-]+):", message)
+    return f"{ORG_REPOS}/{hit.group(1)}/tree/main/specs" if hit else ""
 
 
 def row_link(sources: Sources, repo: str, row: str) -> str:
@@ -811,11 +790,14 @@ def build(
     try:
         if publish_all:
             doc = verify.load_doc(data_path)
-            doc, causes = drop_unpublished_agents(doc, Sources(sources_root))
             report, results = verify.verify_doc(doc, sources_root, allow_gaps=True)
             for gap in report.gaps:
                 causes.setdefault(gap["use_case"], []).append(
-                    {"code": gap["code"], "message": gap["message"]}
+                    {
+                        "code": gap["code"],
+                        "message": gap["message"],
+                        "url": cause_url(gap["code"], gap["message"]),
+                    }
                 )
         else:
             report, results = verify.verify(data_path, sources_root)
@@ -853,8 +835,6 @@ def build(
                 r["computed"] == "next_release" and not Sources.main_overrides
             ):
                 r["computed"] = verify.Availability.PLANNED
-                for cause in causes.get(r["id"], []):
-                    r["reasons"].append((verify.Availability.PLANNED, cause["message"]))
                 if r["id"] not in causes:
                     r["reasons"].append(
                         (
@@ -878,7 +858,11 @@ def build(
     ]
     for c in cases:
         if publish_all:
-            c["missing"] = [x["message"] for x in causes.get(c["id"], [])]
+            c["missing"] = [
+                {"text": x["message"], "url": x.get("url", "")}
+                for x in causes.get(c["id"], [])
+            ]
+
             if c["featured"] and c["avail"]["word"] == "planned":
                 c["featured"] = 0
         if c["featured"] and c["avail"]["word"] == "planned":
