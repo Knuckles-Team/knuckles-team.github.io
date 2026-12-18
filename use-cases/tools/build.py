@@ -668,6 +668,8 @@ def build(
     out: Path,
     data_path: Path | None = None,
     claims_path: Path | None = None,
+    only_verified: bool = False,
+    omitted_path: Path | None = None,
 ) -> int:
     data_path = data_path or ROOT / "data"
     try:
@@ -675,6 +677,18 @@ def build(
     except verify.DataError as error:
         print(f"DATA_FILES  {error}", file=sys.stderr)
         return 1
+    omitted: list[str] = []
+    if report.errors and only_verified:
+        # Publish only the cases the sources prove; a case with any violation is left out
+        # and named. A violation that belongs to no case still stops the build, except a
+        # core use case left without a case because its case was left out.
+        omitted = sorted({e["use_case"] for e in report.errors if e["use_case"] != "-"})
+        report.errors = [
+            e
+            for e in report.errors
+            if e["use_case"] == "-" and e["code"] != "CORE_UNCOVERED"
+        ]
+        results = [r for r in results if r["id"] not in omitted]
     if report.errors:
         for e in report.errors:
             print(f"{e['code']}  {e['use_case']}: {e['message']}", file=sys.stderr)
@@ -684,6 +698,13 @@ def build(
         )
         return 1
     doc = verify.load_doc(data_path)
+    if omitted:
+        doc["use_cases"] = [c for c in doc["use_cases"] if c["id"] not in omitted]
+        print(f"OMITTED {len(omitted)}: {' '.join(omitted)}")
+        if omitted_path:
+            omitted_path.write_text(
+                json.dumps(omitted, indent=2) + "\n", encoding="utf-8"
+            )
     sources = Sources(sources_root)
     labels = {w["id"]: w["label"] for w in doc["who"]}
     by_id = {r["id"]: r for r in results}
@@ -811,11 +832,26 @@ def main() -> int:
     parser.add_argument(
         "--claims", type=Path, help="write every checkable claim as a flat TSV"
     )
+    parser.add_argument(
+        "--only-verified",
+        action="store_true",
+        help="publish only the use cases the sources prove and name the ones left out",
+    )
+    parser.add_argument(
+        "--omitted", type=Path, help="write the ids left out by --only-verified"
+    )
     args = parser.parse_args()
     for item in args.main_tree:
         name, _, path = item.partition("=")
         Sources.main_overrides[name] = Path(path)
-    return build(args.sources, args.out, args.data, args.claims)
+    return build(
+        args.sources,
+        args.out,
+        args.data,
+        args.claims,
+        args.only_verified,
+        args.omitted,
+    )
 
 
 if __name__ == "__main__":

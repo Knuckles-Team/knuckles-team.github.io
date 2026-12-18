@@ -1,5 +1,6 @@
 """The build is one self-contained file and refuses unverified claims (ORG-CATALOGUE-R006, R009)."""
 
+import copy
 import json
 import re
 import subprocess
@@ -221,3 +222,40 @@ def test_the_page_lists_every_use_case_without_a_script(tmp_path):
     assert "Works today" in main
     assert "needs JavaScript" not in html
     assert len(re.sub(r"<[^>]+>", "", main)) < 20000
+
+
+def test_only_verified_publishes_the_proven_cases_and_names_the_rest(tmp_path):
+    doc = doc_with()
+    broken = copy.deepcopy(doc["use_cases"][0])
+    broken.update(id="broken", aliases=["uc-q98"])
+    broken["steps"][0]["tool"] = "demo_get_nothing"
+    doc["use_cases"].append(broken)
+    sources = build_sources(tmp_path / "src")
+    data = write_doc(tmp_path / "data.json", doc)
+    out = tmp_path / "out"
+    omitted = tmp_path / "omitted.json"
+    cmd = [
+        sys.executable,
+        str(USE_CASES / "tools/build.py"),
+        "--sources",
+        str(sources),
+        "--out",
+        str(out),
+        "--data",
+        str(data),
+    ]
+    strict = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    assert strict.returncode != 0 and not (out / "index.html").exists()
+    lenient = subprocess.run(
+        [*cmd, "--only-verified", "--omitted", str(omitted)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert lenient.returncode == 0, lenient.stderr
+    assert "OMITTED 1: broken" in lenient.stdout
+    assert json.loads(omitted.read_text()) == ["broken"]
+    ids = [c["id"] for c in embedded((out / "index.html").read_text())["cases"]]
+    assert ids == ["demo"]
+    published = json.loads((out / "catalogue" / "usecases.v2.json").read_text())
+    assert [c["id"] for c in published["use_cases"]] == ["demo"]
