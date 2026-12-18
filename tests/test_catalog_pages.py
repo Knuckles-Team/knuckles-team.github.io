@@ -81,6 +81,7 @@ COPY = {
 }
 TOOL_FACTS = {
     "demo-mcp": {
+        "tools_released": ["demo_list_items", "demo_add_item"],
         "tools_main": ["demo_list_items", "demo_add_item"],
         "effects": {"demo_list_items": "read", "demo_add_item": "write_safe"},
     }
@@ -481,10 +482,10 @@ def test_a_count_equal_to_the_fetch_page_size_is_refused_and_counts_come_from_fa
     size = catalog_pages.TOOL_PAGE_SIZE
     assert size == 60
     names = [f"t{i}" for i in range(size)]
-    catalog = _catalog(facts={"demo-mcp": {"tools_main": names}})
+    catalog = _catalog(facts={"demo-mcp": {"tools_released": names}})
     with pytest.raises(ValueError, match="TOOL_COUNT_AT_PAGE_SIZE"):
         catalog.connectors_index()
-    ok = _catalog(facts={"demo-mcp": {"tools_main": names[:-1]}}).connectors_index()
+    ok = _catalog(facts={"demo-mcp": {"tools_released": names[:-1]}}).connectors_index()
     assert "59 tools" in ok
     # a connector text carries no list that a count could be taken from
     copy_file = Path(__file__).parents[1] / "site/data/connector-copy.json"
@@ -529,3 +530,19 @@ def test_the_connector_count_is_the_numbers_document_and_a_disagreement_fails_th
     (tmp_path / "export/numbers.json").write_text(json.dumps(doc), encoding="utf-8")
     assert catalog_pages.load_numbers(tmp_path) == doc
     assert catalog_pages.load_numbers(None) is None
+
+
+@pytest.mark.spec("SITE-FRONT-R024")
+def test_a_connector_without_a_released_tool_list_shows_no_count_never_a_scan_of_main() -> (
+    None
+):
+    page = _catalog(
+        facts={"demo-mcp": {"tools_main": ["only_native_tool"]}}
+    ).connectors_index()
+    assert (
+        " tool"
+        not in re.search(r'<li class="cat-card lift"[^>]*>.*?</li>', page, re.DOTALL)
+        .group(0)
+        .split("</p>")[-1]
+    )
+    assert "1 tool" not in page

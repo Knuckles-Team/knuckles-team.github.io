@@ -15,6 +15,7 @@ import json
 import re
 import shutil
 import sys
+import tarfile
 from html import escape
 from pathlib import Path
 
@@ -696,7 +697,11 @@ def _shader() -> dict[str, bytes]:
     """The pinned hero effect, verified; an unreachable registry leaves the hero on its static gradient."""
     try:
         return site_shader.vendor_files()
-    except Exception as error:  # noqa: BLE001 - the page works without the effect
+    except (
+        site_shader.site_tokens.TokenError,
+        OSError,
+        tarfile.TarError,
+    ) as error:  # the page works without the effect
         print(f"site: the hero effect was not vendored ({error})", file=sys.stderr)
         return {}
 

@@ -136,14 +136,13 @@ class Catalog:
         ]
 
     def served_tools(self, repo: str) -> list[str]:
-        """The tools a connector registers in its newest release, or on its default branch when none is released.
+        """The tools the connector's newest release serves, and nothing else: no count is shown without them.
 
-        The count shown anywhere is the length of this list. It comes from the connector's own source (the use-case
-        build writes it), never from the connector texts, whose lists are examples and may be cut short.
+        The list comes from the connector's released tree (the use-case build writes it as ``tools_released``). The
+        default branch is only a cross-check shown on the status line, never a count, because a connector that proxies
+        an upstream registers few tools itself and a scan of its main tree would understate what it serves.
         """
-        facts = self.facts.get(repo, {})
-        found = facts.get("tools_released")
-        names = list(found if found is not None else facts.get("tools_main", []))
+        names = list(self.facts.get(repo, {}).get("tools_released") or [])
         if len(names) == TOOL_PAGE_SIZE:
             raise ValueError(
                 f"TOOL_COUNT_AT_PAGE_SIZE: {repo} shows exactly {TOOL_PAGE_SIZE} tools, "
