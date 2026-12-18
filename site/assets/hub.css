@@ -189,9 +189,8 @@ body.sx-page { --sx-max: 1160px; }
 .hub-agent-group h2 { font-size: 1.15rem; margin: 0 0 10px; }
 .hub-agent-group h2 small { color: var(--sx-quiet); font-weight: 400; }
 .hub-agents { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.hub-agent { display: grid; gap: 4px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; min-width: 0; overflow-wrap: anywhere; }
+.hub-agent { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; min-width: 0; overflow-wrap: anywhere; }
 .hub-agent[hidden], .hub-agent-group[hidden] { display: none; }
 .hub-agent__name { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .hub-agent__state { color: var(--sx-quiet); font-size: 13px; }
-.hub-agent__role { color: var(--sx-quiet); font-size: 14.5px; }
 @media (min-width: 48em) { .hub-agents { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

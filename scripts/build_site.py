@@ -42,7 +42,7 @@ def _e(value: str) -> str:
 
 
 AGENT_PAGE = "/use-cases/#agent/"
-AGENT_JS = """(function(){var q=document.getElementById('aq');if(!q)return;var rows=[].slice.call(document.querySelectorAll('[data-agent]'));var groups=[].slice.call(document.querySelectorAll('[data-agent-group]'));var count=document.getElementById('acount');var none=document.getElementById('anone');q.addEventListener('input',function(){var parts=q.value.toLowerCase().split(/\\s+/).filter(Boolean);var shown=0;rows.forEach(function(r){var t=r.textContent.toLowerCase();var ok=parts.every(function(p){return t.indexOf(p)>=0});r.hidden=!ok;if(ok)shown++});groups.forEach(function(g){g.hidden=!g.querySelector('[data-agent]:not([hidden])')});count.textContent=shown+(shown===1?' agent':' agents')+(parts.length?' match':'');none.hidden=shown>0})})();"""
+AGENT_JS = """(function(){var q=document.getElementById('aq');if(!q)return;var rows=[].slice.call(document.querySelectorAll('[data-agent]'));var groups=[].slice.call(document.querySelectorAll('[data-agent-group]'));var count=document.getElementById('acount');var none=document.getElementById('anone');q.addEventListener('input',function(){var parts=q.value.toLowerCase().split(/\\s+/).filter(Boolean);var shown=0;rows.forEach(function(r){var t=(r.textContent+' '+r.getAttribute('data-role')).toLowerCase();var ok=parts.every(function(p){return t.indexOf(p)>=0});r.hidden=!ok;if(ok)shown++});groups.forEach(function(g){g.hidden=!g.querySelector('[data-agent]:not([hidden])')});count.textContent=shown+(shown===1?' agent':' agents')+(parts.length?' match':'');none.hidden=shown>0})})();"""
 AGENTS_NAV = {"id": "agents", "label": "Agents", "href": "/agents/"}
 
 
@@ -355,7 +355,7 @@ class Site:
         """The agents index: every agent page, grouped by the project that serves it, readable without a script."""
         head = (
             '<div class="hub-page-head"><h1>Agents</h1>'
-            '<p class="hub-lede">Every agent the connectors and Arbora serve. Each is a written prompt: open one to read what it is told, what needs a person\'s approval, and the use cases it takes part in.</p></div>'
+            '<p class="hub-lede">Every agent the connectors and Arbora serve. Each is a written prompt: open one to read what it is told, what needs a person\'s approval, and the use cases it takes part in. Search matches the purpose of each agent too.</p></div>'
         )
         if not agents:
             return (
@@ -369,10 +369,9 @@ class Site:
         sections = []
         for owner in order:
             items = "".join(
-                '<li class="hub-agent" data-agent>'
-                f'<a class="hub-agent__name" href="{_e(AGENT_PAGE + agent["id"])}" target="_self">{_e(agent["name"])}</a>'
-                f'<span class="hub-agent__state">{"Released" if agent["avail"] == "works_today" else "Not yet released"}</span>'
-                f'<span class="hub-agent__role">{_e(agent["role_line"])}</span></li>'
+                f'<li class="hub-agent" data-agent data-role="{_e(agent["role_line"])}">'
+                f'<a class="hub-agent__name" href="{_e(AGENT_PAGE + agent["id"])}" target="_self" title="{_e(agent["role_line"])}">{_e(agent["name"])}</a>'
+                f'<span class="hub-agent__state">{"Released" if agent["avail"] == "works_today" else "Not yet released"}</span></li>'
                 for agent in sorted(groups[owner], key=lambda a: a["name"].lower())
             )
             sections.append(

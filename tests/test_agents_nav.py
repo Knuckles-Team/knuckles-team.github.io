@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "use-cases/tests"))
 import build_site
+import cold_start_eval
 from fixture import build_sources, doc_with, write_doc
 
 PIPELINES = Path(os.environ.get("PIPELINES_ROOT", ROOT.parent / "generator"))
@@ -208,3 +209,18 @@ def test_the_index_works_on_a_phone_and_without_a_script(
     assert "did not generate" in (bare / "agents/index.html").read_text(
         encoding="utf-8"
     )
+
+
+# spec: SITE-FRONT-R021
+@needs_pipelines
+@pytest.mark.spec("SITE-FRONT-R021")
+def test_the_whole_index_fits_one_fetch_and_the_search_reaches_each_purpose(
+    tmp_path: Path, monkeypatch
+) -> None:
+    agents = [_agent(i, owner=f"owner-{i % 12}") for i in range(1, 201)]
+    out = _build(tmp_path, _use_case_dir(tmp_path / "uc", agents), monkeypatch)
+    index = (out / "agents/index.html").read_text(encoding="utf-8")
+    text = cold_start_eval.page_text(index)
+    assert len(text) < cold_start_eval.MAX_CHARS
+    assert 'data-role="Does job 7."' in index and 'title="Does job 7."' in index
+    assert "data-role" in build_site.AGENT_JS
