@@ -892,8 +892,8 @@
  },
  {
   "repo": "arr-mcp",
-  "system": "the Arr media suite (Sonarr, Radarr, Lidarr, Chaptarr, Prowlarr and Bazarr)",
-  "sentence": "Connects to the Arr media suite so you can manage series, movies, music and books, search indexers, and fetch missing subtitles.",
+  "system": "the Arr media suite",
+  "sentence": "Connects to Sonarr, Radarr, Lidarr, Chaptarr, Prowlarr and Bazarr so you can manage series, movies, music and books, and search indexers and subtitles.",
   "questions": [
    "Which episodes of this series are still missing?",
    "Which movies on my wanted list have not been downloaded yet?",
