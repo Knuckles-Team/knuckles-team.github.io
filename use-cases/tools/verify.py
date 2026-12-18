@@ -1216,6 +1216,15 @@ def verify(data_path: Path, sources_root: Path) -> tuple[Report, list[dict]]:
         if case["id"] in seen:
             report.fail(case["id"], "USE_CASE_DUPLICATE", "two use cases share an id")
         seen.add(case["id"])
+        for field in ("who", "wants"):
+            known = {x["id"] for x in doc[field]}
+            for value in case[field]:
+                if value not in known:
+                    report.fail(
+                        case["id"],
+                        "THEME_UNKNOWN",
+                        f"{field} {value!r} is not one of {sorted(known)}",
+                    )
         results.append(check_case(case, sources, report))
     return report, results
 

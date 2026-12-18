@@ -564,3 +564,8 @@ def test_the_effects_table_of_a_connector_declares_a_tool_effect(sources):
     assert verify.declared_effect(step, src) == "destructive"
     read = {"kind": "read", "connector": "demo-agent", "tool": "demo_get_things"}
     assert verify.declared_effect(read, src) == "read"
+
+
+def test_a_case_names_only_defined_who_and_wants(tmp_path, sources):
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c.update(wants=["do"])))
+    assert "THEME_UNKNOWN" in codes

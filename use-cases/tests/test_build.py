@@ -205,3 +205,15 @@ def test_the_build_publishes_one_versioned_catalogue(tmp_path):
     digests = json.loads((out / "digests.json").read_text(encoding="utf-8"))["sha256"]
     for name, digest in digests.items():
         assert hashlib.sha256((out / name).read_bytes()).hexdigest() == digest
+
+
+def test_the_page_lists_every_use_case_without_a_script(tmp_path):
+    run, page = build(tmp_path, doc_with())
+    assert run.returncode == 0, run.stderr
+    html = page.read_text(encoding="utf-8")
+    main = html.split('<main id="uc-app"', 1)[1].split("</main>", 1)[0]
+    assert CASE["question"] in main
+    assert 'href="./catalogue/usecases.v2.json"' in main
+    assert "Works today" in main
+    assert "needs JavaScript" not in html
+    assert len(re.sub(r"<[^>]+>", "", main)) < 20000
