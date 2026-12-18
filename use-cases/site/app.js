@@ -80,7 +80,12 @@
     window.scrollTo(0, 0);
     if (!hash || hash === "/" ) return index();
     if (hash === "agents") return agentsIndex();
-    if (hash.indexOf("agent/") === 0) { var ag = agentById[hash.slice(6)]; return ag ? agentPage(ag) : agentsIndex(); }
+    if (hash.indexOf("agent/") === 0) {
+      var ag = agentById[hash.slice(6)];
+      /* Each agent has a page of its own inside the site (SITE-FRONT-R027): the old address opens it. */
+      if (ag && /^https?:$/.test(location.protocol)) { location.replace("/agents/" + ag.id + "/"); return; }
+      return ag ? agentPage(ag) : agentsIndex();
+    }
     if (byId[hash]) return detail(byId[hash]);
     var key = hash.toLowerCase();
     if (alias[key]) { history.replaceState(null, "", "#" + alias[key]); return detail(byId[alias[key]]); }

@@ -9,7 +9,7 @@ from pathlib import Path
 
 FIELDS = {
     "repo",
-    "name",
+    "system",
     "sentence",
     "questions",
     "uses_tools",
@@ -41,10 +41,10 @@ def check(entries: list[dict], tools_by_repo: dict[str, list[str]]) -> list[str]
             problems.append(
                 f"{repo}: the sentence has {words} words or does not end in a full stop"
             )
-        if repo in entry["name"].lower().replace(" ", "-") and entry[
-            "name"
-        ].lower().endswith(("-mcp", "-agent", "-api")):
-            problems.append(f"{repo}: the name is the repository name")
+        if not entry["system"].strip() or entry["system"].strip() == repo:
+            problems.append(
+                f"{repo}: the system names what the connector reaches and is not the repository name"
+            )
         if len(entry["questions"]) != 3 or any(
             not 4 <= len(q.split()) <= 18 for q in entry["questions"]
         ):

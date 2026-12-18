@@ -158,7 +158,7 @@ def test_the_build_writes_the_hub_directory_registry_and_sitemap(
     )
     directory = (tmp_path / "connectors/index.html").read_text(encoding="utf-8")
     assert (
-        directory.count('<li data-domain="') >= 90
+        directory.count('<li class="cat-card" data-domain="') >= 90
         and 'id="cq"' in directory
         and "data-domain-filter" in directory
     )
@@ -219,7 +219,7 @@ def test_the_connector_texts_check_catches_a_missing_tool_and_a_generic_sentence
 
     good = {
         "repo": "mealie-mcp",
-        "name": "Mealie",
+        "system": "Mealie",
         "sentence": "Browse recipes, plan the week's meals and keep a shopping list in your self-hosted Mealie kitchen.",
         "questions": [
             "What is on this week's meal plan?",

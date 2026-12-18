@@ -1,0 +1,429 @@
+"""Names, categories and the in-site pages of connectors and agents (SITE-FRONT-R022 to R031)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import catalog_pages
+import ecosystem_registry as reg
+
+PIPELINES = Path(os.environ.get("PIPELINES_ROOT", ROOT.parent / "generator"))
+needs_pipelines = pytest.mark.skipif(
+    not (PIPELINES / "scripts/site_shell.py").is_file(),
+    reason="PIPELINES_ROOT is not a pipelines checkout",
+)
+SHELL = {"groups": [{"id": "g", "title": "G"}], "projects": []}
+REGISTRY = {
+    "repositories": [
+        {"name": "demo-mcp", "slug": "demo-mcp", "kind": "connector"},
+        {"name": "lost-mcp", "slug": "lost-mcp", "kind": "connector"},
+    ]
+}
+
+
+def _model(*repos: str) -> dict:
+    members = [{"id": f"x.{r}", "repo": r} for r in repos]
+    return {
+        "id": "root",
+        "children": [
+            {
+                "id": "connectors",
+                "children": [
+                    {
+                        "id": "conn.media",
+                        "label": "Media and entertainment",
+                        "desc": "These read media. Each one depends on the SDK.",
+                        "children": members,
+                    },
+                    {
+                        "id": "conn.data",
+                        "label": "Data platforms",
+                        "desc": "These read data. Each one depends on the SDK.",
+                        "children": [],
+                    },
+                ],
+            }
+        ],
+    }
+
+
+COPY = {
+    "demo-mcp": {
+        "repo": "demo-mcp",
+        "system": "the Demo system",
+        "sentence": "Browse demo items and change them after approval, in your own Demo system.",
+        "questions": [
+            "What items exist?",
+            "Which item changed last?",
+            "Add one more item.",
+        ],
+        "uses_tools": ["demo_list_items", "demo_add_item"],
+        "changes_data": ["demo_add_item"],
+        "known": 2,
+    }
+}
+
+
+def _registry() -> dict:
+    return reg.build_registry(
+        SHELL,
+        REGISTRY,
+        _model("demo-mcp", "lost-mcp"),
+        copy=COPY,
+        origin="https://o.test",
+    )
+
+
+def _agent(owner: str, stem: str, name: str, builtin: bool = False) -> dict:
+    return {
+        "ref": f"{owner}/prompts/{stem}",
+        "id": f"{owner}/{stem}",
+        "owner": owner,
+        "ownerName": owner,
+        "builtin": builtin,
+        "name": name,
+        "tagline": "",
+        "role_line": f"{name} does its job.",
+        "who": [],
+        "avail": "works_today",
+        "usecases": [{"id": "uc-one", "title": "A use case", "steps": [1]}],
+    }
+
+
+def _catalog(
+    agents: list[dict] | None = None, facts: dict | None = None
+) -> catalog_pages.Catalog:
+    cases = {
+        "use_cases": [
+            {
+                "id": "uc-one",
+                "title": "A use case",
+                "summary": "Does a thing.",
+                "steps": [{"connector": "demo-mcp"}],
+            }
+        ]
+    }
+    details = {
+        "demo-mcp": {
+            "operator": {
+                "goal": "Keep demo items tidy.",
+                "directive": "You tidy items.",
+                "workflow": ["Look", "Fix"],
+                "approval": ["demo_add_item"],
+                "rules": [{"polarity": "must_not", "text": "Never delete."}],
+                "source_url": "https://github.com/Knuckles-Team/demo-mcp/blob/main/p.json",
+            }
+        }
+    }
+    return catalog_pages.Catalog(
+        _registry(),
+        copy=COPY,
+        usecases=cases,
+        agents=agents if agents is not None else [],
+        details=details,
+        facts=facts or {},
+    )
+
+
+@pytest.mark.spec("SITE-FRONT-R022")
+def test_every_connector_name_is_its_package_name_and_the_system_is_a_separate_field() -> (
+    None
+):
+    doc = _registry()
+    demo = next(c for c in doc["connectors"] if c["id"] == "demo-mcp")
+    assert (
+        demo["name"] == "demo-mcp"
+        and demo["system"] == "the Demo system"
+        and doc["schema"] == 2
+    )
+    assert reg.validate(doc) == []
+    demo["name"] = "Demo"
+    assert any(line.startswith("NAME_NOT_GIVEN") for line in reg.validate(doc))
+    page = _catalog().connector_page(_registry()["connectors"][0])
+    assert "<h1>demo-mcp</h1>" in page and "Connects the Demo system" in page
+
+
+@pytest.mark.spec("SITE-FRONT-R022")
+def test_a_title_that_repeats_a_package_name_is_reported_not_rewritten() -> None:
+    agents = [
+        _agent("demo-mcp", "operator", "Demo-Mcp Operator"),
+        _agent("demo-mcp", "tidy", "Tidy planner"),
+    ]
+    catalog = _catalog(agents)
+    assert catalog.machine_titles() == ["demo-mcp/operator"]
+    assert "Demo-Mcp Operator" in catalog.agents_index()
+
+
+@pytest.mark.spec("SITE-FRONT-R023")
+def test_a_connector_the_model_does_not_place_fails_the_build() -> None:
+    with pytest.raises(reg.RegistryError, match="CONNECTOR_UNPLACED"):
+        reg.build_registry(SHELL, REGISTRY, _model("demo-mcp"), origin="https://o.test")
+    doc = _registry()
+    doc["connectors"][0]["id"] = "media"
+    doc["connectors"][0]["name"] = "media"
+    assert any(line.startswith("CATEGORY_KEY_CLASH") for line in reg.validate(doc))
+
+
+@needs_pipelines
+@pytest.mark.spec("SITE-FRONT-R023")
+def test_categories_json_lists_the_nine_in_order_with_tokens() -> None:
+    model = reg.load_json(PIPELINES / "scripts/architecture_explorer/model.json")
+    cats = reg.categories(model)
+    assert [c["key"] for c in cats] == [
+        "media",
+        "infra",
+        "data",
+        "security",
+        "business",
+        "knowledge",
+        "home",
+        "finance",
+        "world",
+    ]
+    assert all(c["token"] == f"--cat-{c['key']}" and c["description"] for c in cats)
+    placed = {
+        r
+        for c in model["children"]
+        if c["id"] == "connectors"
+        for d in c["children"]
+        for r in [x.get("repo") for x in d["children"]]
+        if r
+    }
+    assert placed >= {
+        r["name"]
+        for r in reg.load_json(
+            PIPELINES / "scripts/architecture_explorer/registry.json"
+        )["repositories"]
+        if r["kind"] == "connector" and not r.get("archived")
+    }
+
+
+@pytest.mark.spec("SITE-FRONT-R024")
+def test_every_connector_is_in_its_category_band_under_its_given_name() -> None:
+    page = _catalog().connectors_index()
+    assert (
+        page.index('data-band="media"') < page.index("demo-mcp")
+        and 'data-band="data"' not in page
+    )  # an empty category has no band
+    assert (
+        page.count('<li class="cat-card"') == 2
+        and 'href="/connectors/demo-mcp/"' in page
+    )
+    assert "Connects the Demo system" in page and "2 tools" in page
+
+
+@pytest.mark.spec("SITE-FRONT-R024")
+def test_the_page_reads_without_a_script() -> None:
+    page = _catalog().connectors_index()
+    cards = re.findall(r'<li class="cat-card"[^>]*>', page)
+    assert cards and not any("hidden" in c for c in cards)
+    assert 'href="/connectors/media/"' in page
+
+
+@pytest.mark.spec("SITE-FRONT-R025")
+def test_the_page_carries_every_section_from_the_repository_data() -> None:
+    facts = {
+        "demo-mcp": {
+            "version": "1.2.3",
+            "archived": False,
+            "tools_released": ["demo_list_items"],
+            "resources": ["items"],
+            "specs": [{"family": "demo", "rows": 4, "delivered": 3}],
+        }
+    }
+    catalog = _catalog([_agent("demo-mcp", "operator", "Demo operator")], facts)
+    page = catalog.connector_page(catalog.registry["connectors"][0])
+    for anchor in (
+        "what",
+        "tools",
+        "resources",
+        "agents",
+        "use-cases",
+        "status",
+        "specs",
+        "install",
+    ):
+        assert f'id="{anchor}"' in page, anchor
+    assert "next release" in page and "1.2.3" in page and "pip install demo-mcp" in page
+    assert (
+        'href="/agents/demo-mcp/operator/"' in page
+        and 'href="/use-cases/#uc-one"' in page
+    )
+    assert "3 of 4 requirements delivered" in page
+
+
+@pytest.mark.spec("SITE-FRONT-R025")
+def test_only_the_source_link_leaves_the_site() -> None:
+    catalog = _catalog([_agent("demo-mcp", "operator", "Demo operator")])
+    page = catalog.connector_page(catalog.registry["connectors"][0])
+    links = re.findall(r'<a [^>]*href="(https?://[^"]+)"[^>]*>', page)
+    assert links == [
+        "https://o.test/demo-mcp/",
+        "https://github.com/Knuckles-Team/demo-mcp",
+    ] or all(
+        'target="_blank"'
+        in re.search(rf'<a [^>]*href="{re.escape(h)}"[^>]*>', page).group(0)
+        for h in links
+        if "github.com" in h
+    )
+    source = re.search(r'<a [^>]*href="https://github.com[^"]+"[^>]*>', page).group(0)
+    assert 'target="_blank"' in source and 'rel="noopener noreferrer"' in source
+    docs = re.search(r'<a [^>]*href="https://o.test/demo-mcp/"[^>]*>', page).group(0)
+    assert 'target="_self"' in docs
+
+
+@pytest.mark.spec("SITE-FRONT-R025")
+def test_a_section_without_data_is_omitted_and_listed() -> None:
+    catalog = _catalog()
+    page = catalog.connector_page(catalog.registry["connectors"][0])
+    assert (
+        'id="resources"' not in page
+        and 'id="specs"' not in page
+        and 'id="status"' not in page
+    )
+    assert any("resources" in line for line in catalog.unsourced) and any(
+        "specs and rows" in line for line in catalog.unsourced
+    )
+
+
+@pytest.mark.spec("SITE-FRONT-R026")
+def test_agents_are_grouped_by_category_then_by_connector_with_builtin_first() -> None:
+    agents = [
+        _agent("demo-mcp", "operator", "Demo operator"),
+        _agent("arbora", "builtin-forge", "Forge", builtin=True),
+        _agent("elsewhere", "x", "Stray"),
+    ]
+    page = _catalog(agents).agents_index()
+    assert (
+        page.index("Built into Arbora")
+        < page.index("Media and entertainment")
+        < page.index("Served elsewhere")
+    )
+    assert (
+        'href="/connectors/demo-mcp/"' in page
+        and 'href="/agents/demo-mcp/operator/"' in page
+    )
+    assert "3 agents" in page
+
+
+@pytest.mark.spec("SITE-FRONT-R027")
+def test_the_page_carries_every_section_from_the_prompt_document() -> None:
+    agent = _agent("demo-mcp", "operator", "Demo operator")
+    page = _catalog([agent]).agent_page(agent)
+    for anchor in ("goal", "directive", "workflow", "approval", "never", "use-cases"):
+        assert f'id="{anchor}"' in page, anchor
+    assert (
+        "Keep demo items tidy." in page
+        and "Never delete." in page
+        and "<code>demo_add_item</code>" in page
+    )
+    assert (
+        'rel="noopener noreferrer">Prompt source' in page
+        and 'href="/connectors/demo-mcp/"' in page
+    )
+
+
+@pytest.mark.spec("SITE-FRONT-R027")
+def test_the_old_agent_address_opens_the_new_page() -> None:
+    js = (ROOT / "use-cases/site/app.js").read_text(encoding="utf-8")
+    assert 'location.replace("/agents/" + ag.id + "/")' in js
+
+
+@pytest.mark.spec("SITE-FRONT-R028")
+def test_every_breadcrumb_step_is_a_site_page_and_every_external_link_opens_a_new_tab() -> (
+    None
+):
+    agent = _agent("demo-mcp", "operator", "Demo operator")
+    catalog = _catalog([agent])
+    for page in (
+        catalog.connector_page(catalog.registry["connectors"][0]),
+        catalog.agent_page(agent),
+    ):
+        crumbs = re.search(r'<nav class="cat-crumbs".*?</nav>', page, re.DOTALL).group(
+            0
+        )
+        hrefs = re.findall(r'href="([^"]+)"', crumbs)
+        assert hrefs and all(h.startswith("/") for h in hrefs)
+        for tag in re.findall(r'<a [^>]*href="https?://[^"]+"[^>]*>', page):
+            if "o.test" not in tag:
+                assert 'target="_blank"' in tag and "noopener" in tag, tag
+
+
+@pytest.mark.spec("SITE-FRONT-R028")
+def test_back_keeps_the_filter() -> None:
+    page = _catalog().connectors_index()
+    assert (
+        "history.replaceState" in page
+        and "URLSearchParams" in page
+        and "location.hash" in page
+    )
+
+
+@pytest.mark.spec("SITE-FRONT-R029")
+def test_the_index_lists_every_connector_agent_use_case_and_project_by_given_name() -> (
+    None
+):
+    agents = [_agent("demo-mcp", "operator", "Demo operator")]
+    entries = _catalog(agents).search_index()["entries"]
+    kinds = {(e["kind"], e["name"]) for e in entries}
+    assert {
+        ("connector", "demo-mcp"),
+        ("connector", "lost-mcp"),
+        ("agent", "Demo operator"),
+        ("use case", "A use case"),
+    } <= kinds
+    assert all(e["url"] for e in entries)
+    assert (
+        next(e for e in entries if e["name"] == "demo-mcp")["url"]
+        == "/connectors/demo-mcp/"
+    )
+
+
+@needs_pipelines
+@pytest.mark.spec("SITE-FRONT-R030")
+def test_the_manifest_hashes_match_and_every_category_has_a_token_in_light_and_dark(
+    tmp_path: Path,
+) -> None:
+    manifest = catalog_pages.write_hub_assets(
+        tmp_path, PIPELINES, ':root{--chart-1:x}\n:root[data-theme="dark"]{--chart-1:y}'
+    )
+    target = tmp_path / "assets/hub/v1"
+    assert manifest["major"] == 1 and set(manifest["files"]) >= {
+        "connector.css",
+        "shell.js",
+        "categories.json",
+        "tokens.css",
+    }
+    for name, digest in manifest["files"].items():
+        assert hashlib.sha256((target / name).read_bytes()).hexdigest() == digest
+    bundle = (target / "connector.css").read_text(encoding="utf-8")
+    cats = json.loads((target / "categories.json").read_text(encoding="utf-8"))[
+        "categories"
+    ]
+    assert all(f"{c['token']}:" in bundle for c in cats) and bundle.index(
+        "--chart-1:x"
+    ) < bundle.index(".cx-bar")
+
+
+@pytest.mark.spec("SITE-FRONT-R031")
+def test_reduced_motion_shows_every_state_and_motion_moves_nothing_that_is_laid_out() -> (
+    None
+):
+    css = (ROOT / "site/assets/catalog.css").read_text(encoding="utf-8")
+    assert "prefers-reduced-motion: reduce" in css and "animation: none" in css
+    animated = css[css.index("@keyframes cat-reveal") :].split("}")[0]
+    assert (
+        "transform" in animated
+        and "width" not in animated
+        and "height" not in animated
+        and "margin" not in animated
+    )

@@ -190,6 +190,15 @@ def role_line(p: dict) -> str:
     return goal
 
 
+def given_name(title: str, builtin: bool) -> tuple[str, str]:
+    """An agent's name as it was given: the prompt title verbatim. A built-in agent's catalogue role reads
+    "Name - tagline"; the name is the part before the first " - " and the rest is its tagline (SITE-FRONT-R022)."""
+    if builtin and " - " in title:
+        name, tagline = title.split(" - ", 1)
+        return name.strip(), tagline.strip()
+    return title, ""
+
+
 def agent_directory(
     sources: Sources,
     sources_root: Path,
@@ -229,15 +238,18 @@ def agent_directory(
                     if any(a["ref"] == ref for a in c["agents"])
                 }
             )
+            name, tagline = given_name(
+                p["title"] or p["role"] or stem, repo_dir.name == "arbora"
+            )
             out.append(
                 {
                     "ref": ref,
                     "id": f"{repo_dir.name}/{stem}",
                     "owner": repo_dir.name,
-                    "ownerName": systems.get(repo_dir.name, {}).get("name")
-                    or repo_dir.name,
+                    "ownerName": repo_dir.name,
                     "builtin": repo_dir.name == "arbora",
-                    "name": p["title"] or p["role"] or stem,
+                    "name": name,
+                    "tagline": tagline,
                     "role_line": role_line(p),
                     "who": who,
                     "avail": "works_today" if stem in released else "next_release",

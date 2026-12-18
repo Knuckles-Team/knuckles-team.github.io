@@ -1,0 +1,88 @@
+/* The Connectors and Agents tabs, their detail pages and the connector bar (SITE-FRONT-R024 to R031).
+   Structure only: every colour is a custom property. The nine category colours below are PLACEHOLDERS mapped onto
+   existing tokens; the design tokens replace them (swap the values, no selector changes). */
+:root {
+  --cat-media: var(--chart-1);
+  --cat-infra: var(--chart-2);
+  --cat-data: var(--chart-3);
+  --cat-security: var(--chart-4);
+  --cat-business: var(--chart-5);
+  --cat-knowledge: var(--primary);
+  --cat-home: var(--ring);
+  --cat-finance: var(--chart-3);
+  --cat-world: var(--chart-2);
+}
+
+/* breadcrumbs */
+.cat-crumbs ol { display: flex; flex-wrap: wrap; gap: 4px 8px; list-style: none; margin: 0 0 8px; padding: 0; font-size: 0.9rem; max-width: none; }
+.cat-crumbs li + li::before { content: "/"; margin-right: 8px; color: var(--sx-quiet); }
+.cat-crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+.cat-crumbs [aria-current] { color: var(--sx-quiet); }
+
+/* category bands */
+.cat-band { container-type: inline-size; margin: 0 0 clamp(20px, 3vw, 36px); border-inline-start: 4px solid var(--cat, var(--border)); padding-inline-start: clamp(12px, 2vw, 20px); }
+.cat-band[hidden] { display: none; }
+.cat-band__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0 0 12px; }
+.cat-band__head h2 { margin: 0; font-size: clamp(1.1rem, 1rem + 0.6vw, 1.45rem); }
+.cat-band__head h2 small { color: var(--sx-quiet); font-weight: 400; }
+.cat-band__head p { flex: 1 1 24ch; margin: 0; color: var(--sx-quiet); max-width: 70ch; }
+.cat-band__more { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; }
+
+/* cards: fluid tracks, no fixed ratio; two or more rows fit a 16:10 screen under the head */
+.cat-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; max-width: none; }
+.cat-card { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--cat, var(--border)); border-radius: 12px; overflow-wrap: anywhere; }
+.cat-card[hidden] { display: none; }
+.cat-card__name { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 1.05rem; }
+.cat-card__system { color: var(--sx-quiet); font-size: 0.85rem; }
+.cat-card__purpose { margin: 6px 0 0; font-size: 0.92rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cat-card__meta { margin-top: auto; padding-top: 8px; color: var(--sx-quiet); font-size: 0.8rem; }
+@container (min-width: 64rem) { .cat-cards { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); } }
+
+/* filter chips take their category colour */
+.hub-chip[style*="--cat"] { border-inline-start: 4px solid var(--cat); }
+
+/* detail pages */
+.cat-detail { border-top: 4px solid var(--cat, var(--border)); }
+.cat-system { margin: 4px 0 0; color: var(--sx-quiet); }
+.cat-list { padding-inline-start: 1.2em; }
+.cat-list li { margin: 6px 0; }
+.cat-state { margin-inline-start: 8px; color: var(--sx-quiet); font-size: 0.8rem; }
+.cat-tools { columns: 16rem; column-gap: 24px; list-style: none; padding: 0; max-width: none; }
+.cat-tools li { break-inside: avoid; margin: 2px 0; overflow-wrap: anywhere; }
+.cat-toolgroup { margin: 0 0 18px; }
+.cat-toolgroup h3 small { color: var(--sx-quiet); font-weight: 400; }
+.cat-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.cat-facts dd { margin: 0; }
+.cat-detail .hub-lede { max-width: 70ch; }
+
+/* the connector bar and its actions (also used on connector sites through the bundle) */
+.cx-bar { border-bottom: 1px solid var(--border); border-top: 4px solid var(--cat, var(--border)); background: var(--card); }
+.cx-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; max-width: 80rem; margin: 0 auto; padding: 6px clamp(12px, 3vw, 24px); }
+.cx-crumbs ol { display: flex; flex-wrap: wrap; gap: 4px 8px; list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
+.cx-crumbs li + li::before { content: "/"; margin-right: 8px; color: var(--sx-quiet); }
+.cx-crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+.cx-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--border); }
+.cx-chip--category { background: color-mix(in srgb, var(--cat, var(--accent)) 18%, var(--card)); border-color: var(--cat, var(--border)); }
+.cx-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: auto; }
+.cat-detail .cx-actions { margin: 12px 0 0; }
+.cx-action { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--foreground) !important; text-decoration: none !important; font-size: 0.92rem; }
+.cx-action--primary { background: var(--primary); color: var(--primary-foreground) !important; border-color: var(--primary); }
+.cx-action--source { background: transparent; border-style: dashed; }
+.cx-search { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; }
+.cx-bar[data-category] { --cat: var(--cat-media); }
+.cx-bar[data-category="infra"] { --cat: var(--cat-infra); }
+.cx-bar[data-category="data"] { --cat: var(--cat-data); }
+.cx-bar[data-category="security"] { --cat: var(--cat-security); }
+.cx-bar[data-category="business"] { --cat: var(--cat-business); }
+.cx-bar[data-category="knowledge"] { --cat: var(--cat-knowledge); }
+.cx-bar[data-category="home"] { --cat: var(--cat-home); }
+.cx-bar[data-category="finance"] { --cat: var(--cat-finance); }
+.cx-bar[data-category="world"] { --cat: var(--cat-world); }
+
+/* motion hooks (SITE-FRONT-R031): reveal in order; nothing moves for a visitor who asks for less motion */
+@media (prefers-reduced-motion: no-preference) {
+  .cat-band, .cat-card { animation: cat-reveal 320ms ease-out both; }
+  .cat-card { animation-delay: calc(var(--i, 0) * 24ms); }
+  @keyframes cat-reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) { .cat-band, .cat-card { animation: none; } }

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Generate ``ecosystem.json``: every project and connector with name, purpose, group, icon and addresses.
 
+A connector is named as it was given: ``name`` equals ``id``, the package name; ``system`` is what it reaches.
+
 The registry is the one machine-readable list the shared site header, the hub and the
 connector directory read. Projects come from the shared shell data in pipelines; connectors
 come from the fleet inventory the architecture explorer already reads (its registry and model),
@@ -20,7 +22,7 @@ from pathlib import Path
 
 ORIGIN = "https://knuckles-team.github.io"
 ORG = "Knuckles-Team"
-SCHEMA = 1
+SCHEMA = 2
 # One glyph per connector domain: the per-connector mark is the shared connector hexagon with this glyph.
 DOMAIN_GLYPH = {
     "conn.media": "media",
@@ -34,6 +36,10 @@ DOMAIN_GLYPH = {
     "conn.world": "world",
 }
 FALLBACK_PURPOSE = "Connects {name} to the Arbora ecosystem."
+
+
+class RegistryError(ValueError):
+    """A refusal named by its stable code (the text before the first colon)."""
 
 
 def load_json(path: Path) -> dict:
@@ -55,6 +61,29 @@ def connector_domains(model: dict) -> dict[str, tuple[str, str]]:
             if child.get("repo"):
                 placed[child["repo"]] = (domain["id"], domain["label"])
     return placed
+
+
+def categories(model: dict) -> list[dict]:
+    """The categories of the connector fleet in model order: key, title, one-line description, glyph, colour token.
+
+    The nine domains of the architecture explorer model are the one categorization (SITE-FRONT-R023); nothing here
+    is typed by hand except the glyph file names, which map a domain key to its icon.
+    """
+    fleet = next(node for node in _walk(model) if node["id"] == "connectors")
+    out = []
+    for order, domain in enumerate(fleet["children"], start=1):
+        key = domain["id"].removeprefix("conn.")
+        out.append(
+            {
+                "key": key,
+                "title": domain["label"],
+                "order": order,
+                "description": domain.get("desc", "").split(" Each one depends")[0],
+                "glyph": DOMAIN_GLYPH.get(domain["id"], "data"),
+                "token": f"--cat-{key}",
+            }
+        )
+    return out
 
 
 def fetch_descriptions(
@@ -123,6 +152,7 @@ def build_registry(
     videos = videos or {}
     core = {p["slug"] for p in shell["projects"]}
     domains = connector_domains(model)
+    cats = {c["key"]: c for c in categories(model)}
     projects = []
     for project in shell["projects"]:
         slug = project["slug"]
@@ -145,12 +175,17 @@ def build_registry(
         if repo["kind"] != "connector" or repo.get("archived") or repo["name"] in core:
             continue
         name = repo["name"]
-        domain_id, domain_title = domains.get(name, ("conn.other", "Other connectors"))
+        if name not in domains:
+            raise RegistryError(
+                f"CONNECTOR_UNPLACED: {name} is in no category of the explorer model"
+            )
+        domain_id, domain_title = domains[name]
         glyph = DOMAIN_GLYPH.get(domain_id, "data")
         text = copy.get(name, {})
         entry = {
             "id": name,
-            "name": text.get("name") or name,
+            "name": name,  # the name it was given (SITE-FRONT-R022)
+            "system": text.get("system") or "",
             "repo": name,
             "domain": domain_id.removeprefix("conn."),
             "domain_title": domain_title,
@@ -161,19 +196,21 @@ def build_registry(
             "known": text.get("known", 3),
             "icon": f"{origin}/assets/shell/icons/connector-{glyph}.svg",
             "page_url": f"{origin}/{repo['slug']}/",
+            "hub_url": f"{origin}/connectors/{name}/",
             "repo_url": f"https://github.com/{ORG}/{repo['slug']}",
             "use_cases": [],
         }
         if name in videos:
             entry["video_url"] = videos[name]
         connectors.append(entry)
-    connectors.sort(key=lambda c: (c["domain"], -c["known"], c["name"].lower()))
+    connectors.sort(key=lambda c: (cats[c["domain"]]["order"], c["name"].lower()))
     stamp = (now or datetime.now(UTC)).strftime("%Y-%m-%dT%H:%M:%SZ")
     return {
         "schema": SCHEMA,
         "generated": stamp,
         "origin": origin,
         "groups": shell["groups"],
+        "categories": list(cats.values()),
         "projects": projects,
         "connectors": connectors,
     }
@@ -239,6 +276,14 @@ def validate(document: dict) -> list[str]:
             if entry["id"] in seen:
                 problems.append(f"duplicate id {entry['id']}")
             seen.add(entry["id"])
+    keys = {c["key"] for c in document.get("categories", [])}
+    for entry in document.get("connectors", []):
+        if entry["name"] != entry["id"]:
+            problems.append(
+                f"NAME_NOT_GIVEN: {entry['id']} is shown as {entry['name']}"
+            )
+        if entry["id"] in keys:
+            problems.append(f"CATEGORY_KEY_CLASH: {entry['id']} is also a category key")
     return problems
 
 

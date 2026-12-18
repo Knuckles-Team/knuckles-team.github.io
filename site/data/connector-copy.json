@@ -1,7 +1,7 @@
 [
  {
   "repo": "archimate-mcp",
-  "name": "ArchiMate",
+  "system": "ArchiMate",
   "sentence": "Connects to ArchiMate models: list elements and relationships, build views, move items into folders, and export or import models.",
   "questions": [
    "Which elements are in the application layer of this model?",
@@ -72,7 +72,7 @@
  },
  {
   "repo": "atlassian-agent",
-  "name": "Atlassian Cloud",
+  "system": "Atlassian Cloud",
   "sentence": "Connects to Atlassian Cloud administration: list users and groups, assign roles, create policies, suspend access, and invite new accounts.",
   "questions": [
    "Which users belong to the design team group?",
@@ -178,7 +178,7 @@
  },
  {
   "repo": "clarity-api",
-  "name": "Microsoft Clarity",
+  "system": "Microsoft Clarity",
   "sentence": "Connects to Microsoft Clarity: request data exports, read click metrics for a page URL, and send insights back.",
   "questions": [
    "How many clicks did the pricing page get last week?",
@@ -197,7 +197,7 @@
  },
  {
   "repo": "erpnext-agent",
-  "name": "ERPNext",
+  "system": "ERPNext",
   "sentence": "Connects to ERPNext: list employees, leads and salary slips, check leave balances, create payroll entries, and approve leave applications.",
   "questions": [
    "How many employees work in the sales department?",
@@ -308,7 +308,7 @@
  },
  {
   "repo": "listmonk-api",
-  "name": "Listmonk",
+  "system": "Listmonk",
   "sentence": "Connects to Listmonk: list subscribers and campaigns, read open and click stats, create lists, upload media, and send messages.",
   "questions": [
    "How many subscribers are on the newsletter list?",
@@ -389,7 +389,7 @@
  },
  {
   "repo": "microsoft-agent",
-  "name": "Microsoft 365",
+  "system": "Microsoft 365",
   "sentence": "Connects Microsoft 365 so you can create calendar events, draft Outlook emails, build PowerPoint slides, and run Power Automate flows.",
   "questions": [
    "What is on my calendar for the rest of today?",
@@ -470,7 +470,7 @@
  },
  {
   "repo": "paperless-ngx-mcp",
-  "name": "Paperless-ngx",
+  "system": "Paperless-ngx",
   "sentence": "Connects Paperless-ngx so you can search documents, upload scanned files, add notes, and create tags, correspondents, and document types.",
   "questions": [
    "Find documents from the utility company for last year.",
@@ -535,7 +535,7 @@
  },
  {
   "repo": "postiz-agent",
-  "name": "Postiz",
+  "system": "Postiz",
   "sentence": "Connects Postiz so you can schedule posts to social channels, upload media, check analytics, and review comments on published posts.",
   "questions": [
    "What posts are scheduled for the next two weeks?",
@@ -599,7 +599,7 @@
  },
  {
   "repo": "servicenow-api",
-  "name": "ServiceNow",
+  "system": "ServiceNow",
   "sentence": "Connects ServiceNow so you can look up incidents and change requests, read configuration items, and open new change requests.",
   "questions": [
    "Which incidents are still open for the payments service?",
@@ -665,7 +665,7 @@
  },
  {
   "repo": "twenty-mcp",
-  "name": "Twenty CRM",
+  "system": "Twenty CRM",
   "sentence": "Connects Twenty CRM so you can look up companies and people, create opportunities, update records, and find duplicates.",
   "questions": [
    "Which companies did we contact this month?",
@@ -738,7 +738,7 @@
  },
  {
   "repo": "data-science-mcp",
-  "name": "Python",
+  "system": "Python",
   "sentence": "Reads your Python data science workspace to build training datasets, fit and cross-validate models, and price derivatives and market-making strategies.",
   "questions": [
    "Which training runs finished successfully this week?",
@@ -827,7 +827,7 @@
  },
  {
   "repo": "egeria-mcp",
-  "name": "Egeria",
+  "system": "Egeria",
   "sentence": "Searches the Egeria metadata catalog for data assets, glossary terms, and classifications, then harvests new metadata from connected source systems.",
   "questions": [
    "Which data assets are in the catalog?",
@@ -925,7 +925,7 @@
  },
  {
   "repo": "kafka-mcp",
-  "name": "Apache Kafka",
+  "system": "Apache Kafka",
   "sentence": "Reads Kafka topics, partitions, consumer groups, and lag, and creates topics, connectors, and access rules on the cluster.",
   "questions": [
    "Which consumer groups are lagging behind?",
@@ -1012,7 +1012,7 @@
  },
  {
   "repo": "lucerna-mcp",
-  "name": "OpenSearch",
+  "system": "OpenSearch",
   "sentence": "Searches OpenSearch indexes and manages their mappings, aliases, settings, ingest pipelines, and document-level security rules.",
   "questions": [
    "How many documents match this search query?",
@@ -1069,7 +1069,7 @@
  },
  {
   "repo": "spark-mcp",
-  "name": "Apache Spark",
+  "system": "Apache Spark",
   "sentence": "Lists Spark applications, jobs, stages, and executors, runs SQL against catalog tables, and submits or cancels transform runs.",
   "questions": [
    "Which Spark jobs failed in the last day?",
@@ -1130,7 +1130,7 @@
  },
  {
   "repo": "trino-connector",
-  "name": "Trino",
+  "system": "Trino",
   "sentence": "Connects Trino to your data platform so you can browse catalogs and schemas and run bounded read-only SQL queries.",
   "questions": [
    "Which catalogs and schemas are available in Trino?",
@@ -1143,7 +1143,7 @@
  },
  {
   "repo": "bellwether-mcp",
-  "name": "CoinMarketCap",
+  "system": "CoinMarketCap",
   "sentence": "Connects CoinMarketCap so you can pull global crypto metrics, coin listings, and live quotes for any token.",
   "questions": [
    "What is the current price and market cap of Bitcoin?",
@@ -1166,7 +1166,7 @@
  },
  {
   "repo": "firefly-iii-mcp",
-  "name": "Firefly III",
+  "system": "Firefly III",
   "sentence": "Connects Firefly III so you can list accounts, transactions, budgets, and bills, then delete or bulk-update entries.",
   "questions": [
    "What is my current account balance in Firefly III?",
@@ -1241,7 +1241,7 @@
  },
  {
   "repo": "home-assistant-agent",
-  "name": "Home Assistant",
+  "system": "Home Assistant",
   "sentence": "Connects Home Assistant so you can read entity states and history, then call services to switch lights and locks.",
   "questions": [
    "Is the front door locked right now?",
@@ -1315,7 +1315,7 @@
  },
  {
   "repo": "wger-agent",
-  "name": "wger",
+  "system": "wger",
   "sentence": "Connects wger so you can look up exercises, log workout sessions, and add meals, weights, and body measurements.",
   "questions": [
    "Which exercises are in my push day routine?",
@@ -1431,7 +1431,7 @@
  },
  {
   "repo": "adguard-home-agent",
-  "name": "AdGuard Home",
+  "system": "AdGuard Home",
   "sentence": "AdGuard Home connects your DNS server so you can check query logs, add filter lists, block clients, and set DHCP static leases.",
   "questions": [
    "Which domains were blocked in the last hour?",
@@ -1457,7 +1457,7 @@
  },
  {
   "repo": "caddy-mcp",
-  "name": "Caddy",
+  "system": "Caddy",
   "sentence": "Caddy connects your web server so you can read the running config, list routes and reverse proxy upstreams, and reload or stop it.",
   "questions": [
    "What routes is the web server serving right now?",
@@ -1481,7 +1481,7 @@
  },
  {
   "repo": "container-manager-mcp",
-  "name": "Docker",
+  "system": "Docker",
   "sentence": "Docker connects your container hosts so you can list containers and images, read logs, restart services, and prune unused volumes.",
   "questions": [
    "Which containers are running on this host?",
@@ -1506,7 +1506,7 @@
  },
  {
   "repo": "fan-manager",
-  "name": "Dell PowerEdge",
+  "system": "Dell PowerEdge",
   "sentence": "Dell PowerEdge connects to the server management controller so you can read temperatures and fan speeds, set fan speed, and power cycle.",
   "questions": [
    "What are the current fan speeds and temperatures?",
@@ -1531,7 +1531,7 @@
  },
  {
   "repo": "gitlab-api",
-  "name": "GitLab",
+  "system": "GitLab",
   "sentence": "GitLab connects your repositories so you can open merge requests, create issues and labels, schedule pipelines, and publish releases.",
   "questions": [
    "Which merge requests are still open for review?",
@@ -1560,7 +1560,7 @@
  },
  {
   "repo": "langfuse-agent",
-  "name": "Langfuse",
+  "system": "Langfuse",
   "sentence": "Langfuse connects to your LLM tracing project so you can read traces, scores, datasets, and prompt versions, and add comments or annotation queue items.",
   "questions": [
    "Which traces are slowest in the current project?",
@@ -1588,7 +1588,7 @@
  },
  {
   "repo": "portainer-agent",
-  "name": "Portainer",
+  "system": "Portainer",
   "sentence": "Portainer connects to your Portainer instance so you can list containers, stacks, volumes, and endpoints, then create networks, users, and Kubernetes stacks.",
   "questions": [
    "Which containers are running on this endpoint?",
@@ -1621,7 +1621,7 @@
  },
  {
   "repo": "technitium-dns-mcp",
-  "name": "Technitium DNS Server",
+  "system": "Technitium DNS Server",
   "sentence": "Technitium DNS Server connects to your DNS and DHCP server so you can read zones, records, logs, and leases, then add records or block lists.",
   "questions": [
    "Which domains are on the block list?",
@@ -1652,7 +1652,7 @@
  },
  {
   "repo": "uptime-kuma-agent",
-  "name": "Uptime Kuma",
+  "system": "Uptime Kuma",
   "sentence": "Uptime Kuma connects to your monitoring instance so you can read monitor status, heartbeats, and certificates, then add monitors, tags, maintenance windows, and notifications.",
   "questions": [
    "Which monitors are down right now?",
@@ -1684,7 +1684,7 @@
  },
  {
   "repo": "freshrss-agent",
-  "name": "FreshRSS",
+  "system": "FreshRSS",
   "sentence": "FreshRSS connects to your FreshRSS account so you can read subscriptions, unread counts, and article contents, then mark items read, star them, or label them.",
   "questions": [
    "How many unread articles are waiting in my feeds?",
@@ -1714,7 +1714,7 @@
  },
  {
   "repo": "pulselink-mcp",
-  "name": "PulseLink",
+  "system": "PulseLink",
   "sentence": "PulseLink connects open web pages and social posts, so you can search sources, fetch pages, transcribe audio, and store research items.",
   "questions": [
    "What sources are available for open web research?",
@@ -1744,7 +1744,7 @@
  },
  {
   "repo": "searxng-mcp",
-  "name": "SearXNG",
+  "system": "SearXNG",
   "sentence": "SearXNG connects your private metasearch instance, so you can run web searches, save results, and read or change search engine settings.",
   "questions": [
    "What search engines are enabled on this instance?",
@@ -1768,7 +1768,7 @@
  },
  {
   "repo": "world-reference-mcp",
-  "name": "GBIF",
+  "system": "GBIF",
   "sentence": "GBIF connects species occurrence records and taxonomy terms, so you can search names, check classifications, and compare them with reference term lists.",
   "questions": [
    "Which species records exist for this region and year?",
@@ -1792,7 +1792,7 @@
  },
  {
   "repo": "audio-transcriber",
-  "name": "Audio Transcriber",
+  "system": "Audio Transcriber",
   "sentence": "Audio Transcriber connects microphones and audio files to text, so you can record, stream, transcribe, correct, and export meeting transcripts.",
   "questions": [
    "What transcripts do I have from last week?",
@@ -1837,7 +1837,7 @@
  },
  {
   "repo": "blender-connector",
-  "name": "Blender",
+  "system": "Blender",
   "sentence": "Blender connects your 3D scene, so you can inspect objects, run scene code, generate models, and import assets.",
   "questions": [
    "What objects are in the current scene?",
@@ -1868,7 +1868,7 @@
  },
  {
   "repo": "hdhomerun-mcp",
-  "name": "HDHomeRun",
+  "system": "HDHomeRun",
   "sentence": "Connects to your HDHomeRun tuners so you can scan channels, check signal strength, and set recording rules.",
   "questions": [
    "Which channels are on my lineup right now?",
@@ -1914,7 +1914,7 @@
  },
  {
   "repo": "jellyfin-mcp",
-  "name": "Jellyfin",
+  "system": "Jellyfin",
   "sentence": "Connects to your Jellyfin server so you can search the library, start playback, and build playlists.",
   "questions": [
    "Which movies are in the library tonight?",
@@ -1969,7 +1969,7 @@
  },
  {
   "repo": "owncast-agent",
-  "name": "Owncast",
+  "system": "Owncast",
   "sentence": "Connects to your Owncast server so you can read chat messages, approve followers, and ban an address.",
   "questions": [
    "How many people are watching right now?",
@@ -2018,7 +2018,7 @@
  },
  {
   "repo": "rom-manager",
-  "name": "RomM",
+  "system": "RomM",
   "sentence": "Connects to your RomM library so you can search games, add saves, and download roms by platform.",
   "questions": [
    "Which games are in the Nintendo collection?",
@@ -2097,7 +2097,7 @@
  },
  {
   "repo": "global-law-connector",
-  "name": "Global Law",
+  "system": "Global Law",
   "sentence": "Connects to a self-hosted global-law server so you can search public legal texts and read citations.",
   "questions": [
    "What does the statute say about notice periods?",
@@ -2110,7 +2110,7 @@
  },
  {
   "repo": "legal-peripherals-mcp",
-  "name": "IRS",
+  "system": "IRS",
   "sentence": "Connects to IRS and state business filings so you can draft an EIN form, look up a registered entity, and check which regulations apply to your sector.",
   "questions": [
    "Can you draft an EIN form for a new company?",
@@ -2141,7 +2141,7 @@
  },
  {
   "repo": "onetrust-api",
-  "name": "OneTrust",
+  "system": "OneTrust",
   "sentence": "Connects to OneTrust so you can list consent groups, add cookies to scan rules, approve assessments, and change risk stages.",
   "questions": [
    "Which cookies were found in the last scan?",
@@ -2220,7 +2220,7 @@
  },
  {
   "repo": "vaultwarden-mcp",
-  "name": "Vaultwarden",
+  "system": "Vaultwarden",
   "sentence": "Connects to Vaultwarden so you can list vault items, create logins, move items to trash, and invite organization members.",
   "questions": [
    "Which vault items are sitting in the trash?",
@@ -2279,7 +2279,7 @@
  },
  {
   "repo": "earth-observation-mcp",
-  "name": "Sentinel-2",
+  "system": "Sentinel-2",
   "sentence": "Connects to the Sentinel-2 scene catalog served through STAC so you can search satellite scenes by place and time.",
   "questions": [
    "Which scenes cover this area last month?",
@@ -2292,7 +2292,7 @@
  },
  {
   "repo": "geo-news-mcp",
-  "name": "GDELT",
+  "system": "GDELT",
   "sentence": "Connects to GDELT coded event data so you can search news events by place, category, and severity level.",
   "questions": [
    "Which events happened near this border last week?",
@@ -2305,7 +2305,7 @@
  },
  {
   "repo": "maritime-ais-mcp",
-  "name": "AISStream",
+  "system": "AISStream",
   "sentence": "Connects AISStream live vessel feeds to map positions and voyage reports onto geospatial Fix and Vessel records for lookup.",
   "questions": [
    "Which ships are near a given position right now?",
@@ -2318,7 +2318,7 @@
  },
  {
   "repo": "public-cameras-mcp",
-  "name": "Public Cameras",
+  "system": "Public Cameras",
   "sentence": "Connects public camera catalogs from transport departments to camera locations, so you can find nearby cameras and their coverage.",
   "questions": [
    "Which public cameras cover this intersection?",
@@ -2331,7 +2331,7 @@
  },
  {
   "repo": "static-infra-content",
-  "name": "Static Infrastructure Catalogs",
+  "system": "Static Infrastructure Catalogs",
   "sentence": "Connects bundled catalogs of datacenters, dams and submarine cables so you can look up where each one sits.",
   "questions": [
    "Where is the nearest datacenter to this city?",
@@ -2344,7 +2344,7 @@
  },
  {
   "repo": "weather-observations-mcp",
-  "name": "NOAA",
+  "system": "NOAA",
   "sentence": "Connects NOAA and the National Hurricane Center to read cyclone advisories, forecast positions and current weather observations.",
   "questions": [
    "Where is the storm forecast to move next?",
@@ -2357,7 +2357,7 @@
  },
  {
   "repo": "aris-mcp",
-  "name": "ARIS",
+  "system": "ARIS",
   "sentence": "Connects ARIS to list EPC process models, read model objects and connections, and import or export models as AML.",
   "questions": [
    "Which process models are available in ARIS?",
@@ -2394,7 +2394,7 @@
  },
  {
   "repo": "camunda-mcp",
-  "name": "Camunda",
+  "system": "Camunda",
   "sentence": "Connects to Camunda 7 so you can complete user tasks, add comments and attachments, deploy process definitions, and create users.",
   "questions": [
    "Which tasks are still open for my team?",
@@ -2438,7 +2438,7 @@
  },
  {
   "repo": "craft-suite-api",
-  "name": "Craft",
+  "system": "Craft",
   "sentence": "Connects to Craft so you can open and save CAD drawings, render documents, record findings, and export evidence files.",
   "questions": [
    "Which layers are in the open drawing?",
@@ -2475,7 +2475,7 @@
  },
  {
   "repo": "leanix-agent",
-  "name": "LeanIX",
+  "system": "LeanIX",
   "sentence": "Connects to LeanIX so you can read factsheets, run GraphQL queries, link discovered items, and create automation templates.",
   "questions": [
    "Which factsheets have no owner assigned yet?",
@@ -2513,7 +2513,7 @@
  },
  {
   "repo": "mattermost-mcp",
-  "name": "Mattermost",
+  "system": "Mattermost",
   "sentence": "Connects to Mattermost so you can post messages, create channels, add members to teams, and run compliance reports.",
   "questions": [
    "Which channels are covered by the retention policy?",
@@ -2558,7 +2558,7 @@
  },
  {
   "repo": "nextcloud-agent",
-  "name": "Nextcloud",
+  "system": "Nextcloud",
   "sentence": "Connects to Nextcloud so you can list files, create calendar events, add contacts, share folders, and manage users and groups.",
   "questions": [
    "Which files are in the shared project folder?",
@@ -2669,7 +2669,7 @@
  },
  {
   "repo": "plane-agent",
-  "name": "Plane",
+  "system": "Plane",
   "sentence": "Connects to Plane projects and lists cycles, epics, modules and work items, then creates issues, adds comments and logs work.",
   "questions": [
    "Which work items are in the current cycle?",
@@ -2778,7 +2778,7 @@
  },
  {
   "repo": "salesforce-agent",
-  "name": "Salesforce",
+  "system": "Salesforce",
   "sentence": "Connects to Salesforce to query records with SOQL, read report and org details, and create, update or delete records in bulk.",
   "questions": [
    "Which accounts were created last month?",
@@ -2835,7 +2835,7 @@
  },
  {
   "repo": "stirlingpdf-agent",
-  "name": "Stirling PDF",
+  "system": "Stirling PDF",
   "sentence": "Connects to Stirling PDF to merge, split, rotate, compress and sanitize files, and to add watermarks or passwords.",
   "questions": [
    "Can you merge these three PDFs into one file?",
@@ -2868,7 +2868,7 @@
  },
  {
   "repo": "agfields-mcp",
-  "name": "National Weather Service",
+  "system": "National Weather Service",
   "sentence": "Connects to National Weather Service forecasts, NEXRAD radar archives, USGS terrain, NRCS soils and NASS crop statistics for a field location.",
   "questions": [
    "What is the forecast for my field today?",
@@ -2881,7 +2881,7 @@
  },
  {
   "repo": "documentdb-mcp",
-  "name": "MongoDB",
+  "system": "MongoDB",
   "sentence": "Connects to MongoDB to list databases and collections, run queries and aggregations, and insert, update or delete documents.",
   "questions": [
    "How many documents are in this collection?",
@@ -2945,7 +2945,7 @@
  },
  {
   "repo": "jena-mcp",
-  "name": "Apache Jena",
+  "system": "Apache Jena",
   "sentence": "Connects to an Apache Jena Fuseki server so you can run SPARQL queries, list datasets, post graphs, and start backups or compaction.",
   "questions": [
    "Which datasets are loaded on this Jena server?",
@@ -2989,7 +2989,7 @@
  },
  {
   "repo": "lakekeeper-mcp",
-  "name": "Lakekeeper",
+  "system": "Lakekeeper",
   "sentence": "Connects to a Lakekeeper Iceberg catalog so you can list warehouses and tables, read snapshots, and request compaction or snapshot expiry.",
   "questions": [
    "Which warehouses and tables are in the catalog?",
@@ -3025,7 +3025,7 @@
  },
  {
   "repo": "objectstore-mcp",
-  "name": "Amazon S3",
+  "system": "Amazon S3",
   "sentence": "Connects to S3-compatible object storage so you can list buckets, upload and download files, copy objects, and set lifecycle rules.",
   "questions": [
    "Which buckets exist and how many objects are in each?",
@@ -3087,7 +3087,7 @@
  },
  {
   "repo": "sql-mcp",
-  "name": "PostgreSQL",
+  "system": "PostgreSQL",
   "sentence": "Connects to your SQL databases so you can run queries, read table schemas, sample rows, and check indexes and constraints.",
   "questions": [
    "Which tables are in the sales schema?",
@@ -3138,7 +3138,7 @@
  },
  {
   "repo": "vector-mcp",
-  "name": "Chroma",
+  "system": "Chroma",
   "sentence": "Connects to Chroma so you can search stored documents by meaning or keywords, add new documents, and delete collections.",
   "questions": [
    "Which collections are stored in the vector database?",
@@ -3165,7 +3165,7 @@
  },
  {
   "repo": "emerald-exchange",
-  "name": "XRP Ledger",
+  "system": "XRP Ledger",
   "sentence": "Connects to XRP Ledger and its market data so you can check balances, place orders, send payments, and release escrow holds.",
   "questions": [
    "What is the current balance and valuation of my account?",
@@ -3209,7 +3209,7 @@
  },
  {
   "repo": "gramps-mcp",
-  "name": "Gramps",
+  "system": "Gramps",
   "sentence": "Connects to a Gramps family tree so you can look up people, events, families, and citations, and add or delete records.",
   "questions": [
    "Who is still living in this family tree?",
@@ -3249,7 +3249,7 @@
  },
  {
   "repo": "mealie-mcp",
-  "name": "Mealie",
+  "system": "Mealie",
   "sentence": "Connects to Mealie so you can read recipes, plan meals, build shopping lists, and add ingredients or tag recipes in bulk.",
   "questions": [
    "What recipes are on this week's meal plan?",
@@ -3284,7 +3284,7 @@
  },
  {
   "repo": "adb-manager",
-  "name": "Android Debug Bridge",
+  "system": "Android Debug Bridge",
   "sentence": "Connects to Android devices over the debug bridge so you can list devices, read properties, run shell commands, and clear app data.",
   "questions": [
    "Which Android devices are connected right now?",
@@ -3309,7 +3309,7 @@
  },
  {
   "repo": "ansible-tower-mcp",
-  "name": "Ansible Tower",
+  "system": "Ansible Tower",
   "sentence": "Connects to Ansible Tower so you can list job templates, launch jobs, read job output, and create inventories, hosts, and schedules.",
   "questions": [
    "Which jobs failed in the last day?",
@@ -3362,7 +3362,7 @@
  },
  {
   "repo": "cloudflare-mcp",
-  "name": "Cloudflare",
+  "system": "Cloudflare",
   "sentence": "Connects Cloudflare zones so you can list DNS records, add firewall rules, set TLS mode, and publish mail auth records.",
   "questions": [
    "Which DNS records exist on this zone?",
@@ -3467,7 +3467,7 @@
  },
  {
   "repo": "dockerhub-api",
-  "name": "Docker Hub",
+  "system": "Docker Hub",
   "sentence": "Connects Docker Hub so you can list repositories and tags, inspect manifests, create access tokens, and read audit logs.",
   "questions": [
    "Which repositories are in this organization?",
@@ -3562,7 +3562,7 @@
  },
  {
   "repo": "github-agent",
-  "name": "GitHub",
+  "system": "GitHub",
   "sentence": "Connects GitHub so you can open issues, review pull requests, create branches and releases, and read Dependabot alerts.",
   "questions": [
    "Which pull requests are waiting for review?",
@@ -3669,7 +3669,7 @@
  },
  {
   "repo": "grafana-mcp",
-  "name": "Grafana",
+  "system": "Grafana",
   "sentence": "Connects Grafana so you can read dashboards and alerts, create incidents and annotations, and check datasource health.",
   "questions": [
    "Which dashboards are in this folder?",
@@ -3768,7 +3768,7 @@
  },
  {
   "repo": "lgtm-mcp",
-  "name": "LGTM",
+  "system": "LGTM",
   "sentence": "Connects LGTM so you can read alerts and dashboards, query a datasource, and create silences for noisy alerts.",
   "questions": [
    "Which alerts are open right now?",
@@ -3810,7 +3810,7 @@
  },
  {
   "repo": "systems-manager",
-  "name": "Linux",
+  "system": "Linux",
   "sentence": "Connects to your Linux or Windows machine so you can restart services, install packages, read logs, and check disk space.",
   "questions": [
    "Which services are running on this machine right now?",
@@ -3844,7 +3844,7 @@
  },
  {
   "repo": "tunnel-manager",
-  "name": "SSH",
+  "system": "SSH",
   "sentence": "Connects to your remote servers over SSH so you can run commands, copy files, and check hardware and services.",
   "questions": [
    "Which remote hosts are in my inventory right now?",
@@ -3875,7 +3875,7 @@
  },
  {
   "repo": "archivebox-api",
-  "name": "ArchiveBox",
+  "system": "ArchiveBox",
   "sentence": "Connects to your ArchiveBox archive so you can search saved pages, add tags, and create new snapshots of links.",
   "questions": [
    "Which pages did I save about the election last month?",
@@ -3905,7 +3905,7 @@
  },
  {
   "repo": "lean-mcp",
-  "name": "Lean",
+  "system": "Lean",
   "sentence": "Connects to the Lean theorem prover so you can check proofs, test statements, and pull out definitions.",
   "questions": [
    "Does this proof compile without errors?",
@@ -3922,7 +3922,7 @@
  },
  {
   "repo": "scholarx",
-  "name": "arXiv",
+  "system": "arXiv",
   "sentence": "Connects to arXiv and other paper sources so you can search studies, download PDFs, and check citations.",
   "questions": [
    "Find recent papers about protein folding from arXiv.",
@@ -3951,7 +3951,7 @@
  },
  {
   "repo": "webarchiver",
-  "name": "Web Archive",
+  "system": "Web Archive",
   "sentence": "Connects to public web pages so you can take full-page screenshots, extract text, follow links, and render pages without ads.",
   "questions": [
    "What text is on this page once the ads are removed?",
@@ -3971,7 +3971,7 @@
  },
  {
   "repo": "arr-mcp",
-  "name": "Bazarr",
+  "system": "Bazarr",
   "sentence": "Connects Bazarr to your media library so you can list wanted episodes and movies, search missing subtitles, and clear blacklists.",
   "questions": [
    "Which episodes are still missing subtitles?",
@@ -4060,7 +4060,7 @@
  },
  {
   "repo": "audiobookshelf-mcp",
-  "name": "Audiobookshelf",
+  "system": "Audiobookshelf",
   "sentence": "Connects Audiobookshelf to your audiobook library so you can create collections and playlists, update listening progress, and delete items.",
   "questions": [
    "Which audiobooks are in my current playlist?",
@@ -4185,7 +4185,7 @@
  },
  {
   "repo": "frigate-mcp",
-  "name": "Frigate",
+  "system": "Frigate",
   "sentence": "Connects Frigate to your security cameras so you can search events, pull clips and snapshots, and delete recordings.",
   "questions": [
    "Which events did the driveway camera record today?",
@@ -4274,7 +4274,7 @@
  },
  {
   "repo": "immich-api",
-  "name": "Immich",
+  "system": "Immich",
   "sentence": "Connects Immich to your photo library so you can read album metadata for the albums you have stored.",
   "questions": [
    "Which albums are in my photo library?",
@@ -4289,7 +4289,7 @@
  },
  {
   "repo": "media-downloader",
-  "name": "Media Downloader",
+  "system": "Media Downloader",
   "sentence": "Uses a media downloader that fetches videos and audio from the web, so you can download a video, list downloads, or watch a channel.",
   "questions": [
    "Which videos are in the current download list?",
@@ -4320,7 +4320,7 @@
  },
  {
   "repo": "qbittorrent-agent",
-  "name": "qBittorrent",
+  "system": "qBittorrent",
   "sentence": "Connects to qBittorrent so you can add torrents, check download progress, set categories, and manage RSS feeds and search plugins.",
   "questions": [
    "Which torrents are still downloading right now?",
@@ -4428,7 +4428,7 @@
  },
  {
   "repo": "ciso-assistant-api",
-  "name": "CISO Assistant",
+  "system": "CISO Assistant",
   "sentence": "Connects to CISO Assistant so you can list assets, review applied controls, answer assessment questions, and export compliance results.",
   "questions": [
    "Which assets are missing an owner right now?",
@@ -4520,7 +4520,7 @@
  },
  {
   "repo": "keycloak-agent",
-  "name": "Keycloak",
+  "system": "Keycloak",
   "sentence": "Connects to Keycloak so you can list realms, clients, and users, then create groups, set authentication flows, and reset passwords.",
   "questions": [
    "Which users are in the admin group?",
@@ -4609,7 +4609,7 @@
  },
  {
   "repo": "okta-agent",
-  "name": "Okta",
+  "system": "Okta",
   "sentence": "Connects to Okta so you can look up users and groups, assign applications, unlock accounts, and read the system log.",
   "questions": [
    "Which users are locked out today?",
@@ -4712,7 +4712,7 @@
  },
  {
   "repo": "openbao-mcp",
-  "name": "OpenBao",
+  "system": "OpenBao",
   "sentence": "OpenBao connects to your secrets service so you can log in, create and revoke tokens, read and write key-value secrets, list mounts, and check seal status.",
   "questions": [
    "Which secrets are stored under this path?",
@@ -4747,7 +4747,7 @@
  },
  {
   "repo": "air-quality-connector",
-  "name": "OpenAQ",
+  "system": "OpenAQ",
   "sentence": "OpenAQ connects so you can pull station observations for a location and see how the readings compare with published air quality bands.",
   "questions": [
    "Which stations are reporting near me right now?",
@@ -4760,7 +4760,7 @@
  },
  {
   "repo": "flight-sources-mcp",
-  "name": "OpenSky",
+  "system": "OpenSky",
   "sentence": "OpenSky connects so you can query live aircraft positions over an area and follow flights as they move.",
   "questions": [
    "Which aircraft are above this city right now?",
@@ -4773,7 +4773,7 @@
  },
  {
   "repo": "launches-mcp",
-  "name": "Launch Library 2",
+  "system": "Launch Library 2",
   "sentence": "Launch Library 2 connects so you can list upcoming and past launch events with their pads, providers, and scheduled times.",
   "questions": [
    "What launches are scheduled this month?",
@@ -4786,7 +4786,7 @@
  },
  {
   "repo": "orbital-catalog-mcp",
-  "name": "CelesTrak",
+  "system": "CelesTrak",
   "sentence": "CelesTrak connects so you can pull orbital element sets and catalog records for satellites and track what is up there.",
   "questions": [
    "Which satellites are listed in this orbital group?",
@@ -4799,7 +4799,7 @@
  },
  {
   "repo": "seismic-events-mcp",
-  "name": "USGS Earthquakes",
+  "system": "USGS Earthquakes",
   "sentence": "It reads the USGS earthquake feeds, listing recent seismic events with their locations, magnitudes, and reported times.",
   "questions": [
    "Which earthquakes happened in the past day?",
@@ -4812,7 +4812,7 @@
  },
  {
   "repo": "transit-mobility-mcp",
-  "name": "GBFS",
+  "system": "GBFS",
   "sentence": "It reads allowlisted city bikeshare feeds in GBFS format, showing station locations, available bikes, and open dock counts.",
   "questions": [
    "Which bike stations are closest right now?",
@@ -4825,7 +4825,7 @@
  },
  {
   "repo": "wildfire-firms-mcp",
-  "name": "NASA FIRMS",
+  "system": "NASA FIRMS",
   "sentence": "It reads NASA FIRMS hotspot detections and InciWeb incident reports, mapping active fires by location, brightness, and confidence.",
   "questions": [
    "Which fires are burning near me today?",

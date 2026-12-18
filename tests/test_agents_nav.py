@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "use-cases/tests"))
 import build_site
+import catalog_pages
 import cold_start_eval
 from fixture import build_sources, doc_with, write_doc
 
@@ -54,6 +55,12 @@ def _agent(i: int, owner: str = "alpha", builtin: bool = False) -> dict:
         "avail": "works_today" if i % 2 else "next_release",
         "usecases": [],
     }
+
+
+def _agent_ids(index: str) -> set[str]:
+    """The ids of the agent pages an index links: ``/agents/<owner>/<stem>/`` (SITE-FRONT-R027)."""
+    found = (re.fullmatch(r"/agents/([^/]+/[^/]+)/", h) for h in _hrefs(index))
+    return {m.group(1) for m in found if m}
 
 
 def _use_case_dir(path: Path, agents: list[dict]) -> Path:
@@ -121,14 +128,12 @@ def test_every_agent_page_is_reachable_from_the_navigation_and_the_index_lists_t
         assert _hrefs(drawer).count("/agents/") == 1, page
     # the index lists every agent, and each entry links its agent page
     index = (out / "agents/index.html").read_text(encoding="utf-8")
-    listed = {
-        h[len(build_site.AGENT_PAGE) :]
-        for h in _hrefs(index)
-        if h.startswith(build_site.AGENT_PAGE)
-    }
+    listed = _agent_ids(index)
     assert listed == {a["id"] for a in agents}
     assert f"{len(agents)} agents" in index
-    assert index.index("Builtin-Owner") < index.index("Alpha")  # built-in agents first
+    assert index.index("Built into Arbora") < index.index(
+        "Served elsewhere"
+    )  # built-in agents first
     assert "<loc>http://localhost:9/agents/</loc>" in (out / "sitemap.xml").read_text(
         encoding="utf-8"
     )
@@ -172,11 +177,7 @@ def test_the_index_is_the_agent_pages_own_data_and_every_link_opens_an_agent_pag
     assert listed["agents"] == embedded["agents"] and listed["agents"]
     out = _build(tmp_path, uc, monkeypatch)
     index = (out / "agents/index.html").read_text(encoding="utf-8")
-    opened = {
-        h[len(build_site.AGENT_PAGE) :]
-        for h in _hrefs(index)
-        if h.startswith(build_site.AGENT_PAGE)
-    }
+    opened = _agent_ids(index)
     # the page's own router opens #agent/<id> for exactly the ids it embeds
     assert opened == {a["id"] for a in embedded["agents"]}
     for agent in embedded["agents"]:
@@ -223,7 +224,7 @@ def test_the_whole_index_fits_one_fetch_and_the_search_reaches_each_purpose(
     text = cold_start_eval.page_text(index)
     assert len(text) < cold_start_eval.MAX_CHARS
     assert 'data-role="Does job 7."' in index and 'title="Does job 7."' in index
-    assert "data-role" in build_site.AGENT_JS
+    assert "data-role" in catalog_pages.AGENT_JS
 
 
 # spec: SITE-FRONT-R021

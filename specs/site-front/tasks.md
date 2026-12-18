@@ -21,6 +21,16 @@
 - [x] T019 [US1] SITE-FRONT-R019 Canopy fits one fetch without scripts: built and bound to its tests.
 - [x] T020 [US1] SITE-FRONT-R020 The catalogue of an Arbora version is published once: built and bound to its tests.
 - [x] T021 [US1] SITE-FRONT-R021 Agents are a section of the navigation, and an index lists every agent page: built and bound to its tests.
+- [ ] T022 [US1] SITE-FRONT-R022 The site names every connector and agent as it was named: built and bound to its tests.
+- [ ] T023 [US1] SITE-FRONT-R023 Every connector sits in one category, and the categories are the explorer's nine: built and bound to its tests.
+- [ ] T024 [US1] SITE-FRONT-R024 The Connectors tab is grouped by category and fits every screen shape: built and bound to its tests.
+- [ ] T025 [US1] SITE-FRONT-R025 Each connector has a page inside the site: built and bound to its tests.
+- [ ] T026 [US1] SITE-FRONT-R026 The Agents tab is grouped and fits every screen shape: built and bound to its tests.
+- [ ] T027 [US1] SITE-FRONT-R027 Each agent has a page inside the site: built and bound to its tests.
+- [ ] T028 [US1] SITE-FRONT-R028 Every detail page leads back and sideways inside the site: built and bound to its tests.
+- [ ] T029 [US1] SITE-FRONT-R029 One search index serves the header search: built and bound to its tests.
+- [ ] T030 [US1] SITE-FRONT-R030 The hub publishes its design assets as one versioned set: built and bound to its tests.
+- [ ] T031 [US1] SITE-FRONT-R031 The two tabs and their detail pages move: built and bound to its tests.
 - [ ] T032 [US2] SITE-FRONT-R032 Design language v2 is one token set with a written story.
 - [ ] T033 [US2] SITE-FRONT-R033 Every text and background pair of the palette meets WCAG AA.
 - [ ] T034 [US2] SITE-FRONT-R034 Every tab wears one shell in one place.

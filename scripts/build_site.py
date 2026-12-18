@@ -20,7 +20,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+USE_CASES = ROOT / "use-cases/data/usecases.json"
 sys.path.insert(0, str(HERE))
+import catalog_pages
 import ecosystem_registry
 import guide_plans
 import guides
@@ -42,8 +44,6 @@ def _e(value: str) -> str:
     return escape(str(value), quote=True)
 
 
-AGENT_PAGE = "/use-cases/#agent/"
-AGENT_JS = """(function(){var q=document.getElementById('aq');if(!q)return;var rows=[].slice.call(document.querySelectorAll('[data-agent]'));var groups=[].slice.call(document.querySelectorAll('[data-agent-group]'));var count=document.getElementById('acount');var none=document.getElementById('anone');q.addEventListener('input',function(){var parts=q.value.toLowerCase().split(/\\s+/).filter(Boolean);var shown=0;rows.forEach(function(r){var t=(r.textContent+' '+r.getAttribute('data-role')).toLowerCase();var ok=parts.every(function(p){return t.indexOf(p)>=0});r.hidden=!ok;if(ok)shown++});groups.forEach(function(g){g.hidden=!g.querySelector('[data-agent]:not([hidden])')});count.textContent=shown+(shown===1?' agent':' agents')+(parts.length?' match':'');none.hidden=shown>0})})();"""
 AGENTS_NAV = {"id": "agents", "label": "Agents", "href": "/agents/"}
 
 
@@ -133,6 +133,7 @@ class Site:
         self.registry = registry
         self.base = base.rstrip("/")
         self.pages: list[str] = []
+        self.unsourced: list[str] = []
 
     # --- the shell -------------------------------------------------------------------------
     def wrap(
@@ -324,101 +325,6 @@ class Site:
 </section>
 """
 
-    def connectors(self) -> str:
-        reg = self.registry
-        cards = []
-        for c in reg["connectors"]:
-            page = self._local(c["page_url"]) or c["repo_url"]
-            cards.append(
-                f'<li data-domain="{_e(c["domain"])}" data-text="{_e((c["name"] + " " + c["repo"] + " " + c["purpose"] + " " + c["domain_title"] + " " + " ".join(c["questions"])).lower())}">'
-                f'<a href="{_e(page)}" target="_self">{_e(c["name"])}</a>: {_e(c["purpose"])}</li>'
-            )
-        domains: dict[str, dict] = {}
-        for c in reg["connectors"]:
-            d = domains.setdefault(
-                c["domain"], {"title": c["domain_title"], "count": 0}
-            )
-            d["count"] += 1
-        chips = "".join(
-            f'<li><button class="hub-chip" type="button" data-domain-filter="{_e(k)}" aria-pressed="false">{_e(v["title"])} <small>{v["count"]}</small></button></li>'
-            for k, v in sorted(domains.items(), key=lambda kv: -kv[1]["count"])
-        )
-        for key, info in domains.items():
-            items = "".join(
-                f'<li><a href="{_e(self._local(c["page_url"]) or c["repo_url"])}" target="_self">{_e(c["name"])}</a>: {_e(c["purpose"])}</li>'
-                for c in reg["connectors"]
-                if c["domain"] == key
-            )
-            self.write(
-                f"connectors/{key}/index.html",
-                self.wrap(
-                    f'<div class="hub-page-head"><p class="hub-eyebrow"><a href="/connectors/" target="_self">Connectors</a></p>'
-                    f"<h1>{_e(info['title'])} connectors</h1></div>"
-                    f'<section class="hub-section"><ul class="hub-plain hub-plain--col">{items}</ul></section>',
-                    title=f"{info['title']} connectors | Arbora ecosystem",
-                    section="connectors",
-                    description=f"The {info['title']} connectors.",
-                ),
-            )
-        by_domain = "".join(
-            f'<li><a href="/connectors/{_e(k)}/" target="_self">{_e(v["title"])}</a> <small>{v["count"]}</small></li>'
-            for k, v in sorted(domains.items(), key=lambda kv: -kv[1]["count"])
-        )
-        return f"""
-<div class="hub-page-head">
-  <h1>Connectors</h1>
-  <p class="hub-lede">Each connector links agents to one external system. Search by name or by what it does, or narrow by domain. Yours is missing? <a href="/build/#connector" target="_self">Build it in one go.</a></p>
-</div>
-<section class="hub-section" style="padding-top:12px">
-  <h2>By domain</h2>
-  <ul class="hub-plain" id="by-domain">{by_domain}</ul>
-  <label class="sx-visually-hidden" for="cq">Search connectors</label>
-  <input class="hub-search" id="cq" type="search" placeholder="Search {len(reg["connectors"])} connectors" autocomplete="off">
-  <ul class="hub-chips" id="domains" data-motion="stagger">{chips}</ul>
-  <p class="hub-status" id="count" role="status" aria-live="polite">{len(reg["connectors"])} connectors</p>
-  <ul class="hub-plain hub-plain--col" id="list">{"".join(cards)}</ul>
-  <p class="hub-empty" id="none" hidden>No connector matches. Try a shorter search or clear the domain.</p>
-</section>
-<script>{CONNECTOR_JS}</script>
-"""
-
-    def agents(self, agents: list[dict]) -> str:
-        """The agents index: every agent page, grouped by the project that serves it, readable without a script."""
-        head = (
-            '<div class="hub-page-head"><h1>Agents</h1>'
-            '<p class="hub-lede">Every agent the connectors and Arbora serve. Each is a written prompt: open one to read what it is told, what needs a person\'s approval, and the use cases it takes part in. Search matches the purpose of each agent too.</p></div>'
-        )
-        if not agents:
-            return (
-                head
-                + '<section class="hub-section"><p class="hub-empty">The list of agents is generated with the use cases. This local build did not generate it.</p></section>'
-            )
-        groups: dict[str, list[dict]] = {}
-        for agent in agents:
-            groups.setdefault(agent["ownerName"], []).append(agent)
-        order = sorted(groups, key=lambda k: (not groups[k][0]["builtin"], k.lower()))
-        sections = []
-        for owner in order:
-            items = "".join(
-                f'<li class="hub-agent" data-agent data-role="{_e(agent["role_line"])}">'
-                f'<a class="hub-agent__name" href="{_e(AGENT_PAGE + agent["id"])}" target="_self" title="{_e(agent["role_line"])}">{_e(agent["name"])}</a>'
-                f'<span class="hub-agent__state">{"Released" if agent["avail"] == "works_today" else "Not yet released"}</span></li>'
-                for agent in sorted(groups[owner], key=lambda a: a["name"].lower())
-            )
-            sections.append(
-                f'<section class="hub-agent-group" data-agent-group><h2>{_e(owner)} <small>{len(groups[owner])}</small></h2>'
-                f'<ul class="hub-agents">{items}</ul></section>'
-            )
-        return (
-            head + '<section class="hub-section">'
-            '<label class="sx-visually-hidden" for="aq">Search agents</label>'
-            f'<input class="hub-search" id="aq" type="search" placeholder="Search {len(agents)} agents" autocomplete="off">'
-            f'<p class="hub-status" id="acount" role="status" aria-live="polite">{len(agents)} agents</p>'
-            f"{''.join(sections)}"
-            '<p class="hub-empty" id="anone" hidden>No agent matches. Try a shorter search.</p></section>'
-            f"<script>{AGENT_JS}</script>"
-        )
-
     def videos(self) -> str:
         reg = self.registry
         items = [p for p in reg["projects"] + reg["connectors"] if p.get("video_url")]
@@ -483,30 +389,6 @@ class Site:
             '<a class="btn-quiet" href="/use-cases/" target="_self">Use cases</a>'
             '<a class="btn-quiet" href="/architecture/" target="_self">Canopy</a></div></section>'
         )
-
-
-CONNECTOR_JS = """
-(function(){
-  var q=document.getElementById('cq'),list=document.getElementById('list'),cnt=document.getElementById('count'),none=document.getElementById('none');
-  var items=[].slice.call(list.children),chips=[].slice.call(document.querySelectorAll('[data-domain-filter]'));
-  var dom='';
-  function apply(){
-    var t=q.value.trim().toLowerCase(),n=0;
-    items.forEach(function(li){
-      var ok=(!dom||li.dataset.domain===dom)&&(!t||li.dataset.text.indexOf(t)>-1);
-      li.hidden=!ok; if(ok)n++;
-    });
-    cnt.textContent=n+(n===1?' connector':' connectors');
-    none.hidden=n>0;
-    chips.forEach(function(c){c.setAttribute('aria-pressed',String(c.dataset.domainFilter===dom));});
-    var p=new URLSearchParams(); if(t)p.set('q',t); if(dom)p.set('domain',dom);
-    history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:''));
-  }
-  chips.forEach(function(c){c.addEventListener('click',function(){dom=dom===c.dataset.domainFilter?'':c.dataset.domainFilter;apply();});});
-  q.addEventListener('input',apply);
-  var s=new URLSearchParams(location.search); q.value=s.get('q')||''; dom=s.get('domain')||''; apply();
-})();
-"""
 
 
 def load_recordings(directory: Path, required: bool) -> dict[str, dict]:
@@ -648,8 +530,15 @@ def build(
 
     tokens = _tokens(pipelines)
     site.lib.copy_assets(out / "assets" / "shell", tokens_css=tokens)
-    for name in ("hub.css", "hero-fx.js", *V2_FILES):
+    for name in ("hero-fx.js", *V2_FILES):
         shutil.copy(ROOT / "site/assets" / name, out / "assets" / name)
+    (out / "assets/hub.css").write_text(
+        (ROOT / "site/assets/hub.css").read_text(encoding="utf-8")
+        + "\n"
+        + (ROOT / "site/assets/catalog.css").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    catalog_pages.write_hub_assets(out, pipelines, tokens)
     vendored = _shader()
     if vendored:
         site_shader.write(vendored, out / "assets/vendor/paper-shaders")
@@ -661,15 +550,6 @@ def build(
             section=None,
             description="An open platform for building AI agents and connecting them to the systems you already run.",
             canonical=f"{site.base}/",
-        ),
-    )
-    site.write(
-        "connectors/index.html",
-        site.wrap(
-            site.connectors(),
-            title="Connectors | Arbora ecosystem",
-            section="connectors",
-            description="Every connector, with a search and a domain filter.",
         ),
     )
     site.write(
@@ -762,16 +642,20 @@ def build(
                     else:
                         (out / rel).parent.mkdir(parents=True, exist_ok=True)
                         shutil.copy(path, out / rel)
-    site.write(
-        "agents/index.html",
-        site.wrap(
-            site.agents(load_agents(usecases)),
-            title="Agents | Arbora ecosystem",
-            section="agents",
-            description="Every agent the connectors and Arbora serve, with its prompt and the use cases it takes part in.",
-            canonical=f"{site.base}/agents/",
-        ),
+    catalog = catalog_pages.Catalog(
+        registry,
+        copy=ecosystem_registry.load_copy(),
+        usecases=json.loads(USE_CASES.read_text(encoding="utf-8"))
+        if USE_CASES.is_file()
+        else None,
+        agents=load_agents(usecases),
+        details=catalog_pages.load_details(usecases),
+        facts=catalog_pages.load_facts(usecases),
     )
+    catalog.write(site)
+    site.unsourced = catalog.unsourced
+    for line in catalog.unsourced:
+        print(f"catalog: {line}", file=sys.stderr)
     (out / "ecosystem.json").write_text(
         json.dumps(registry, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
     )
