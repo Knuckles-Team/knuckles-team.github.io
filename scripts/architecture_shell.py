@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_site import V2_FILES, v2_head  # noqa: E402
+from build_site import V2_FILES, v2_head
 
 HEADER = re.compile(r'<header class="sx-header([^"]*)"([^>]*data-sx-header[^>]*)>')
 
@@ -35,13 +35,11 @@ def apply(page: str) -> str:
         count=1,
     )
     if "/assets/tokens-v2.css" not in page:
-        page = re.sub(
-            r"</head>",
-            lambda _: v2_head(pages=False) + "</head>",
-            page,
-            count=1,
-            flags=re.IGNORECASE,
-        )
+        # the explorer carries its own style blocks after the head; the v2 files go after the last of them so
+        # that they win over the explorer's copy of the shell rules
+        marker = page.rfind("</style>")
+        at = marker + len("</style>") if marker != -1 else page.lower().rfind("</head>")
+        page = page[:at] + v2_head(pages=False) + page[at:]
     return page
 
 

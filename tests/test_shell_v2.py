@@ -14,11 +14,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import architecture_shell
 import build_site
 
-PIPELINES = Path(os.environ.get("PIPELINES_ROOT", ROOT.parent / "generator"))
-needs_pipelines = pytest.mark.skipif(
-    not (PIPELINES / "scripts/site_shell.py").is_file(),
-    reason="PIPELINES_ROOT is not a pipelines checkout",
-)
+# the root conftest resolves the pipelines checkout (PIPELINES_ROOT, or a cached clone of main) or stops the run
+PIPELINES = Path(os.environ["PIPELINES_ROOT"])
 
 EXPLORER_HEADER = (
     '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/assets/shell/shell.css"></head><body>'
@@ -77,7 +74,6 @@ def test_the_shared_footer_is_not_rendered_and_no_bottom_area_is_added():
     )
 
 
-@needs_pipelines
 @pytest.mark.spec("SITE-FRONT-R040")
 def test_every_built_page_links_the_v2_files_in_order(tmp_path, monkeypatch):
     monkeypatch.setattr(
@@ -119,7 +115,7 @@ def test_no_page_style_declares_a_raw_colour():
             r"/\*.*?\*/",
             "",
             (ROOT / "site/assets" / name).read_text(encoding="utf-8"),
-            flags=re.S,
+            flags=re.DOTALL,
         )
         # white sheen on a hover highlight is the one allowed literal
         text = text.replace("rgb(255 255 255 / 34%)", "")
