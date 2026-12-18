@@ -74,7 +74,7 @@ def verbs_picture() -> str:
         '<figure class="g-fig"><ul class="g-verbs">' + tiles + "</ul>"
         '<div class="g-demand"><div class="g-demand__on"><b>Always in your assistant</b>'
         "<span>Four small groups of skills, about 780 tokens of names and descriptions: use, build, research, develop.</span></div>"
-        '<div class="g-demand__arrow" aria-hidden="true">finds the rest when it is needed</div>'
+        '<div class="g-demand__arrow" aria-hidden="true"><svg class="g-wire" viewBox="0 0 120 24" width="120" height="24" data-motion="draw"><path d="M2 12h108M98 3l11 9-11 9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>finds the rest when it is needed</div>'
         '<div class="g-demand__off"><b>Found on demand</b>'
         "<span>Every operation, every connector tool, about 290 general skills and 53 documentation packs.</span></div></div>"
         "<figcaption>Three verbs read and three change things. Every verb that changes anything shows a preview first.</figcaption></figure>"
@@ -122,6 +122,46 @@ UNRELEASED = (
     '<p class="g-unreleased"><strong>Next release.</strong> {what} ships with the next release. '
     "These steps work once it is out; this page shows no recorded output until then.</p>"
 )
+
+
+_HEAD = re.compile(
+    r'(<section class="hub-section guide"[^>]*>)(<h2>.*?</h2>)((?:<p class="g-unreleased">.*?</p>)?)((?:<p class="hub-lede">.*?</p>)?)',
+    re.DOTALL,
+)
+_STAGGERED = (
+    '<ul class="g-get">',
+    '<ul class="g-routes">',
+    '<ol class="g-steps">',
+    '<ul class="g-verbs">',
+    '<div class="g-harness">',
+)
+
+
+_SECTION = re.compile(
+    r'(<section class="hub-section guide"[^>]*>)(.*?)(</section>)', re.DOTALL
+)
+
+
+def layout(html: str) -> str:
+    """Give each section a rail (title and lede) and one body column, and mark the groups that arrive in turn.
+
+    The rail and the body are two cells of one row, so the body never leaves a gap beside a tall rail
+    (SITE-FRONT-R038, R039).
+    """
+
+    def section(m: re.Match) -> str:
+        opening, inner, closing = m.groups()
+        head = _HEAD.match(opening + inner)
+        if head is None:
+            return m.group(0)
+        rail = f'<div class="g-head">{head.group(2)}{head.group(4)}</div>'
+        rest = head.group(3) + (opening + inner)[head.end() :]
+        return f'{opening}{rail}<div class="g-body">{rest}</div>{closing}'
+
+    html = _SECTION.sub(section, html)
+    for tag in _STAGGERED:
+        html = html.replace(tag, tag[:-1] + ' data-motion="stagger">')
+    return html
 
 
 def use_page(rec: dict | None = None) -> str:
@@ -224,7 +264,7 @@ def use_page(rec: dict | None = None) -> str:
         )
         + details("When something is refused", failures)
     )
-    return (
+    return layout(
         '<div class="hub-page-head"><p class="hub-eyebrow">Use Arbora</p><h1>Ask your assistant. Approve what changes.</h1>'
         '<p class="hub-lede">Arbora connects your AI assistant to the systems you run, and asks you before anything is changed.</p></div>'
         '<section class="hub-section guide"><h2>What you get</h2>'
@@ -467,7 +507,7 @@ def build_page(rec: dict | None = None) -> str:
         )
         + "</section>"
     )
-    return (
+    return layout(
         '<div class="hub-page-head"><p class="hub-eyebrow">Build with Arbora</p><h1>Connect a system. Create an agent. Change the platform.</h1>'
         '<p class="hub-lede">Pick what you want to make. Each route has the shortest way to a working result, '
         "and more detail when you need it.</p></div>"

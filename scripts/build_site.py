@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the front site: hub, connector directory, contribute, videos, status, 404, registry, sitemap.
 
-Every page wears the shared shell (header, footer, tokens) from the pipelines checkout, so
+Every page wears the shared shell (header, tokens) and design language v2 from the pipelines checkout, so
 the hub, the explorer, the use cases and every documentation site look like one product.
 Pages a person or another builder authored as plain HTML (use cases, status) are wrapped
 the same way. Standard library only. See SITE-FRONT-R004 and SITE-FRONT-R005.
@@ -91,6 +91,35 @@ def load_agents(usecases: Path | None) -> list[dict]:
     return json.loads(path.read_text(encoding="utf-8"))["agents"]
 
 
+V2_FILES = ("tokens-v2.css", "shell-v2.css", "pages-v2.css", "motion.css", "motion.js")
+MOTION_GATE = (
+    "<script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var d=document.documentElement;"
+    "d.classList.add('mo');setTimeout(function(){if(!window.__moReady)d.classList.remove('mo')},4000)}}catch(e){}</script>"
+)
+
+
+def v2_head(*, pages: bool) -> str:
+    """Design language v2 for the head, in the order that matters (SITE-FRONT-R040).
+
+    The motion gate comes first so hidden states exist from the first paint; the tokens follow the pinned package
+    tokens, then the shell, then (for hub pages) the page styles, then the motion styles and script.
+    """
+    links = [
+        '<link rel="stylesheet" href="/assets/tokens-v2.css">',
+        '<link rel="stylesheet" href="/assets/shell-v2.css">',
+    ]
+    if pages:
+        links += [
+            '<link rel="stylesheet" href="/assets/hub.css">',
+            '<link rel="stylesheet" href="/assets/pages-v2.css">',
+        ]
+    links += [
+        '<link rel="stylesheet" href="/assets/motion.css">',
+        '<script src="/assets/motion.js" defer></script>',
+    ]
+    return MOTION_GATE + "".join(links)
+
+
 class Site:
     """One build: the shell library, the registry document and the output directory."""
 
@@ -114,7 +143,7 @@ class Site:
         description: str = "",
         canonical: str = "",
     ) -> str:
-        """A complete document: head assets, shared header, the body, shared footer."""
+        """A complete document: head assets, shared header and the body; there is no footer (SITE-FRONT-R036)."""
         desc = (
             f'<meta name="description" content="{_e(description)}">'
             if description
@@ -126,9 +155,9 @@ class Site:
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             f"<title>{_e(title)}</title>{desc}{canon}"
             '<link rel="icon" href="/assets/shell/icons/arbora.png" type="image/png">'
-            f'{self.lib.head_assets()}<link rel="stylesheet" href="/assets/hub.css"></head>'
+            f"{self.lib.head_assets()}{v2_head(pages=True)}</head>"
             f'<body class="sx-page">{self.lib.header_html(self.shell, section=section)}'
-            f'<main class="hub" id="main">{body}</main>{self.lib.footer_html(self.shell)}</body></html>\n'
+            f'<main class="hub" id="main">{body}</main></body></html>\n'
         )
 
     def wrap_existing(self, html: str, *, section: str | None) -> str:
@@ -143,7 +172,7 @@ class Site:
             count=1,
             flags=re.DOTALL,
         )
-        head = self.lib.head_assets()
+        head = self.lib.head_assets() + v2_head(pages=False)
         html = re.sub(r"</head>", head + "</head>", html, count=1, flags=re.IGNORECASE)
         html = re.sub(
             r"(<body[^>]*>)",
@@ -151,13 +180,6 @@ class Site:
                 m.group(1).replace("<body", "<body", 1)
                 + self.lib.header_html(self.shell, section=section)
             ),
-            html,
-            count=1,
-            flags=re.IGNORECASE,
-        )
-        html = re.sub(
-            r"</body>",
-            self.lib.footer_html(self.shell) + "</body>",
             html,
             count=1,
             flags=re.IGNORECASE,
@@ -189,6 +211,7 @@ class Site:
         if project.get("video_url"):
             links.append(f'<a href="{_e(project["video_url"])}">Video</a>')
         cls = " hub-card--compact" if compact else ""
+        cls += f" hue-{_e(project['group'])} lift" if project.get("group") else " lift"
         return (
             f'<li class="hub-card{cls}"><img src="{_e(self._local(project["icon"]))}" alt="" width="48" height="48" loading="lazy">'
             f'<h3>{title}</h3><p>{_e(project["purpose"])}</p><div class="hub-links">{"".join(links)}</div></li>'
@@ -207,7 +230,7 @@ class Site:
                 )
                 groups.append(
                     f'<div class="hub-group"><h3>{_e(group["title"])}</h3>'
-                    f'<ul class="hub-cards">{cards}</ul></div>'
+                    f'<ul class="hub-cards" data-motion="stagger">{cards}</ul></div>'
                 )
         domains: dict[str, dict] = {}
         for c in reg["connectors"]:
@@ -236,32 +259,37 @@ class Site:
         )
         videos = [p for p in reg["projects"] + reg["connectors"] if p.get("video_url")]
         video_tile = (
-            f'<a class="hub-tile" href="/videos/" target="_self"><h3>Videos</h3><p>{len(videos)} short films that show a project at work.</p></a>'
+            f'<a class="hub-tile lift" href="/videos/" target="_self"><h3>Videos</h3><p>{len(videos)} short films that show a project at work.</p></a>'
             if videos
             else ""
         )
         begin = "".join(
-            f'<a class="hub-tile" href="{_e(x["url"])}" target="_self"><h3>{_e(x["title"])}</h3><p>{_e(x["who"])}</p></a>'
+            f'<a class="hub-tile lift" href="{_e(x["url"])}" target="_self"><h3>{_e(x["title"])}</h3><p>{_e(x["who"])}</p></a>'
             for x in load_paths()["paths"]
         )
         return f"""
 <div class="hub-top">
-<section class="hub-hero">
-  <p class="hub-eyebrow">Arbora ecosystem</p>
+<section class="hub-hero" data-motion="stagger">
+  <p class="hub-eyebrow"><span class="hub-dot" aria-hidden="true"></span>Arbora ecosystem</p>
   <h1>Agents that work with the systems you already run.</h1>
   <p class="hub-lede">Arbora is an open platform for building AI agents and connecting them to your tools. Every request is checked before it runs, and everything an agent does is kept as knowledge you can search and explain.</p>
   <div class="hub-actions">
-    <a class="btn-primary" href="/use/" target="_self">Use Arbora</a>
-    <a class="btn-primary" href="/build/" target="_self">Build with Arbora</a>
-    <a class="btn-quiet" href="/connectors/" target="_self">Browse {n} connectors</a>
-    <a class="btn-quiet" href="/use-cases/" target="_self">See use cases</a>
+    <a class="btn-primary press sheen" href="/use/" target="_self">Use Arbora</a>
+    <a class="btn-warm press sheen" href="/build/" target="_self">Build with Arbora</a>
+    <a class="btn-quiet press" href="/connectors/" target="_self">Browse {n} connectors</a>
+    <a class="btn-quiet press" href="/use-cases/" target="_self">See use cases</a>
   </div>
+  <dl class="hub-kpis">
+    <div><dt>Connectors</dt><dd><span class="hub-count" data-motion="count" data-to="{n}">{n}</span></dd></div>
+    <div><dt>Projects</dt><dd><span class="hub-count" data-motion="count" data-to="{len(reg["projects"])}">{len(reg["projects"])}</span></dd></div>
+    <div><dt>Domains</dt><dd><span class="hub-count" data-motion="count" data-to="{len(domains)}">{len(domains)}</span></dd></div>
+  </dl>
 </section>
-<div class="hub-marks" aria-hidden="true">{marks}</div>
+<div class="hub-marks" aria-hidden="true" data-motion="stagger">{marks}</div>
 </div>
 <section class="hub-section" id="begin">
   <h2>Where to begin</h2>
-  <div class="hub-begin">{begin}</div>
+  <div class="hub-begin" data-motion="stagger">{begin}</div>
   <p class="hub-lede">Changing something? The <a href="/contribute/#owner" target="_self">ownership table on the contribute page</a> names the repository that owns each kind of change: the web interface (overstory), the query language and storage engine (medulla), a connector (its own repository).</p>
 </section>
 <section class="hub-section" id="projects">
@@ -272,17 +300,17 @@ class Site:
 <section class="hub-section" id="connectors">
   <h2>{n} connectors, one for each system</h2>
   <p class="hub-lede">A connector lets agents read from and act on one external system, such as a media server, a ticket queue or a database. Each has its own documentation.</p>
-  <ul class="hub-chips">{chips}</ul>
-  <a class="btn-quiet" href="/connectors/" target="_self">Open the connector directory</a>
+  <ul class="hub-chips" data-motion="stagger">{chips}</ul>
+  <a class="btn-quiet press" href="/connectors/" target="_self">Open the connector directory</a>
 </section>
 <section class="hub-section" id="explore">
   <h2>Look closer</h2>
-  <div class="hub-explore">
-    <a class="hub-tile" href="/use/" target="_self"><h3>Use Arbora</h3><p>Connect your assistant once, ask in plain words, approve what changes.</p></a>
-    <a class="hub-tile" href="/build/" target="_self"><h3>Build with Arbora</h3><p>Connect a new system, create an agent or a skill, or change the platform.</p></a>
-    <a class="hub-tile" href="/use-cases/" target="_self"><h3>Use cases</h3><p>Real jobs, and which projects and connectors do each part.</p></a>
-    <a class="hub-tile" href="/architecture/" target="_self"><h3>Canopy</h3><p>A zoomable map of the whole ecosystem and the state of every requirement.</p></a>
-    <a class="hub-tile" href="/status/" target="_self"><h3>Delivery status</h3><p>What each project has delivered and what is still open.</p></a>
+  <div class="hub-explore" data-motion="stagger">
+    <a class="hub-tile lift" href="/use/" target="_self"><h3>Use Arbora</h3><p>Connect your assistant once, ask in plain words, approve what changes.</p></a>
+    <a class="hub-tile lift" href="/build/" target="_self"><h3>Build with Arbora</h3><p>Connect a new system, create an agent or a skill, or change the platform.</p></a>
+    <a class="hub-tile lift" href="/use-cases/" target="_self"><h3>Use cases</h3><p>Real jobs, and which projects and connectors do each part.</p></a>
+    <a class="hub-tile lift" href="/architecture/" target="_self"><h3>Canopy</h3><p>A zoomable map of the whole ecosystem and the state of every requirement.</p></a>
+    <a class="hub-tile lift" href="/status/" target="_self"><h3>Delivery status</h3><p>What each project has delivered and what is still open.</p></a>
     {video_tile}
   </div>
 </section>
@@ -343,7 +371,7 @@ class Site:
   <ul class="hub-plain" id="by-domain">{by_domain}</ul>
   <label class="sx-visually-hidden" for="cq">Search connectors</label>
   <input class="hub-search" id="cq" type="search" placeholder="Search {len(reg["connectors"])} connectors" autocomplete="off">
-  <ul class="hub-chips" id="domains">{chips}</ul>
+  <ul class="hub-chips" id="domains" data-motion="stagger">{chips}</ul>
   <p class="hub-status" id="count" role="status" aria-live="polite">{len(reg["connectors"])} connectors</p>
   <ul class="hub-plain hub-plain--col" id="list">{"".join(cards)}</ul>
   <p class="hub-empty" id="none" hidden>No connector matches. Try a shorter search or clear the domain.</p>
@@ -408,7 +436,7 @@ class Site:
 
     def start(self) -> str:
         cards = "".join(
-            f'<a class="hub-tile" href="{_e(p["url"])}" target="_self"><h3>{_e(p["title"])}</h3>'
+            f'<a class="hub-tile lift" href="{_e(p["url"])}" target="_self"><h3>{_e(p["title"])}</h3>'
             f"<p><strong>For:</strong> {_e(p['who'])}</p><p><strong>First step:</strong> {_e(p['first'])}</p></a>"
             for p in load_paths()["paths"]
         )
@@ -517,10 +545,10 @@ def path_box(path_id: str) -> str:
         f'<li><a href="{_e(u)}">{_e(label)}</a></li>' for label, u in p["leads"]
     )
     return (
-        f'<section class="hub-section path-box" id="path-{_e(path_id)}"><dl>'
-        f"<dt>Who this is for</dt><dd>{_e(p['who'])}</dd>"
-        f"<dt>First step</dt><dd>{_e(p['first'])}</dd></dl>"
-        f"<p><strong>Where it leads</strong></p><ul>{leads}</ul></section>"
+        f'<section class="hub-section path-box" id="path-{_e(path_id)}" data-motion="reveal"><dl>'
+        f"<div><dt>Who this is for</dt><dd>{_e(p['who'])}</dd></div>"
+        f"<div><dt>First step</dt><dd>{_e(p['first'])}</dd></div></dl>"
+        f"<div><p><strong>Where it leads</strong></p><ul>{leads}</ul></div></section>"
     )
 
 
@@ -617,7 +645,8 @@ def build(
 
     tokens = _tokens(pipelines)
     site.lib.copy_assets(out / "assets" / "shell", tokens_css=tokens)
-    shutil.copy(ROOT / "site/assets/hub.css", out / "assets/hub.css")
+    for name in ("hub.css", *V2_FILES):
+        shutil.copy(ROOT / "site/assets" / name, out / "assets" / name)
     site.write(
         "index.html",
         site.wrap(

@@ -255,6 +255,8 @@ jobs:
           assert doc['rows']
           "
           test -s hub/build/site/architecture/export/rows.md
+      - name: Put Canopy under the shared shell
+        run: python3 hub/scripts/architecture_shell.py hub/build/site/architecture/index.html
       - name: Split the parts table of Canopy into pages
         run: python3 hub/scripts/architecture_split.py hub/build/site/architecture/index.html --pipelines generator
       - name: Check the links of the built front site

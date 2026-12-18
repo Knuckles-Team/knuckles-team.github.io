@@ -22,9 +22,16 @@ def _blocks() -> dict[str, dict[str, str]]:
     bare = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
     light = re.search(r"(?m)^:root\{([^{}]*)\}", bare)
     dark = re.search(r'(?m)^:root\[data-theme="dark"\][^{]*\{([^{}]*)\}', bare)
-    system = re.search(r"@media \(prefers-color-scheme:dark\)\{\s*:root:not\(\[data-theme=light\]\)\{([^{}]*)\}", bare)
+    system = re.search(
+        r"@media \(prefers-color-scheme:dark\)\{\s*:root:not\(\[data-theme=light\]\)\{([^{}]*)\}",
+        bare,
+    )
     assert light and dark and system
-    return {"light": _decls(light.group(1)), "dark": _decls(dark.group(1)), "system": _decls(system.group(1))}
+    return {
+        "light": _decls(light.group(1)),
+        "dark": _decls(dark.group(1)),
+        "system": _decls(system.group(1)),
+    }
 
 
 def test_light_and_dark_declare_the_same_roles_and_the_system_block_matches_the_explicit_one():
@@ -34,10 +41,28 @@ def test_light_and_dark_declare_the_same_roles_and_the_system_block_matches_the_
     for hue in HUES:
         for part in ("solid", "on", "ink", "vivid", "soft", "soft-ink"):
             assert f"{hue}-{part}" in blocks["light"]
-    for needed in ("surf-0", "ink-1", "series-7", "grad-ocean", "aurora", "elev-4", "ok-solid", "cat-media-ink", "grp-platform-soft"):
+    for needed in (
+        "surf-0",
+        "ink-1",
+        "series-7",
+        "grad-ocean",
+        "aurora",
+        "elev-4",
+        "ok-solid",
+        "cat-media-ink",
+        "grp-platform-soft",
+    ):
         assert needed in blocks["light"], needed
     # the scales and motion tokens do not change with the theme
-    for needed in ("r-lg", "s-10", "t-display", "w-content", "dur-draw", "ease-out", "stagger"):
+    for needed in (
+        "r-lg",
+        "s-10",
+        "t-display",
+        "w-content",
+        "dur-draw",
+        "ease-out",
+        "stagger",
+    ):
         assert re.search(rf"--{needed}:", CSS), needed
     assert len(HUES) >= 5
 
@@ -62,5 +87,17 @@ def test_the_checker_refuses_a_failing_pair():
 
 def test_the_design_document_names_every_token_family():
     text = (ROOT / "site/assets/DESIGN.md").read_text(encoding="utf-8")
-    for word in ("glacier", "lagoon", "jungle", "mango", "dragonfruit", "passionfruit", "berry", "--elev-", "--dur-", "--series-", "--content"):
+    for word in (
+        "glacier",
+        "lagoon",
+        "jungle",
+        "mango",
+        "dragonfruit",
+        "passionfruit",
+        "berry",
+        "--elev-",
+        "--dur-",
+        "--series-",
+        "--content",
+    ):
         assert word in text, word

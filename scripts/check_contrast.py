@@ -32,7 +32,9 @@ def pairs() -> list[tuple[str, str, float, str]]:
         out.append((f"{h}-soft-ink", f"{h}-soft", TEXT, f"{h} chip"))
         for s in ("surf-0", "surf-1", "surf-2"):
             out.append((f"{h}-ink", s, TEXT, f"{h} text link"))
-        if h != "mango":  # the mango fill carries dark text; its graphic form is series-4
+        if (
+            h != "mango"
+        ):  # the mango fill carries dark text; its graphic form is series-4
             out.append((f"{h}-solid", "surf-1", GRAPHIC, f"{h} graphic"))
             out.append((f"{h}-solid", "surf-0", GRAPHIC, f"{h} graphic"))
     for i in range(1, 8):
@@ -41,7 +43,9 @@ def pairs() -> list[tuple[str, str, float, str]]:
     out.append(("jungle-on", "lagoon-solid", TEXT, "canopy gradient end"))
     out.append(("foreground", "background", TEXT, "page"))
     out.append(("primary-foreground", "primary", TEXT, "primary button"))
-    out.append(("primary-foreground", "button-primary-hover", TEXT, "primary button hover"))
+    out.append(
+        ("primary-foreground", "button-primary-hover", TEXT, "primary button hover")
+    )
     out.append(("accent-foreground", "accent", TEXT, "hover chip"))
     out.append(("sx-quiet", "background", TEXT, "quiet text"))
     out.append(("sx-quiet", "card", TEXT, "quiet text on card"))
@@ -106,14 +110,20 @@ def check(css: str | None = None) -> list[str]:
             try:
                 a, b = resolve(theme, fg), resolve(theme, bg)
             except KeyError as error:
-                problems.append(f"CONTRAST_UNSOUND: {theme_name} lacks --{error.args[0]}")
+                problems.append(
+                    f"CONTRAST_UNSOUND: {theme_name} lacks --{error.args[0]}"
+                )
                 continue
             if not (a.startswith("#") and b.startswith("#")):
-                problems.append(f"CONTRAST_UNSOUND: {theme_name} {fg}/{bg} is not a plain colour ({a}, {b})")
+                problems.append(
+                    f"CONTRAST_UNSOUND: {theme_name} {fg}/{bg} is not a plain colour ({a}, {b})"
+                )
                 continue
             got = ratio(a, b)
             if got < minimum:
-                problems.append(f"CONTRAST_UNSOUND: {theme_name} {why}: {fg} {a} on {bg} {b} is {got:.2f}:1, needs {minimum}:1")
+                problems.append(
+                    f"CONTRAST_UNSOUND: {theme_name} {why}: {fg} {a} on {bg} {b} is {got:.2f}:1, needs {minimum}:1"
+                )
     return problems
 
 

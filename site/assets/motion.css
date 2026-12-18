@@ -1,0 +1,53 @@
+/* Motion library, styles (SITE-FRONT-R037). Every effect is gated on html.mo, which an inline script sets only
+   when the visitor allows motion and which motion.js clears if it never loads. Without it, everything is visible.
+   Only transform, opacity and registered properties animate, so nothing moves the layout. */
+
+@property --n { syntax: "<integer>"; inherits: true; initial-value: 0; }
+
+/* reveal and stagger */
+.mo [data-motion="reveal"], .mo [data-motion="stagger"] > * {
+  opacity: 0; transform: translate3d(0, var(--reveal-distance), 0);
+  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
+}
+.mo [data-motion="reveal"].is-in, .mo [data-motion="stagger"].is-in > * { opacity: 1; transform: none; }
+.mo [data-motion="stagger"] > .no-mo { opacity: 1; transform: none; transition: none; }
+.mo [data-motion="reveal"][data-from="left"] { transform: translate3d(calc(var(--reveal-distance) * -1.5), 0, 0); }
+.mo [data-motion="reveal"][data-from="scale"] { transform: scale(.96); }
+.mo [data-motion="reveal"].is-in[data-from] { transform: none; }
+
+/* draw-on paths: authors give each target pathLength="1" */
+.mo [data-motion="draw"] :is(path, line, polyline, circle, rect) {
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--dur-draw) var(--ease-draw); transition-delay: calc(var(--i, 0) * var(--stagger));
+}
+.mo [data-motion="draw"].is-in :is(path, line, polyline, circle, rect) { stroke-dashoffset: 0; }
+.mo [data-motion="draw"] .fade { opacity: 0; transition: opacity var(--dur-slow) var(--ease-out) var(--dur-draw); }
+.mo [data-motion="draw"].is-in .fade { opacity: 1; }
+
+/* counters: the real number stays in the text; the animated one overlays it while it runs */
+.mo [data-motion="count"] { font-variant-numeric: tabular-nums; }
+.mo [data-motion="count"][data-state="run"] { position: relative; color: transparent; }
+.mo [data-motion="count"][data-state="run"]::after {
+  content: counter(n); counter-reset: n var(--n); position: absolute; inset: 0 auto auto 0; color: var(--count-color, var(--ink-1));
+  animation: mo-count var(--dur-count, 600ms) var(--ease-out) both;
+}
+@keyframes mo-count { from { --n: 0; } }
+
+/* hover and focus micro-interactions */
+.lift { transition: translate var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background var(--dur-fast); }
+.lift:hover, .lift:focus-within { translate: 0 -3px; box-shadow: var(--elev-3); }
+.press { transition: scale var(--dur-fast) var(--ease-spring), background var(--dur-fast), box-shadow var(--dur-base); }
+.press:hover { scale: 1.02; }
+.press:active { scale: .97; }
+.glow:focus-visible, .glow:hover { box-shadow: var(--elev-glow); }
+.sheen { position: relative; overflow: hidden; isolation: isolate; }
+.sheen::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; translate: -120% 0; transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 34%), transparent); transition: translate var(--dur-scene) var(--ease-out);
+}
+.sheen:hover::after { translate: 120% 0; }
+@media (prefers-reduced-motion: reduce) {
+  .lift:hover, .lift:focus-within, .press:hover, .press:active { translate: none; scale: none; }
+  .sheen::after { display: none; }
+}

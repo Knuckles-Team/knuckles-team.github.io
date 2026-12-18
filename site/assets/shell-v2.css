@@ -1,0 +1,83 @@
+/* Shell v2 (SITE-FRONT-R034, R035, R036): one header, one tab bar, one search box in one place on every page,
+   Canopy included, and a cross-document view transition between tabs. Linked after the shared shell.css. */
+
+:root { --sx-height: 60px; }
+@media (max-width: 76.1875em) { :root { --sx-height: 56px; } }
+
+@view-transition { navigation: auto; }
+
+html body .sx-header {
+  background: var(--glass);
+  border-bottom: 0;
+  box-shadow: 0 1px 0 var(--line);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  view-transition-name: sx-header;
+}
+/* a thin tide line draws across the top of the page on every load */
+html body .sx-header::after {
+  content: ""; position: absolute; inset: auto 0 -1px 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, var(--glacier-vivid), var(--lagoon-vivid) 38%, var(--jungle-vivid) 62%, var(--mango-vivid) 82%, var(--dragon-vivid));
+  transform-origin: left center; animation: sx-tide var(--dur-scene) var(--ease-draw) both;
+}
+@keyframes sx-tide { from { transform: scaleX(0); opacity: .2; } to { transform: scaleX(1); opacity: 1; } }
+
+/* identical geometry on every page: the wide variant of the explorer is retired */
+html body .sx-header .sx-inner,
+html body .sx-header.sx-wide .sx-inner {
+  max-width: var(--sx-max); height: var(--sx-height); padding: 0 var(--gutter); gap: var(--s-2); box-sizing: border-box; margin: 0 auto;
+}
+html body .sx-brand { font-size: 1rem; font-weight: var(--w-bold); letter-spacing: var(--track-tight); border-radius: var(--r-pill); }
+html body .sx-brand img { transition: rotate var(--dur-slow) var(--ease-spring); }
+html body .sx-brand:hover img { rotate: -12deg; }
+
+html body .sx-link, html body .sx-projects > summary {
+  border-radius: var(--r-pill); padding: 8px 15px; font-weight: var(--w-medium);
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-spring);
+}
+html body .sx-link:hover, html body .sx-projects > summary:hover, html body .sx-projects[open] > summary {
+  background: var(--glacier-soft); color: var(--glacier-soft-ink);
+}
+html body .sx-link:active { scale: .96; }
+html body .sx-header .sx-link[aria-current="page"] {
+  background: var(--grad-ocean); color: var(--glacier-on); box-shadow: var(--elev-2); border-radius: var(--r-pill);
+  view-transition-name: sx-tab;
+}
+html body .sx-panel { background: var(--surf-1); border-radius: var(--r-lg); box-shadow: var(--elev-4); border-color: var(--line); }
+html body .sx-projects[open] .sx-panel { animation: sx-pop var(--dur-base) var(--ease-spring) both; transform-origin: top right; }
+@keyframes sx-pop { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+html body .sx-group a:hover { background: var(--glacier-soft); }
+
+/* the search box: one size, one place */
+html body .sx-search input {
+  width: 232px; height: 38px; border-radius: var(--r-pill); background: var(--surf-2); border: 1px solid var(--line);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), background var(--dur-fast);
+}
+html body .sx-search input:hover { border-color: var(--line-strong); }
+html body .sx-search input:focus { outline: 0; background: var(--surf-1); border-color: var(--lagoon-ink); box-shadow: var(--elev-glow); }
+html body .sx-btn { border-radius: var(--r-pill); transition: background var(--dur-fast), scale var(--dur-fast) var(--ease-spring), rotate var(--dur-slow) var(--ease-spring); }
+html body .sx-btn:hover { background: var(--mango-soft); color: var(--mango-soft-ink); }
+html body .sx-btn[data-sx-theme]:hover { rotate: 24deg; }
+html body .sx-btn:active { scale: .92; }
+html body .sx-header :focus-visible { outline: 2px solid var(--lagoon-ink); outline-offset: 2px; }
+
+html body, html body.sx-page { background: var(--aurora) top center / 100% min(900px, 90vh) no-repeat, var(--surf-0); color: var(--ink-1); }
+/* standalone pages (use cases) take the one content width, so their edges meet the header's */
+html body #uc-app { width: var(--content); max-width: none; padding-inline: 0; font-size: 1rem; }
+
+/* no footer, no bottom area (SITE-FRONT-R036) */
+.sx-footer { display: none !important; }
+body.sx-page .hub { padding-bottom: var(--s-9); }
+
+/* tab change: the header stays; the page behind it fades out and the next one rises in */
+::view-transition-old(root) { animation: sx-out var(--dur-base) var(--ease-in-out) both; }
+::view-transition-new(root) { animation: sx-in var(--dur-slow) var(--ease-out) both; }
+::view-transition-group(sx-header) { animation-duration: 0s; }
+::view-transition-group(sx-tab) { animation-duration: var(--dur-slow); animation-timing-function: var(--ease-spring); }
+@keyframes sx-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes sx-in { from { opacity: 0; transform: translateY(var(--reveal-distance, 18px)); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  html body .sx-header::after { animation: none; }
+  html body .sx-brand:hover img, html body .sx-btn[data-sx-theme]:hover { rotate: none; }
+}

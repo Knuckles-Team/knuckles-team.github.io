@@ -280,3 +280,22 @@ def test_a_guide_without_a_recording_says_it_ships_with_the_next_release() -> No
     assert "ships with the next release" not in guides.use_page(
         {"install": {"output": "ok"}, "turns": []}
     )
+
+
+def test_the_use_guide_uses_the_shared_content_width_classes():
+    page = guides.use_page(None)
+    assert (
+        page.count('class="g-head"') >= 4
+    )  # every section keeps its title and lede in one rail
+    assert 'class="g-get" data-motion="stagger"' in page
+    css = (ROOT / "site/assets/pages-v2.css").read_text(encoding="utf-8")
+    assert ".hub { width: var(--content)" in css
+    assert ".hub-section.guide { max-width: none" in css
+
+
+def test_the_build_guide_declares_wide_screen_columns():
+    css = (ROOT / "site/assets/pages-v2.css").read_text(encoding="utf-8")
+    wide = css[css.index("@media (min-width: 1600px)") :]
+    assert "repeat(2, minmax(0, 1fr))" in wide and "g-steps" in wide
+    page = guides.build_page(None)
+    assert 'class="g-routes" data-motion="stagger"' in page
