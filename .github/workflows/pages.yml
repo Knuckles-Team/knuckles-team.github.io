@@ -198,7 +198,7 @@ jobs:
           ucvenv-main/bin/uv pip install --quiet --python ucvenv-main/bin/python ./ucsrc/arbora/main
           ucvenv-main/bin/python hub/use-cases/tools/dump_operations.py --root ucsrc --which main
       - name: Build the use-case pages
-        run: python3 hub/use-cases/tools/build.py --sources ucsrc --out hub/build/use-cases
+        run: python3 hub/use-cases/tools/build.py --sources ucsrc --out hub/build/use-cases --only-verified --omitted omitted-use-cases.json
       - name: Check the connector texts
         run: python3 hub/scripts/check_connector_copy.py hub/site/data/connector-copy.json
       - name: Fetch the skill sources
