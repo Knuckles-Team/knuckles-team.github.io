@@ -767,10 +767,9 @@ def static_list(page: dict) -> str:
             systems = ", ".join(names.get(s, s) for s in c["systems"])
             label = status[c["avail"]["word"]]["label"]
             old_ids = "".join(f'<span id="{escape(a)}"></span>' for a in c["aliases"])
-            scene = f" {escape(c['situation'])}" if c.get("situation") else ""
             parts.append(
                 f'<li id="{escape(c["id"])}">{old_ids}<a href="#{escape(c["id"])}">{escape(c["question"])}</a> '
-                f"Uses {escape(systems)}. {escape(label)}.{scene}</li>"
+                f"Uses {escape(systems)}. {escape(label)}.</li>"
             )
         parts.append("</ul>")
     return "".join(parts)

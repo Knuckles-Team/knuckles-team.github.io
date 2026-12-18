@@ -387,15 +387,17 @@ def test_publish_all_never_publishes_a_case_with_an_unexplained_violation(tmp_pa
 
 
 # spec: ORG-CATALOGUE-R019
-def test_the_situation_is_on_the_page_and_in_the_list_that_needs_no_script(tmp_path):
+def test_the_situation_is_on_the_detail_page_and_not_in_the_one_fetch_list(tmp_path):
     scene = "A tenant keeps a letter in the archive and asks what it says."
     run, page = build(tmp_path, doc_with(situation=scene))
     assert run.returncode == 0, run.stderr
     html = page.read_text(encoding="utf-8")
     assert embedded(html)["cases"][0]["situation"] == scene
-    assert re.search(r'<li id="demo">.*?' + re.escape(scene) + "</li>", html)
     script = (USE_CASES / "site/app.js").read_text(encoding="utf-8")
     assert '"The situation"' in script and "c.situation" in script
+    # the list that needs no script stays short enough for one fetch: the question, the systems, the state
+    listed = re.search(r'<li id="demo">.*?</li>', html).group(0)
+    assert scene not in listed and "Which demo things are stale" in listed
 
 
 # spec: ORG-CATALOGUE-R020
