@@ -414,6 +414,13 @@ def load_paths() -> dict:
     return json.loads((ROOT / "site/data/paths.json").read_text(encoding="utf-8"))
 
 
+def insert_after_head(page: str, box: str) -> str:
+    """Put a block after the page's first heading block, so the page still opens with its own title."""
+    marker = "</div>"
+    i = page.index(marker) + len(marker)
+    return page[:i] + box + page[i:]
+
+
 def path_box(path_id: str) -> str:
     """Who a path is for, its first step and where it leads, shown first on the path's page."""
     p = next(x for x in load_paths()["paths"] if x["id"] == path_id)
@@ -571,7 +578,7 @@ def build(
     for rel, body, title, section, text in (
         (
             "use/index.html",
-            path_box("use") + guides.use_page(recs.get("use")),
+            insert_after_head(guides.use_page(recs.get("use")), path_box("use")),
             "Use Arbora | Arbora ecosystem",
             "use",
             "Connect your assistant once, ask in plain words, approve what changes.",
