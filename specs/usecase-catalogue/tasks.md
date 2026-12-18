@@ -11,7 +11,6 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T007 [US1] ORG-CATALOGUE-R007 The index and the detail page explain themselves to a stranger. Bound to use-cases/tests/test_page_browser.py::test_detail_sections_come_in_order.
 - [ ] T008 [US1] ORG-CATALOGUE-R008 The flow is drawn as the true dependency graph. Bound to use-cases/tests/test_page_browser.py::test_wires_match_dependencies_and_layout_holds.
 - [ ] T009 [US1] ORG-CATALOGUE-R009 The publication builds from fetched sources and stops on violation. Bound to use-cases/tests/test_build.py::test_the_build_is_one_file_and_refuses_violations and tests/test_use_case_publication.py::test_the_use_case_build_runs_before_the_site_is_published.
-- [ ] T010 [US1] ORG-CATALOGUE-R010 Use cases are not only questions. Bound to use-cases/tests/test_page_browser.py::test_standing_jobs_are_listed_beside_questions.
 - [ ] T011 [US1] ORG-CATALOGUE-R011 The agents directory is generated from the shipped prompts. Bound to use-cases/tests/test_build.py::test_the_agents_directory_comes_from_the_prompts.
 - [ ] T012 [US1] ORG-CATALOGUE-R012 The data splits into files and the index scales. Bound to use-cases/tests/test_verify.py::test_data_files_merge_and_conflicts_fail.
 - [ ] T013 [US1] ORG-CATALOGUE-R013 Every step is something that can really run, and the page says only what is enforced. Bound to use-cases/tests/test_verify.py::test_an_agent_must_list_the_tool_of_its_step.
