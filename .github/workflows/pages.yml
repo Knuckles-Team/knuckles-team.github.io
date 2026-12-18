@@ -187,13 +187,15 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m venv ucvenv-release
-          ucvenv-release/bin/pip install --quiet "arbora[overstory]"
+          ucvenv-release/bin/pip install --quiet uv
+          ucvenv-release/bin/uv pip install --quiet --python ucvenv-release/bin/python "arbora[overstory]"
           ucvenv-release/bin/python hub/use-cases/tools/dump_operations.py --root ucsrc --which release
       - name: Dump the operations of the main branch
         run: |
           set -euo pipefail
           python3 -m venv ucvenv-main
-          ucvenv-main/bin/pip install --quiet ./ucsrc/arbora/main
+          ucvenv-main/bin/pip install --quiet uv
+          ucvenv-main/bin/uv pip install --quiet --python ucvenv-main/bin/python ./ucsrc/arbora/main
           ucvenv-main/bin/python hub/use-cases/tools/dump_operations.py --root ucsrc --which main
       - name: Build the use-case pages
         run: python3 hub/use-cases/tools/build.py --sources ucsrc --out hub/build/use-cases
