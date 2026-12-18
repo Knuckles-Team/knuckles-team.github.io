@@ -3,6 +3,7 @@
 Provider: pipelines PIPE-PAGES-R090
 Consumer: knuckles-team.github.io SITE-FRONT-R001
 Consumer: knuckles-team.github.io SITE-FRONT-R004
+Consumer: knuckles-team.github.io SITE-FRONT-R034
 
 ## Wire shape
 

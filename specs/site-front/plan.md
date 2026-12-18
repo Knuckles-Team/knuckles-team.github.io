@@ -75,6 +75,5 @@ The Pages workflow runs `scripts/build_site.py` (`main`), which calls `build`, `
 
 ## Cross-repo seams (design language v2)
 
-- `OVERSTORY-DESIGN-R015.7` (overstory, `packages/design-tokens`): the palette and motion scale this site stages in `tokens-v2.css`. Published as `@knuckles-team/arbora-design-tokens`.
-- `PIPE-PAGES-R090` (pipelines): the shared shell stylesheet and script this site layers `shell-v2.css` over; the explorer builder owns the wide header class this site removes after the build.
-
+- `contracts/design-tokens.md`: the palette and motion scale, owned by OVERSTORY-DESIGN-R015.7, staged here by SITE-FRONT-R032.
+The shared shell stylesheet and script that `shell-v2.css` layers over are the PIPE-PAGES-R090 seam already listed above in `contracts/shell.md`; the explorer builder owns the wide header class this site removes after the build.
