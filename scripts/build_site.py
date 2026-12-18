@@ -246,16 +246,9 @@ class Site:
         cards = []
         for c in reg["connectors"]:
             page = self._local(c["page_url"]) or c["repo_url"]
-            docs_link = (
-                f'<a href="{_e(page)}" target="_self">Documentation</a>'
-                if c["page_url"]
-                else ""
-            )
             cards.append(
-                f'<li class="hub-card hub-card--compact" data-domain="{_e(c["domain"])}" data-text="{_e((c["name"] + " " + c["repo"] + " " + c["purpose"] + " " + c["domain_title"] + " " + " ".join(c["questions"])).lower())}">'
-                f'<img src="{_e(self._local(c["icon"]))}" alt="" width="40" height="40" loading="lazy">'
-                f'<h3><a href="{_e(page)}" target="_self">{_e(c["name"])}</a></h3><p class="hub-repo">{_e(c["repo"])}</p><p>{_e(c["purpose"])}</p>'
-                f'<div class="hub-links">{docs_link}<a href="{_e(c["repo_url"])}">Source</a></div></li>'
+                f'<li data-domain="{_e(c["domain"])}" data-text="{_e((c["name"] + " " + c["repo"] + " " + c["purpose"] + " " + c["domain_title"] + " " + " ".join(c["questions"])).lower())}">'
+                f'<a href="{_e(page)}" target="_self">{_e(c["name"])}</a>: {_e(c["purpose"])}</li>'
             )
         domains: dict[str, dict] = {}
         for c in reg["connectors"]:
@@ -300,7 +293,7 @@ class Site:
   <input class="hub-search" id="cq" type="search" placeholder="Search {len(reg["connectors"])} connectors" autocomplete="off">
   <ul class="hub-chips" id="domains">{chips}</ul>
   <p class="hub-status" id="count" role="status" aria-live="polite">{len(reg["connectors"])} connectors</p>
-  <ul class="hub-cards" id="list">{"".join(cards)}</ul>
+  <ul class="hub-plain hub-plain--col" id="list">{"".join(cards)}</ul>
   <p class="hub-empty" id="none" hidden>No connector matches. Try a shorter search or clear the domain.</p>
 </section>
 <script>{CONNECTOR_JS}</script>
