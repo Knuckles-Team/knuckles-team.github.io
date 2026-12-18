@@ -330,6 +330,7 @@
           h("p", null, [icon("lock"), a.asks ? " A person is asked: " : " Who is asked: ", h("b", { text: a.who }), "."]),
           h("ul", { class: "uc-rules" }, a.rules.map(function (r) {
             return h("li", { class: "uc-rule uc-rule-" + r.polarity }, [
+              r.unreleased ? h("span", { class: "uc-chip uc-planned-chip", text: "Not yet released" }) : null,
               h("p", { text: r.plain }),
               h("details", { class: "uc-tech" }, [
                 h("summary", { text: "Technical detail: the exact wording" }),
@@ -346,7 +347,11 @@
     root.appendChild(section("Does it work today?", "avail", [
       h("div", { class: "uc-avail uc-" + c.avail.word }, [
         h("div", null, [badge(c.avail.word), h("p", { class: "uc-avail-long", text: STATUS[c.avail.word].long })]),
-        h("ul", null, c.avail.why.map(function (w) { return h("li", { text: w }); })),
+        h("ul", null, c.avail.why.filter(function (w) { return !(c.missing || []).some(function (m) { return m.text === w; }); }).map(function (w) { return h("li", { text: w }); })),
+        (c.missing && c.missing.length) ? h("div", null, [
+          h("h3", { text: "What is not yet released" }),
+          h("ul", null, c.missing.map(function (m) { return h("li", null, [m.text, m.url ? " " : "", m.url ? link("Owning specs", m.url, true) : null]); }))
+        ]) : null,
         c.steps.some(function (s) { return s.planned_link; }) ? h("div", null, [
           h("h3", { text: "The requirements behind the missing parts" }),
           h("ul", null, c.steps.filter(function (s) { return s.planned_link; }).map(function (s) {
@@ -421,7 +426,7 @@
       h("b", { class: "uc-step-label", text: s.label }),
       sysName ? h("span", { class: "uc-chip uc-step-sys" }, [s.system ? sysIcon(s.system) : null, sysName]) : null,
       s.planned ? h("span", { class: "uc-chip uc-planned-chip", text: "Planned" }) : null,
-      s.agent && !compact ? h("p", { class: "uc-by" }, ["Done by ", h("b", { text: s.agent })]) : null,
+      s.agent && !compact ? h("p", { class: "uc-by" }, ["Done by ", h("b", { text: s.agent }), s.unreleased ? " (not yet released)" : ""]) : null,
       compact ? null : (waits.length ? h("p", { class: "uc-waits", text: waitsText(s, waits) })
         : h("p", { class: "uc-waits uc-go", text: "Starts right away" })),
       s.join ? h("p", { class: "uc-join" }, [h("span", { class: "uc-swatch uc-k-join" }), " Joined on: " + s.join]) : null,
@@ -574,14 +579,15 @@
     } });
     return h("article", { class: "uc-agent" }, [
       h("h3", { text: c.name }),
-      h("p", { class: "uc-dim", text: a.builtin ? "Built into arbora" : "Served by the " + sys(a.owner).name + " connector" }),
+      h("p", { class: "uc-dim", text: c.builtin ? "Built into arbora" : "Served by the " + (sys(c.owner) || {}).name + " connector" }),
       h("p", { text: c.role_line }),
       h("p", { class: "uc-steps-of" }, ["Does "].concat(c.steps.map(function (st) {
         return h("a", { class: "uc-evchip", href: "#step-" + st.id, title: st.label,
           onclick: function (ev) { ev.preventDefault(); focusStep(st.id); }, text: "step " + st.n });
       }))),
-      h("div", { class: "uc-agent-foot" }, [btn, " ", link("Open this agent", "#agent/" + a.id)]),
-      body
+      c.unreleased ? h("p", { class: "uc-chip uc-planned-chip", text: "Not yet released" })
+        : h("div", { class: "uc-agent-foot" }, [btn, " ", link("Open this agent", "#agent/" + a.id)]),
+      c.unreleased ? null : body
     ]);
   }
 

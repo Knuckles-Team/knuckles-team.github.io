@@ -347,7 +347,14 @@ def test_publish_all_lists_every_case_with_an_honest_status(tmp_path):
     doc = doc_with()
     gapped = copy.deepcopy(doc["use_cases"][0])
     gapped.update(id="gapped", aliases=["uc-q97"])
-    gapped["agents"] = [*gapped["agents"], "demo-agent/prompts/demo-unpublished"]
+    ghost = "demo-agent/prompts/demo-unpublished"
+    gapped["agents"] = [*gapped["agents"], ghost]
+    approving = {a["step"] for a in gapped.get("approvals", [])}
+    mine = next(
+        s for s in gapped["steps"] if s["kind"] == "reason" and s["id"] not in approving
+    )
+    mine["agent"] = ghost
+    mine.pop("assistant", None)
     doc["use_cases"].append(gapped)
     run, out, omitted = _publish_all(tmp_path, doc)
     assert run.returncode == 0, run.stderr
@@ -355,7 +362,12 @@ def test_publish_all_lists_every_case_with_an_honest_status(tmp_path):
     page = {c["id"]: c for c in embedded((out / "index.html").read_text())["cases"]}
     assert page["demo"]["avail"]["word"] == "works_today"
     assert page["gapped"]["avail"]["word"] == "planned"
-    assert any("demo-unpublished" in m for m in page["gapped"]["missing"])
+    assert any("demo-unpublished" in m["text"] for m in page["gapped"]["missing"])
+    kept = page["gapped"]
+    assert "demo-agent/prompts/demo-unpublished" in [a["ref"] for a in kept["agents"]]
+    assert [a["unreleased"] for a in kept["agents"] if "unpublished" in a["ref"]] == [
+        True
+    ]
     listed = json.loads(omitted.read_text())
     assert [x["id"] for x in listed] == ["gapped"]
     assert listed[0]["kind"] == "part_not_public_yet"
