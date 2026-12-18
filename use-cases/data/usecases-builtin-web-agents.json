@@ -178,7 +178,15 @@
      }
     ]
    },
-   "run_note": "This covers finding and checking openings only. Applying, filling in a tracking sheet and tuning a resume have no tool behind them here, so they are not part of this case. Postings the site's robots file refuses are reported as blocked."
+   "run_note": "This covers finding and checking openings only. Applying, filling in a tracking sheet and tuning a resume have no tool behind them here, so they are not part of this case. Postings the site's robots file refuses are reported as blocked.",
+   "standing": {
+    "when": "daily opening scan",
+    "agent": "arbora/prompts/builtin-job-scout",
+    "operations": [
+     "schedules.create",
+     "schedules.runs"
+    ]
+   }
   },
   {
    "id": "notice-against-the-law",

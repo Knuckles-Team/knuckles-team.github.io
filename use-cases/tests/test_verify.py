@@ -523,3 +523,30 @@ def test_a_guardrail_that_asks_where_the_effect_does_not_is_refused(tmp_path, so
     _annotate(sources, "demo_delete_thing", readOnlyHint=True)
     codes, _ = run(tmp_path, sources, doc_with())
     assert "ASKS_EFFECT_DISAGREE" in codes
+
+
+STANDING = {
+    "when": "weekly audit",
+    "agent": "demo-agent/prompts/demo-steward",
+    "operations": ["schedules.create", "schedules.runs"],
+}
+
+
+def test_a_standing_job_uses_a_trigger_its_agent_declares(tmp_path, sources):
+    codes, results = run(
+        tmp_path, sources, mutated(lambda c: c.update(standing=dict(STANDING)))
+    )
+    assert codes == set()
+    assert results[0]["computed"] == "works_today"
+    bad = dict(STANDING, when="every minute")
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c.update(standing=bad)))
+    assert "STANDING_TRIGGER" in codes
+
+
+def test_a_standing_job_needs_the_served_schedule_operations(tmp_path, sources):
+    bad = dict(STANDING, operations=["schedules.create", "demo.write"])
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c.update(standing=bad)))
+    assert "STANDING_OPERATION" in codes
+    other = dict(STANDING, agent="demo-agent/prompts/demo-spare")
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c.update(standing=other)))
+    assert "STANDING_AGENT" in codes

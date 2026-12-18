@@ -118,7 +118,15 @@
      }
     ]
    },
-   "run_note": "This case reads and proposes only. The operator's own spending limits and the schedule of each agent are not read here, and the agent says so if asked for a forecast."
+   "run_note": "This case reads and proposes only. The operator's own spending limits and the schedule of each agent are not read here, and the agent says so if asked for a forecast.",
+   "standing": {
+    "when": "weekly audit",
+    "agent": "arbora/prompts/builtin-fleet-ops",
+    "operations": [
+     "schedules.create",
+     "schedules.runs"
+    ]
+   }
   },
   {
    "id": "build-me-an-agent",
@@ -502,7 +510,15 @@
      }
     ]
    },
-   "run_note": "On the first backup there is no previous file, so the read finds nothing and the case lists everything as new. Restoring from a backup is a separate planned step that is not part of this case."
+   "run_note": "On the first backup there is no previous file, so the read finds nothing and the case lists everything as new. Restoring from a backup is a separate planned step that is not part of this case.",
+   "standing": {
+    "when": "weekly export",
+    "agent": "arbora/prompts/builtin-rebuild-kit",
+    "operations": [
+     "schedules.create",
+     "schedules.runs"
+    ]
+   }
   }
  ]
 }

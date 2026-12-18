@@ -226,3 +226,6 @@ code{font:var(--text-meta) ui-monospace,SFMono-Regular,Menlo,monospace;backgroun
 }
 .uc-note{max-width:var(--measure-reading);color:var(--sx-quiet,var(--muted-foreground));font-size:var(--text-ui);margin:var(--space-3) 0}
 @media(max-width:40em){.uc-core li{grid-template-columns:minmax(0,1fr);justify-items:start}}
+
+.uc-card-stand{margin:0;font-size:var(--text-meta);font-weight:600;color:var(--status-info)}
+.uc-stand-run{margin:0 0 .5rem}

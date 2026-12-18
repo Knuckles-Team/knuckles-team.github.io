@@ -106,6 +106,7 @@
       h("div", { class: "uc-card-top" }, [badge(c.avail.word, true)]),
       h("h3", { text: c.title }),
       h("p", { class: "uc-card-sum", text: c.summary }),
+      c.standing ? h("p", { class: "uc-card-stand", text: "Standing job. It starts on: " + c.standing.when }) : null,
       h("div", { class: "uc-card-sys" }, c.systems.slice(0, 5).map(function (s) { return h("span", { class: "uc-chip" }, [sysIcon(s), sys(s).name]); })
         .concat(c.systems.length > 5 ? [h("span", { class: "uc-chip uc-more", text: "+" + (c.systems.length - 5) })] : [])),
       c.parallelText ? h("p", { class: "uc-card-par", text: c.parallelText }) : null
@@ -150,7 +151,13 @@
           return h("li", null, [h("a", { href: "#" + c.id, text: c.title }), " ", badge(c.avail.word, true)]);
         })));
       }
-      var rest = open.filter(function (c) { return !c.featured && !c.core; });
+      var jobs = open.filter(function (c) { return c.standing && !c.featured && !c.core; });
+      if (jobs.length) {
+        bodyEl.appendChild(h("h2", { class: "uc-h2", text: "Standing jobs" }));
+        bodyEl.appendChild(h("p", { class: "uc-sub", text: "Work an agent does on its own, on a trigger, without a question. Each says what starts it." }));
+        bodyEl.appendChild(h("div", { class: "uc-grid uc-jobs" }, jobs.map(function (c) { return card(c); })));
+      }
+      var rest = open.filter(function (c) { return !c.featured && !c.core && !c.standing; });
       planned = planned.filter(function (c) { return !c.core; });
       if (rest.length) bodyEl.appendChild(h("h2", { class: "uc-h2", text: "By what you want to do" }));
       var cluster = null;
@@ -371,6 +378,9 @@
         e.target.textContent = "Copied";
       } })
     ]);
+    if (c.standing) {
+      out.appendChild(h("p", { class: "uc-stand-run", text: "This is a standing job. It starts on: " + c.standing.when + ". Arbora sets a schedule up with schedules.create and lists what each run produced with schedules.runs." }));
+    }
     out.appendChild(h("p", { class: "uc-dim", text: "Good to know: " + c.run.note }));
     return out;
   }

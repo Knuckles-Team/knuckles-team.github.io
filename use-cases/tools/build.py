@@ -426,6 +426,11 @@ def resolve(
         "approvals": approvals,
         "answer": {"intro": ans["intro"], "statements": statements},
         "run": {"note": case["run_note"]},
+        "standing": (
+            {"when": case["standing"]["when"], "agent": case["standing"]["agent"]}
+            if case.get("standing")
+            else None
+        ),
         "technical": technical,
     }
 

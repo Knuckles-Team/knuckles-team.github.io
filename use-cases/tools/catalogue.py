@@ -68,6 +68,11 @@ SCHEMA = {
                 "title": {"type": "string"},
                 "question": {"type": "string", "minLength": 1},
                 "asked_by": {"type": "string"},
+                "kind": {"enum": ["question", "standing"]},
+                "standing": {
+                    "type": ["object", "null"],
+                    "description": "A job that runs on its own: the trigger its agent declares and the operations that set it up and list its runs.",
+                },
                 "availability": {"enum": AVAILABILITY},
                 "connectors": {
                     "type": "array",
@@ -285,6 +290,8 @@ def document(
                 "title": raw["title"],
                 "question": raw["question"],
                 "asked_by": raw["asked_by"],
+                "kind": "standing" if raw.get("standing") else "question",
+                "standing": raw.get("standing"),
                 "availability": r["avail"]["word"],
                 "connectors": connectors,
                 "agents": raw.get("agents", []),
