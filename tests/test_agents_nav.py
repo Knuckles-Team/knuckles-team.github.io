@@ -224,3 +224,59 @@ def test_the_whole_index_fits_one_fetch_and_the_search_reaches_each_purpose(
     assert len(text) < cold_start_eval.MAX_CHARS
     assert 'data-role="Does job 7."' in index and 'title="Does job 7."' in index
     assert "data-role" in build_site.AGENT_JS
+
+
+# spec: SITE-FRONT-R021
+@needs_pipelines
+@pytest.mark.spec("SITE-FRONT-R021")
+def test_the_link_check_resolves_every_agent_link_and_fails_on_an_unknown_agent(
+    tmp_path: Path, monkeypatch
+) -> None:
+    checker = PIPELINES / "scripts/site_links.py"
+    if not checker.is_file():
+        pytest.skip("the pipelines checkout has no link checker")
+    sources = build_sources(tmp_path / "src")
+    data = write_doc(tmp_path / "data.json", doc_with())
+    uc = tmp_path / "uc"
+    done = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "use-cases/tools/build.py"),
+            "--sources",
+            str(sources),
+            "--out",
+            str(uc),
+            "--data",
+            str(data),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    out = _build(tmp_path, uc, monkeypatch)
+
+    def check() -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [sys.executable, str(checker), str(out), "--origin", "http://localhost:9"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    first = check()
+    assert not [
+        l for l in first.stdout.splitlines() if "/agents/" in l or "#agent/" in l
+    ], first.stdout
+    index = out / "agents/index.html"
+    html = index.read_text(encoding="utf-8")
+    index.write_text(
+        html.replace(
+            "</ul>", '<li><a href="/use-cases/#agent/ghost/none">x</a></li></ul>', 1
+        ),
+        encoding="utf-8",
+    )
+    second = check()
+    assert (
+        second.returncode != 0 and "#agent/ghost/none" in second.stdout + second.stderr
+    )
