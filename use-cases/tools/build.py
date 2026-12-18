@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import sys
+from html import escape
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -634,6 +635,34 @@ def claims(
     return rows
 
 
+def static_list(page: dict) -> str:
+    """The use cases as plain HTML, so the page reads without a script; the script replaces it."""
+    status = page["status"]
+    names = {k: v["name"] for k, v in page["systems"].items()}
+    parts = [
+        "<h1>Use cases</h1>",
+        f"<p>{escape(page['intro'])}</p>",
+        (
+            '<p>The same use cases as data: <a href="./catalogue/usecases.v2.json">catalogue/usecases.v2.json</a>. '
+            "Turn on scripts to search and to see how each is answered.</p>"
+        ),
+    ]
+    for want in page["wants"]:
+        group = [c for c in page["cases"] if c["wants"][0] == want["id"]]
+        if not group:
+            continue
+        parts.append(f"<h2>{escape(want['label'])}</h2><ul>")
+        for c in group:
+            systems = ", ".join(names.get(s, s) for s in c["systems"])
+            label = status[c["avail"]["word"]]["label"]
+            parts.append(
+                f'<li><a href="#{escape(c["id"])}">{escape(c["question"])}</a> '
+                f"Uses {escape(systems)}. {escape(label)}.</li>"
+            )
+        parts.append("</ul>")
+    return "".join(parts)
+
+
 def build(
     sources_root: Path,
     out: Path,
@@ -702,6 +731,7 @@ def build(
         )
         .replace("/*CSS*/", (ROOT / "site" / "app.css").read_text(encoding="utf-8"))
         .replace("/*JS*/", (ROOT / "site" / "app.js").read_text(encoding="utf-8"))
+        .replace("/*STATIC*/", static_list(page))
         .replace("/*DATA*/", json.dumps(page, ensure_ascii=False).replace("</", "<\\/"))
     )
     out.mkdir(parents=True, exist_ok=True)

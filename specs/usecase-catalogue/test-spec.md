@@ -4,13 +4,13 @@ Governing spec: [spec.md](spec.md).
 
 ## Row test entries
 
-- `ORG-CATALOGUE-R001`: `use-cases/tests/test_verify.py::test_graph_rules_reject_cycles_and_unapproved_acts` — Use cases are checked data, not prose.
+- `ORG-CATALOGUE-R001`: `use-cases/tests/test_verify.py::test_graph_rules_reject_cycles_and_unapproved_acts` and `use-cases/tests/test_verify.py::test_a_case_names_only_defined_who_and_wants` — Use cases are checked data, not prose.
 - `ORG-CATALOGUE-R002`: `use-cases/tests/test_verify.py::test_invented_names_are_rejected` — Every named connector, tool, agent, record class and engine feature is real.
 - `ORG-CATALOGUE-R003`: `use-cases/tests/test_verify.py::test_joins_need_a_shared_core_class` — Joins are one of three proven kinds.
 - `ORG-CATALOGUE-R004`: `use-cases/tests/test_verify.py::test_availability_is_the_weakest_step`, `use-cases/tests/test_verify.py::test_an_operation_only_on_main_needs_the_next_release_and_cannot_claim_more`, `use-cases/tests/test_verify.py::test_an_operation_in_neither_dump_is_refused_and_a_missing_dump_is_named` — Availability is computed, never written.
 - `ORG-CATALOGUE-R005`: `use-cases/tests/test_verify.py::test_an_unquoted_approval_rule_is_rejected` — Approval rules are quoted from where they are written.
 - `ORG-CATALOGUE-R006`: `use-cases/tests/test_build.py::test_the_build_is_one_file_and_refuses_violations` — The page builds into one self-contained file and keeps the old anchors.
-- `ORG-CATALOGUE-R007`: `use-cases/tests/test_page_browser.py::test_detail_sections_come_in_order` — The index and the detail page explain themselves to a stranger.
+- `ORG-CATALOGUE-R007`: `use-cases/tests/test_page_browser.py::test_detail_sections_come_in_order` and `use-cases/tests/test_build.py::test_the_page_lists_every_use_case_without_a_script` — The index and the detail page explain themselves to a stranger.
 - `ORG-CATALOGUE-R008`: `use-cases/tests/test_page_browser.py::test_wires_match_dependencies_and_layout_holds` — The flow is drawn as the true dependency graph.
 - `ORG-CATALOGUE-R009`: `use-cases/tests/test_build.py::test_the_build_is_one_file_and_refuses_violations`, `tests/test_use_case_publication.py::test_the_use_case_build_runs_before_the_site_is_published` — The build stops on a violation.
 - `ORG-CATALOGUE-R010`: `use-cases/tests/test_page_browser.py::test_standing_jobs_are_listed_beside_questions` — the index and the case page say what starts a standing job; `use-cases/tests/test_verify.py::test_a_standing_job_uses_a_trigger_its_agent_declares` and `::test_a_standing_job_needs_the_served_schedule_operations` — the trigger, agent and operations are real.

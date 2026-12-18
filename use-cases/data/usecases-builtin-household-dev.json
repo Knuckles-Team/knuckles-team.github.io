@@ -246,8 +246,7 @@
     "home"
    ],
    "wants": [
-    "plan",
-    "do"
+    "plan"
    ],
    "summary": "The meal plan for the week and the household's shopping lists are read, the ingredients of the first planned dinner are added to the list after arbora shows the call, and the list is read back for the agent to group by food label.",
    "steps": [
@@ -491,7 +490,6 @@
     "business"
    ],
    "wants": [
-    "do",
     "plan"
    ],
    "summary": "The newest messages are read, the message the question points to is opened in full, and the agent sorts the messages and writes a reply text that is saved as a new draft after arbora shows the call.",
