@@ -388,7 +388,7 @@ def build_page(rec: dict | None = None) -> str:
                     '    idempotency_key="run-1")'
                 ),
             )
-            + '<p>For what a preview and an approval look like in a conversation, see <a href="/use/#example" target="_self">the first conversation</a>.</p>',
+            + '<p>For what a preview and an approval look like in a conversation, see <a href="/use/" target="_self">the Use guide</a>.</p>',
         )
         + step(
             3,
