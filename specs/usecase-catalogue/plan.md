@@ -9,6 +9,12 @@ The use cases are data (`use-cases/data/usecases.json`). `use-cases/tools/fetch_
 ## Technical Context
 
 - **Language/Version**: Python 3.12 for the tools (standard library only); plain JavaScript and CSS for the page.
+- **Primary Dependencies**: the Python standard library for the tools; `jsonschema` in the development group only; headless Chrome for the browser test.
+- **Storage**: none; the fetched repositories live in a scratch directory and the build writes one output directory.
+- **Target Platform**: a static page served from the organization's front-site repository, read in current desktop and phone browsers.
+- **Project Type**: a static site directory with its own build tools and tests.
+- **Performance Goals**: the page opens and filters one hundred use cases without a visible wait, and draws wires on a detail page in one frame.
+- **Scale/Scope**: about sixty use cases today, up to one hundred, over some forty fetched repositories.
 - **Testing**: `python -m pytest -q use-cases/tests`; the browser test uses the installed headless Chrome and the verifier tests use a small fixture of fetched-repository trees.
 - **Constraints**: public text carries no internal names; the directory has no dependency on other files of this repository (the tokens are copied in and a test keeps them equal to the verified block).
 
@@ -24,3 +30,42 @@ The use cases are data (`use-cases/data/usecases.json`). `use-cases/tools/fetch_
 - `use-cases/tools/` — `fetch_sources.py`, `sources.py`, `verify.py`, `build.py`.
 - `use-cases/site/` — `template.html`, `app.js`, `app.css`, `tokens.css`.
 - `use-cases/tests/` — verifier, build and browser tests.
+
+## Phase 0: Research
+
+The grounding, assumptions, gap sweep and review are in [research.md](research.md). The earlier catalogue was sampled against the repositories first, and the failures became rows R001 to R005.
+
+## Phase 1: Design
+
+The data is checked by one verifier (`use-cases/tools/verify.py`) and resolved by one build (`use-cases/tools/build.py`). Availability and whether a step asks are computed there, never stored (R017, R018). The page and the catalogue document are derived outputs.
+
+### Design answers
+
+- **Owner:** `use-cases/tools/verify.py` owns every check, `build.py` owns the resolved output and `catalogue.py` owns the published document.
+- **Cohesion:** the verifier only decides true or false against the fetched trees; the build only shapes verified data into the page and the catalogue.
+- **Dependency direction:** `build.py` depends on `verify.py`, `catalogue.py` and `sources.py`; `verify.py` depends on `sources.py`; nothing in the tools depends on the page.
+- **Interface depth:** `verify.weakest` and `verify.asks_for` are the only places that combine an availability or decide whether a step asks.
+- **Special cases:** a step with a door list, an input or a planned row is a kind of step with its own check, not an exception to the others.
+- **State:** none stored. Availability, asks and the catalogue are recomputed from the trees on every build.
+- **Environment:** the tools run with the standard library on a build host with no network beyond the fetch step; the browser test needs headless Chrome.
+
+## Phase 2: Task approach
+
+Each row is bound to a test in `use-cases/tests/`. The verifier tests use a small fixture of fetched trees, the build tests run the real build on it, and the browser tests open the built page in headless Chrome. Order of work follows the row dependencies in [tasks.md](tasks.md).
+
+## Complexity Tracking
+
+No constitution violation is carried. The only added moving part is the operations dump of arbora, which exists because arbora's registry is the one authority for served operations (R014).
+
+## Build contract
+
+The build runs `use-cases/tools/fetch_sources.py`, then `use-cases/tools/dump_operations.py` for the release and for main, then `use-cases/tools/build.py --out DIR`. A violation exits non-zero and writes nothing. The site's Pages workflow runs these steps before it publishes the directory (R009).
+
+## Production caller chain
+
+The Pages workflow calls the three tools above, then the site build copies the output directory under `/use-cases/`. A visitor's browser loads `index.html`, which embeds the data and the script. Arbora reads `catalogue/usecases.v2.json` by its pinned digest.
+
+## Cross-repo seams
+
+- `ORG-CATALOGUE-R014` reads the operations that arbora serves, through a dump of its registry. Contract: [contracts/operations-dump.md](contracts/operations-dump.md).
+- `ORG-CATALOGUE-R015` publishes the catalogue document that arbora pins by digest. Contract: [contracts/published-catalogue.md](contracts/published-catalogue.md).
