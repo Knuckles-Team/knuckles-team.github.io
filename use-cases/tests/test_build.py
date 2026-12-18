@@ -213,6 +213,18 @@ def test_the_build_publishes_one_versioned_catalogue(tmp_path):
         assert hashlib.sha256((out / name).read_bytes()).hexdigest() == digest
 
 
+# spec: ORG-CATALOGUE-R006
+def test_a_high_priority_case_keeps_its_priority_in_the_catalogue(tmp_path):
+    doc = doc_with()
+    doc["use_cases"][0]["priority"] = "high"
+    run, page = build(tmp_path, doc)
+    assert run.returncode == 0, run.stderr
+    document = json.loads(
+        (page.parent / "catalogue/usecases.v2.json").read_text(encoding="utf-8")
+    )
+    assert document["use_cases"][0]["priority"] == "high"
+
+
 def test_the_page_lists_every_use_case_without_a_script(tmp_path):
     run, page = build(tmp_path, doc_with())
     assert run.returncode == 0, run.stderr

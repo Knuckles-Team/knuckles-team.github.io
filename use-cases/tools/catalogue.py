@@ -66,6 +66,10 @@ SCHEMA = {
                     "description": "The core use case of the ecosystem this case serves, when it serves one.",
                 },
                 "title": {"type": "string"},
+                "priority": {
+                    "enum": ["high"],
+                    "description": "Present only on a case the owner marked high priority.",
+                },
                 "question": {"type": "string", "minLength": 1},
                 "asked_by": {"type": "string"},
                 "kind": {"enum": ["question", "standing"]},
@@ -310,6 +314,7 @@ def document(
                     for a in r["approvals"]
                 ],
                 "serves": raw.get("core_use_case"),
+                **({"priority": raw["priority"]} if raw.get("priority") else {}),
                 "joins": [
                     {
                         "kind": j["kind"],

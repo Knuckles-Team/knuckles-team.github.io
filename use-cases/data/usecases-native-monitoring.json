@@ -1,0 +1,378 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "arbora": {
+   "name": "Arbora",
+   "what": "the one front door; its own agents"
+  },
+  "lgtm-mcp": {
+   "name": "Grafana and Alertmanager",
+   "what": "dashboards, alerts and silences"
+  },
+  "medulla": {
+   "name": "The Arbora engine",
+   "what": "stores facts, joins and reasons over them"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "watch-everything-and-triage-alerts",
+   "title": "Watch everything, and triage every alert before I have to",
+   "question": "Watch the running platform, every host in my inventory and my build and release pipeline. When an alert or warning fires, find the cause from the metrics, logs and traces, tell me once, propose a fix, run it only when I approve it (or when it is a tested low-risk fix), check that it worked, and learn from the outcome.",
+   "asked_by": "The person who runs the platform and its hosts",
+   "core_use_case": 12,
+   "priority": "high",
+   "who": [
+    "ops",
+    "platform"
+   ],
+   "wants": [
+    "fix",
+    "keep-in-sync"
+   ],
+   "summary": "Alerts from the platform, the hosts, the build lanes and the release train arrive as events, each recorded once per fingerprint. Metrics, logs and traces around each event are read in parallel, events are grouped by root cause and matched to a tested playbook, and a finding is written with its evidence. The owner is told once per root cause. A fix runs as an approved governed action, or without a person only when the playbook is declared low risk and has worked before. The result is checked and the outcome is recorded. It also serves the host inventory and the self-evolution loop, which reviews the rules weekly.",
+   "steps": [
+    {
+     "id": "scope",
+     "kind": "input",
+     "label": "Say which hosts, services or alert groups to watch, and how loud",
+     "short": "the scope",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the hosts, services and severities to watch (everything in the host inventory if none)"
+     }
+    },
+    {
+     "id": "alerts",
+     "kind": "read",
+     "label": "Read the firing alerts",
+     "short": "the alerts",
+     "after": [],
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_get_alerts"
+    },
+    {
+     "id": "groups",
+     "kind": "read",
+     "label": "Read the alerts grouped by receiver and labels",
+     "short": "the alert groups",
+     "after": [],
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_get_alert_groups"
+    },
+    {
+     "id": "record",
+     "kind": "act",
+     "label": "Record each alert once as a fleet event, keyed by its fingerprint",
+     "short": "the fleet events",
+     "after": [
+      "scope",
+      "alerts",
+      "groups"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-UNIFIED-DATA-PLANE-R760"
+     }
+    },
+    {
+     "id": "metrics",
+     "kind": "read",
+     "label": "Query the metrics around each event: load, disk, memory, readiness",
+     "short": "the metrics",
+     "after": [
+      "record"
+     ],
+     "planned": {
+      "repo": "lgtm-mcp",
+      "row": "CONN-LGTM-MCP-TELEMETRY-R002"
+     }
+    },
+    {
+     "id": "logs",
+     "kind": "read",
+     "label": "Query the logs around each event: storage faults and refusal spikes",
+     "short": "the logs",
+     "after": [
+      "record"
+     ],
+     "planned": {
+      "repo": "lgtm-mcp",
+      "row": "CONN-LGTM-MCP-TELEMETRY-R003"
+     }
+    },
+    {
+     "id": "traces",
+     "kind": "read",
+     "label": "Read the traces of the failing requests",
+     "short": "the traces",
+     "after": [
+      "record"
+     ],
+     "planned": {
+      "repo": "lgtm-mcp",
+      "row": "CONN-LGTM-MCP-TELEMETRY-R004"
+     }
+    },
+    {
+     "id": "correlate",
+     "kind": "reason",
+     "label": "Group the events by root cause and match each group to a playbook",
+     "short": "the correlation",
+     "after": [
+      "metrics",
+      "logs",
+      "traces"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R704"
+     }
+    },
+    {
+     "id": "propose",
+     "kind": "reason",
+     "label": "Write the finding with its evidence, a recommended fix, and the playbook with its risk class",
+     "short": "the proposal",
+     "after": [
+      "correlate"
+     ],
+     "agent": "arbora/prompts/builtin-alert-triage",
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-BUILTIN-R082"
+     }
+    },
+    {
+     "id": "silence",
+     "kind": "act",
+     "label": "Silence a known maintenance alert for at most four hours, tagged with the case",
+     "short": "the silence",
+     "after": [
+      "propose"
+     ],
+     "yes": [
+      "propose"
+     ],
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_create_silence"
+    },
+    {
+     "id": "remediate",
+     "kind": "act",
+     "label": "Run the approved playbook as one governed action",
+     "short": "the remediation",
+     "after": [
+      "propose"
+     ],
+     "yes": [
+      "propose"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-MONITORING-R009"
+     }
+    },
+    {
+     "id": "verify",
+     "kind": "read",
+     "label": "Re-run the checks and confirm the alert resolved and stays resolved",
+     "short": "the verification",
+     "after": [
+      "remediate"
+     ],
+     "planned": {
+      "repo": "lgtm-mcp",
+      "row": "CONN-LGTM-MCP-TELEMETRY-R002"
+     }
+    },
+    {
+     "id": "notify",
+     "kind": "act",
+     "label": "Tell the owner once per root cause, and again only when the case escalates",
+     "short": "the notice",
+     "after": [
+      "propose"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-MONITORING-R011"
+     }
+    },
+    {
+     "id": "learn",
+     "kind": "act",
+     "label": "Record the outcome and recalibrate whether the playbook may run without a person",
+     "short": "the outcome record",
+     "after": [
+      "verify",
+      "notify"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-MONITORING-R012"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "silence",
+     "label": "Silence an alert",
+     "who": "you, the person who runs the platform",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "lgtm-mcp",
+       "path": "lgtm_mcp/prompts/lgtm-mcp-operator.json",
+       "quote": "Get approval before any silence, alert post or dashboard write.",
+       "label": "Approval before any silence",
+       "plain": "The monitoring connector asks for your approval before it silences an alert."
+      }
+     ]
+    },
+    {
+     "step": "remediate",
+     "label": "Run a fix",
+     "who": "you, the person who runs the platform; a tested low-risk playbook may run without asking",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-home-infra.json",
+       "quote": "whether a tested playbook may run without a per-run approval is decided by the platform policy, not by you",
+       "label": "The platform policy decides",
+       "plain": "The agent never grants itself the right to run a fix. Only a playbook the platform policy declares low risk and that has worked before runs without asking you."
+      },
+      {
+       "repo": "arbora",
+       "path": "arbora/prompts/builtin-incident-investigator.json",
+       "quote": "Change, assign, resolve or close an incident, restart or scale anything, comment on a ticket, or message people without the person's approval of that exact step",
+       "label": "No change without your yes",
+       "plain": "Nothing is changed, restarted or messaged on the agent's own say-so; the step you approve is the step that runs."
+      }
+     ]
+    },
+    {
+     "step": "notify",
+     "label": "Tell the owner",
+     "who": "you; the call is previewed and runs when your assistant sends the plan reference back",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "learn",
+     "label": "Record the outcome",
+     "who": "you; the call is previewed and runs when your assistant sends the plan reference back",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "record",
+     "label": "Record the fleet event",
+     "who": "you; the call is previewed and runs when your assistant sends the plan reference back",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-alert-triage"
+   ],
+   "answer": {
+    "intro": "One finding per root cause, with the evidence, the proposed fix and what happened to it.",
+    "statements": [
+     {
+      "text": "Each firing alert is listed once, grouped under the root cause that explains it.",
+      "from": [
+       "alerts",
+       "groups",
+       "record",
+       "correlate"
+      ]
+     },
+     {
+      "text": "Each finding shows the metric, log and trace evidence it rests on, side by side.",
+      "from": [
+       "metrics",
+       "logs",
+       "traces"
+      ]
+     },
+     {
+      "text": "Each finding names the playbook, whether it needs your approval, and the fix as a preview.",
+      "from": [
+       "propose"
+      ]
+     },
+     {
+      "text": "A fix that ran is shown with its check; one that did not resolve the alert is escalated rather than repeated.",
+      "from": [
+       "remediate",
+       "verify"
+      ]
+     },
+     {
+      "text": "You are told once per root cause, and again only when the case escalates.",
+      "from": [
+       "notify"
+      ]
+     },
+     {
+      "text": "The outcome is recorded and tunes which playbooks may run without a person.",
+      "from": [
+       "learn"
+      ]
+     }
+    ]
+   },
+   "run_note": "The alert reads work today. The telemetry queries, the fleet-event record, the governed fix and the alert-triage agent are specified and not built, so the case is planned. A raw alert is never acted on: it becomes a case first. The same alert fired again joins the open case and does not page twice. A fix that touches data, a node or the engine store always asks you; only a restart of a workload at the same image digest may run unasked, and only after repeated verified successes.",
+   "standing": {
+    "when": "an alert fires",
+    "agent": "arbora/prompts/builtin-alert-triage",
+    "planned": {
+     "repo": "arbora",
+     "row": "ARBORA-BUILTIN-R082"
+    },
+    "operations": [
+     "schedules.create",
+     "schedules.runs"
+    ]
+   }
+  }
+ ]
+}
