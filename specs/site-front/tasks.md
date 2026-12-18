@@ -19,3 +19,4 @@
 - [x] T017 [US1] SITE-FRONT-R017 A cold start finds its page: built and bound to its tests.
 - [x] T018 [US1] SITE-FRONT-R018 The status report fits one fetch: built and bound to its tests.
 - [x] T019 [US1] SITE-FRONT-R019 Canopy fits one fetch without scripts: built and bound to its tests.
+- [x] T020 [US1] SITE-FRONT-R020 The catalogue of an Arbora version is published once: built and bound to its tests.

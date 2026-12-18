@@ -1,0 +1,104 @@
+name: Publish the catalogue of a release
+
+# The catalogue document that an Arbora wheel bundles is built strict against the release candidate:
+# the Arbora candidate and the connectors at their release heads. It is published once per Arbora
+# version as an asset of a GitHub release named catalogue-<version>, and never replaced.
+on:
+  workflow_dispatch:
+    inputs:
+      arbora_version:
+        description: The Arbora version the catalogue belongs to, such as 0.2.0
+        required: true
+      arbora_ref:
+        description: The Arbora candidate to check against, a tag, a branch or a commit
+        required: true
+      connector_refs:
+        description: One repo=ref per line for connectors whose release head is not their latest release
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalogue-release
+  cancel-in-progress: false
+
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.arbora_version }}
+      ARBORA_REF: ${{ inputs.arbora_ref }}
+      CONNECTOR_REFS: ${{ inputs.connector_refs }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout the front site
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: hub
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the inputs and refuse to replace a published catalogue
+        run: |
+          set -euo pipefail
+          [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([a-z0-9.+-]*)?$ ]] || { echo "not a version: ${VERSION}"; exit 1; }
+          [[ "${ARBORA_REF}" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "not a ref: ${ARBORA_REF}"; exit 1; }
+          while IFS= read -r line; do
+            [ -z "${line}" ] && continue
+            [[ "${line}" =~ ^[a-z0-9-]+=[A-Za-z0-9._/-]+$ ]] || { echo "not repo=ref: ${line}"; exit 1; }
+          done <<< "${CONNECTOR_REFS}"
+          if gh release view "catalogue-${VERSION}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "catalogue-${VERSION} is already published and is never replaced"; exit 1
+          fi
+      - name: Fetch the use-case sources
+        run: python3 hub/use-cases/tools/fetch_sources.py --root ucsrc
+      - name: Use the Arbora candidate and the connector release heads
+        run: |
+          set -euo pipefail
+          take() {
+            repo="$1"; ref="$2"
+            rm -rf "ucsrc/${repo}/main"
+            git clone --quiet "https://github.com/Knuckles-Team/${repo}.git" "ucsrc/${repo}/main"
+            git -C "ucsrc/${repo}/main" checkout --quiet "${ref}"
+            echo "${repo} next-release tree: ${ref} $(git -C "ucsrc/${repo}/main" rev-parse --short HEAD)"
+          }
+          take arbora "${ARBORA_REF}"
+          while IFS= read -r line; do
+            [ -z "${line}" ] && continue
+            take "${line%%=*}" "${line#*=}"
+          done <<< "${CONNECTOR_REFS}"
+      - name: Dump the released operations
+        run: |
+          set -euo pipefail
+          python3 -m venv ucvenv-release
+          ucvenv-release/bin/pip install --quiet uv
+          ucvenv-release/bin/uv pip install --quiet --python ucvenv-release/bin/python "arbora[overstory]"
+          ucvenv-release/bin/python hub/use-cases/tools/dump_operations.py --root ucsrc --which release
+      - name: Dump the operations of the candidate
+        run: |
+          set -euo pipefail
+          python3 -m venv ucvenv-main
+          ucvenv-main/bin/pip install --quiet uv
+          ucvenv-main/bin/uv pip install --quiet --python ucvenv-main/bin/python ./ucsrc/arbora/main
+          ucvenv-main/bin/python hub/use-cases/tools/dump_operations.py --root ucsrc --which main
+      - name: Build the strict catalogue
+        run: |
+          set -euo pipefail
+          python3 hub/use-cases/tools/build.py --sources ucsrc \
+            --catalogue-out catalogue-out --catalogue-name "usecases.v2.${VERSION}.json"
+          cat "catalogue-out/usecases.v2.${VERSION}.sha256.json"
+      - name: Publish the catalogue as a release asset
+        run: |
+          set -euo pipefail
+          sha=$(python3 -c "import json,os; print(json.load(open('catalogue-out/usecases.v2.' + os.environ['VERSION'] + '.sha256.json'))['sha256'])")
+          gh release create "catalogue-${VERSION}" \
+            "catalogue-out/usecases.v2.${VERSION}.json" \
+            "catalogue-out/usecases.v2.${VERSION}.sha256.json" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "Use-case catalogue for Arbora ${VERSION}" \
+            --notes "The strict catalogue for Arbora ${VERSION}, built against the candidate ${ARBORA_REF}. sha256 ${sha}."
+          echo "catalogue-${VERSION} sha256 ${sha}" >> "${GITHUB_STEP_SUMMARY}"
