@@ -6,6 +6,13 @@
 <tr><td data-label="Target">Docker Compose and Swarm</td><td data-label="State">Deployment files ship in the source tree; you build the image</td><td data-label="Where to read"><a href="https://github.com/Knuckles-Team/arbora/blob/main/docs/deployment.md">Deployment guide</a>, section Container and Kubernetes deployment</td></tr>
 <tr><td data-label="Target">Kubernetes (Helm chart)</td><td data-label="State">Deployment files ship in the source tree; you build the image</td><td data-label="Where to read"><a href="https://github.com/Knuckles-Team/arbora/blob/main/docs/deployment.md">Deployment guide</a></td></tr>
 </tbody></table>
+<h2 id="kubernetes">Kubernetes in four lines</h2>
+<ul>
+<li>The chart is <code>deploy/helm/arbora</code> in the arbora repository. You build the image: Arbora plus the Medulla engine at matching releases, pinned by digest.</li>
+<li>Validate it: <code>helm lint deploy/helm/arbora --strict</code>, then <code>helm template arbora deploy/helm/arbora --namespace &lt;namespace&gt; --values &lt;values&gt;</code>.</li>
+<li>The engine store has exactly one writer. Never scale the service past one replica.</li>
+<li>The steps are in the <a href="https://github.com/Knuckles-Team/arbora/blob/main/docs/deployment.md">deployment guide</a>, section Container and Kubernetes deployment.</li>
+</ul>
 <h2 id="provisioning">One-click provisioning from a host inventory</h2>
 <p>Planned. You list your hosts once. One machine is split into development and production, or several hosts take the roles, on bare metal, Docker or Kubernetes. Nothing on this page claims it works until its requirement is delivered; the delivery status shows when.</p>
 <p>Requirement rows, all planned: <code>ARBORA-DEPLOY-R605</code> (the request, the placement plan, the run and its verification), <code>MEDULLA-MACHINE-R011</code> (each host declares bare metal, Docker or Kubernetes and the environments it may hold), <code>MEDULLA-PLACEMENT-R700.7</code> and <code>MEDULLA-PLACEMENT-R700.8</code> (one engine per environment), <code>RM-GOVERNANCE-R038</code> and <code>RM-GOVERNANCE-R039</code> (development checkouts). The <a href="/status/">delivery status</a> links each row when it lands.</p>

@@ -2,6 +2,17 @@
 <p class="hub-lede">Every change starts as a requirement in the repository that owns it. The path below is the same for a documentation fix, a connector or a change to the engine.</p>
 <h2 id="pick">Pick work that is waiting</h2>
 <p>The <a href="/status/">delivery status</a> lists each project's requirements and how many are delivered. Open a project, choose a requirement that is still open, and read the owner repository's design before you build. <a href="/architecture/">Canopy</a> shows which repository owns which area.</p>
+<h2 id="owner">Which repository owns a change</h2>
+<table><thead><tr><th>The change</th><th>Repository</th><th>Spec prefix</th></tr></thead><tbody>
+<tr><td data-label="The change">Tools or mappings for one external system</td><td data-label="Repository">That connector's own repository</td><td data-label="Spec prefix"><code>CONN-&lt;REPO&gt;-</code></td></tr>
+<tr><td data-label="The change">Storage, query language, retrieval, ingest, reasoning</td><td data-label="Repository">medulla</td><td data-label="Spec prefix"><code>MEDULLA-</code></td></tr>
+<tr><td data-label="The change">Served operations, admission, authentication, the MCP and A2A door</td><td data-label="Repository">arbora</td><td data-label="Spec prefix"><code>ARBORA-</code></td></tr>
+<tr><td data-label="The change">Connector contracts and the connector builder</td><td data-label="Repository">scion-sdk</td><td data-label="Spec prefix"><code>SCION-</code></td></tr>
+<tr><td data-label="The change">The run loop of one task</td><td data-label="Repository">meristem</td><td data-label="Spec prefix"><code>MERISTEM-</code></td></tr>
+<tr><td data-label="The change">Browser interface, terminal interface, desktop app, phone app</td><td data-label="Repository">overstory, tuig, axil, understory</td><td data-label="Spec prefix"><code>OVERSTORY-</code>, <code>TUIG-</code>, <code>AXIL-</code>, <code>UNDERSTORY-</code></td></tr>
+<tr><td data-label="The change">Gates, release rules, the spec standard</td><td data-label="Repository">pipelines</td><td data-label="Spec prefix"><code>PIPE-</code></td></tr>
+</tbody></table>
+<p>Adding a tool to the Plane connector: the Plane connector's repository. A new query operator: medulla. A button in the web app: overstory. Full rules: <a href="https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md">ecosystem boundaries</a>.</p>
 <h2 id="path">The path from idea to release</h2>
 <p>The path is spec-driven, from constitution to release. Each step names its skill and the files it writes.</p>
 <ol>

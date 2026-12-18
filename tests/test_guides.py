@@ -218,8 +218,11 @@ def test_the_skills_reference_is_read_from_the_checkouts(tmp_path: Path) -> None
     assert [s["name"] for s in groups[0]["skills"]] == ["medulla-development"]
     assert groups[0]["skills"][0]["description"] == "Develop the engine. second line."
     page = skills_reference.render(groups)
-    assert "2 skills across 2 projects" in page and 'id="sk-q"' in page
-    assert "<code>x-ops</code>" not in page
+    assert "2 skills across 2 projects" in page and 'href="/skills/medulla/"' in page
+    assert "<code>medulla-development</code>" not in page
+    project = skills_reference.render_project(groups[0])
+    assert 'id="sk-q"' in project and "<code>medulla-development</code>" in project
+    assert "<code>x-ops</code>" not in project
 
 
 @pytest.mark.spec("SITE-FRONT-R014")

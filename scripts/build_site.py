@@ -267,12 +267,35 @@ class Site:
             f'<li><button class="hub-chip" type="button" data-domain-filter="{_e(k)}" aria-pressed="false">{_e(v["title"])} <small>{v["count"]}</small></button></li>'
             for k, v in sorted(domains.items(), key=lambda kv: -kv[1]["count"])
         )
+        for key, info in domains.items():
+            items = "".join(
+                f'<li><a href="{_e(self._local(c["page_url"]) or c["repo_url"])}" target="_self">{_e(c["name"])}</a>: {_e(c["purpose"])}</li>'
+                for c in reg["connectors"]
+                if c["domain"] == key
+            )
+            self.write(
+                f"connectors/{key}/index.html",
+                self.wrap(
+                    f'<div class="hub-page-head"><p class="hub-eyebrow"><a href="/connectors/" target="_self">Connectors</a></p>'
+                    f"<h1>{_e(info['title'])} connectors</h1></div>"
+                    f'<section class="hub-section"><ul class="hub-plain hub-plain--col">{items}</ul></section>',
+                    title=f"{info['title']} connectors | Arbora ecosystem",
+                    section="connectors",
+                    description=f"The {info['title']} connectors.",
+                ),
+            )
+        by_domain = "".join(
+            f'<li><a href="/connectors/{_e(k)}/" target="_self">{_e(v["title"])}</a> <small>{v["count"]}</small></li>'
+            for k, v in sorted(domains.items(), key=lambda kv: -kv[1]["count"])
+        )
         return f"""
 <div class="hub-page-head">
   <h1>Connectors</h1>
   <p class="hub-lede">Each connector links agents to one external system. Search by name or by what it does, or narrow by domain. Yours is missing? <a href="/build/#connector" target="_self">Build it in one go.</a></p>
 </div>
 <section class="hub-section" style="padding-top:12px">
+  <h2>By domain</h2>
+  <ul class="hub-plain" id="by-domain">{by_domain}</ul>
   <label class="sx-visually-hidden" for="cq">Search connectors</label>
   <input class="hub-search" id="cq" type="search" placeholder="Search {len(reg["connectors"])} connectors" autocomplete="off">
   <ul class="hub-chips" id="domains">{chips}</ul>
@@ -313,10 +336,20 @@ class Site:
         )
 
     def skills(self, source: Path | None, *, offline: bool) -> str:
-        """The skills reference, generated from checkouts; a local build without them says so."""
+        """The skills index, generated from checkouts; each project's list is written beside it."""
         if source and source.is_dir():
             groups = skills_reference.collect(source, self.shell["projects"])
             if groups:
+                for group in groups:
+                    self.write(
+                        f"skills/{group['slug']}/index.html",
+                        self.wrap(
+                            skills_reference.render_project(group),
+                            title=f"{group['name']} skills | Arbora ecosystem",
+                            section=None,
+                            description=f"The skills {group['name']} ships.",
+                        ),
+                    )
                 return skills_reference.render(groups)
         if not offline:
             raise SystemExit(

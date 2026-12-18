@@ -83,9 +83,9 @@ def test_a_cold_start_page_carries_the_text_that_answers_its_question(question):
     )
 
 
-SCENARIOS = json.loads((ROOT / "tests/cold_start/scenarios.json").read_text(encoding="utf-8"))[
-    "scenarios"
-]
+SCENARIOS = json.loads(
+    (ROOT / "tests/cold_start/scenarios.json").read_text(encoding="utf-8")
+)["scenarios"]
 
 
 # spec: SITE-FRONT-R017
@@ -103,7 +103,12 @@ def test_the_cold_start_scenarios_are_well_formed_and_cover_the_four_paths():
             re.compile(bad["rx"])
     landings = {u for s in SCENARIOS for u in s["landing"]}
     assert routes <= landings, routes - landings
-    for needed in ("what-is-this", "prod-kubernetes", "add-connector", "publish-release"):
+    for needed in (
+        "what-is-this",
+        "prod-kubernetes",
+        "add-connector",
+        "publish-release",
+    ):
         assert needed in ids
 
 

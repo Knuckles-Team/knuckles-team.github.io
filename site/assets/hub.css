@@ -180,3 +180,5 @@ body.sx-page { --sx-max: 1160px; }
 @media (max-width: 64em) { .hub-begin { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 36em) { .hub-begin { grid-template-columns: 1fr; } }
 .path-box p { margin: 0 0 4px; }
+.hub-plain { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; } .hub-plain li { margin: 0; }
+.hub-plain--col { display: block; } .hub-plain--col li { margin: 8px 0; }

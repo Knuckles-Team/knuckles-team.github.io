@@ -147,19 +147,12 @@ def _row(skill: dict) -> str:
 
 
 def render(groups: list[dict]) -> str:
-    """The page body: install steps first, then one searchable table per project."""
+    """The index page: install steps first, then one link per project; the lists live at /skills/<project>/."""
     total = sum(len(g["skills"]) for g in groups)
-    chips = "".join(
-        f'<li><a class="hub-chip" href="#p-{_e(g["slug"])}" target="_self">{_e(g["name"])} <small>{len(g["skills"])}</small></a></li>'
+    links = "".join(
+        f'<li><a href="/skills/{_e(g["slug"])}/" target="_self">{_e(g["name"])}</a> <small>{len(g["skills"])} skills</small></li>'
         for g in groups
     )
-    tables = []
-    for g in groups:
-        rows = "".join(_row(s) for s in g["skills"])
-        tables.append(
-            f'<section class="sk-group" id="p-{_e(g["slug"])}"><h2>{_e(g["name"])} <small>{len(g["skills"])}</small></h2>'
-            f"<table><thead><tr><th>Skill</th><th>What it does</th></tr></thead><tbody>{rows}</tbody></table></section>"
-        )
     return (
         '<div class="hub-page-head"><p class="hub-eyebrow">Reference</p><h1>Skills</h1>'
         f'<p class="hub-lede">{total} skills across {len(groups)} projects, read from the repositories when this page is built. '
@@ -173,11 +166,24 @@ def render(groups: list[dict]) -> str:
         '<li class="g-step"><span class="g-n" aria-hidden="true">3</span><div><h3>A whole library</h3>'
         "<p>The general skills and the documentation packs are libraries. <code>pip install universal-skills</code> installs the first; "
         "the installer is part of the next release of that package.</p></div></li></ol></section>"
+        f'<section class="hub-section"><h2>Skills by project</h2><ul class="sk-projects">{links}</ul>'
+        '<p>Which skill fits which stage of the work: <a href="/contribute/#skills" target="_self">the stage table</a>.</p></section>'
+    )
+
+
+def render_project(group: dict) -> str:
+    """One project's searchable skill list."""
+    n = len(group["skills"])
+    rows = "".join(_row(s) for s in group["skills"])
+    return (
+        f'<div class="hub-page-head"><p class="hub-eyebrow"><a href="/skills/" target="_self">Skills</a></p><h1>{_e(group["name"])} skills</h1>'
+        f'<p class="hub-lede">{n} skills, read from the repository when this page is built.</p></div>'
         '<section class="hub-section guide"><label class="sx-visually-hidden" for="sk-q">Search skills</label>'
-        f'<input class="hub-search" id="sk-q" type="search" placeholder="Search {total} skills" autocomplete="off">'
-        f'<p class="hub-status" id="sk-count" aria-live="polite">{total} skills</p><ul class="hub-chips">{chips}</ul>'
-        + "".join(tables)
-        + '<p class="hub-empty" id="sk-none" hidden>No skill matches. Try fewer words.</p></section>'
+        f'<input class="hub-search" id="sk-q" type="search" placeholder="Search {n} skills" autocomplete="off">'
+        f'<p class="hub-status" id="sk-count" aria-live="polite">{n} skills</p>'
+        f'<div class="sk-group" id="p-{_e(group["slug"])}"><table><thead><tr><th>Skill</th><th>What it does</th></tr></thead>'
+        f"<tbody>{rows}</tbody></table></div>"
+        '<p class="hub-empty" id="sk-none" hidden>No skill matches. Try fewer words.</p></section>'
         f"<script>{SEARCH_JS}</script>"
     )
 

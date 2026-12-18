@@ -39,7 +39,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS = ROOT / "tests/cold_start/scenarios.json"
 MAX_CHARS = 20000
 MAX_STEPS = 8
-OPEN_HOSTS = {"github.com", "raw.githubusercontent.com"}  # the site links to its public repositories
+OPEN_HOSTS = {
+    "github.com",
+    "raw.githubusercontent.com",
+}  # the site links to its public repositories
 
 SYSTEM = (
     "You answer a question about a software ecosystem using only its website. "
@@ -56,7 +59,9 @@ FETCH_TOOL = {
         "description": "Fetch one web page by its full address and return its text with links shown as [text](address). Markdown files on GitHub are returned as raw text.",
         "parameters": {
             "type": "object",
-            "properties": {"url": {"type": "string", "description": "Full page address"}},
+            "properties": {
+                "url": {"type": "string", "description": "Full page address"}
+            },
             "required": ["url"],
         },
     },
@@ -65,11 +70,21 @@ FETCH_TOOL = {
 
 def page_text(raw: str) -> str:
     """What a plain fetch gives a model: text and links, no script run."""
-    raw = re.sub(r"<(script|style|head|svg)[^>]*>.*?</\1>", "", raw, flags=re.S | re.I)
     raw = re.sub(
-        r'<a [^>]*?href="([^"]*)"[^>]*>(.*?)</a>', r"[\2](\1)", raw, flags=re.S | re.I
+        r"<(script|style|head|svg)[^>]*>.*?</\1>",
+        "",
+        raw,
+        flags=re.DOTALL | re.IGNORECASE,
     )
-    raw = re.sub(r"</(p|h\d|li|tr|section|div|pre)>|<br\s*/?>", "\n", raw, flags=re.I)
+    raw = re.sub(
+        r'<a [^>]*?href="([^"]*)"[^>]*>(.*?)</a>',
+        r"[\2](\1)",
+        raw,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    raw = re.sub(
+        r"</(p|h\d|li|tr|section|div|pre)>|<br\s*/?>", "\n", raw, flags=re.IGNORECASE
+    )
     raw = re.sub(r"<[^>]+>", "", raw)
     raw = html.unescape(raw)
     return re.sub(r"\n\s*\n+", "\n", raw).strip()
@@ -85,7 +100,10 @@ def fetch(base: str, url: str) -> tuple[str, str]:
     )
     host = urllib.parse.urlparse(absolute).netloc
     if host != urllib.parse.urlparse(base).netloc and host not in OPEN_HOSTS:
-        return "outside", "Blocked: only the site and its public source repositories can be fetched."
+        return (
+            "outside",
+            "Blocked: only the site and its public source repositories can be fetched.",
+        )
     if not absolute.startswith(("http://", "https://")):
         return "outside", "Blocked: only web pages of the site can be fetched."
     try:
@@ -98,7 +116,10 @@ def fetch(base: str, url: str) -> tuple[str, str]:
         return "error", f"Request failed: {e}"
     text = body if "json" in kind or "text/plain" in kind else page_text(body)
     if len(text) > MAX_CHARS:
-        text = text[:MAX_CHARS] + "\n[page cut here: it is longer than the fetch tool returns]"
+        text = (
+            text[:MAX_CHARS]
+            + "\n[page cut here: it is longer than the fetch tool returns]"
+        )
     return "200", text
 
 
@@ -133,7 +154,11 @@ def ask(endpoint: str, model: str, base: str, task: str) -> dict:
         msg = chat(endpoint, model, messages, [FETCH_TOOL])
         calls = msg.get("tool_calls") or []
         messages.append(
-            {"role": "assistant", "content": msg.get("content") or "", "tool_calls": calls}
+            {
+                "role": "assistant",
+                "content": msg.get("content") or "",
+                "tool_calls": calls,
+            }
             if calls
             else {"role": "assistant", "content": msg.get("content") or ""}
         )
@@ -160,7 +185,9 @@ def norm_path(url: str) -> str:
 
 def grade(scenario: dict, run: dict) -> dict:
     """Pass: a landing page was reached, and every rubric item is in the answer."""
-    reached = {norm_path(p["url"]) for p in run["pages"] if p["status"] in ("200", "404")}
+    reached = {
+        norm_path(p["url"]) for p in run["pages"] if p["status"] in ("200", "404")
+    }
     ok_pages = {norm_path(p["url"]) for p in run["pages"] if p["status"] == "200"}
     landing = scenario["landing"]
     landed = any(x in reached for x in landing)
@@ -168,14 +195,24 @@ def grade(scenario: dict, run: dict) -> dict:
     missing = [
         item["fact"]
         for item in scenario["rubric"]
-        if sum(bool(re.search(rx, answer, re.I)) for rx in item["any"])
+        if sum(bool(re.search(rx, answer, re.IGNORECASE)) for rx in item["any"])
         < item.get("min", 1)
     ]
     limit = scenario.get("max_sentences")
-    if limit and len(re.findall(r"[.!?](?:\s|$)", re.sub(r"\(Source:.*", "", answer, flags=re.S))) > limit:
+    if (
+        limit
+        and len(
+            re.findall(
+                r"[.!?](?:\s|$)", re.sub(r"\(Source:.*", "", answer, flags=re.DOTALL)
+            )
+        )
+        > limit
+    ):
         missing.append(f"answers in at most {limit} sentences")
     wrong = [
-        bad["fact"] for bad in scenario.get("forbidden", []) if re.search(bad["rx"], answer, re.I)
+        bad["fact"]
+        for bad in scenario.get("forbidden", [])
+        if re.search(bad["rx"], answer, re.IGNORECASE)
     ]
     run.update(
         landed=landed,
@@ -195,7 +232,9 @@ def page_checks(base: str, scenarios: list[dict]) -> list[dict]:
         problems = []
         if status != "200":
             problems.append(f"status {status}")
-        if re.search(r"needs? (to have )?javascript|enable javascript", text, re.I):
+        if re.search(
+            r"needs? (to have )?javascript|enable javascript", text, re.IGNORECASE
+        ):
             problems.append("content needs JavaScript")
         if "[page cut here" in text:
             problems.append(f"longer than one fetch returns ({MAX_CHARS} characters)")
@@ -203,7 +242,9 @@ def page_checks(base: str, scenarios: list[dict]) -> list[dict]:
     return out
 
 
-def serve(directory: Path, overlays: list[str], port: int = 0) -> tuple[str, http.server.HTTPServer]:
+def serve(
+    directory: Path, overlays: list[str], port: int = 0
+) -> tuple[str, http.server.HTTPServer]:
     mounts = {}
     for item in overlays:
         mount, _, src = item.partition("=")
@@ -212,7 +253,9 @@ def serve(directory: Path, overlays: list[str], port: int = 0) -> tuple[str, htt
     stubs = {"/architecture/"}
     registry = directory / "ecosystem.json"
     if registry.is_file():
-        for item in json.loads(registry.read_text(encoding="utf-8")).get("projects", []):
+        for item in json.loads(registry.read_text(encoding="utf-8")).get(
+            "projects", []
+        ):
             stubs.add(urllib.parse.urlparse(item.get("page_url", "")).path)
 
     class Handler(http.server.SimpleHTTPRequestHandler):
@@ -220,10 +263,10 @@ def serve(directory: Path, overlays: list[str], port: int = 0) -> tuple[str, htt
             clean = urllib.parse.urlparse(self.path).path
             if clean in stubs and not Path(self.translate_path(self.path)).exists():
                 body = (
-                    "<html><body><h1>Published separately</h1><p>This page is built and published by "
-                    "another repository on the same site. It is not part of this local copy of the front "
-                    "site, so it cannot be read here.</p></body></html>"
-                ).encode()
+                    b"<html><body><h1>Published separately</h1><p>This page is built and published by "
+                    b"another repository on the same site. It is not part of this local copy of the front "
+                    b"site, so it cannot be read here.</p></body></html>"
+                )
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html")
                 self.send_header("Content-Length", str(len(body)))
@@ -236,7 +279,9 @@ def serve(directory: Path, overlays: list[str], port: int = 0) -> tuple[str, htt
             clean = urllib.parse.urlparse(path).path
             for mount, src in mounts.items():
                 if clean.startswith(mount):
-                    return str(src / urllib.parse.unquote(clean[len(mount):]).lstrip("/"))
+                    return str(
+                        src / urllib.parse.unquote(clean[len(mount) :]).lstrip("/")
+                    )
             return super().translate_path(path)
 
         def log_message(self, *a: object) -> None:
@@ -249,18 +294,36 @@ def serve(directory: Path, overlays: list[str], port: int = 0) -> tuple[str, htt
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--base-url", default="auto", help="site address, or auto with --serve")
-    ap.add_argument("--serve", type=Path, help="serve this built site directory on localhost")
-    ap.add_argument("--overlay", action="append", default=[], help="/path/=DIR mounted into the served site")
-    ap.add_argument("--port", type=int, default=0, help="port for --serve (0 picks one)")
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument(
+        "--base-url", default="auto", help="site address, or auto with --serve"
+    )
+    ap.add_argument(
+        "--serve", type=Path, help="serve this built site directory on localhost"
+    )
+    ap.add_argument(
+        "--overlay",
+        action="append",
+        default=[],
+        help="/path/=DIR mounted into the served site",
+    )
+    ap.add_argument(
+        "--port", type=int, default=0, help="port for --serve (0 picks one)"
+    )
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--only", help="comma list of scenario ids")
     ap.add_argument("--out", type=Path, default=Path("cold-start-results.json"))
     args = ap.parse_args()
-    endpoint, model = os.environ.get("COLD_START_MODEL_URL"), os.environ.get("COLD_START_MODEL")
+    endpoint, model = (
+        os.environ.get("COLD_START_MODEL_URL"),
+        os.environ.get("COLD_START_MODEL"),
+    )
     if not endpoint or not model:
-        sys.exit("Set COLD_START_MODEL_URL (an OpenAI-compatible /v1 address) and COLD_START_MODEL.")
+        sys.exit(
+            "Set COLD_START_MODEL_URL (an OpenAI-compatible /v1 address) and COLD_START_MODEL."
+        )
     base = args.base_url.rstrip("/")
     if args.serve:
         base, _ = serve(args.serve, args.overlay, args.port)
@@ -271,7 +334,9 @@ def main() -> int:
         scenarios = [s for s in scenarios if s["id"] in args.only.split(",")]
     checks = page_checks(base, scenarios)
     for c in checks:
-        print(f"page {c['url']:<14} {c['chars']:>6} chars  {'; '.join(c['problems']) or 'ok'}")
+        print(
+            f"page {c['url']:<14} {c['chars']:>6} chars  {'; '.join(c['problems']) or 'ok'}"
+        )
     results = []
     for s in scenarios:  # one model session at a time
         runs = []
@@ -283,15 +348,33 @@ def main() -> int:
                 run = {"pages": [], "answer": "", "error": str(e)}
             run["seconds"] = round(time.time() - started)
             runs.append(grade(s, run))
-            print(f"{s['id']:<18} run {n + 1}: {'PASS' if run['passed'] else 'FAIL'}"
-                  f" pages={[norm_path(p['url']) for p in run['pages']]} missing={run['missing']} wrong={run['wrong']}", flush=True)
-        results.append({"id": s["id"], "task": s["task"], "landing": s["landing"], "runs": runs,
-                        "passes": sum(r["passed"] for r in runs)})
-    args.out.write_text(json.dumps({"base": base, "model": model, "page_checks": checks, "results": results}, indent=1), encoding="utf-8")
+            print(
+                f"{s['id']:<18} run {n + 1}: {'PASS' if run['passed'] else 'FAIL'}"
+                f" pages={[norm_path(p['url']) for p in run['pages']]} missing={run['missing']} wrong={run['wrong']}",
+                flush=True,
+            )
+        results.append(
+            {
+                "id": s["id"],
+                "task": s["task"],
+                "landing": s["landing"],
+                "runs": runs,
+                "passes": sum(r["passed"] for r in runs),
+            }
+        )
+    args.out.write_text(
+        json.dumps(
+            {"base": base, "model": model, "page_checks": checks, "results": results},
+            indent=1,
+        ),
+        encoding="utf-8",
+    )
     print("\nscenario            passes")
     for r in results:
         print(f"{r['id']:<20}{r['passes']}/{len(r['runs'])}")
-    clean = all(r["passes"] == len(r["runs"]) for r in results) and not any(c["problems"] for c in checks)
+    clean = all(r["passes"] == len(r["runs"]) for r in results) and not any(
+        c["problems"] for c in checks
+    )
     return 0 if clean else 1
 
 
