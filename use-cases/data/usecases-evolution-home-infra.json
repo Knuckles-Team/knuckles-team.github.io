@@ -217,6 +217,9 @@
   },
   {
    "id": "home-infra-triage",
+   "aliases": [
+    "uc-q14"
+   ],
    "title": "Is my self-hosted infrastructure healthy, and what would fix it?",
    "question": "Is this host healthy, are its containers running, can I still reach it over SSH, and what would you change?",
    "asked_by": "A person who runs their own servers",

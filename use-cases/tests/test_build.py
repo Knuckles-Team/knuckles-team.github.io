@@ -297,3 +297,21 @@ def test_a_release_candidate_writes_a_strict_catalogue_and_its_digest(tmp_path):
     write_doc(data, broken)
     strict = subprocess.run(cmd, capture_output=True, text=True, check=False)
     assert strict.returncode != 0 and "TOOL_UNKNOWN" in strict.stderr
+
+
+# spec: ORG-CATALOGUE-R006
+def test_every_old_anchor_whose_case_survives_opens_that_case():
+    """The last old page held thirty questions; each one that still exists has its old address."""
+    data = Path(__file__).resolve().parents[1] / "data"
+    aliases = {}
+    for path in sorted(data.glob("*.json")):
+        for items in json.loads(path.read_text(encoding="utf-8")).values():
+            if isinstance(items, list):
+                for case in items:
+                    if isinstance(case, dict):
+                        for alias in case.get("aliases", []):
+                            aliases[alias] = case["id"]
+    assert aliases["uc-q14"] == "home-infra-triage"
+    assert aliases["uc-q15"] == "notice-against-the-law"
+    assert aliases["uc-q19"] == "where-processes-stall"
+    assert {"uc-q1", "uc-q2", "uc-q17", "uc-q21"} <= set(aliases)

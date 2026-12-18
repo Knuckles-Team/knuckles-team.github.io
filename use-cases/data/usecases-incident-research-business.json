@@ -334,6 +334,9 @@
   },
   {
    "id": "where-processes-stall",
+   "aliases": [
+    "uc-q19"
+   ],
    "title": "Where does our approval process slow down or fail?",
    "question": "Where did the invoice approval process slow down or fail last quarter?",
    "asked_by": "A process owner or operations manager",
