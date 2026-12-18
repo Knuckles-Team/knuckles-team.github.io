@@ -150,8 +150,13 @@ def ask(endpoint: str, model: str, base: str, task: str) -> dict:
     ]
     pages: list[dict] = []
     answer = ""
-    for _ in range(MAX_STEPS):
-        msg = chat(endpoint, model, messages, [FETCH_TOOL])
+    for step in range(MAX_STEPS + 1):
+        last = step == MAX_STEPS
+        if last:
+            messages.append(
+                {"role": "user", "content": "The page limit is reached. Answer now from what you have read, and say what the pages did not tell you."}
+            )
+        msg = chat(endpoint, model, messages, None if last else [FETCH_TOOL])
         calls = msg.get("tool_calls") or []
         messages.append(
             {
@@ -256,6 +261,8 @@ def serve(
         for item in json.loads(registry.read_text(encoding="utf-8")).get(
             "projects", []
         ):
+            stubs.add(urllib.parse.urlparse(item.get("page_url", "")).path)
+        for item in json.loads(registry.read_text(encoding="utf-8")).get("connectors", []):
             stubs.add(urllib.parse.urlparse(item.get("page_url", "")).path)
 
     class Handler(http.server.SimpleHTTPRequestHandler):
