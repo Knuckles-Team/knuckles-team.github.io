@@ -914,6 +914,14 @@ def build(
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(html, encoding="utf-8")
     (out / "agents").mkdir(exist_ok=True)
+    (out / "agents-list.json").write_text(
+        json.dumps(
+            {"schema": "agents-list/1", "agents": agents_dir},
+            ensure_ascii=False,
+            sort_keys=True,
+        ),
+        encoding="utf-8",
+    )
     for owner, texts in details.items():
         (out / "agents" / f"{owner}.json").write_text(
             json.dumps(texts, ensure_ascii=False, sort_keys=True), encoding="utf-8"

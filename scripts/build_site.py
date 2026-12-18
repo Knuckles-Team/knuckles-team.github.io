@@ -41,13 +41,63 @@ def _e(value: str) -> str:
     return escape(str(value), quote=True)
 
 
+AGENT_PAGE = "/use-cases/#agent/"
+AGENT_JS = """(function(){var q=document.getElementById('aq');if(!q)return;var rows=[].slice.call(document.querySelectorAll('[data-agent]'));var groups=[].slice.call(document.querySelectorAll('[data-agent-group]'));var count=document.getElementById('acount');var none=document.getElementById('anone');q.addEventListener('input',function(){var parts=q.value.toLowerCase().split(/\\s+/).filter(Boolean);var shown=0;rows.forEach(function(r){var t=r.textContent.toLowerCase();var ok=parts.every(function(p){return t.indexOf(p)>=0});r.hidden=!ok;if(ok)shown++});groups.forEach(function(g){g.hidden=!g.querySelector('[data-agent]:not([hidden])')});count.textContent=shown+(shown===1?' agent':' agents')+(parts.length?' match':'');none.hidden=shown>0})})();"""
+AGENTS_NAV = {"id": "agents", "label": "Agents", "href": "/agents/"}
+
+
+def with_agents_nav(shell: dict) -> dict:
+    """The shared shell plus an Agents entry beside Use cases, in the header, the phone drawer and the footer.
+
+    The shell itself is vended by the pipelines repository; this site adds its own
+    page to the menu without editing that file. Applying it twice changes nothing (SITE-FRONT-R021).
+    """
+    out = dict(shell)
+    nav = [dict(item) for item in shell["nav"]]
+    if not any(item["id"] == AGENTS_NAV["id"] for item in nav):
+        at = next((i for i, item in enumerate(nav) if item["id"] == "use-cases"), -1)
+        nav.insert(at + 1, dict(AGENTS_NAV))
+    out["nav"] = nav
+    footer = [
+        {**col, "links": [dict(link) for link in col["links"]]}
+        for col in shell["footer"]
+    ]
+    for col in footer:
+        if col["title"] == "Explore" and not any(
+            link["href"] == AGENTS_NAV["href"] for link in col["links"]
+        ):
+            at = next(
+                (
+                    i
+                    for i, link in enumerate(col["links"])
+                    if link["href"] == "/use-cases/"
+                ),
+                len(col["links"]) - 1,
+            )
+            col["links"].insert(
+                at + 1, {"label": AGENTS_NAV["label"], "href": AGENTS_NAV["href"]}
+            )
+    out["footer"] = footer
+    return out
+
+
+def load_agents(usecases: Path | None) -> list[dict]:
+    """Every agent the use-case build lists, read from the file it writes from the agent pages' own data."""
+    if not usecases:
+        return []
+    path = usecases / "agents-list.json"
+    if not path.is_file():
+        return []
+    return json.loads(path.read_text(encoding="utf-8"))["agents"]
+
+
 class Site:
     """One build: the shell library, the registry document and the output directory."""
 
     def __init__(self, pipelines: Path, out: Path, registry: dict, base: str) -> None:
         self.lib = load_shell_lib(pipelines)
-        self.shell = self.lib.load_shell(
-            pipelines / "templates/mkdocs-theme/shell/shell.json"
+        self.shell = with_agents_nav(
+            self.lib.load_shell(pipelines / "templates/mkdocs-theme/shell/shell.json")
         )
         self.out = out
         self.registry = registry
@@ -300,6 +350,44 @@ class Site:
 </section>
 <script>{CONNECTOR_JS}</script>
 """
+
+    def agents(self, agents: list[dict]) -> str:
+        """The agents index: every agent page, grouped by the project that serves it, readable without a script."""
+        head = (
+            '<div class="hub-page-head"><h1>Agents</h1>'
+            '<p class="hub-lede">Every agent the connectors and Arbora serve. Each is a written prompt: open one to read what it is told, what needs a person\'s approval, and the use cases it takes part in.</p></div>'
+        )
+        if not agents:
+            return (
+                head
+                + '<section class="hub-section"><p class="hub-empty">The list of agents is generated with the use cases. This local build did not generate it.</p></section>'
+            )
+        groups: dict[str, list[dict]] = {}
+        for agent in agents:
+            groups.setdefault(agent["ownerName"], []).append(agent)
+        order = sorted(groups, key=lambda k: (not groups[k][0]["builtin"], k.lower()))
+        sections = []
+        for owner in order:
+            items = "".join(
+                '<li class="hub-agent" data-agent>'
+                f'<a class="hub-agent__name" href="{_e(AGENT_PAGE + agent["id"])}" target="_self">{_e(agent["name"])}</a>'
+                f'<span class="hub-agent__state">{"Released" if agent["avail"] == "works_today" else "Not yet released"}</span>'
+                f'<span class="hub-agent__role">{_e(agent["role_line"])}</span></li>'
+                for agent in sorted(groups[owner], key=lambda a: a["name"].lower())
+            )
+            sections.append(
+                f'<section class="hub-agent-group" data-agent-group><h2>{_e(owner)} <small>{len(groups[owner])}</small></h2>'
+                f'<ul class="hub-agents">{items}</ul></section>'
+            )
+        return (
+            head + '<section class="hub-section">'
+            '<label class="sx-visually-hidden" for="aq">Search agents</label>'
+            f'<input class="hub-search" id="aq" type="search" placeholder="Search {len(agents)} agents" autocomplete="off">'
+            f'<p class="hub-status" id="acount" role="status" aria-live="polite">{len(agents)} agents</p>'
+            f"{''.join(sections)}"
+            '<p class="hub-empty" id="anone" hidden>No agent matches. Try a shorter search.</p></section>'
+            f"<script>{AGENT_JS}</script>"
+        )
 
     def videos(self) -> str:
         reg = self.registry
@@ -640,6 +728,16 @@ def build(
                     else:
                         (out / rel).parent.mkdir(parents=True, exist_ok=True)
                         shutil.copy(path, out / rel)
+    site.write(
+        "agents/index.html",
+        site.wrap(
+            site.agents(load_agents(usecases)),
+            title="Agents | Arbora ecosystem",
+            section="agents",
+            description="Every agent the connectors and Arbora serve, with its prompt and the use cases it takes part in.",
+            canonical=f"{site.base}/agents/",
+        ),
+    )
     (out / "ecosystem.json").write_text(
         json.dumps(registry, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
     )

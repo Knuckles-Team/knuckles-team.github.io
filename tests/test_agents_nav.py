@@ -1,0 +1,210 @@
+"""Agents are a section of the navigation, and the index lists every agent page (SITE-FRONT-R021)."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "use-cases/tests"))
+import build_site
+from fixture import build_sources, doc_with, write_doc
+
+PIPELINES = Path(os.environ.get("PIPELINES_ROOT", ROOT.parent / "generator"))
+needs_pipelines = pytest.mark.skipif(
+    not (PIPELINES / "scripts/site_shell.py").is_file(),
+    reason="PIPELINES_ROOT is not a pipelines checkout",
+)
+SHELL = {
+    "nav": [
+        {"id": "use", "label": "Use", "href": "/use/"},
+        {"id": "use-cases", "label": "Use cases", "href": "/use-cases/"},
+        {"id": "canopy", "label": "Canopy", "href": "/architecture/"},
+    ],
+    "footer": [
+        {
+            "title": "Explore",
+            "links": [
+                {"label": "Home", "href": "/"},
+                {"label": "Use cases", "href": "/use-cases/"},
+            ],
+        }
+    ],
+}
+
+
+def _agent(i: int, owner: str = "alpha", builtin: bool = False) -> dict:
+    return {
+        "ref": f"{owner}/prompts/agent-{i}",
+        "id": f"{owner}/agent-{i}",
+        "owner": owner,
+        "ownerName": owner.title(),
+        "builtin": builtin,
+        "name": f"Agent number {i}",
+        "role_line": f"Does job {i}.",
+        "who": [],
+        "avail": "works_today" if i % 2 else "next_release",
+        "usecases": [],
+    }
+
+
+def _use_case_dir(path: Path, agents: list[dict]) -> Path:
+    path.mkdir(parents=True)
+    (path / "index.html").write_text(
+        "<!doctype html><html><head><title>t</title></head><body><main>Cases</main></body></html>",
+        encoding="utf-8",
+    )
+    (path / "agents-list.json").write_text(
+        json.dumps({"schema": "agents-list/1", "agents": agents}), encoding="utf-8"
+    )
+    return path
+
+
+def _build(tmp_path: Path, usecases: Path | None, monkeypatch) -> Path:
+    monkeypatch.setattr(build_site, "_tokens", lambda pipelines: "")
+    out = tmp_path / "site"
+    build_site.build(
+        PIPELINES,
+        out,
+        base="http://localhost:9",
+        offline=True,
+        status=None,
+        usecases=usecases,
+        videos=None,
+    )
+    return out
+
+
+def _hrefs(html: str) -> list[str]:
+    return re.findall(r'href="([^"]+)"', html)
+
+
+# spec: SITE-FRONT-R021
+@pytest.mark.spec("SITE-FRONT-R021")
+def test_the_agents_entry_joins_the_menu_beside_use_cases_once() -> None:
+    shell = build_site.with_agents_nav(SHELL)
+    assert [n["id"] for n in shell["nav"]] == ["use", "use-cases", "agents", "canopy"]
+    assert shell["nav"][2]["href"] == "/agents/"
+    assert [link["href"] for link in shell["footer"][0]["links"]] == [
+        "/",
+        "/use-cases/",
+        "/agents/",
+    ]
+    assert build_site.with_agents_nav(shell) == shell  # idempotent
+    assert [n["id"] for n in SHELL["nav"]] == ["use", "use-cases", "canopy"]
+
+
+# spec: SITE-FRONT-R021
+@needs_pipelines
+@pytest.mark.spec("SITE-FRONT-R021")
+def test_every_agent_page_is_reachable_from_the_navigation_and_the_index_lists_them_all(
+    tmp_path: Path, monkeypatch
+) -> None:
+    agents = [_agent(i) for i in range(1, 31)] + [
+        _agent(i, owner="builtin-owner", builtin=True) for i in range(1, 6)
+    ]
+    out = _build(tmp_path, _use_case_dir(tmp_path / "uc", agents), monkeypatch)
+    # the menu: the header link and the phone drawer link, on a page that is not the index
+    for page in ("index.html", "connectors/index.html", "use-cases/index.html"):
+        html = (out / page).read_text(encoding="utf-8")
+        nav = re.search(r"<nav class=\"sx-nav\".*?</nav>", html, re.DOTALL).group(0)
+        drawer = re.search(r"data-sx-mobile.*?</div></div>", html, re.DOTALL).group(0)
+        assert _hrefs(nav).count("/agents/") == 1, page
+        assert _hrefs(drawer).count("/agents/") == 1, page
+    # the index lists every agent, and each entry links its agent page
+    index = (out / "agents/index.html").read_text(encoding="utf-8")
+    listed = {
+        h[len(build_site.AGENT_PAGE) :]
+        for h in _hrefs(index)
+        if h.startswith(build_site.AGENT_PAGE)
+    }
+    assert listed == {a["id"] for a in agents}
+    assert f"{len(agents)} agents" in index
+    assert index.index("Builtin-Owner") < index.index("Alpha")  # built-in agents first
+    assert "<loc>http://localhost:9/agents/</loc>" in (out / "sitemap.xml").read_text(
+        encoding="utf-8"
+    )
+    assert 'aria-current="page"' in re.search(
+        r'<a class="sx-link"[^>]*href="/agents/"[^>]*>', index
+    ).group(0)
+
+
+# spec: SITE-FRONT-R021
+@needs_pipelines
+@pytest.mark.spec("SITE-FRONT-R021")
+def test_the_index_is_the_agent_pages_own_data_and_every_link_opens_an_agent_page(
+    tmp_path: Path, monkeypatch
+) -> None:
+    sources = build_sources(tmp_path / "src")
+    data = write_doc(tmp_path / "data.json", doc_with())
+    uc = tmp_path / "uc"
+    run = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "use-cases/tools/build.py"),
+            "--sources",
+            str(sources),
+            "--out",
+            str(uc),
+            "--data",
+            str(data),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert run.returncode == 0, run.stderr
+    page = (uc / "index.html").read_text(encoding="utf-8")
+    embedded = json.loads(
+        re.search(r'id="uc-data">(.*?)</script>', page, re.DOTALL)
+        .group(1)
+        .replace("<\\/", "</")
+    )
+    listed = json.loads((uc / "agents-list.json").read_text(encoding="utf-8"))
+    assert listed["agents"] == embedded["agents"] and listed["agents"]
+    out = _build(tmp_path, uc, monkeypatch)
+    index = (out / "agents/index.html").read_text(encoding="utf-8")
+    opened = {
+        h[len(build_site.AGENT_PAGE) :]
+        for h in _hrefs(index)
+        if h.startswith(build_site.AGENT_PAGE)
+    }
+    # the page's own router opens #agent/<id> for exactly the ids it embeds
+    assert opened == {a["id"] for a in embedded["agents"]}
+    for agent in embedded["agents"]:
+        assert (uc / "agents" / f"{agent['owner']}.json").is_file()
+
+
+# spec: SITE-FRONT-R021
+@needs_pipelines
+@pytest.mark.spec("SITE-FRONT-R021")
+def test_the_index_works_on_a_phone_and_without_a_script(
+    tmp_path: Path, monkeypatch
+) -> None:
+    out = _build(
+        tmp_path, _use_case_dir(tmp_path / "uc", [_agent(1), _agent(2)]), monkeypatch
+    )
+    index = (out / "agents/index.html").read_text(encoding="utf-8")
+    css = (ROOT / "site/assets/hub.css").read_text(encoding="utf-8")
+    assert (
+        '<meta name="viewport" content="width=device-width,initial-scale=1">' in index
+    )
+    assert (
+        index.count("<li ") >= 2 and "data-agent" in index
+    )  # a plain list, no script needed
+    assert re.search(
+        r"\.hub-agents\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)", css
+    )
+    assert re.search(r"\.hub-agent__name\s*\{[^}]*min-height:\s*44px", css)
+    # a build without the use-case page still writes the page the menu points at
+    bare = _build(tmp_path / "bare", None, monkeypatch)
+    assert "did not generate" in (bare / "agents/index.html").read_text(
+        encoding="utf-8"
+    )

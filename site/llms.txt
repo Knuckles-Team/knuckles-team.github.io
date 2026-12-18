@@ -6,6 +6,7 @@ Build with Arbora: https://knuckles-team.github.io/build/
 Skills reference: https://knuckles-team.github.io/skills/
 Connectors: https://knuckles-team.github.io/connectors/
 Use cases: https://knuckles-team.github.io/use-cases/
+Agents: https://knuckles-team.github.io/agents/
 Contribute: https://knuckles-team.github.io/contribute/
 Architecture explorer: https://knuckles-team.github.io/architecture/
 Contribution guide: https://github.com/Knuckles-Team/.github/blob/main/CONTRIBUTING.md

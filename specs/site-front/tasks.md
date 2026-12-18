@@ -20,3 +20,4 @@
 - [x] T018 [US1] SITE-FRONT-R018 The status report fits one fetch: built and bound to its tests.
 - [x] T019 [US1] SITE-FRONT-R019 Canopy fits one fetch without scripts: built and bound to its tests.
 - [x] T020 [US1] SITE-FRONT-R020 The catalogue of an Arbora version is published once: built and bound to its tests.
+- [x] T021 [US1] SITE-FRONT-R021 Agents are a section of the navigation, and an index lists every agent page: built and bound to its tests.
