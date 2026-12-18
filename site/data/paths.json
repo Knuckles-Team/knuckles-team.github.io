@@ -5,16 +5,42 @@
       "title": "Use the ecosystem",
       "url": "/use/",
       "who": "Anyone who wants to know what the ecosystem does and try it on their own machine.",
-      "first": "Read what the ecosystem does as a whole, then install the sample copy with two commands.",
-      "leads": [["Use cases: what you can ask for", "/use-cases/"], ["Connectors", "/connectors/"], ["Run a production instance", "/run/"]]
+      "first": "Read what the ecosystem does as a whole, then follow the guide to start a sample copy on your own machine.",
+      "leads": [
+        [
+          "Use cases: what you can ask for",
+          "/use-cases/"
+        ],
+        [
+          "Connectors",
+          "/connectors/"
+        ],
+        [
+          "Run a production instance",
+          "/run/"
+        ]
+      ]
     },
     {
       "id": "run",
       "title": "Run a production instance",
       "url": "/run/",
       "who": "An operator who will host Arbora and Medulla for a team.",
-      "first": "Choose a target (bare metal, Docker or Kubernetes) and follow the deployment guide for it.",
-      "leads": [["Deployment guide", "https://github.com/Knuckles-Team/arbora/blob/main/docs/deployment.md"], ["Delivery status", "/status/"], ["Publish a release", "/release/"]]
+      "first": "Choose a target (Docker Compose, Swarm or Kubernetes) and follow the deployment guide for it.",
+      "leads": [
+        [
+          "Deployment guide",
+          "https://github.com/Knuckles-Team/arbora/blob/main/docs/deployment.md"
+        ],
+        [
+          "Delivery status",
+          "/status/"
+        ],
+        [
+          "Publish a release",
+          "/release/"
+        ]
+      ]
     },
     {
       "id": "develop",
@@ -22,7 +48,28 @@
       "url": "/contribute/",
       "who": "A person or an agent who will change the code, a connector or a skill.",
       "first": "Find which repository owns the change, then write the requirement in that repository before any code.",
-      "leads": [["Build with Arbora", "/build/"], ["Skills reference", "/skills/"], ["Architecture explorer", "/architecture/"], ["Delivery status", "/status/"]]
+      "leads": [
+        [
+          "Which repository owns what (ownership routing)",
+          "https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md"
+        ],
+        [
+          "Open work",
+          "/status/"
+        ],
+        [
+          "Build with Arbora",
+          "/build/"
+        ],
+        [
+          "Skills reference",
+          "/skills/"
+        ],
+        [
+          "Architecture explorer",
+          "/architecture/"
+        ]
+      ]
     },
     {
       "id": "release",
@@ -30,21 +77,78 @@
       "url": "/release/",
       "who": "A maintainer or release agent who ships a package.",
       "first": "Seal the candidate, run the prerelease smoke on those bytes, and ask the owner to sign off.",
-      "leads": [["Release process", "https://github.com/Knuckles-Team/pipelines/blob/main/reference/release-process.md"], ["Develop and contribute", "/contribute/"]]
+      "leads": [
+        [
+          "Release process",
+          "https://github.com/Knuckles-Team/pipelines/blob/main/reference/release-process.md"
+        ],
+        [
+          "Develop and contribute",
+          "/contribute/"
+        ]
+      ]
     }
   ],
   "questions": [
-    {"q": "What is this?", "url": "/", "expect": "what the ecosystem does"},
-    {"q": "How do I try it on my machine?", "url": "/use/", "expect": "arbora-sandbox up"},
-    {"q": "What can I ask it to do?", "url": "/use-cases/", "expect": "Use cases"},
-    {"q": "Which connectors exist?", "url": "/connectors/", "expect": "Connectors"},
-    {"q": "How do I run it in production?", "url": "/run/", "expect": "Kubernetes"},
-    {"q": "Which repository owns a feature?", "url": "/contribute/", "expect": "ecosystem boundaries"},
-    {"q": "How do I add a connector?", "url": "/build/", "expect": "connector"},
-    {"q": "How do I start a change?", "url": "/contribute/", "expect": "Spec:"},
-    {"q": "Which skill do I use for a stage of the work?", "url": "/skills/", "expect": "Skills"},
-    {"q": "How do I publish a release?", "url": "/release/", "expect": "sha256"},
-    {"q": "Where is the open work?", "url": "/status/", "expect": "Delivery status"},
-    {"q": "Where is the architecture?", "url": "/architecture/", "expect": "Canopy"}
+    {
+      "q": "What is this?",
+      "url": "/",
+      "expect": "what the ecosystem does"
+    },
+    {
+      "q": "How do I try it on my machine?",
+      "url": "/use/",
+      "expect": "arbora-sandbox up"
+    },
+    {
+      "q": "What can I ask it to do?",
+      "url": "/use-cases/",
+      "expect": "Use cases"
+    },
+    {
+      "q": "Which connectors exist?",
+      "url": "/connectors/",
+      "expect": "Connectors"
+    },
+    {
+      "q": "How do I run it in production?",
+      "url": "/run/",
+      "expect": "Kubernetes"
+    },
+    {
+      "q": "Which repository owns a feature?",
+      "url": "/contribute/",
+      "expect": "ecosystem boundaries"
+    },
+    {
+      "q": "How do I add a connector?",
+      "url": "/build/",
+      "expect": "connector"
+    },
+    {
+      "q": "How do I start a change?",
+      "url": "/contribute/",
+      "expect": "Spec:"
+    },
+    {
+      "q": "Which skill do I use for a stage of the work?",
+      "url": "/skills/",
+      "expect": "Skills"
+    },
+    {
+      "q": "How do I publish a release?",
+      "url": "/release/",
+      "expect": "sha256"
+    },
+    {
+      "q": "Where is the open work?",
+      "url": "/status/",
+      "expect": "Delivery status"
+    },
+    {
+      "q": "Where is the architecture?",
+      "url": "/architecture/",
+      "expect": "Canopy"
+    }
   ]
 }
