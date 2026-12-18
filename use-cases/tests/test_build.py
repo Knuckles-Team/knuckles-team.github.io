@@ -418,3 +418,23 @@ def test_every_agent_page_has_a_static_target_in_the_page(tmp_path):
     assert ids
     for agent in ids:
         assert f'<span id="agent/{agent}"></span>' in html
+
+
+# spec: SITE-FRONT-R025
+def test_the_build_writes_connector_facts_from_the_fetched_sources_only(tmp_path):
+    run, page = build(tmp_path, doc_with())
+    assert run.returncode == 0, run.stderr
+    facts = json.loads(
+        (page.parent / "connector-facts.json").read_text(encoding="utf-8")
+    )
+    demo = facts["connectors"]["demo-agent"]
+    assert facts["schema"] == "connector-facts/1"
+    assert demo["archived"] is False and demo["version"] == "1.0.0"
+    assert demo["tools_released"] == ["demo_delete_thing", "demo_get_things"]
+    assert (
+        "demo_get_newer_things" not in demo["tools_released"]
+        and "demo_get_newer_things" in demo["tools_main"]
+    )
+    assert "resources" not in demo, (
+        "a fact the sources do not hold is absent, never guessed"
+    )

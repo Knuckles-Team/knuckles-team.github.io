@@ -20,10 +20,9 @@ import cold_start_eval
 from fixture import build_sources, doc_with, write_doc
 
 PIPELINES = Path(os.environ.get("PIPELINES_ROOT", ROOT.parent / "generator"))
-needs_pipelines = pytest.mark.skipif(
-    not (PIPELINES / "scripts/site_shell.py").is_file(),
-    reason="PIPELINES_ROOT is not a pipelines checkout",
-)
+needs_pipelines = pytest.mark.usefixtures(
+    "pipelines_checkout"
+)  # fails, never skips, without the checkout
 SHELL = {
     "nav": [
         {"id": "use", "label": "Use", "href": "/use/"},
@@ -235,7 +234,7 @@ def test_the_link_check_resolves_every_agent_link_and_fails_on_an_unknown_agent(
 ) -> None:
     checker = PIPELINES / "scripts/site_links.py"
     if not checker.is_file():
-        pytest.skip("the pipelines checkout has no link checker")
+        pytest.fail("the pipelines checkout has no link checker")
     sources = build_sources(tmp_path / "src")
     data = write_doc(tmp_path / "data.json", doc_with())
     uc = tmp_path / "uc"

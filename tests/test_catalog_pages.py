@@ -17,10 +17,9 @@ import catalog_pages
 import ecosystem_registry as reg
 
 PIPELINES = Path(os.environ.get("PIPELINES_ROOT", ROOT.parent / "generator"))
-needs_pipelines = pytest.mark.skipif(
-    not (PIPELINES / "scripts/site_shell.py").is_file(),
-    reason="PIPELINES_ROOT is not a pipelines checkout",
-)
+needs_pipelines = pytest.mark.usefixtures(
+    "pipelines_checkout"
+)  # fails, never skips, without the checkout
 SHELL = {"groups": [{"id": "g", "title": "G"}], "projects": []}
 REGISTRY = {
     "repositories": [
@@ -236,8 +235,9 @@ def test_the_page_carries_every_section_from_the_repository_data() -> None:
             "version": "1.2.3",
             "archived": False,
             "tools_released": ["demo_list_items"],
+            "tools_main": ["demo_list_items", "demo_add_item"],
             "resources": ["items"],
-            "specs": [{"family": "demo", "rows": 4, "delivered": 3}],
+            "spec_rows": 4,
         }
     }
     catalog = _catalog([_agent("demo-mcp", "operator", "Demo operator")], facts)
@@ -258,7 +258,7 @@ def test_the_page_carries_every_section_from_the_repository_data() -> None:
         'href="/agents/demo-mcp/operator/"' in page
         and 'href="/use-cases/#uc-one"' in page
     )
-    assert "3 of 4 requirements delivered" in page
+    assert "4 requirement rows" in page and "1 of 2 on the default branch" in page
 
 
 @pytest.mark.spec("SITE-FRONT-R025")

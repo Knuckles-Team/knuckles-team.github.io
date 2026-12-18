@@ -91,10 +91,9 @@ def test_both_tabs_have_no_overflow_clip_or_small_target_in_the_viewport_matrix(
     problems: list[str] = []
     try:
         with sync_api.sync_playwright() as p:
-            try:
-                browser = _browser(p)
-            except sync_api.Error as err:  # no browser installed
-                pytest.skip(f"no browser: {err}")
+            browser = _browser(
+                p
+            )  # the browser is installed by the environment and by CI; a miss fails
             for w, h in MATRIX:
                 page = browser.new_page(viewport={"width": w, "height": h})
                 for path in ("/connectors/", "/agents/"):

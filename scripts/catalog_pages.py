@@ -308,25 +308,20 @@ class Catalog:
             rows.append(
                 f"<dt>Maintained</dt><dd>{'No, archived' if facts['archived'] else 'Yes'}</dd>"
             )
-        if facts.get("tools_released") is not None:
-            text = self.copy.get(c["id"], {}).get("uses_tools", [])
+        if facts.get("tools_released") is not None and facts.get("tools_main"):
             rows.append(
-                f"<dt>Tools released</dt><dd>{len(facts['tools_released'])} of {len(text)}</dd>"
+                f"<dt>Tools released</dt><dd>{len(facts['tools_released'])} of {len(facts['tools_main'])} on the default branch</dd>"
             )
         return f'<section class="hub-section" id="status"><h2>Status</h2><dl class="cat-facts">{"".join(rows)}</dl></section>'
 
     def _specs(self, page: str, facts: dict) -> str:
-        specs = facts.get("specs")
-        if not specs:
+        rows = facts.get("spec_rows")
+        if not rows:
             self.note(page, "specs and rows")
             return ""
-        items = "".join(
-            f"<li><b>{_e(s['family'])}</b>: {_e(s['delivered'])} of {_e(s['rows'])} requirements delivered</li>"
-            for s in specs
-        )
         return (
             '<section class="hub-section" id="specs"><h2>Specs and requirements</h2>'
-            f'<ul class="cat-list">{items}</ul><p><a href="/status/" target="_self">Delivery status of every project</a></p></section>'
+            f'<p>{_e(rows)} requirement rows in its specs. <a href="/status/" target="_self">Delivery status of every project</a></p></section>'
         )
 
     def _install(self, c: dict) -> str:

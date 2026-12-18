@@ -199,6 +199,33 @@ def given_name(title: str, builtin: bool) -> tuple[str, str]:
     return title, ""
 
 
+def connector_facts(sources: Sources, sources_root: Path) -> dict:
+    """What the fetched repositories state about each connector, and nothing else (SITE-FRONT-R025).
+
+    ``version`` is the newest release tag, ``archived`` the forge flag, ``tools_released`` the tools its release tree
+    declares and ``tools_main`` those on its default branch, and ``spec_rows`` the number of requirement rows in its
+    ``specs`` tree. A fact the sources do not hold is absent, never guessed; the page omits what is absent.
+    """
+    found: dict[str, dict] = {}
+    for path in sorted(sources_root.iterdir()):
+        if not (path / "meta.json").is_file():
+            continue
+        repo = sources.repo(path.name)
+        if not repo.exists:
+            continue
+        facts: dict = {"archived": bool(repo.meta.get("archived"))}
+        if repo.meta.get("release_tag"):
+            facts["version"] = repo.meta["release_tag"]
+        if repo.release.exists():
+            facts["tools_released"] = sorted(repo.release.tools())
+        facts["tools_main"] = sorted(repo.main.tools())
+        rows = len(repo.main.spec_rows())
+        if rows:
+            facts["spec_rows"] = rows
+        found[path.name] = facts
+    return {"schema": "connector-facts/1", "connectors": found}
+
+
 def agent_directory(
     sources: Sources,
     sources_root: Path,
@@ -932,6 +959,16 @@ def build(
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(html, encoding="utf-8")
     (out / "agents").mkdir(exist_ok=True)
+    (out / "connector-facts.json").write_text(
+        json.dumps(
+            connector_facts(sources, sources_root),
+            indent=1,
+            ensure_ascii=False,
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     (out / "agents-list.json").write_text(
         json.dumps(
             {"schema": "agents-list/1", "agents": agents_dir},

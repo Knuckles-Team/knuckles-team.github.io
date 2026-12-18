@@ -14,10 +14,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import ecosystem_registry as reg
 
 PIPELINES = Path(os.environ.get("PIPELINES_ROOT", ROOT.parent / "generator"))
-needs_pipelines = pytest.mark.skipif(
-    not (PIPELINES / "scripts/site_shell.py").is_file(),
-    reason="PIPELINES_ROOT is not a pipelines checkout",
-)
+needs_pipelines = pytest.mark.usefixtures(
+    "pipelines_checkout"
+)  # fails, never skips, without the checkout
 
 SHELL = {
     "groups": [{"id": "g", "title": "G"}],
