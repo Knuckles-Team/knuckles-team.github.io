@@ -9,6 +9,7 @@ default branch ("main"), which is how availability is computed.
 Standard library only.
 """
 
+import ast
 import functools
 import json
 import re
@@ -326,6 +327,65 @@ class Tree:
             prefix = max(prefixes, key=prefixes.get)
             names.update(f"{prefix}_{m}" for m in methods)
         return frozenset(names)
+
+    @memo
+    def tool_effects(self) -> dict[str, str]:
+        """The effect class the connector itself declares for a tool, and only that.
+
+        Sources: the MCP tool annotations in the server code (destructive, read only, or
+        neither) and the approval lists and guardrail lines of the connector's prompts
+        (approval_required). A tool with neither is absent: its effect is undeclared."""
+        found: dict[str, str] = {}
+        for pkg in self.packages():
+            base = self.root / pkg
+            for path in base.glob("*.py"):
+                try:
+                    tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+                except SyntaxError:
+                    continue
+                for node in ast.walk(tree):
+                    if not (
+                        isinstance(node, ast.Call)
+                        and isinstance(node.func, ast.Attribute)
+                        and node.func.attr == "tool"
+                    ):
+                        continue
+                    kw = {k.arg: k.value for k in node.keywords if k.arg}
+                    name, notes = kw.get("name"), kw.get("annotations")
+                    if not (
+                        isinstance(name, ast.Constant)
+                        and isinstance(name.value, str)
+                        and isinstance(notes, ast.Dict)
+                    ):
+                        continue
+                    hints = {
+                        k.value: v.value
+                        for k, v in zip(notes.keys, notes.values, strict=True)
+                        if isinstance(k, ast.Constant) and isinstance(v, ast.Constant)
+                    }
+                    if hints.get("destructiveHint") is True:
+                        found[name.value] = "destructive"
+                    elif hints.get("readOnlyHint") is True:
+                        found[name.value] = "read"
+                    elif "destructiveHint" in hints or "readOnlyHint" in hints:
+                        found[name.value] = "write_safe"
+        for tool in self.prompt_approvals():
+            found.setdefault(tool, "approval_required")
+        return found
+
+    @memo
+    def prompt_approvals(self) -> frozenset[str]:
+        """Tools the connector's own prompts say need a person's agreement first."""
+        asking = re.compile(r"agreement|approval|confirm", re.IGNORECASE)
+        ident = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")
+        listed: set[str] = set()
+        for prompt in self.prompts().values():
+            lines = list(prompt["approval_required"]) + [
+                g for g in prompt["guardrails"] if asking.search(g)
+            ]
+            for line in lines:
+                listed.update(ident.findall(line))
+        return frozenset(listed)
 
     @memo
     def documented_tools(self) -> frozenset[str]:

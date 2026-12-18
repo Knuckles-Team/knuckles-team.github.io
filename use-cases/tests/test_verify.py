@@ -105,7 +105,7 @@ def test_availability_is_the_weakest_step(tmp_path, sources):
             )
         ),
     )
-    assert "AVAILABILITY_MISMATCH" in codes
+    assert "AVAILABILITY_STORED" in codes
 
 
 def test_planned_needs_an_existing_row(tmp_path, sources):
@@ -420,7 +420,7 @@ def test_an_operation_only_on_main_needs_the_next_release_and_cannot_claim_more(
             )
         ),
     )
-    assert "AVAILABILITY_MISMATCH" in codes
+    assert "AVAILABILITY_STORED" in codes
 
 
 def test_an_operation_in_neither_dump_is_refused_and_a_missing_dump_is_named(
@@ -433,3 +433,93 @@ def test_an_operation_in_neither_dump_is_refused_and_a_missing_dump_is_named(
     (sources / "arbora" / "operations-main.json").unlink()
     codes, _ = run(tmp_path, sources, mutated(_operation_case))
     assert "OPERATION_DUMP" in codes
+
+
+def test_the_meet_of_every_pair_of_availabilities_is_the_weaker():
+    order = list(verify.Availability)
+    assert [a.value for a in order] == ["planned", "next_release", "works_today"]
+    for i, a in enumerate(order):
+        for j, b in enumerate(order):
+            assert verify.weakest([a, b]) is order[min(i, j)]
+    assert verify.weakest([]) is verify.Availability.WORKS_TODAY
+
+
+def test_a_record_with_a_stored_availability_is_refused(tmp_path, sources):
+    codes, _ = run(
+        tmp_path,
+        sources,
+        mutated(lambda c: c.update(availability={"claim": "works_today"})),
+    )
+    assert "AVAILABILITY_STORED" in codes
+
+
+def test_a_missing_part_is_a_refusal_not_a_value(tmp_path, sources):
+    codes, results = run(
+        tmp_path,
+        sources,
+        mutated(lambda c: c["steps"][0].update(tool="demo_get_nothing")),
+    )
+    assert "TOOL_UNKNOWN" in codes
+    assert all(v in set(verify.Availability) for v, _ in results[0]["reasons"])
+
+
+def _annotate(sources, tool, **hints):
+    for tree in ("main", "release"):
+        path = sources / "demo-agent" / tree / "demo_agent" / "server.py"
+        path.write_text(
+            "@mcp.tool(\n"
+            f'    name="{tool}",\n'
+            f"    annotations={hints!r},\n"
+            ")\nasync def f():\n    return 1\n",
+            encoding="utf-8",
+        )
+
+
+def test_asks_follows_the_declared_effect_of_each_step(tmp_path, sources):
+    src = verify.Sources(sources)
+    step = {"kind": "act", "connector": "demo-agent", "tool": "demo_delete_thing"}
+    assert verify.declared_effect(step, src) == "approval_required"
+    _annotate(sources, "demo_delete_thing", destructiveHint=True)
+    src = verify.Sources(sources)
+    assert verify.declared_effect(step, src) == "destructive"
+    for effect, asks in {
+        "read": False,
+        "write_safe": False,
+        "approval_required": True,
+        "destructive": True,
+        "publishing": True,
+        None: False,
+    }.items():
+        assert verify.asks_for(effect) is asks
+    op = {"kind": "act", "operation": {"id": "demo.write"}}
+    assert verify.declared_effect(op, src) == "write_safe"
+    _, results = run(tmp_path, sources, doc_with())
+    assert results[0]["asks"] == {"d": True}
+
+
+def test_a_record_with_a_hand_set_asks_is_refused(tmp_path, sources):
+    codes, _ = run(
+        tmp_path,
+        sources,
+        mutated(lambda c: c["approvals"][0].update(asks=False)),
+    )
+    assert "ASKS_STORED" in codes
+
+
+def test_a_step_with_no_declared_effect_is_refused(tmp_path, sources):
+    for tree in ("main", "release"):
+        for path in (sources / "demo-agent" / tree / "demo_agent" / "prompts").glob(
+            "*.json"
+        ):
+            doc = json.loads(path.read_text())
+            doc["agent"]["guardrails"]["approval_required"] = []
+            doc["instructions"]["guardrails"] = []
+            path.write_text(json.dumps(doc))
+    codes, _ = run(tmp_path, sources, doc_with())
+    assert "EFFECT_UNDECLARED" in codes
+
+
+def test_a_guardrail_that_asks_where_the_effect_does_not_is_refused(tmp_path, sources):
+    _annotate(sources, "demo_delete_thing", readOnlyHint=True)
+    codes, _ = run(tmp_path, sources, doc_with())
+    assert "ASKS_EFFECT_DISAGREE" in codes
