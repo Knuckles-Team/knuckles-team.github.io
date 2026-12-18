@@ -635,6 +635,53 @@ def claims(
     return rows
 
 
+def head_sha() -> str:
+    return (
+        os.environ.get("GITHUB_SHA")
+        or subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout.strip()
+    )
+
+
+def write_release_catalogue(
+    doc: dict,
+    cases: list,
+    sources: Sources,
+    systems: dict,
+    directory: Path,
+    name: str,
+) -> int:
+    """The strict catalogue of a release candidate and its digest, written outside the published tree."""
+    published = catalogue.document(doc, cases, sources, systems, head_sha())
+    problems = catalogue.validate(published)
+    if problems:
+        print("CATALOGUE_INVALID  " + problems[0], file=sys.stderr)
+        return 1
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / name
+    path.write_text(
+        json.dumps(published, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    digest = {
+        "schema": "usecase-catalogue-release/1",
+        "file": name,
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "use_cases": len(published["use_cases"]),
+        "built_from": published["built_from"]["sha"],
+    }
+    (directory / (name.removesuffix(".json") + ".sha256.json")).write_text(
+        json.dumps(digest, indent=1, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    print(f"wrote the strict catalogue {path} ({digest['sha256']})")
+    return 0
+
+
 def static_list(page: dict) -> str:
     """The use cases as plain HTML, so the page reads without a script; the script replaces it."""
     status = page["status"]
@@ -665,11 +712,13 @@ def static_list(page: dict) -> str:
 
 def build(
     sources_root: Path,
-    out: Path,
+    out: Path | None,
     data_path: Path | None = None,
     claims_path: Path | None = None,
     only_verified: bool = False,
     omitted_path: Path | None = None,
+    catalogue_out: Path | None = None,
+    catalogue_name: str = "",
 ) -> int:
     data_path = data_path or ROOT / "data"
     try:
@@ -732,6 +781,10 @@ def build(
             "url": "" if v.get("nopage") else f"{ORG_PAGES}/{key}/",
             "icon": marks.get(key, ""),
         }
+    if catalogue_out:
+        return write_release_catalogue(
+            doc, cases, sources, systems, catalogue_out, catalogue_name
+        )
     details: dict = {}
     agents_dir = agent_directory(sources, sources_root, systems, cases, details)
     page = {
@@ -762,17 +815,7 @@ def build(
         (out / "agents" / f"{owner}.json").write_text(
             json.dumps(texts, ensure_ascii=False, sort_keys=True), encoding="utf-8"
         )
-    sha = (
-        os.environ.get("GITHUB_SHA")
-        or subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            check=False,
-        ).stdout.strip()
-    )
-    published = catalogue.document(doc, cases, sources, systems, sha)
+    published = catalogue.document(doc, cases, sources, systems, head_sha())
     problems = catalogue.validate(published)
     if problems:
         print("CATALOGUE_INVALID  " + problems[0], file=sys.stderr)
@@ -827,7 +870,17 @@ def main() -> int:
         metavar="REPO=DIR",
         help="read a repository's next-release tree from DIR instead of its main",
     )
-    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument(
+        "--catalogue-out",
+        type=Path,
+        help="write only the strict catalogue of a release candidate and its digest here",
+    )
+    parser.add_argument(
+        "--catalogue-name",
+        default="",
+        help="the file name of that catalogue, usecases.v2.<arbora-version>.json",
+    )
     parser.add_argument("--data", type=Path)
     parser.add_argument(
         "--claims", type=Path, help="write every checkable claim as a flat TSV"
@@ -841,6 +894,13 @@ def main() -> int:
         "--omitted", type=Path, help="write the ids left out by --only-verified"
     )
     args = parser.parse_args()
+    if args.catalogue_out:
+        if args.only_verified or not args.catalogue_name.endswith(".json"):
+            parser.error(
+                "--catalogue-out is strict: give --catalogue-name NAME.json and no --only-verified"
+            )
+    elif not args.out:
+        parser.error("--out is required unless --catalogue-out is given")
     for item in args.main_tree:
         name, _, path = item.partition("=")
         Sources.main_overrides[name] = Path(path)
@@ -851,6 +911,8 @@ def main() -> int:
         args.claims,
         args.only_verified,
         args.omitted,
+        args.catalogue_out,
+        args.catalogue_name,
     )
 
 

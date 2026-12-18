@@ -572,7 +572,21 @@ def check_standing(case: dict, sources: Sources, report: Report, note) -> None:
         report.fail(cid, "OPERATION_SOURCE", "arbora is not fetched")
         return
     when = standing["when"]
-    if arbora.release.exists() and when in arbora.release.builtin_triggers().get(
+    planned = standing.get("planned")
+    if planned:
+        # The trigger is not in the agent catalogue yet: it is Planned, and only while a
+        # spec row for it exists.
+        if planned["row"] not in spec_rows(sources, planned["repo"]):
+            report.fail(
+                cid,
+                "PLANNED_ROW",
+                f"{planned['row']} is not a spec row on {planned['repo']} main",
+            )
+        note(
+            Availability.PLANNED,
+            f"The trigger '{when}' is written down ({planned['row']}) but the agent does not declare it yet.",
+        )
+    elif arbora.release.exists() and when in arbora.release.builtin_triggers().get(
         stem, ()
     ):
         note(

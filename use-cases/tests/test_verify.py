@@ -582,3 +582,16 @@ def test_the_effects_table_of_a_connector_declares_a_tool_effect(sources):
 def test_a_case_names_only_defined_who_and_wants(tmp_path, sources):
     codes, _ = run(tmp_path, sources, mutated(lambda c: c.update(wants=["do"])))
     assert "THEME_UNKNOWN" in codes
+
+
+def test_a_standing_trigger_not_yet_declared_is_planned_while_its_row_exists(
+    tmp_path, sources
+):
+    row = {
+        "when": "a new trigger",
+        "agent": "demo-agent/prompts/demo-steward",
+        "operations": ["schedules.create", "schedules.runs"],
+    }
+    planned = dict(row, planned={"repo": "arbora", "row": "ARBORA-DEMO-R001"})
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c.update(standing=planned)))
+    assert codes == {"PLANNED_ROW"}

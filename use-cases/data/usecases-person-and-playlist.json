@@ -907,6 +907,10 @@
    "standing": {
     "when": "a song list has pending songs",
     "agent": "arbora/prompts/builtin-life-admin",
+    "planned": {
+     "repo": "arbora",
+     "row": "ARBORA-FLEET-R131.2"
+    },
     "operations": [
      "schedules.create",
      "schedules.runs"
