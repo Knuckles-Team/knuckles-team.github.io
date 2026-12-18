@@ -81,3 +81,38 @@ def test_a_cold_start_page_carries_the_text_that_answers_its_question(question):
     assert re.search(
         re.escape(question["expect"]), _text(question["url"]), re.IGNORECASE
     )
+
+
+SCENARIOS = json.loads((ROOT / "tests/cold_start/scenarios.json").read_text(encoding="utf-8"))[
+    "scenarios"
+]
+
+
+# spec: SITE-FRONT-R017
+def test_the_cold_start_scenarios_are_well_formed_and_cover_the_four_paths():
+    ids = [s["id"] for s in SCENARIOS]
+    assert len(ids) == len(set(ids)) >= 12
+    routes = {p["url"] for p in DATA["paths"]}
+    for s in SCENARIOS:
+        assert s["task"] and s["landing"] and s["rubric"], s["id"]
+        for item in s["rubric"]:
+            assert item["fact"] and item["any"], s["id"]
+            for rx in item["any"]:
+                re.compile(rx)
+        for bad in s.get("forbidden", []):
+            re.compile(bad["rx"])
+    landings = {u for s in SCENARIOS for u in s["landing"]}
+    assert routes <= landings, routes - landings
+    for needed in ("what-is-this", "prod-kubernetes", "add-connector", "publish-release"):
+        assert needed in ids
+
+
+# spec: SITE-FRONT-R017
+def test_the_cold_start_script_is_a_manual_check_and_is_not_run_by_ci():
+    assert "cold_start_eval" not in (ROOT / ".github/workflows/tests.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "cold_start_eval" not in (ROOT / ".github/workflows/pages.yml").read_text(
+        encoding="utf-8"
+    )
+    assert (ROOT / "scripts/cold_start_eval.py").is_file()

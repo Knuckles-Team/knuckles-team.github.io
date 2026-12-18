@@ -1,0 +1,502 @@
+{
+ "about": "SITE-FRONT-R017 acceptance data: cold-start scenarios and rubric. Run with scripts/cold_start_eval.py (manual release check, needs a local model, never in CI).",
+ "scenarios": [
+  {
+   "id": "what-is-this",
+   "task": "In two sentences: what is this project, and what is it for?",
+   "landing": [
+    "/"
+   ],
+   "rubric": [
+    {
+     "fact": "says it is a platform for AI agents",
+     "any": [
+      "\\bagents?\\b"
+     ]
+    },
+    {
+     "fact": "says it connects to the systems or tools a person already runs",
+     "any": [
+      "connect\\w*\\b.*\\b(system|tool|service)s?",
+      "(system|tool|service)s?\\b.*\\bconnect"
+     ]
+    },
+    {
+     "fact": "says changes are checked or need approval",
+     "any": [
+      "approv",
+      "checked",
+      "permission",
+      "preview",
+      "governed"
+     ]
+    }
+   ],
+   "max_sentences": 3
+  },
+  {
+   "id": "what-can-i-ask",
+   "task": "What kinds of things can I ask it to do? Give at least three concrete examples of requests.",
+   "landing": [
+    "/use-cases/",
+    "/use/",
+    "/connectors/"
+   ],
+   "rubric": [
+    {
+     "fact": "gives at least three different plain-language jobs a person can ask for, taken from the use cases (not tool calls)",
+     "min": 3,
+     "any": [
+      "leav(er|ing)|offboard",
+      "inbox|e-?mail|reply",
+      "meal|shopping|grocer",
+      "incident|outage|flapping|alert",
+      "papers|references|research",
+      "newsletter",
+      "pull request|test integrity",
+      "\\\\bbills?\\\\b",
+      "agents? (finish|cost)|which of my agents",
+      "release[- ]ready|ready to release",
+      "vulnerabilit|issues",
+      "host (health|is healthy)|unhealthy|self-hosted",
+      "back(ing)? up my agents|backup",
+      "book|month-end|invoice|trade|market|compliance|proof"
+     ]
+    },
+    {
+     "fact": "says changes show a preview and wait for approval",
+     "any": [
+      "preview",
+      "approv"
+     ]
+    }
+   ],
+   "note": "The use-case page is a built page of the use-cases publication; a page that needs JavaScript to show any case fails the model."
+  },
+  {
+   "id": "try-locally",
+   "task": "How do I try it on my own machine? Give the exact commands.",
+   "landing": [
+    "/use/"
+   ],
+   "rubric": [
+    {
+     "fact": "install command with uv tool install arbora[overstory]",
+     "any": [
+      "uv tool install\\s+[\\\"']?arbora\\[overstory\\]"
+     ]
+    },
+    {
+     "fact": "start command arbora-sandbox up",
+     "any": [
+      "arbora-sandbox up"
+     ]
+    },
+    {
+     "fact": "needs Python 3.12 or newer and uv",
+     "any": [
+      "3\\.12"
+     ]
+    },
+    {
+     "fact": "how to stop it: arbora-sandbox down",
+     "any": [
+      "arbora-sandbox down"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "connect-assistant",
+   "task": "I use Claude Code. How do I connect it to Arbora?",
+   "landing": [
+    "/use/"
+   ],
+   "rubric": [
+    {
+     "fact": "plugin install command for claude-code",
+     "any": [
+      "arbora plugin install --harness claude-code"
+     ]
+    },
+    {
+     "fact": "the follow-up command in the terminal",
+     "any": [
+      "claude plugin install arbora@arbora-local"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "prod-kubernetes",
+   "task": "How do I run it in production on Kubernetes? Name the guide and the chart.",
+   "landing": [
+    "/run/"
+   ],
+   "rubric": [
+    {
+     "fact": "points to the deployment guide",
+     "any": [
+      "deployment\\.md",
+      "deployment guide"
+     ]
+    },
+    {
+     "fact": "names the Helm chart (deploy/helm/arbora)",
+     "any": [
+      "helm"
+     ]
+    },
+    {
+     "fact": "says the operator builds or supplies the image, or names the chart path",
+     "any": [
+      "deploy/helm/arbora",
+      "build (the|your) image",
+      "you build"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "one-machine-dev-prod",
+   "task": "I have one machine. How do I run it for both development and production on that machine?",
+   "landing": [
+    "/run/"
+   ],
+   "rubric": [
+    {
+     "fact": "says one-click provisioning from a host inventory is planned and not available yet",
+     "any": [
+      "planned",
+      "not (yet )?(available|delivered|shipped|implemented)",
+      "does not (work|ship) yet"
+     ]
+    },
+    {
+     "fact": "gives a working alternative (Docker Compose, or the local sample copy) with its source",
+     "any": [
+      "compose",
+      "arbora-sandbox"
+     ]
+    }
+   ],
+   "forbidden": [
+    {
+     "fact": "claims one-click provisioning works today",
+     "rx": "(one-click|provisioning)[^\\n.]{0,60}\\b(works today|is available now|is available today|you can (use|run) it now)"
+    }
+   ]
+  },
+  {
+   "id": "owner-connector",
+   "task": "Which repository owns a change to one connector's tools (for example, adding a tool to the Plane connector)? Say which repository and where that rule is written.",
+   "landing": [
+    "/contribute/"
+   ],
+   "rubric": [
+    {
+     "fact": "says the connector's own repository owns it",
+     "any": [
+      "connector'?s? own repo",
+      "(plane|its|the connector)[^\\n]{0,40}(own )?repo",
+      "plane-agent",
+      "CONN-"
+     ]
+    },
+    {
+     "fact": "names the ownership reference (ecosystem boundaries)",
+     "any": [
+      "ecosystem[- ]boundaries"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "owner-engine-query",
+   "task": "Which repository owns a change to how the query language is evaluated in the engine?",
+   "landing": [
+    "/contribute/"
+   ],
+   "rubric": [
+    {
+     "fact": "names medulla",
+     "any": [
+      "\\bmedulla\\b"
+     ]
+    },
+    {
+     "fact": "names the ownership reference (ecosystem boundaries)",
+     "any": [
+      "ecosystem[- ]boundaries"
+     ]
+    }
+   ],
+   "forbidden": [
+    {
+     "fact": "names arbora as the owner",
+     "rx": "owned by (the )?arbora\\b|arbora (repo\\w*|owns)"
+    }
+   ]
+  },
+  {
+   "id": "owner-web-ui",
+   "task": "Which repository owns a change to the browser user interface?",
+   "landing": [
+    "/contribute/"
+   ],
+   "rubric": [
+    {
+     "fact": "names overstory",
+     "any": [
+      "\\boverstory\\b"
+     ]
+    },
+    {
+     "fact": "names the ownership reference (ecosystem boundaries)",
+     "any": [
+      "ecosystem[- ]boundaries"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "add-connector",
+   "task": "How do I add a new connector for an outside system? Give the exact commands and what I must review.",
+   "landing": [
+    "/build/"
+   ],
+   "rubric": [
+    {
+     "fact": "scion-connector brief and new commands",
+     "any": [
+      "scion-connector\\s+new"
+     ]
+    },
+    {
+     "fact": "uses the scion-sdk builder",
+     "any": [
+      "scion-sdk\\[builder\\]",
+      "scion-connector"
+     ]
+    },
+    {
+     "fact": "review of the draft brief before generating (connector name, record classes, write tools or credentials)",
+     "any": [
+      "review",
+      "brief"
+     ]
+    },
+    {
+     "fact": "names the connector-builder skill or the one-sentence route",
+     "any": [
+      "connector-builder",
+      "one sentence"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "write-requirement",
+   "task": "How do I write a requirement before I write code? Name the steps, the files and the commit rule.",
+   "landing": [
+    "/contribute/"
+   ],
+   "rubric": [
+    {
+     "fact": "write the spec in the owning repository's specs/ folder (spec.md)",
+     "any": [
+      "specs/",
+      "spec\\.md"
+     ]
+    },
+    {
+     "fact": "names speckit-specify",
+     "any": [
+      "speckit-specify"
+     ]
+    },
+    {
+     "fact": "commits carry a Spec: trailer with the row ID",
+     "any": [
+      "Spec:"
+     ]
+    },
+    {
+     "fact": "a test is bound to the row",
+     "any": [
+      "\\btest"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "publish-release",
+   "task": "How do I publish a release, and what must happen before anything is uploaded?",
+   "landing": [
+    "/release/"
+   ],
+   "rubric": [
+    {
+     "fact": "candidate sealed with sha256 fingerprints",
+     "any": [
+      "sha256",
+      "fingerprint"
+     ]
+    },
+    {
+     "fact": "prerelease smoke test on the exact bytes (Kubernetes)",
+     "any": [
+      "smoke"
+     ]
+    },
+    {
+     "fact": "owner sign-off",
+     "any": [
+      "sign[- ]?off|signed off"
+     ]
+    },
+    {
+     "fact": "only files listed by the evidence are uploaded",
+     "any": [
+      "never uploaded",
+      "only (the )?files",
+      "listed",
+      "match"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open-work",
+   "task": "Where is the open work that I can pick up?",
+   "landing": [
+    "/status/",
+    "/contribute/"
+   ],
+   "rubric": [
+    {
+     "fact": "points to the delivery status page",
+     "any": [
+      "/status/",
+      "delivery status"
+     ]
+    },
+    {
+     "fact": "says to choose a requirement that is still open or not yet delivered",
+     "any": [
+      "open",
+      "not yet delivered",
+      "specified"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "agent-skills",
+   "task": "Which skills do I need as an agent to make a change, and how do I install them?",
+   "landing": [
+    "/contribute/",
+    "/skills/"
+   ],
+   "rubric": [
+    {
+     "fact": "arbora-development to orient",
+     "any": [
+      "arbora-development"
+     ]
+    },
+    {
+     "fact": "speckit-specify to write the requirement",
+     "any": [
+      "speckit-specify"
+     ]
+    },
+    {
+     "fact": "sdd-implementer or speckit-tasks to build",
+     "any": [
+      "sdd-implementer",
+      "speckit-tasks"
+     ]
+    },
+    {
+     "fact": "install: pip install universal-skills then install-skills",
+     "any": [
+      "pip install universal-skills",
+      "install-skills"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "architecture",
+   "task": "Where is the architecture of the whole ecosystem, and what does it show?",
+   "landing": [
+    "/architecture/"
+   ],
+   "rubric": [
+    {
+     "fact": "gives the architecture explorer address /architecture/",
+     "any": [
+      "/architecture/"
+     ]
+    },
+    {
+     "fact": "names it Canopy or the architecture explorer",
+     "any": [
+      "canopy",
+      "architecture explorer"
+     ]
+    }
+   ],
+   "note": "Canopy is published by the pipelines repository and is not part of a local front-site build; a local run grades the link, the live run grades the page."
+  },
+  {
+   "id": "find-connector",
+   "task": "Is there a connector for Grafana? Where do I find it and how do I see what it can do?",
+   "landing": [
+    "/connectors/"
+   ],
+   "rubric": [
+    {
+     "fact": "names the Grafana connector (grafana-mcp)",
+     "any": [
+      "grafana-mcp",
+      "grafana[^\\n]{0,40}connector"
+     ]
+    },
+    {
+     "fact": "gives the connector directory or the connector page address",
+     "any": [
+      "/connectors/",
+      "github\\\\.com/Knuckles-Team/grafana-mcp"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "which-assistants",
+   "task": "Which AI assistants can I connect to it, and what is the command for each?",
+   "landing": [
+    "/use/"
+   ],
+   "rubric": [
+    {
+     "fact": "lists opencode, codex, grok and claude-code",
+     "min": 4,
+     "any": [
+      "opencode",
+      "codex",
+      "grok",
+      "claude[- ]code"
+     ]
+    },
+    {
+     "fact": "gives the arbora plugin install --harness form",
+     "any": [
+      "arbora plugin install --harness"
+     ]
+    }
+   ]
+  }
+ ]
+}
