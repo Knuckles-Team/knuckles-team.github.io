@@ -373,7 +373,7 @@
     "uc-q232"
    ],
    "title": "Where does our approval process slow down or fail?",
-   "question": "Where did our invoice approval process slow down or fail last quarter? Show the steps that cost the most time and the failures, from the process engine.",
+   "question": "Where did our invoice approval process slow down or fail last quarter? Show which steps stall or get cancelled and what failed, from the process engine.",
    "asked_by": "Process owner in the finance department",
    "who": [
     "business",
