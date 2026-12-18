@@ -69,6 +69,7 @@ def test_a_loose_pin_is_refused(tmp_path):
         site_shader.load_lock(lock)
 
 
+@pytest.mark.spec("SITE-FRONT-R042")
 def test_the_effect_loads_late_and_only_where_motion_and_data_are_allowed():
     assert "[data-hero-fx]" in HERO and 'addEventListener("load"' in HERO
     assert (

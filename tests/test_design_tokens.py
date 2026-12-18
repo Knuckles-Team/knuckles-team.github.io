@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 import re
 import sys
 from pathlib import Path
@@ -34,6 +36,7 @@ def _blocks() -> dict[str, dict[str, str]]:
     }
 
 
+@pytest.mark.spec("SITE-FRONT-R032")
 def test_light_and_dark_declare_the_same_roles_and_the_system_block_matches_the_explicit_one():
     blocks = _blocks()
     assert set(blocks["light"]) == set(blocks["dark"])
@@ -74,6 +77,7 @@ def test_green_is_one_biome_among_several():
     assert len(solids) == len(HUES)
 
 
+@pytest.mark.spec("SITE-FRONT-R033")
 def test_every_declared_pair_meets_aa_in_light_and_dark():
     assert check_contrast.check() == []
 

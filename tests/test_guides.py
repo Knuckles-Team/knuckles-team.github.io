@@ -282,6 +282,7 @@ def test_a_guide_without_a_recording_says_it_ships_with_the_next_release() -> No
     )
 
 
+@pytest.mark.spec("SITE-FRONT-R038")
 def test_the_use_guide_uses_the_shared_content_width_classes():
     page = guides.use_page(None)
     assert (
@@ -293,6 +294,7 @@ def test_the_use_guide_uses_the_shared_content_width_classes():
     assert ".hub-section.guide { max-width: none" in css
 
 
+@pytest.mark.spec("SITE-FRONT-R039")
 def test_the_build_guide_declares_wide_screen_columns():
     css = (ROOT / "site/assets/pages-v2.css").read_text(encoding="utf-8")
     wide = css[css.index("@media (min-width: 1600px)") :]

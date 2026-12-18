@@ -29,6 +29,7 @@ SHELL_CSS = (ROOT / "site/assets/shell-v2.css").read_text(encoding="utf-8")
 MOTION_CSS = (ROOT / "site/assets/motion.css").read_text(encoding="utf-8")
 
 
+@pytest.mark.spec("SITE-FRONT-R034")
 def test_the_explorer_header_is_made_identical_to_the_hub_header():
     page = architecture_shell.apply(EXPLORER_HEADER)
     assert "sx-wide" not in page
@@ -54,6 +55,7 @@ def test_one_geometry_for_the_header_on_every_page():
     assert "width: 232px" in SHELL_CSS  # the search box has one size
 
 
+@pytest.mark.spec("SITE-FRONT-R035")
 def test_tab_changes_use_a_view_transition_and_reduced_motion_removes_movement():
     assert "@view-transition { navigation: auto; }" in SHELL_CSS
     assert (
@@ -76,6 +78,7 @@ def test_the_shared_footer_is_not_rendered_and_no_bottom_area_is_added():
 
 
 @needs_pipelines
+@pytest.mark.spec("SITE-FRONT-R040")
 def test_every_built_page_links_the_v2_files_in_order(tmp_path, monkeypatch):
     monkeypatch.setattr(
         build_site, "_tokens", lambda pipelines: ":root{--background:#eee}"
@@ -123,6 +126,7 @@ def test_no_page_style_declares_a_raw_colour():
         assert not raw.findall(text), (name, raw.findall(text)[:3])
 
 
+@pytest.mark.spec("SITE-FRONT-R041")
 def test_the_layout_check_is_a_manual_check_and_is_not_run_by_ci():
     script = ROOT / "scripts/check_layout.py"
     assert script.is_file()

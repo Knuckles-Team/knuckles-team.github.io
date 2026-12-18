@@ -132,6 +132,7 @@ def test_probe_drops_an_unpublished_page_and_fails_on_a_dead_repository() -> Non
 @needs_pipelines
 @pytest.mark.spec("SITE-FRONT-R001")
 @pytest.mark.spec("SITE-FRONT-R004")
+@pytest.mark.spec("SITE-FRONT-R036")
 def test_the_build_writes_the_hub_directory_registry_and_sitemap(
     tmp_path: Path, monkeypatch
 ) -> None:

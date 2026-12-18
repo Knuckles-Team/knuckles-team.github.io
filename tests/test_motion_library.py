@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 import re
 from pathlib import Path
 
@@ -10,6 +12,7 @@ JS = (ROOT / "site/assets/motion.js").read_text(encoding="utf-8")
 CSS = (ROOT / "site/assets/motion.css").read_text(encoding="utf-8")
 
 
+@pytest.mark.spec("SITE-FRONT-R037")
 def test_the_api_is_small_marks_are_progressive_and_reduced_motion_is_honoured():
     for name in ("reveal", "stagger", "draw", "count", "transition", "init"):
         assert re.search(rf"\b{name}: function", JS), name
@@ -47,6 +50,7 @@ def test_the_gate_sets_motion_only_when_allowed_and_clears_itself_without_the_sc
     assert "window.__moReady = true" in JS
 
 
+@pytest.mark.spec("SITE-FRONT-R043")
 def test_the_signature_moments_hold_their_budgets():
     tokens = (ROOT / "site/assets/tokens-v2.css").read_text(encoding="utf-8")
     shell = (ROOT / "site/assets/shell-v2.css").read_text(encoding="utf-8")
