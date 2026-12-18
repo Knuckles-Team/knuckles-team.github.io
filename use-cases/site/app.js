@@ -346,7 +346,13 @@
     root.appendChild(section("Does it work today?", "avail", [
       h("div", { class: "uc-avail uc-" + c.avail.word }, [
         h("div", null, [badge(c.avail.word), h("p", { class: "uc-avail-long", text: STATUS[c.avail.word].long })]),
-        h("ul", null, c.avail.why.map(function (w) { return h("li", { text: w }); }))
+        h("ul", null, c.avail.why.map(function (w) { return h("li", { text: w }); })),
+        c.steps.some(function (s) { return s.planned_link; }) ? h("div", null, [
+          h("h3", { text: "The requirements behind the missing parts" }),
+          h("ul", null, c.steps.filter(function (s) { return s.planned_link; }).map(function (s) {
+            return h("li", null, [link(s.planned_row, s.planned_link, true), " (" + s.label + ")"]);
+          }))
+        ]) : null
       ])
     ]));
 

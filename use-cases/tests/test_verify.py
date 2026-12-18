@@ -595,3 +595,24 @@ def test_a_standing_trigger_not_yet_declared_is_planned_while_its_row_exists(
     planned = dict(row, planned={"repo": "arbora", "row": "ARBORA-DEMO-R001"})
     codes, _ = run(tmp_path, sources, mutated(lambda c: c.update(standing=planned)))
     assert codes == {"PLANNED_ROW"}
+
+
+def test_a_gap_is_planned_under_allow_gaps_and_other_violations_still_fail(
+    tmp_path, sources
+):
+    for tree in ("main", "release"):
+        for path in (sources / "demo-agent" / tree / "demo_agent" / "prompts").glob(
+            "*.json"
+        ):
+            doc = json.loads(path.read_text())
+            doc["agent"]["guardrails"]["approval_required"] = []
+            doc["instructions"]["guardrails"] = []
+            path.write_text(json.dumps(doc))
+    report, results = verify.verify_doc(doc_with(), sources, allow_gaps=True)
+    assert not report.errors
+    codes = {g["code"] for g in report.gaps}
+    assert "EFFECT_UNDECLARED" in codes and codes <= verify.GAP_CODES
+    assert results[0]["computed"] == "planned"
+    broken = mutated(lambda c: c["steps"][0].update(tool="demo_get_nothing"))
+    report, _ = verify.verify_doc(broken, sources, allow_gaps=True)
+    assert "TOOL_UNKNOWN" in {e["code"] for e in report.errors}

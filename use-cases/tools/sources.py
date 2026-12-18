@@ -512,19 +512,22 @@ class Tree:
         named: set[str] = set()
         tests = self.root / "tests"
         if tests.is_dir():
-            for path in tests.rglob("*.py"):
-                text = path.read_text(encoding="utf-8", errors="replace")
-                for op_id, spec in ops.items():
-                    handler = str(spec.get("handler", "")).rpartition(".")[2]
-                    # a test names the operation by id, or calls the handler that serves it; the
-                    # refusal handler of an operation waiting on an engine scope serves nothing
-                    served = (
-                        bool(handler)
-                        and not handler.startswith("refuse_")
-                        and handler in text
-                    )
-                    if f'"{op_id}"' in text or f"'{op_id}'" in text or served:
-                        named.add(op_id)
+            # one text for the whole test tree: naming an operation in any file counts
+            text = "\0".join(
+                path.read_text(encoding="utf-8", errors="replace")
+                for path in sorted(tests.rglob("*.py"))
+            )
+            for op_id, spec in ops.items():
+                handler = str(spec.get("handler", "")).rpartition(".")[2]
+                # a test names the operation by id, or calls the handler that serves it; the
+                # refusal handler of an operation waiting on an engine scope serves nothing
+                served = (
+                    bool(handler)
+                    and not handler.startswith("refuse_")
+                    and handler in text
+                )
+                if f'"{op_id}"' in text or f"'{op_id}'" in text or served:
+                    named.add(op_id)
         return frozenset(named)
 
     @memo

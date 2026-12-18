@@ -315,3 +315,60 @@ def test_every_old_anchor_whose_case_survives_opens_that_case():
     assert aliases["uc-q15"] == "notice-against-the-law"
     assert aliases["uc-q19"] == "where-processes-stall"
     assert {"uc-q1", "uc-q2", "uc-q17", "uc-q21"} <= set(aliases)
+
+
+def _publish_all(tmp_path, doc):
+    sources = build_sources(tmp_path / "src")
+    data = write_doc(tmp_path / "data.json", doc)
+    out = tmp_path / "out"
+    omitted = tmp_path / "omitted.json"
+    run = subprocess.run(
+        [
+            sys.executable,
+            str(USE_CASES / "tools/build.py"),
+            "--sources",
+            str(sources),
+            "--data",
+            str(data),
+            "--out",
+            str(out),
+            "--publish-all",
+            "--omitted",
+            str(omitted),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return run, out, omitted
+
+
+def test_publish_all_lists_every_case_with_an_honest_status(tmp_path):
+    doc = doc_with()
+    gapped = copy.deepcopy(doc["use_cases"][0])
+    gapped.update(id="gapped", aliases=["uc-q97"])
+    gapped["agents"] = [*gapped["agents"], "demo-agent/prompts/demo-unpublished"]
+    doc["use_cases"].append(gapped)
+    run, out, omitted = _publish_all(tmp_path, doc)
+    assert run.returncode == 0, run.stderr
+    assert "PUBLISHED 2: available 1, planned 1" in run.stdout
+    page = {c["id"]: c for c in embedded((out / "index.html").read_text())["cases"]}
+    assert page["demo"]["avail"]["word"] == "works_today"
+    assert page["gapped"]["avail"]["word"] == "planned"
+    assert any("demo-unpublished" in m for m in page["gapped"]["missing"])
+    listed = json.loads(omitted.read_text())
+    assert [x["id"] for x in listed] == ["gapped"]
+    assert listed[0]["kind"] == "part_not_public_yet"
+    served = json.loads((out / "catalogue" / "usecases.v2.json").read_text())
+    assert [c["id"] for c in served["use_cases"]] == ["demo"]
+
+
+def test_publish_all_never_publishes_a_case_with_an_unexplained_violation(tmp_path):
+    doc = doc_with()
+    broken = copy.deepcopy(doc["use_cases"][0])
+    broken.update(id="broken", aliases=["uc-q96"])
+    broken["steps"][0]["tool"] = "demo_get_nothing"
+    doc["use_cases"].append(broken)
+    run, out, _ = _publish_all(tmp_path, doc)
+    assert run.returncode != 0 and "TOOL_UNKNOWN" in run.stderr
+    assert not (out / "index.html").exists()
