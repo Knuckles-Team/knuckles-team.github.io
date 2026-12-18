@@ -21,3 +21,13 @@
 - [x] T019 [US1] SITE-FRONT-R019 Canopy fits one fetch without scripts: built and bound to its tests.
 - [x] T020 [US1] SITE-FRONT-R020 The catalogue of an Arbora version is published once: built and bound to its tests.
 - [x] T021 [US1] SITE-FRONT-R021 Agents are a section of the navigation, and an index lists every agent page: built and bound to its tests.
+- [ ] T032 [US2] SITE-FRONT-R032 Design language v2 is one token set with a written story.
+- [ ] T033 [US2] SITE-FRONT-R033 Every text and background pair of the palette meets WCAG AA.
+- [ ] T034 [US2] SITE-FRONT-R034 Every tab wears one shell in one place.
+- [ ] T035 [US2] SITE-FRONT-R035 A tab change is an animated transition that respects reduced motion.
+- [ ] T036 [US2] SITE-FRONT-R036 No page carries a footer.
+- [ ] T037 [US2] SITE-FRONT-R037 A small motion library animates every tab behind one API.
+- [ ] T038 [US2] SITE-FRONT-R038 The Use guide sits on one content-width system.
+- [ ] T039 [US2] SITE-FRONT-R039 The Build guide uses the screen at 1600 pixels and wider.
+- [ ] T040 [US2] SITE-FRONT-R040 Every page inherits design language v2.
+- [ ] T041 [US2] SITE-FRONT-R041 A layout check proves alignment and stability in a browser.
