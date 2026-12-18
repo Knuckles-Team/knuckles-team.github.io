@@ -48,7 +48,8 @@ OLDER = {
     "home-infra-triage",
     "where-processes-stall",
 }
-
+# The old catalogue held this many questions; its anchors are uc-q1 to uc-q448.
+OLD_QUESTIONS = 448
 
 
 @pytest.fixture(scope="module")
@@ -66,9 +67,7 @@ def words(text: str) -> int:
 
 
 # spec: ORG-CATALOGUE-R019
-def test_each_older_case_is_a_scenario_with_a_role_a_situation_and_a_prompt(
-    doc, cases
-):
+def test_each_older_case_is_a_scenario_with_a_role_a_situation_and_a_prompt(doc, cases):
     assert OLDER <= set(cases)
     names = {k: v["name"] for k, v in doc["systems"].items()}
     questions = [c["question"].strip().lower() for c in doc["use_cases"]]
@@ -109,3 +108,24 @@ def test_a_situation_that_makes_a_general_promise_is_refused(tmp_path):
     ok = doc_with(situation="A tenant keeps a letter and asks what it says.")
     report, _ = verify.verify(write_doc(tmp_path / "ok.json", ok), sources)
     assert not {e["code"] for e in report.errors}
+
+
+# spec: ORG-CATALOGUE-R020
+def test_every_old_address_opens_one_case_and_none_is_left_over(doc):
+    ids = {c["id"] for c in doc["use_cases"]}
+    table = {}
+    for case in doc["use_cases"]:
+        for alias in case.get("aliases", []):
+            assert alias not in table, f"{alias} is used twice"
+            table[alias] = case["id"]
+    assert set(table) == {f"uc-q{n}" for n in range(1, OLD_QUESTIONS + 1)}
+    assert set(table.values()) <= ids
+    # the addresses that were mapped by hand before the full table keep their case
+    assert table["uc-q2"] == "incident-to-projects"
+    assert table["uc-q14"] == "home-infra-triage"
+    assert table["uc-q15"] == "notice-against-the-law"
+    assert table["uc-q19"] == "where-processes-stall"
+    assert table["uc-q17"] == "shopping-list-from-meal-plan"
+    assert table["uc-q21"] == "offboard-a-person"
+    assert table["uc-q50"] == "plan-the-week-of-meals"
+    assert table["uc-q1"] == "secrets-behind-a-repository"

@@ -915,7 +915,38 @@
      "schedules.create",
      "schedules.runs"
     ]
-   }
+   },
+   "aliases": [
+    "uc-q13",
+    "uc-q57",
+    "uc-q65",
+    "uc-q67",
+    "uc-q68",
+    "uc-q94",
+    "uc-q96",
+    "uc-q97",
+    "uc-q113",
+    "uc-q121",
+    "uc-q128",
+    "uc-q189",
+    "uc-q191",
+    "uc-q193",
+    "uc-q194",
+    "uc-q196",
+    "uc-q197",
+    "uc-q198",
+    "uc-q199",
+    "uc-q200",
+    "uc-q201",
+    "uc-q202",
+    "uc-q332",
+    "uc-q334",
+    "uc-q335",
+    "uc-q336",
+    "uc-q428",
+    "uc-q429",
+    "uc-q430"
+   ]
   }
  ]
 }

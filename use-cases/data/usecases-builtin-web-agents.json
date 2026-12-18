@@ -93,7 +93,19 @@
      }
     ]
    },
-   "run_note": "This reads the pages you name, now. Watching a list on a schedule, price history, and a ping when a deal appears are not part of this case, so a crossed-out price cannot be checked against past prices here and the agent says so. Pages are read without signing in, so a price shown only to members is not seen."
+   "run_note": "This reads the pages you name, now. Watching a list on a schedule, price history, and a ping when a deal appears are not part of this case, so a crossed-out price cannot be checked against past prices here and the agent says so. Pages are read without signing in, so a price shown only to members is not seen.",
+   "aliases": [
+    "uc-q43",
+    "uc-q150",
+    "uc-q159",
+    "uc-q239",
+    "uc-q306",
+    "uc-q322",
+    "uc-q347",
+    "uc-q392",
+    "uc-q425",
+    "uc-q448"
+   ]
   },
   {
    "id": "openings-on-careers-page",
@@ -186,12 +198,16 @@
      "schedules.create",
      "schedules.runs"
     ]
-   }
+   },
+   "aliases": [
+    "uc-q48"
+   ]
   },
   {
    "id": "notice-against-the-law",
    "aliases": [
-    "uc-q15"
+    "uc-q15",
+    "uc-q49"
    ],
    "title": "What does my notice say, and what does the law say about it?",
    "question": "In my document archive there is a letter titled 'Notice to vacate'. What does it say, and what does the Ohio law on notice before eviction say about it?",

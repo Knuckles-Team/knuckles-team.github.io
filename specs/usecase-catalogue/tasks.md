@@ -21,3 +21,4 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T017 [US1] ORG-CATALOGUE-R017 Availability is one closed three-value ordering with one meet function, and the source data stores none. Bound to use-cases/tests/test_verify.py::test_the_meet_of_every_pair_of_availabilities_is_the_weaker
 - [ ] T018 [US1] ORG-CATALOGUE-R018 Whether a step asks a person is computed from the declared effect of its operation or tool, never set by hand. Bound to use-cases/tests/test_verify.py::test_asks_follows_the_declared_effect_of_each_step
 - [ ] T019 [US1] ORG-CATALOGUE-R019 An older case reads as one concrete scenario. Bound to use-cases/tests/test_scenarios.py::test_each_older_case_is_a_scenario_with_a_role_a_situation_and_a_prompt.
+- [ ] T020 [US1] ORG-CATALOGUE-R020 Every old `#uc-q<N>` address opens a case. Bound to use-cases/tests/test_scenarios.py::test_every_old_address_opens_one_case_and_none_is_left_over.

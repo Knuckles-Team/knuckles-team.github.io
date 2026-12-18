@@ -126,7 +126,10 @@
      "schedules.create",
      "schedules.runs"
     ]
-   }
+   },
+   "aliases": [
+    "uc-q45"
+   ]
   },
   {
    "id": "build-me-an-agent",
@@ -246,7 +249,10 @@
      }
     ]
    },
-   "run_note": "A test run of the new agent is a separate step the agent offers; it is not part of this case. Arbora shows the write first but asks no person; the approval comes from the agent's instructions, which ask for your explicit approval."
+   "run_note": "A test run of the new agent is a separate step the agent offers; it is not part of this case. Arbora shows the write first but asks no person; the approval comes from the agent's instructions, which ask for your explicit approval.",
+   "aliases": [
+    "uc-q46"
+   ]
   },
   {
    "id": "what-do-you-remember-about-me",
@@ -364,7 +370,10 @@
      }
     ]
    },
-   "run_note": "Deleting from the shared memory also needs the shared-write grant. Only the default namespace is read, as the first page of entries; other namespaces and later pages are not. Facts held in the knowledge graph rather than in the memory entries are not read here, and the agent reports a scope it cannot see as unknown."
+   "run_note": "Deleting from the shared memory also needs the shared-write grant. Only the default namespace is read, as the first page of entries; other namespaces and later pages are not. Facts held in the knowledge graph rather than in the memory entries are not read here, and the agent reports a scope it cannot see as unknown.",
+   "aliases": [
+    "uc-q42"
+   ]
   },
   {
    "id": "back-up-my-agents",
@@ -518,7 +527,24 @@
      "schedules.create",
      "schedules.runs"
     ]
-   }
+   },
+   "aliases": [
+    "uc-q54",
+    "uc-q115",
+    "uc-q182",
+    "uc-q195",
+    "uc-q220",
+    "uc-q257",
+    "uc-q290",
+    "uc-q359",
+    "uc-q376",
+    "uc-q394",
+    "uc-q400",
+    "uc-q401",
+    "uc-q402",
+    "uc-q404",
+    "uc-q405"
+   ]
   }
  ]
 }

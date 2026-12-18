@@ -309,7 +309,9 @@
   {
    "id": "shopping-list-from-meal-plan",
    "aliases": [
-    "uc-q17"
+    "uc-q17",
+    "uc-q339",
+    "uc-q398"
    ],
    "owner": true,
    "featured": 2,
@@ -504,7 +506,20 @@
     ]
    },
    "run_note": "The link from an incident to code is specified and not built.",
-   "aliases": [],
+   "aliases": [
+    "uc-q135",
+    "uc-q185",
+    "uc-q228",
+    "uc-q264",
+    "uc-q298",
+    "uc-q315",
+    "uc-q330",
+    "uc-q383",
+    "uc-q395",
+    "uc-q403",
+    "uc-q433",
+    "uc-q438"
+   ],
    "featured": 0,
    "joins": [],
    "approvals": [],
@@ -629,7 +644,14 @@
     ]
    },
    "run_note": "The check read is on the GitHub connector's main branch and not yet in its newest release.",
-   "aliases": [],
+   "aliases": [
+    "uc-q8",
+    "uc-q23",
+    "uc-q24",
+    "uc-q89",
+    "uc-q204",
+    "uc-q326"
+   ],
    "joins": [],
    "core": 2,
    "core_use_case": 2
@@ -767,7 +789,16 @@
     ]
    },
    "run_note": "Reading the feeds also stores a copy of the items in the engine's knowledge graph, unless that is switched off.",
-   "aliases": [],
+   "aliases": [
+    "uc-q16",
+    "uc-q55",
+    "uc-q93",
+    "uc-q103",
+    "uc-q120",
+    "uc-q127",
+    "uc-q153",
+    "uc-q427"
+   ],
    "joins": [],
    "core": 4,
    "core_use_case": 4
@@ -868,7 +899,40 @@
     ]
    },
    "run_note": "The news read works only with the Alpaca data backend, not the default paper backend. Placing an order is a separate step outside this flow: live orders ask a person by default, paper orders do not.",
-   "aliases": [],
+   "aliases": [
+    "uc-q18",
+    "uc-q25",
+    "uc-q82",
+    "uc-q154",
+    "uc-q170",
+    "uc-q179",
+    "uc-q190",
+    "uc-q208",
+    "uc-q234",
+    "uc-q242",
+    "uc-q252",
+    "uc-q269",
+    "uc-q279",
+    "uc-q280",
+    "uc-q281",
+    "uc-q282",
+    "uc-q283",
+    "uc-q284",
+    "uc-q286",
+    "uc-q287",
+    "uc-q291",
+    "uc-q292",
+    "uc-q294",
+    "uc-q295",
+    "uc-q296",
+    "uc-q299",
+    "uc-q300",
+    "uc-q301",
+    "uc-q302",
+    "uc-q303",
+    "uc-q304",
+    "uc-q307"
+   ],
    "featured": 0,
    "joins": [],
    "approvals": [],
@@ -1031,7 +1095,9 @@
     ]
    },
    "run_note": "Each connector works on its own. Checking meals against nutrition targets across these systems is planned.",
-   "aliases": [],
+   "aliases": [
+    "uc-q396"
+   ],
    "core": 7,
    "core_use_case": 7
   },
@@ -1133,7 +1199,19 @@
     ]
    },
    "run_note": "Saving creates the routine itself; it does not add each day's exercises.",
-   "aliases": [],
+   "aliases": [
+    "uc-q151",
+    "uc-q160",
+    "uc-q203",
+    "uc-q240",
+    "uc-q323",
+    "uc-q348",
+    "uc-q388",
+    "uc-q426",
+    "uc-q431",
+    "uc-q432",
+    "uc-q442"
+   ],
    "featured": 0,
    "joins": [],
    "core": 7,
@@ -1215,7 +1293,10 @@
     ]
    },
    "run_note": "The Lean project must be on the connector's host. Keeping the receipt in the engine is specified and not built.",
-   "aliases": [],
+   "aliases": [
+    "uc-q6",
+    "uc-q104"
+   ],
    "featured": 0,
    "joins": [],
    "approvals": [
@@ -1382,7 +1463,23 @@
     ]
    },
    "run_note": "The health check covers the host the connector runs on. The ranking is written by your assistant, not by an agent.",
-   "aliases": [],
+   "aliases": [
+    "uc-q10",
+    "uc-q76",
+    "uc-q84",
+    "uc-q164",
+    "uc-q249",
+    "uc-q254",
+    "uc-q256",
+    "uc-q258",
+    "uc-q260",
+    "uc-q261",
+    "uc-q262",
+    "uc-q265",
+    "uc-q266",
+    "uc-q267",
+    "uc-q268"
+   ],
    "joins": [],
    "core": 9,
    "core_use_case": 9
@@ -1531,7 +1628,22 @@
     ]
    },
    "run_note": "Needs an ERPNext site that the connector can reach.",
-   "aliases": [],
+   "aliases": [
+    "uc-q3",
+    "uc-q28",
+    "uc-q56",
+    "uc-q69",
+    "uc-q83",
+    "uc-q131",
+    "uc-q145",
+    "uc-q155",
+    "uc-q180",
+    "uc-q253",
+    "uc-q309",
+    "uc-q310",
+    "uc-q313",
+    "uc-q316"
+   ],
    "featured": 0,
    "joins": [],
    "core": 10,
@@ -1636,7 +1748,22 @@
     ]
    },
    "run_note": "Your assistant writes the recommendation. Applying a fix automatically is specified and not built.",
-   "aliases": [],
+   "aliases": [
+    "uc-q59",
+    "uc-q60",
+    "uc-q80",
+    "uc-q85",
+    "uc-q88",
+    "uc-q110",
+    "uc-q134",
+    "uc-q138",
+    "uc-q142",
+    "uc-q149",
+    "uc-q152",
+    "uc-q156",
+    "uc-q157",
+    "uc-q318"
+   ],
    "featured": 0,
    "joins": [],
    "core": 12,
@@ -1840,7 +1967,9 @@
     ]
    },
    "run_note": "Reading a repository into the engine, querying it and writing back are specified and not built.",
-   "aliases": [],
+   "aliases": [
+    "uc-q20"
+   ],
    "featured": 0,
    "joins": [],
    "core": 3,
@@ -1932,7 +2061,12 @@
     ]
    },
    "run_note": "Reading run traces and applying a change are specified and not built; your assistant would write the proposal.",
-   "aliases": [],
+   "aliases": [
+    "uc-q31",
+    "uc-q32",
+    "uc-q39",
+    "uc-q40"
+   ],
    "featured": 0,
    "joins": [],
    "core": 5,
@@ -2024,7 +2158,13 @@
   {
    "id": "plan-the-week-of-meals",
    "aliases": [
-    "uc-q50"
+    "uc-q7",
+    "uc-q50",
+    "uc-q87",
+    "uc-q95",
+    "uc-q126",
+    "uc-q130",
+    "uc-q321"
    ],
    "featured": 0,
    "title": "Plan the week's meals and fill the shopping list",
@@ -2279,7 +2419,9 @@
     ]
    },
    "run_note": "Needs a Nextcloud site that the connector can reach.",
-   "aliases": [],
+   "aliases": [
+    "uc-q397"
+   ],
    "featured": 0,
    "owner": false,
    "joins": [],
@@ -2288,7 +2430,14 @@
   {
    "id": "secrets-behind-a-repository",
    "aliases": [
-    "uc-q1"
+    "uc-q1",
+    "uc-q30",
+    "uc-q58",
+    "uc-q119",
+    "uc-q325",
+    "uc-q411",
+    "uc-q412",
+    "uc-q413"
    ],
    "featured": 0,
    "title": "Which secrets protect this repository, and is one exposed?",
@@ -2449,7 +2598,22 @@
   {
    "id": "offboard-a-person",
    "aliases": [
-    "uc-q21"
+    "uc-q21",
+    "uc-q100",
+    "uc-q117",
+    "uc-q192",
+    "uc-q255",
+    "uc-q331",
+    "uc-q357",
+    "uc-q358",
+    "uc-q360",
+    "uc-q361",
+    "uc-q362",
+    "uc-q363",
+    "uc-q364",
+    "uc-q365",
+    "uc-q406",
+    "uc-q407"
    ],
    "title": "Remove a leaver's access without breaking anything",
    "question": "A contractor leaves the studio today. Their sign-in name is jdoe-design and their GitHub login is jdoe-dsgn. Show me everywhere they have access and remove it once I agree.",
@@ -2720,7 +2884,36 @@
     ]
    },
    "run_note": "The vulnerability read needs GitLab Ultimate.",
-   "aliases": [],
+   "aliases": [
+    "uc-q12",
+    "uc-q61",
+    "uc-q66",
+    "uc-q70",
+    "uc-q74",
+    "uc-q78",
+    "uc-q92",
+    "uc-q124",
+    "uc-q125",
+    "uc-q129",
+    "uc-q140",
+    "uc-q141",
+    "uc-q165",
+    "uc-q166",
+    "uc-q167",
+    "uc-q207",
+    "uc-q209",
+    "uc-q210",
+    "uc-q211",
+    "uc-q419",
+    "uc-q420",
+    "uc-q421",
+    "uc-q422",
+    "uc-q423",
+    "uc-q424",
+    "uc-q443",
+    "uc-q444",
+    "uc-q445"
+   ],
    "featured": 5,
    "owner": false,
    "joins": [],
@@ -2832,7 +3025,15 @@
     ]
    },
    "run_note": "The vulnerability read needs GitLab Ultimate.",
-   "aliases": [],
+   "aliases": [
+    "uc-q90",
+    "uc-q205",
+    "uc-q308",
+    "uc-q324",
+    "uc-q327",
+    "uc-q328",
+    "uc-q329"
+   ],
    "featured": 0,
    "owner": false,
    "joins": [],
@@ -2932,7 +3133,20 @@
     ]
    },
    "run_note": "Needs a cluster context the connector can reach.",
-   "aliases": [],
+   "aliases": [
+    "uc-q75",
+    "uc-q163",
+    "uc-q188",
+    "uc-q241",
+    "uc-q243",
+    "uc-q244",
+    "uc-q245",
+    "uc-q246",
+    "uc-q247",
+    "uc-q248",
+    "uc-q250",
+    "uc-q251"
+   ],
    "featured": 0,
    "owner": false,
    "joins": [],
@@ -3038,7 +3252,9 @@
     ]
    },
    "run_note": "Reading the feed also stores a copy of the items in the engine's knowledge graph, unless that is switched off.",
-   "aliases": [],
+   "aliases": [
+    "uc-q86"
+   ],
    "featured": 0,
    "owner": false,
    "joins": [],
@@ -3251,7 +3467,15 @@
     ]
    },
    "run_note": "Needs an ArchiveBox the connector can reach.",
-   "aliases": [],
+   "aliases": [
+    "uc-q63",
+    "uc-q161",
+    "uc-q171",
+    "uc-q172",
+    "uc-q173",
+    "uc-q174",
+    "uc-q175"
+   ],
    "featured": 0,
    "owner": false,
    "joins": [],
@@ -3340,7 +3564,60 @@
     ]
    },
    "run_note": "Which databases you can attach depends on your deployment and its build; you supply the mapping.",
-   "aliases": [],
+   "aliases": [
+    "uc-q4",
+    "uc-q5",
+    "uc-q9",
+    "uc-q11",
+    "uc-q22",
+    "uc-q26",
+    "uc-q29",
+    "uc-q73",
+    "uc-q77",
+    "uc-q79",
+    "uc-q81",
+    "uc-q98",
+    "uc-q99",
+    "uc-q101",
+    "uc-q109",
+    "uc-q116",
+    "uc-q133",
+    "uc-q136",
+    "uc-q137",
+    "uc-q139",
+    "uc-q143",
+    "uc-q148",
+    "uc-q235",
+    "uc-q238",
+    "uc-q271",
+    "uc-q272",
+    "uc-q273",
+    "uc-q274",
+    "uc-q275",
+    "uc-q276",
+    "uc-q277",
+    "uc-q337",
+    "uc-q338",
+    "uc-q340",
+    "uc-q341",
+    "uc-q342",
+    "uc-q343",
+    "uc-q344",
+    "uc-q345",
+    "uc-q349",
+    "uc-q350",
+    "uc-q351",
+    "uc-q352",
+    "uc-q353",
+    "uc-q354",
+    "uc-q355",
+    "uc-q367",
+    "uc-q435",
+    "uc-q436",
+    "uc-q439",
+    "uc-q440",
+    "uc-q441"
+   ],
    "featured": 0,
    "joins": [],
    "core": 1,

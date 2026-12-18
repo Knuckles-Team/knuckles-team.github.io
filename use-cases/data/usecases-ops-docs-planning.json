@@ -157,7 +157,18 @@
      }
     ]
    },
-   "run_note": "The silence is created when you approve the proposed match and its end time."
+   "run_note": "The silence is created when you approve the proposed match and its end time.",
+   "aliases": [
+    "uc-q107",
+    "uc-q237",
+    "uc-q288",
+    "uc-q320",
+    "uc-q333",
+    "uc-q389",
+    "uc-q390",
+    "uc-q391",
+    "uc-q393"
+   ]
   },
   {
    "id": "find-and-file-a-document",
@@ -284,7 +295,22 @@
      }
     ]
    },
-   "run_note": "The documents are changed when you confirm the edit."
+   "run_note": "The documents are changed when you confirm the edit.",
+   "aliases": [
+    "uc-q27",
+    "uc-q122",
+    "uc-q158",
+    "uc-q183",
+    "uc-q223",
+    "uc-q259",
+    "uc-q293",
+    "uc-q312",
+    "uc-q379",
+    "uc-q399",
+    "uc-q415",
+    "uc-q416",
+    "uc-q417"
+   ]
   },
   {
    "id": "outage-or-flapping",
@@ -393,7 +419,10 @@
      }
     ]
    },
-   "run_note": "Reads only; no monitor is paused, changed or deleted."
+   "run_note": "Reads only; no monitor is paused, changed or deleted.",
+   "aliases": [
+    "uc-q146"
+   ]
   },
   {
    "id": "plan-the-next-cycle",
@@ -495,7 +524,12 @@
      }
     ]
    },
-   "run_note": "Reads and proposes only; creating the cycle or moving an item is a separate step you ask for."
+   "run_note": "Reads and proposes only; creating the cycle or moving an item is a separate step you ask for.",
+   "aliases": [
+    "uc-q123",
+    "uc-q206",
+    "uc-q418"
+   ]
   },
   {
    "id": "recurring-incidents-one-problem",
@@ -708,7 +742,10 @@
      }
     ]
    },
-   "run_note": "Reads and proposes only; no invitation is sent and no lead record is changed. Only the first page of leads is read."
+   "run_note": "Reads and proposes only; no invitation is sent and no lead record is changed. Only the first page of leads is read.",
+   "aliases": [
+    "uc-q311"
+   ]
   },
   {
    "id": "compliance-gaps-to-act-on",
@@ -805,7 +842,37 @@
      }
     ]
    },
-   "run_note": "Reads only; assigning a control or changing an assessment is a separate approved step."
+   "run_note": "Reads only; assigning a control or changing an assessment is a separate approved step.",
+   "aliases": [
+    "uc-q52",
+    "uc-q62",
+    "uc-q64",
+    "uc-q72",
+    "uc-q91",
+    "uc-q105",
+    "uc-q106",
+    "uc-q118",
+    "uc-q169",
+    "uc-q176",
+    "uc-q178",
+    "uc-q181",
+    "uc-q186",
+    "uc-q233",
+    "uc-q372",
+    "uc-q373",
+    "uc-q374",
+    "uc-q375",
+    "uc-q377",
+    "uc-q378",
+    "uc-q380",
+    "uc-q381",
+    "uc-q384",
+    "uc-q385",
+    "uc-q386",
+    "uc-q408",
+    "uc-q409",
+    "uc-q410"
+   ]
   },
   {
    "id": "which-answers-got-worse",
@@ -907,7 +974,20 @@
      }
     ]
    },
-   "run_note": "Reads only; which prompt version a run used is not read here, so the case compares runs and not versions."
+   "run_note": "Reads only; which prompt version a run used is not read here, so the case compares runs and not versions.",
+   "aliases": [
+    "uc-q35",
+    "uc-q37",
+    "uc-q38",
+    "uc-q102",
+    "uc-q236",
+    "uc-q285",
+    "uc-q319",
+    "uc-q368",
+    "uc-q369",
+    "uc-q370",
+    "uc-q371"
+   ]
   }
  ]
 }

@@ -396,3 +396,12 @@ def test_the_situation_is_on_the_page_and_in_the_list_that_needs_no_script(tmp_p
     assert re.search(r'<li id="demo">.*?' + re.escape(scene) + "</li>", html)
     script = (USE_CASES / "site/app.js").read_text(encoding="utf-8")
     assert '"The situation"' in script and "c.situation" in script
+
+
+# spec: ORG-CATALOGUE-R020
+def test_an_old_address_opens_without_a_script_and_with_one(tmp_path):
+    run, page = build(tmp_path, doc_with())
+    assert run.returncode == 0, run.stderr
+    html = page.read_text(encoding="utf-8")
+    assert '<span id="uc-q99"></span>' in html  # the list that needs no script
+    assert "alias[a] = c.id" in (USE_CASES / "site/app.js").read_text(encoding="utf-8")

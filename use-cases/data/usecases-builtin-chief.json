@@ -95,7 +95,10 @@
      "schedules.create",
      "schedules.runs"
     ]
-   }
+   },
+   "aliases": [
+    "uc-q41"
+   ]
   }
  ]
 }

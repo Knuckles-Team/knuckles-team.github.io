@@ -213,12 +213,18 @@
      "schedules.create",
      "schedules.runs"
     ]
-   }
+   },
+   "aliases": [
+    "uc-q33",
+    "uc-q34",
+    "uc-q36"
+   ]
   },
   {
    "id": "home-infra-triage",
    "aliases": [
-    "uc-q14"
+    "uc-q14",
+    "uc-q144"
    ],
    "title": "Is my self-hosted infrastructure healthy, and what would fix it?",
    "question": "My server \"media-box\" stopped responding to the family. Is it healthy, are its containers running, can I still reach it over SSH, and what would you change?",

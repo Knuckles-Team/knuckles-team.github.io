@@ -118,7 +118,22 @@
      }
     ]
    },
-   "run_note": "The apply tool plans again itself and trashes only exact copies: same name, user, addresses, password and notes, whatever the folder. Items owned by an organisation are skipped, and trashed items can be restored. It refuses to run unless the assistant passes the confirm flag, which the agent's instructions say to set when you agree."
+   "run_note": "The apply tool plans again itself and trashes only exact copies: same name, user, addresses, password and notes, whatever the folder. Items owned by an organisation are skipped, and trashed items can be restored. It refuses to run unless the assistant passes the confirm flag, which the agent's instructions say to set when you agree.",
+   "aliases": [
+    "uc-q147",
+    "uc-q270",
+    "uc-q278",
+    "uc-q305",
+    "uc-q317",
+    "uc-q346",
+    "uc-q356",
+    "uc-q366",
+    "uc-q387",
+    "uc-q414",
+    "uc-q437",
+    "uc-q446",
+    "uc-q447"
+   ]
   },
   {
    "id": "low-scores-to-test-set",
@@ -367,7 +382,11 @@
      }
     ]
    },
-   "run_note": "The agent's list of calls that need approval includes posting; it asks you to confirm the channel and the text, and arbora shows the call first. A long channel may return a large result."
+   "run_note": "The agent's list of calls that need approval includes posting; it asks you to confirm the channel and the text, and arbora shows the call first. A long channel may return a large result.",
+   "aliases": [
+    "uc-q111",
+    "uc-q289"
+   ]
   }
  ]
 }

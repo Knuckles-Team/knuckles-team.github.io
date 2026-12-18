@@ -142,7 +142,16 @@
      }
     ]
    },
-   "run_note": "The agent's instructions ask for your yes, once it has stated what would be stored. Arbora also shows the call first."
+   "run_note": "The agent's instructions ask for your yes, once it has stated what would be stored. Arbora also shows the call first.",
+   "aliases": [
+    "uc-q132",
+    "uc-q184",
+    "uc-q263",
+    "uc-q297",
+    "uc-q314",
+    "uc-q382",
+    "uc-q434"
+   ]
   },
   {
    "id": "newsletter-draft-and-send",
@@ -330,12 +339,38 @@
      }
     ]
    },
-   "run_note": "Creating the draft sends nothing. The same status tool can also start a send at once or cancel a scheduled send. The only guards are the agent's instructions, which ask for your approval of the exact campaign, audience and time, and arbora showing each call first."
+   "run_note": "Creating the draft sends nothing. The same status tool can also start a send at once or cancel a scheduled send. The only guards are the agent's instructions, which ask for your approval of the exact campaign, audience and time, and arbora showing each call first.",
+   "aliases": [
+    "uc-q108"
+   ]
   },
   {
    "id": "where-processes-stall",
    "aliases": [
-    "uc-q19"
+    "uc-q19",
+    "uc-q71",
+    "uc-q162",
+    "uc-q168",
+    "uc-q177",
+    "uc-q187",
+    "uc-q212",
+    "uc-q213",
+    "uc-q214",
+    "uc-q215",
+    "uc-q216",
+    "uc-q217",
+    "uc-q218",
+    "uc-q219",
+    "uc-q221",
+    "uc-q222",
+    "uc-q224",
+    "uc-q225",
+    "uc-q226",
+    "uc-q227",
+    "uc-q229",
+    "uc-q230",
+    "uc-q231",
+    "uc-q232"
    ],
    "title": "Where does our approval process slow down or fail?",
    "question": "Where did our invoice approval process slow down or fail last quarter? Show the steps that cost the most time and the failures, from the process engine.",

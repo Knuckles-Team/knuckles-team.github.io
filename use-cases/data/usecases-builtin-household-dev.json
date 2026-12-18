@@ -144,7 +144,10 @@
      }
     ]
    },
-   "run_note": "Only the newest commit of the branch is read with its changes, so a weakening made in an earlier commit of the same pull request is not seen; the agent says so. Nothing is pushed, merged or approved in this case."
+   "run_note": "Only the newest commit of the branch is read with its changes, so a weakening made in an earlier commit of the same pull request is not seen; the agent says so. Nothing is pushed, merged or approved in this case.",
+   "aliases": [
+    "uc-q44"
+   ]
   },
   {
    "id": "bill-audit-against-promise",
@@ -235,7 +238,10 @@
      }
     ]
    },
-   "run_note": "The ledger is read here and no money moves. The agent drafts the vendor reply as text; sending it is not part of this case. The date range is a choice the agent states, taken from the question."
+   "run_note": "The ledger is read here and no money moves. The agent drafts the vendor reply as text; sending it is not part of this case. The date range is a choice the agent states, taken from the question.",
+   "aliases": [
+    "uc-q51"
+   ]
   },
   {
    "id": "week-meals-to-groceries",
@@ -362,7 +368,10 @@
      }
     ]
    },
-   "run_note": "The add is a change to your shopping list, so arbora shows the call first and the agent's instructions say changes are approved by you first. Only the first planned dinner is added in this case; the others are left for you to ask for."
+   "run_note": "The add is a change to your shopping list, so arbora shows the call first and the agent's instructions say changes are approved by you first. Only the first planned dinner is added in this case; the others are left for you to ask for.",
+   "aliases": [
+    "uc-q112"
+   ]
   },
   {
    "id": "daily-topic-digest",
@@ -478,7 +487,10 @@
      "schedules.create",
      "schedules.runs"
     ]
-   }
+   },
+   "aliases": [
+    "uc-q53"
+   ]
   },
   {
    "id": "inbox-sweep-draft-reply",
@@ -598,7 +610,11 @@
      "schedules.create",
      "schedules.runs"
     ]
-   }
+   },
+   "aliases": [
+    "uc-q47",
+    "uc-q114"
+   ]
   }
  ]
 }
