@@ -39,7 +39,8 @@ def main() -> int:
     # without that scope (and refuses until it is known); the declaration is the
     # truth about which scope it needs, so read the scopes before that rebinding.
     declared: dict[str, set[str]] = {}
-    original = registry_factory.apply_pending_scopes
+    # An older release has no rebinding to read around: its declared scopes are served as declared.
+    original = getattr(registry_factory, "apply_pending_scopes", None)
 
     def capture(curated, catalog_scopes, pending=None):
         curated = list(curated)
@@ -47,7 +48,8 @@ def main() -> int:
             declared[op.id] = {str(s) for s in op.scopes}
         return original(curated, catalog_scopes, pending)
 
-    registry_factory.apply_pending_scopes = capture
+    if original is not None:
+        registry_factory.apply_pending_scopes = capture
     ops = {}
     for op in get_registry():
         scopes = declared.get(op.id) or {str(s) for s in op.scopes}
