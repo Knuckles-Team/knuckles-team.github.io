@@ -55,6 +55,8 @@ jobs:
             echo "catalogue-${VERSION} is already published and is never replaced"; exit 1
           fi
       - name: Fetch the use-case sources
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python3 hub/use-cases/tools/fetch_sources.py --root ucsrc
       - name: Use the Arbora candidate and the connector release heads
         run: |
