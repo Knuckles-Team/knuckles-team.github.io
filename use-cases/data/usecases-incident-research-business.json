@@ -97,7 +97,7 @@
       {
        "repo": "scholarx",
        "path": "scholarx/prompts/scholarx-citation-auditor.json",
-       "quote": "storing the confirmed papers in the knowledge graph needs an explicit yes after the count is stated"
+       "quote": "Offer to store the confirmed papers; store them with sx_ingest_verified_citations only after an explicit yes."
       }
      ]
     }
