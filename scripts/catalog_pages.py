@@ -32,7 +32,7 @@ def agent_href(agent: dict) -> str:
 def new_tab(href: str, label: str = SOURCE_LABEL) -> str:
     """The one kind of link that leaves the site: secondary, in a new tab."""
     return (
-        f'<a class="cx-action cx-action--source" href="{_e(href)}" target="_blank" '
+        f'<a class="cx-action cx-action--source press" href="{_e(href)}" target="_blank" '
         f'rel="noopener noreferrer">{_e(label)}</a>'
     )
 
@@ -51,7 +51,8 @@ def crumbs(*steps: tuple[str, str | None]) -> str:
 
 
 def band_style(key: str) -> str:
-    return f'style="--cat:var(--cat-{_e(key)})"'
+    """The category attribute the stylesheet maps onto one hue family (``catalog.css``)."""
+    return f'data-cat="{_e(key)}"'
 
 
 PACKAGE_WORD = re.compile(r"\b\w+-(?:mcp|api|agent|connector)\b", re.IGNORECASE)
@@ -125,7 +126,7 @@ class Catalog:
         ).lower()
         meter = f'<span class="cat-card__meta">{tools} tools</span>' if tools else ""
         return (
-            f'<li class="cat-card" data-domain="{_e(c["domain"])}" data-text="{_e(text)}">'
+            f'<li class="cat-card lift" data-domain="{_e(c["domain"])}" data-text="{_e(text)}">'
             f'<a class="cat-card__name" href="/connectors/{_e(c["id"])}/" target="_self">{_e(c["name"])}</a>'
             f'{system}<p class="cat-card__purpose">{_e(c["purpose"])}</p>{meter}</li>'
         )
@@ -143,11 +144,11 @@ class Catalog:
             if not members:
                 continue
             bands.append(
-                f'<section class="cat-band" id="cat-{_e(cat["key"])}" data-band="{_e(cat["key"])}" {band_style(cat["key"])}>'
+                f'<section class="cat-band" data-motion="reveal" id="cat-{_e(cat["key"])}" data-band="{_e(cat["key"])}" {band_style(cat["key"])}>'
                 f'<header class="cat-band__head"><h2>{_e(cat["title"])} <small>{len(members)}</small></h2>'
                 f"<p>{_e(cat['description'])}</p>"
                 f'<a class="cat-band__more" href="/connectors/{_e(cat["key"])}/" target="_self">Only this category</a></header>'
-                f'<ul class="cat-cards">{"".join(self.connector_card(c) for c in members)}</ul></section>'
+                f'<ul class="cat-cards" data-motion="stagger">{"".join(self.connector_card(c) for c in members)}</ul></section>'
             )
         n = len(reg["connectors"])
         return f"""
@@ -155,7 +156,7 @@ class Catalog:
   <h1>Connectors</h1>
   <p class="hub-lede">Each connector links agents to one external system and keeps the name it was given. They are grouped by what they reach. Search by name, system, purpose or tool. Yours is missing? <a href="/build/#connector" target="_self">Build it in one go.</a></p>
 </div>
-<section class="hub-section" id="search">
+<section class="hub-section" data-motion="reveal" id="search">
   <label class="sx-visually-hidden" for="cq">Search connectors</label>
   <input class="hub-search" id="cq" type="search" placeholder="Search {n} connectors" autocomplete="off">
   <ul class="hub-chips" id="domains">{chips}</ul>
@@ -171,7 +172,7 @@ class Catalog:
         return (
             f'<div class="hub-page-head">{crumbs(("Ecosystem", "/"), ("Connectors", "/connectors/"), (cat["title"], None))}'
             f'<h1>{_e(cat["title"])}</h1><p class="hub-lede">{_e(cat["description"])}</p></div>'
-            f'<section class="cat-band" {band_style(cat["key"])}><ul class="cat-cards">'
+            f'<section class="cat-band" {band_style(cat["key"])}><ul class="cat-cards" data-motion="stagger">'
             f"{''.join(self.connector_card(c) for c in members)}</ul></section>"
         )
 
@@ -184,14 +185,14 @@ class Catalog:
         page = f"/connectors/{repo}/"
         docs = c["page_url"]
         actions = [
-            '<a class="cx-action cx-action--primary" href="/" target="_self">Back to the ecosystem</a>'
+            '<a class="cx-action cx-action--primary press" href="/" target="_self">Back to the ecosystem</a>'
         ]
         if docs:
             actions.append(
-                f'<a class="cx-action" href="{_e(docs)}" target="_self">Documentation</a>'
+                f'<a class="cx-action press" href="{_e(docs)}" target="_self">Documentation</a>'
             )
         actions.append(
-            f'<a class="cx-action" href="/architecture/#repo={_e(repo)}" target="_self">Canopy</a>'
+            f'<a class="cx-action press" href="/architecture/#repo={_e(repo)}" target="_self">Canopy</a>'
             + new_tab(c["repo_url"])
         )
         sections = [self._what(c, text)]
@@ -225,7 +226,7 @@ class Catalog:
             if questions
             else ""
         )
-        return f'<section class="hub-section" id="what"><h2>What it does</h2><p>{_e(c["purpose"])}</p>{asks}</section>'
+        return f'<section class="hub-section" data-motion="reveal" id="what"><h2>What it does</h2><p>{_e(c["purpose"])}</p>{asks}</section>'
 
     def _tools(self, c: dict, text: dict, facts: dict) -> str:
         tools = text.get("uses_tools", [])
@@ -263,7 +264,7 @@ class Catalog:
             return f'<div class="cat-toolgroup"><h3>{_e(title)} <small>{len(items)}</small></h3><p>{_e(note)}</p>{body}</div>'
 
         return (
-            f'<section class="hub-section" id="tools"><h2>Tools <small>{len(tools)}</small></h2>'
+            f'<section class="hub-section" data-motion="reveal" id="tools"><h2>Tools <small>{len(tools)}</small></h2>'
             f"{group('Read data', reads, 'These look things up and change nothing.')}"
             f"{group('Change data', writes, 'Each one asks for a person to approve it first.')}</section>"
         )
@@ -274,7 +275,7 @@ class Catalog:
             self.note(page, "resources")
             return ""
         items = "".join(f"<li><code>{_e(r)}</code></li>" for r in resources)
-        return f'<section class="hub-section" id="resources"><h2>Resources</h2><ul class="cat-list">{items}</ul></section>'
+        return f'<section class="hub-section" data-motion="reveal" id="resources"><h2>Resources</h2><ul class="cat-list">{items}</ul></section>'
 
     def _agents(self, repo: str) -> str:
         agents = self.agents_of(repo)
@@ -285,17 +286,17 @@ class Catalog:
             f'<span class="cat-state">{"Released" if a["avail"] == "works_today" else "Next release"}</span></li>'
             for a in agents
         )
-        return f'<section class="hub-section" id="agents"><h2>Agents it serves <small>{len(agents)}</small></h2><ul class="cat-list">{items}</ul></section>'
+        return f'<section class="hub-section" data-motion="reveal" id="agents"><h2>Agents it serves <small>{len(agents)}</small></h2><ul class="cat-list">{items}</ul></section>'
 
     def _use_cases(self, repo: str) -> str:
         cases = self.cases_of(repo)
         if not cases:
-            return '<section class="hub-section" id="use-cases"><h2>Use cases</h2><p class="hub-empty">No published use case uses this connector yet.</p></section>'
+            return '<section class="hub-section" data-motion="reveal" id="use-cases"><h2>Use cases</h2><p class="hub-empty">No published use case uses this connector yet.</p></section>'
         items = "".join(
             f'<li><a href="/use-cases/#{_e(c["id"])}" target="_self">{_e(c["title"])}</a></li>'
             for c in cases
         )
-        return f'<section class="hub-section" id="use-cases"><h2>Use cases <small>{len(cases)}</small></h2><ul class="cat-list">{items}</ul></section>'
+        return f'<section class="hub-section" data-motion="reveal" id="use-cases"><h2>Use cases <small>{len(cases)}</small></h2><ul class="cat-list">{items}</ul></section>'
 
     def _status(self, page: str, c: dict, facts: dict) -> str:
         if not facts:
@@ -312,7 +313,7 @@ class Catalog:
             rows.append(
                 f"<dt>Tools released</dt><dd>{len(facts['tools_released'])} of {len(facts['tools_main'])} on the default branch</dd>"
             )
-        return f'<section class="hub-section" id="status"><h2>Status</h2><dl class="cat-facts">{"".join(rows)}</dl></section>'
+        return f'<section class="hub-section" data-motion="reveal" id="status"><h2>Status</h2><dl class="cat-facts">{"".join(rows)}</dl></section>'
 
     def _specs(self, page: str, facts: dict) -> str:
         rows = facts.get("spec_rows")
@@ -320,13 +321,13 @@ class Catalog:
             self.note(page, "specs and rows")
             return ""
         return (
-            '<section class="hub-section" id="specs"><h2>Specs and requirements</h2>'
+            '<section class="hub-section" data-motion="reveal" id="specs"><h2>Specs and requirements</h2>'
             f'<p>{_e(rows)} requirement rows in its specs. <a href="/status/" target="_self">Delivery status of every project</a></p></section>'
         )
 
     def _install(self, c: dict) -> str:
         return (
-            '<section class="hub-section" id="install"><h2>Install</h2>'
+            '<section class="hub-section" data-motion="reveal" id="install"><h2>Install</h2>'
             f"<p>On its own:</p><pre><code>pip install {_e(c['id'])}</code></pre>"
             f"<p>Through Arbora, connect your assistant once:</p><pre><code>{_e(INSTALL_THROUGH_ARBORA)}</code></pre></section>"
         )
@@ -424,11 +425,11 @@ class Catalog:
             trail.append((owner, f"/connectors/{owner}/"))
         trail.append((a["name"], None))
         actions = [
-            '<a class="cx-action cx-action--primary" href="/agents/" target="_self">Back to the agents</a>'
+            '<a class="cx-action cx-action--primary press" href="/agents/" target="_self">Back to the agents</a>'
         ]
         if connector:
             actions.append(
-                f'<a class="cx-action" href="/connectors/{_e(owner)}/" target="_self">The {_e(owner)} connector</a>'
+                f'<a class="cx-action press" href="/connectors/{_e(owner)}/" target="_self">The {_e(owner)} connector</a>'
             )
         if detail and detail.get("source_url"):
             actions.append(
@@ -458,39 +459,39 @@ class Catalog:
         out = []
         if d.get("goal"):
             out.append(
-                f'<section class="hub-section" id="goal"><h2>Goal</h2><p>{_e(d["goal"])}</p></section>'
+                f'<section class="hub-section" data-motion="reveal" id="goal"><h2>Goal</h2><p>{_e(d["goal"])}</p></section>'
             )
         if d.get("directive"):
             out.append(
-                f'<section class="hub-section" id="directive"><h2>What it is told</h2><p>{_e(d["directive"])}</p></section>'
+                f'<section class="hub-section" data-motion="reveal" id="directive"><h2>What it is told</h2><p>{_e(d["directive"])}</p></section>'
             )
         if d.get("workflow"):
             steps = "".join(f"<li>{_e(s)}</li>" for s in d["workflow"])
             out.append(
-                f'<section class="hub-section" id="workflow"><h2>How it works</h2><ol class="cat-list">{steps}</ol></section>'
+                f'<section class="hub-section" data-motion="reveal" id="workflow"><h2>How it works</h2><ol class="cat-list">{steps}</ol></section>'
             )
         if d.get("approval"):
             items = "".join(f"<li><code>{_e(t)}</code></li>" for t in d["approval"])
             out.append(
-                f'<section class="hub-section" id="approval"><h2>Needs a person\'s approval</h2><ul class="cat-list">{items}</ul></section>'
+                f'<section class="hub-section" data-motion="reveal" id="approval"><h2>Needs a person\'s approval</h2><ul class="cat-list">{items}</ul></section>'
             )
         rules = [r for r in d.get("rules", []) if r.get("polarity") == "must_not"]
         if rules:
             items = "".join(f"<li>{_e(r['text'])}</li>" for r in rules)
             out.append(
-                f'<section class="hub-section" id="never"><h2>What it must never do</h2><ul class="cat-list">{items}</ul></section>'
+                f'<section class="hub-section" data-motion="reveal" id="never"><h2>What it must never do</h2><ul class="cat-list">{items}</ul></section>'
             )
         return "".join(out)
 
     def _agent_cases(self, a: dict) -> str:
         cases = a.get("usecases", [])
         if not cases:
-            return '<section class="hub-section" id="use-cases"><h2>Use cases</h2><p class="hub-empty">No published use case uses this agent yet.</p></section>'
+            return '<section class="hub-section" data-motion="reveal" id="use-cases"><h2>Use cases</h2><p class="hub-empty">No published use case uses this agent yet.</p></section>'
         items = "".join(
             f'<li><a href="/use-cases/#{_e(c["id"])}" target="_self">{_e(c["title"])}</a></li>'
             for c in cases
         )
-        return f'<section class="hub-section" id="use-cases"><h2>Use cases <small>{len(cases)}</small></h2><ul class="cat-list">{items}</ul></section>'
+        return f'<section class="hub-section" data-motion="reveal" id="use-cases"><h2>Use cases <small>{len(cases)}</small></h2><ul class="cat-list">{items}</ul></section>'
 
     # --- the search index -------------------------------------------------------------------------------
     def search_index(self) -> dict:
@@ -631,18 +632,21 @@ def write_hub_assets(out: Path, pipelines: Path, tokens_css: str) -> dict:
 
     root = Path(__file__).resolve().parents[1]
     shell = pipelines / "templates/mkdocs-theme/shell"
+    assets = root / "site/assets"
     parts = {
         "tokens.css": tokens_css,
+        "tokens-v2.css": (assets / "tokens-v2.css").read_text(encoding="utf-8"),
         "shell.css": (shell / "shell.css").read_text(encoding="utf-8"),
-        "catalog.css": (root / "site/assets/catalog.css").read_text(encoding="utf-8"),
+        "shell-v2.css": (assets / "shell-v2.css").read_text(encoding="utf-8"),
+        "motion.css": (assets / "motion.css").read_text(encoding="utf-8"),
+        "catalog.css": (assets / "catalog.css").read_text(encoding="utf-8"),
     }
-    bundle = "\n".join(
-        parts[name] for name in ("tokens.css", "shell.css", "catalog.css")
-    )
+    bundle = "\n".join(parts.values())
     files = {
         **parts,
         "connector.css": bundle,
         "shell.js": (shell / "shell.js").read_text(encoding="utf-8"),
+        "motion.js": (assets / "motion.js").read_text(encoding="utf-8"),
     }
     target = out / "assets" / "hub" / f"v{HUB_MAJOR}"
     target.mkdir(parents=True, exist_ok=True)
@@ -697,6 +701,9 @@ CONNECTOR_JS = """
   var chips=[].slice.call(document.querySelectorAll('[data-domain-filter]'));
   var dom='';
   function apply(){
+    (window.motion?window.motion.transition:function(f){f();})(paint);
+  }
+  function paint(){
     var t=q.value.trim().toLowerCase(),n=0;
     cards.forEach(function(li){
       var ok=(!dom||li.dataset.domain===dom)&&(!t||li.dataset.text.indexOf(t)>-1);

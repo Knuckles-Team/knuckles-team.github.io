@@ -214,7 +214,7 @@ def test_every_connector_is_in_its_category_band_under_its_given_name() -> None:
         and 'data-band="data"' not in page
     )  # an empty category has no band
     assert (
-        page.count('<li class="cat-card"') == 2
+        page.count('<li class="cat-card lift"') == 2
         and 'href="/connectors/demo-mcp/"' in page
     )
     assert "Connects the Demo system" in page and "2 tools" in page
@@ -223,7 +223,7 @@ def test_every_connector_is_in_its_category_band_under_its_given_name() -> None:
 @pytest.mark.spec("SITE-FRONT-R024")
 def test_the_page_reads_without_a_script() -> None:
     page = _catalog().connectors_index()
-    cards = re.findall(r'<li class="cat-card"[^>]*>', page)
+    cards = re.findall(r'<li class="cat-card lift"[^>]*>', page)
     assert cards and not any("hidden" in c for c in cards)
     assert 'href="/connectors/media/"' in page
 
@@ -415,15 +415,40 @@ def test_the_manifest_hashes_match_and_every_category_has_a_token_in_light_and_d
 
 
 @pytest.mark.spec("SITE-FRONT-R031")
-def test_reduced_motion_shows_every_state_and_motion_moves_nothing_that_is_laid_out() -> (
-    None
-):
+def test_the_tabs_move_only_through_the_shared_motion_library() -> None:
     css = (ROOT / "site/assets/catalog.css").read_text(encoding="utf-8")
-    assert "prefers-reduced-motion: reduce" in css and "animation: none" in css
-    animated = css[css.index("@keyframes cat-reveal") :].split("}")[0]
+    assert not re.search(
+        r"@keyframes|animation\s*:|transition\s*:|cubic-bezier", css
+    ), "no private easing or animation"
+    catalog = _catalog([_agent("demo-mcp", "operator", "Demo operator")])
+    page = catalog.connectors_index()
     assert (
-        "transform" in animated
-        and "width" not in animated
-        and "height" not in animated
-        and "margin" not in animated
+        'data-motion="reveal"' in page
+        and 'data-motion="stagger"' in page
+        and "window.motion.transition" in page
     )
+    detail = catalog.connector_page(catalog.registry["connectors"][0])
+    assert detail.count('data-motion="reveal"') >= 4 and "press" in detail
+
+
+@pytest.mark.spec("SITE-FRONT-R031")
+def test_every_category_takes_one_hue_family_through_tokens_only() -> None:
+    css = (ROOT / "site/assets/catalog.css").read_text(encoding="utf-8")
+    tokens = (ROOT / "site/assets/tokens-v2.css").read_text(encoding="utf-8")
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(", css), (
+        "no raw colour in the page CSS"
+    )
+    for key in (
+        "media",
+        "infra",
+        "data",
+        "security",
+        "business",
+        "knowledge",
+        "home",
+        "finance",
+        "world",
+    ):
+        assert f'[data-cat="{key}"]' in css and f"--cat-{key}:" in css
+    for name in sorted(set(re.findall(r"var\((--cat-[a-z]+-[a-z-]+)\)", css))):
+        assert f"{name}:" in tokens, f"{name} is not a design token"

@@ -1,98 +1,93 @@
 /* The Connectors and Agents tabs, their detail pages and the connector bar (SITE-FRONT-R024 to R031).
    Structure only: every colour is a custom property. The nine category colours below are PLACEHOLDERS mapped onto
    existing tokens; the design tokens replace them (swap the values, no selector changes). */
+/* The Connectors and Agents tabs, their detail pages and the connector bar (SITE-FRONT-R024 to R031, R040).
+   Colour comes only from the design tokens: each connector category takes one hue family (DESIGN.md, "Roles"),
+   and the rules below read it through six local names. Category is never colour alone: every band and chip also
+   carries its title. Motion comes only from the shared library (motion.js, motion.css). */
+[data-cat], [data-category] {
+  --c-solid: var(--ink-2); --c-on: var(--ink-inverse); --c-ink: var(--ink-1);
+  --c-vivid: var(--line-strong); --c-soft: var(--surf-3); --c-soft-ink: var(--ink-1);
+}
+[data-cat="media"], [data-category="media"] { --c-solid: var(--cat-media-solid); --c-on: var(--cat-media-on); --c-ink: var(--cat-media-ink); --c-vivid: var(--cat-media-vivid); --c-soft: var(--cat-media-soft); --c-soft-ink: var(--cat-media-soft-ink); }
+[data-cat="infra"], [data-category="infra"] { --c-solid: var(--cat-infrastructure-solid); --c-on: var(--cat-infrastructure-on); --c-ink: var(--cat-infrastructure-ink); --c-vivid: var(--cat-infrastructure-vivid); --c-soft: var(--cat-infrastructure-soft); --c-soft-ink: var(--cat-infrastructure-soft-ink); }
+[data-cat="data"], [data-category="data"] { --c-solid: var(--cat-data-solid); --c-on: var(--cat-data-on); --c-ink: var(--cat-data-ink); --c-vivid: var(--cat-data-vivid); --c-soft: var(--cat-data-soft); --c-soft-ink: var(--cat-data-soft-ink); }
+[data-cat="security"], [data-category="security"] { --c-solid: var(--cat-security-solid); --c-on: var(--cat-security-on); --c-ink: var(--cat-security-ink); --c-vivid: var(--cat-security-vivid); --c-soft: var(--cat-security-soft); --c-soft-ink: var(--cat-security-soft-ink); }
+[data-cat="business"], [data-category="business"] { --c-solid: var(--cat-business-solid); --c-on: var(--cat-business-on); --c-ink: var(--cat-business-ink); --c-vivid: var(--cat-business-vivid); --c-soft: var(--cat-business-soft); --c-soft-ink: var(--cat-business-soft-ink); }
+[data-cat="knowledge"], [data-category="knowledge"] { --c-solid: var(--cat-knowledge-solid); --c-on: var(--cat-knowledge-on); --c-ink: var(--cat-knowledge-ink); --c-vivid: var(--cat-knowledge-vivid); --c-soft: var(--cat-knowledge-soft); --c-soft-ink: var(--cat-knowledge-soft-ink); }
+[data-cat="home"], [data-category="home"] { --c-solid: var(--cat-home-solid); --c-on: var(--cat-home-on); --c-ink: var(--cat-home-ink); --c-vivid: var(--cat-home-vivid); --c-soft: var(--cat-home-soft); --c-soft-ink: var(--cat-home-soft-ink); }
+[data-cat="finance"], [data-category="finance"] { --c-solid: var(--cat-finance-solid); --c-on: var(--cat-finance-on); --c-ink: var(--cat-finance-ink); --c-vivid: var(--cat-finance-vivid); --c-soft: var(--cat-finance-soft); --c-soft-ink: var(--cat-finance-soft-ink); }
+[data-cat="world"], [data-category="world"] { --c-solid: var(--cat-world-solid); --c-on: var(--cat-world-on); --c-ink: var(--cat-world-ink); --c-vivid: var(--cat-world-vivid); --c-soft: var(--cat-world-soft); --c-soft-ink: var(--cat-world-soft-ink); }
+
+/* the public property of each category, as categories.json lists it: the decorative tone of its hue family */
 :root {
-  --cat-media: var(--chart-1);
-  --cat-infra: var(--chart-2);
-  --cat-data: var(--chart-3);
-  --cat-security: var(--chart-4);
-  --cat-business: var(--chart-5);
-  --cat-knowledge: var(--primary);
-  --cat-home: var(--ring);
-  --cat-finance: var(--chart-3);
-  --cat-world: var(--chart-2);
+  --cat-media: var(--cat-media-vivid);
+  --cat-infra: var(--cat-infrastructure-vivid);
+  --cat-data: var(--cat-data-vivid);
+  --cat-security: var(--cat-security-vivid);
+  --cat-business: var(--cat-business-vivid);
+  --cat-knowledge: var(--cat-knowledge-vivid);
+  --cat-home: var(--cat-home-vivid);
+  --cat-finance: var(--cat-finance-vivid);
+  --cat-world: var(--cat-world-vivid);
 }
 
 /* breadcrumbs */
 .cat-crumbs ol { display: flex; flex-wrap: wrap; gap: 4px 8px; list-style: none; margin: 0 0 8px; padding: 0; font-size: 0.9rem; max-width: none; }
-.cat-crumbs li + li::before { content: "/"; margin-right: 8px; color: var(--sx-quiet); }
+.cat-crumbs li + li::before { content: "/"; margin-right: 8px; color: var(--ink-3); }
 .cat-crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
-.cat-crumbs [aria-current] { color: var(--sx-quiet); }
+.cat-crumbs [aria-current] { color: var(--ink-3); }
 
 /* category bands */
-.cat-band { container-type: inline-size; margin: 0 0 clamp(20px, 3vw, 36px); border-inline-start: 4px solid var(--cat, var(--border)); padding-inline-start: clamp(12px, 2vw, 20px); }
+.cat-band { container-type: inline-size; margin: 0 0 clamp(20px, 3vw, 36px); border-inline-start: 4px solid var(--c-vivid); padding-inline-start: clamp(12px, 2vw, 20px); }
 .cat-band[hidden] { display: none; }
 .cat-band__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0 0 12px; }
-.cat-band__head h2 { margin: 0; font-size: clamp(1.1rem, 1rem + 0.6vw, 1.45rem); }
-.cat-band__head h2 small { color: var(--sx-quiet); font-weight: 400; }
-.cat-band__head p { flex: 1 1 24ch; margin: 0; color: var(--sx-quiet); max-width: 70ch; }
+.cat-band__head h2 { color: var(--c-ink); margin: 0; font-size: clamp(1.1rem, 1rem + 0.6vw, 1.45rem); }
+.cat-band__head h2 small { color: var(--ink-3); font-weight: 400; }
+.cat-band__head p { flex: 1 1 24ch; margin: 0; color: var(--ink-3); max-width: 70ch; }
 .cat-band__more { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; }
 
 /* cards: fluid tracks, no fixed ratio; two or more rows fit a 16:10 screen under the head */
 .cat-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; max-width: none; }
-.cat-card { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--cat, var(--border)); border-radius: 12px; overflow-wrap: anywhere; }
+.cat-card { border-radius: var(--r-md); box-shadow: var(--elev-1); display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 14px; background: var(--surf-1); border: 1px solid var(--line); border-top: 3px solid var(--c-vivid); overflow-wrap: anywhere; }
 .cat-card[hidden] { display: none; }
-.cat-card__name { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 1.05rem; }
-.cat-card__system { color: var(--sx-quiet); font-size: 0.85rem; }
+.cat-card__name { color: var(--c-ink); display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 1.05rem; }
+.cat-card__system { color: var(--ink-3); font-size: 0.85rem; }
 .cat-card__purpose { margin: 6px 0 0; font-size: 0.92rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.cat-card__meta { margin-top: auto; padding-top: 8px; color: var(--sx-quiet); font-size: 0.8rem; }
+.cat-card__meta { margin-top: auto; padding-top: 8px; color: var(--ink-3); font-size: 0.8rem; }
 @container (min-width: 64rem) { .cat-cards { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); } }
 
 /* filter chips take their category colour */
-.hub-chip[style*="--cat"] { border-inline-start: 4px solid var(--cat); }
+.hub-chip[style*="--cat"] { border-inline-start: 4px solid var(--c-vivid); }
 
 /* detail pages */
-.cat-detail { border-top: 4px solid var(--cat, var(--border)); }
-.cat-system { margin: 4px 0 0; color: var(--sx-quiet); }
+.cat-detail { border-top: 4px solid var(--c-vivid); }
+.cat-system { margin: 4px 0 0; color: var(--ink-3); }
 .cat-list { padding-inline-start: 1.2em; }
 .cat-list li { margin: 6px 0; }
-.cat-state { margin-inline-start: 8px; color: var(--sx-quiet); font-size: 0.8rem; }
+.cat-state { margin-inline-start: 8px; color: var(--ink-3); font-size: 0.8rem; }
 .cat-tools { columns: 16rem; column-gap: 24px; list-style: none; padding: 0; max-width: none; }
 .cat-tools li { break-inside: avoid; margin: 2px 0; overflow-wrap: anywhere; }
 .cat-toolgroup { margin: 0 0 18px; }
-.cat-toolgroup h3 small { color: var(--sx-quiet); font-weight: 400; }
+.cat-toolgroup h3 small { color: var(--ink-3); font-weight: 400; }
 .cat-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
 .cat-facts dd { margin: 0; }
 .cat-detail .hub-lede { max-width: 70ch; }
 
 /* the connector bar and its actions (also used on connector sites through the bundle) */
-.cx-bar { border-bottom: 1px solid var(--border); border-top: 4px solid var(--cat, var(--border)); background: var(--card); }
+.cx-bar { border-bottom: 1px solid var(--line); border-top: 4px solid var(--c-vivid); background: var(--surf-1); }
 .cx-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; max-width: 80rem; margin: 0 auto; padding: 6px clamp(12px, 3vw, 24px); }
 .cx-crumbs ol { display: flex; flex-wrap: wrap; gap: 4px 8px; list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
-.cx-crumbs li + li::before { content: "/"; margin-right: 8px; color: var(--sx-quiet); }
+.cx-crumbs li + li::before { content: "/"; margin-right: 8px; color: var(--ink-3); }
 .cx-crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
-.cx-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--border); }
-.cx-chip--category { background: color-mix(in srgb, var(--cat, var(--accent)) 18%, var(--card)); border-color: var(--cat, var(--border)); }
+.cx-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--line); }
+.cx-chip--category { background: var(--c-soft); color: var(--c-soft-ink); border-color: var(--c-vivid); }
 .cx-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: auto; }
 .cat-detail .cx-actions { margin: 12px 0 0; }
-.cx-action { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--foreground) !important; text-decoration: none !important; font-size: 0.92rem; }
-.cx-action--primary { background: var(--primary); color: var(--primary-foreground) !important; border-color: var(--primary); }
+.cx-action { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surf-1); color: var(--ink-1) !important; text-decoration: none !important; font-size: 0.92rem; }
+.cx-action--primary { background: var(--glacier-solid); color: var(--glacier-on) !important; border-color: var(--glacier-solid); }
 .cx-action--source { background: transparent; border-style: dashed; }
 .cx-search { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; }
-.cx-bar[data-category] { --cat: var(--cat-media); }
-.cx-bar[data-category="infra"] { --cat: var(--cat-infra); }
-.cx-bar[data-category="data"] { --cat: var(--cat-data); }
-.cx-bar[data-category="security"] { --cat: var(--cat-security); }
-.cx-bar[data-category="business"] { --cat: var(--cat-business); }
-.cx-bar[data-category="knowledge"] { --cat: var(--cat-knowledge); }
-.cx-bar[data-category="home"] { --cat: var(--cat-home); }
-.cx-bar[data-category="finance"] { --cat: var(--cat-finance); }
-.cx-bar[data-category="world"] { --cat: var(--cat-world); }
 
-/* motion hooks (SITE-FRONT-R031): reveal in order; nothing moves for a visitor who asks for less motion */
-@media (prefers-reduced-motion: no-preference) {
-  .cat-band, .cat-card { animation: cat-reveal 320ms ease-out both; }
-  .cat-card { animation-delay: calc(var(--i, 0) * 24ms); }
-  @keyframes cat-reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-}
-@media (prefers-reduced-motion: reduce) { .cat-band, .cat-card { animation: none; } }
-
-/* every tap target is at least 44 px tall (SITE-FRONT-R024) */
-.hub-chip, .cat-card__name, .hub-agent__name { min-height: 44px; display: inline-flex; align-items: center; }
-
-/* on a phone the category rail is one scrolling row, so the first band stays in the first screen */
-@media (max-width: 640px) {
-  .hub-chips { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
-  .hub-chips > li { flex: none; scroll-snap-align: start; }
-  .hub-page-head .hub-lede { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-}
+/* Motion comes from the shared library: bands reveal, card lists stagger, filter changes run inside a view transition,
+   and hover and press use .lift and .press. Nothing here animates by itself, so reduced motion needs no rule. */

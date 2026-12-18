@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that every declared text and graphic colour pair of the design tokens meets WCAG AA.
 
 Reads ``site/assets/tokens-v2.css`` (SITE-FRONT-R032), resolves ``var()`` aliases in the light block and
@@ -13,6 +12,17 @@ import sys
 from pathlib import Path
 
 TOKENS = Path(__file__).resolve().parents[1] / "site/assets/tokens-v2.css"
+CATEGORIES = (
+    "business",
+    "data",
+    "finance",
+    "home",
+    "infrastructure",
+    "knowledge",
+    "media",
+    "security",
+    "world",
+)
 HUES = ("glacier", "lagoon", "jungle", "mango", "dragon", "passion", "berry")
 SURFACES = ("surf-0", "surf-1", "surf-2", "surf-3")
 
@@ -37,6 +47,18 @@ def pairs() -> list[tuple[str, str, float, str]]:
         ):  # the mango fill carries dark text; its graphic form is series-4
             out.append((f"{h}-solid", "surf-1", GRAPHIC, f"{h} graphic"))
             out.append((f"{h}-solid", "surf-0", GRAPHIC, f"{h} graphic"))
+    for c in CATEGORIES:  # the connector categories the Connectors and Agents tabs and the connector bar use
+        out.append(
+            (f"cat-{c}-on", f"cat-{c}-solid", TEXT, f"{c} category filled badge")
+        )
+        out.append((f"cat-{c}-soft-ink", f"cat-{c}-soft", TEXT, f"{c} category chip"))
+        for s in SURFACES:
+            out.append((f"cat-{c}-ink", s, TEXT, f"{c} category heading and link"))
+        if (
+            c != "finance"
+        ):  # the mango fill is decoration only, as for the hue itself; the title names the category
+            out.append((f"cat-{c}-solid", "surf-1", GRAPHIC, f"{c} category graphic"))
+            out.append((f"cat-{c}-solid", "surf-0", GRAPHIC, f"{c} category graphic"))
     for i in range(1, 8):
         out.append((f"series-{i}", "surf-1", GRAPHIC, "data series"))
     out.append(("glacier-on", "lagoon-solid", TEXT, "ocean gradient end"))
@@ -59,7 +81,7 @@ def pairs() -> list[tuple[str, str, float, str]]:
 
 def _blocks(css: str) -> dict[str, dict[str, str]]:
     """The light block and the explicit dark block, as name -> raw value."""
-    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
     found: dict[str, dict[str, str]] = {}
     for sel, body in re.findall(r"([^{}@]+)\{([^{}]*)\}", css):
         sel = sel.strip()
