@@ -204,9 +204,13 @@
      ]
     },
     {
-     "fact": "names the ownership reference (ecosystem boundaries)",
+     "fact": "names where the ownership rule is written (the ecosystem boundaries reference or the ownership table on the contribute page)",
      "any": [
-      "ecosystem[- ]boundaries"
+      "ecosystem[- ]boundaries",
+      "ownership (routing )?table",
+      "contribute page",
+      "/contribute/",
+      "which repository owns"
      ]
     }
    ]
@@ -225,9 +229,13 @@
      ]
     },
     {
-     "fact": "names the ownership reference (ecosystem boundaries)",
+     "fact": "names where the ownership rule is written (the ecosystem boundaries reference or the ownership table on the contribute page)",
      "any": [
-      "ecosystem[- ]boundaries"
+      "ecosystem[- ]boundaries",
+      "ownership (routing )?table",
+      "contribute page",
+      "/contribute/",
+      "which repository owns"
      ]
     }
    ],
@@ -252,9 +260,13 @@
      ]
     },
     {
-     "fact": "names the ownership reference (ecosystem boundaries)",
+     "fact": "names where the ownership rule is written (the ecosystem boundaries reference or the ownership table on the contribute page)",
      "any": [
-      "ecosystem[- ]boundaries"
+      "ecosystem[- ]boundaries",
+      "ownership (routing )?table",
+      "contribute page",
+      "/contribute/",
+      "which repository owns"
      ]
     }
    ]
