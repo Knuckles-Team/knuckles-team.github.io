@@ -407,3 +407,14 @@ def test_an_old_address_opens_without_a_script_and_with_one(tmp_path):
     html = page.read_text(encoding="utf-8")
     assert '<span id="uc-q99"></span>' in html  # the list that needs no script
     assert "alias[a] = c.id" in (USE_CASES / "site/app.js").read_text(encoding="utf-8")
+
+
+# spec: ORG-CATALOGUE-R011
+def test_every_agent_page_has_a_static_target_in_the_page(tmp_path):
+    run, page = build(tmp_path, doc_with())
+    assert run.returncode == 0, run.stderr
+    html = page.read_text(encoding="utf-8")
+    ids = {a["id"] for a in embedded(html)["agents"]}
+    assert ids
+    for agent in ids:
+        assert f'<span id="agent/{agent}"></span>' in html

@@ -772,6 +772,10 @@ def static_list(page: dict) -> str:
                 f"Uses {escape(systems)}. {escape(label)}.</li>"
             )
         parts.append("</ul>")
+    # One empty target for each agent page, so a link such as use-cases/#agent/<id> names an id that exists in the page itself.
+    parts.append(
+        "".join(f'<span id="agent/{escape(a["id"])}"></span>' for a in page["agents"])
+    )
     return "".join(parts)
 
 
