@@ -43,6 +43,16 @@ def _chrome():
 
 CHROME = _chrome()
 
+
+@pytest.fixture
+def headless_chrome() -> str:
+    """The browser these tests drive. A run without one fails; it never skips, so the tests always count."""
+    assert CHROME, (
+        "no headless Chrome: install one with `python -m playwright install chromium`"
+    )
+    return CHROME
+
+
 PROBE = """<script>
 addEventListener('load',function(){setTimeout(function(){
   var out={errors:[]};
@@ -115,7 +125,7 @@ def _probe(page: Path, width: int, height: int, hash_: str) -> dict:
 
 
 # spec: ORG-CATALOGUE-R007
-@pytest.mark.skipif(CHROME is None, reason="no headless Chrome available")
+@pytest.mark.usefixtures("headless_chrome")
 def test_detail_sections_come_in_order(tmp_path):
     result = _probe(_page(tmp_path), 1440, 900, "#demo")
     headings = result["headings"]
@@ -132,7 +142,7 @@ def test_detail_sections_come_in_order(tmp_path):
 
 
 # spec: ORG-CATALOGUE-R008
-@pytest.mark.skipif(CHROME is None, reason="no headless Chrome available")
+@pytest.mark.usefixtures("headless_chrome")
 def test_wires_match_dependencies_and_layout_holds(tmp_path):
     page = _page(tmp_path)
     for width, height in ((360, 780), (768, 1000), (1440, 900), (2560, 1300)):
@@ -148,7 +158,7 @@ def test_wires_match_dependencies_and_layout_holds(tmp_path):
     assert "The question" in old["headings"], "an old anchor opens its use case"
 
 
-@pytest.mark.skipif(CHROME is None, reason="no headless Chrome available")
+@pytest.mark.usefixtures("headless_chrome")
 # spec: ORG-CATALOGUE-R010
 def test_standing_jobs_are_listed_beside_questions(tmp_path):
     standing = {

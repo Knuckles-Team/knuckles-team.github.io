@@ -50,6 +50,11 @@ jobs:
           PYTHONPATH: generator
           PIPELINES_ROOT: pipelines
         run: python -m pytest -q tests
+      - name: Use-case page tests
+        env:
+          PYTHONPATH: generator
+          PIPELINES_ROOT: pipelines
+        run: python -m pytest -q use-cases/tests
 
   ci-required:
     name: CI required
