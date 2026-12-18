@@ -550,3 +550,17 @@ def test_a_standing_job_needs_the_served_schedule_operations(tmp_path, sources):
     other = dict(STANDING, agent="demo-agent/prompts/demo-spare")
     codes, _ = run(tmp_path, sources, mutated(lambda c: c.update(standing=other)))
     assert "STANDING_AGENT" in codes
+
+
+def test_the_effects_table_of_a_connector_declares_a_tool_effect(sources):
+    for tree in ("main", "release"):
+        path = sources / "demo-agent" / tree / "demo_agent" / "connector_contracts.py"
+        path.write_text(
+            path.read_text()
+            + '\nEFFECTS = {"demo_get_things": "read", "demo_delete_thing": "destructive"}\n'
+        )
+    src = verify.Sources(sources)
+    step = {"kind": "act", "connector": "demo-agent", "tool": "demo_delete_thing"}
+    assert verify.declared_effect(step, src) == "destructive"
+    read = {"kind": "read", "connector": "demo-agent", "tool": "demo_get_things"}
+    assert verify.declared_effect(read, src) == "read"

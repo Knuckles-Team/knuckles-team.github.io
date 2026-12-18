@@ -345,12 +345,45 @@ class Tree:
     def tool_effects(self) -> dict[str, str]:
         """The effect class the connector itself declares for a tool, and only that.
 
-        Sources: the MCP tool annotations in the server code (destructive, read only, or
+        Sources: the connector contracts' EFFECTS table (read, write or destructive), the MCP tool annotations in the server code (destructive, read only, or
         neither) and the approval lists and guardrail lines of the connector's prompts
         (approval_required). A tool with neither is absent: its effect is undeclared."""
         found: dict[str, str] = {}
+        table_class = {
+            "read": "read",
+            "write": "write_safe",
+            "destructive": "destructive",
+        }
         for pkg in self.packages():
             base = self.root / pkg
+            contracts = base / "connector_contracts.py"
+            if contracts.is_file():
+                try:
+                    module = ast.parse(contracts.read_text(encoding="utf-8"))
+                except SyntaxError:
+                    module = ast.Module(body=[], type_ignores=[])
+                for node in module.body:
+                    if (
+                        isinstance(node, ast.Assign | ast.AnnAssign)
+                        and any(
+                            isinstance(t, ast.Name) and t.id == "EFFECTS"
+                            for t in (
+                                node.targets
+                                if isinstance(node, ast.Assign)
+                                else [node.target]
+                            )
+                        )
+                        and isinstance(node.value, ast.Dict)
+                    ):
+                        for k, v in zip(
+                            node.value.keys, node.value.values, strict=True
+                        ):
+                            if (
+                                isinstance(k, ast.Constant)
+                                and isinstance(v, ast.Constant)
+                                and v.value in table_class
+                            ):
+                                found[k.value] = table_class[v.value]
             for path in base.glob("*.py"):
                 try:
                     tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
@@ -376,6 +409,8 @@ class Tree:
                         for k, v in zip(notes.keys, notes.values, strict=True)
                         if isinstance(k, ast.Constant) and isinstance(v, ast.Constant)
                     }
+                    if name.value in found:
+                        continue
                     if hints.get("destructiveHint") is True:
                         found[name.value] = "destructive"
                     elif hints.get("readOnlyHint") is True:
