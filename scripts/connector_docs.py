@@ -14,6 +14,7 @@ import html
 import io
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -203,6 +204,21 @@ def clean(fragment: str) -> str:
     return SCRIPT_URL.sub(r"\1=\2#\2", fragment)
 
 
+def _assets(fragment: str, base: str, repo: str) -> str:
+    """A picture the page names relative to its own file is read from the repository, not from this site."""
+
+    def rewrite(match: re.Match) -> str:
+        quote, src = match.group(1), match.group(2)
+        if src.startswith(("http:", "https:", "data:", "/", "#", "mailto:")):
+            return match.group(0)
+        path = posixpath.normpath(posixpath.join(base, src.split("#")[0].split("?")[0]))
+        if path.startswith(".."):
+            return match.group(0)
+        return f"src={quote}https://raw.githubusercontent.com/{OWNER}/{repo}/HEAD/{path}{quote}"
+
+    return re.sub(r"""\bsrc=(["'])([^"']*)\1""", rewrite, fragment)
+
+
 def _links(fragment: str, here: str, pages: set[str]) -> str:
     """Point a link to another documentation page at that page's section, and open other sites in a new tab."""
 
@@ -327,6 +343,12 @@ def render(
             lambda m, ident=ident: f'href="#doc-{ident}--{m.group(1)}"',
             body,
         )
+        base = (
+            ""
+            if path == readme
+            else posixpath.join(docs_name(root), posixpath.dirname(relative))
+        )
+        body = _assets(body, base, connector)
         body = clean(
             _own_site(_links(body, relative, pages), connectors or set(), projects)
         )

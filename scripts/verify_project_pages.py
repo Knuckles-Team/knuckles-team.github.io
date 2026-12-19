@@ -5,7 +5,7 @@
 
 For each connector and project of the registry it reads the repository's old home page and its ``/spec-delivery/``
 page, expects a redirect to the hub page and to the repository's Canopy view, then reads the hub page and expects
-at least one documentation section. It prints ``N/N`` and exits 1 on any failure (SITE-FRONT-R050). Standard library only.
+at least one documentation section, and one deep documentation path of the repository. It prints ``N/N`` and exits 1 on any failure (SITE-FRONT-R050). Standard library only.
 """
 
 from __future__ import annotations
@@ -19,6 +19,13 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 REFRESH = re.compile(r'http-equiv="refresh" content="0; url=([^"]+)"')
+DOC = re.compile(r'<section class="doc-section" id="[^"]+" data-doc="([^"]+)"')
+
+
+def old_address(relative: str) -> str:
+    """The directory address the old documentation site served for a page of the docs folder."""
+    parts = relative.removesuffix(".md").split("/")
+    return "/".join(parts[:-1] if parts[-1] == "index" else parts)
 
 
 def get(url: str) -> tuple[int, str]:
@@ -53,6 +60,18 @@ def check(origin: str, group: str, name: str) -> list[str]:
         problems.append(
             f"hub page {hub} shows no documentation under the shared header (status {code})"
         )
+    # a deep documentation path: the nested page whose old address has the most parts
+    pages = [d for d in DOC.findall(page) if d != "README.md"]
+    if pages:
+        deep = max(pages, key=lambda d: (len(old_address(d).split("/")), d))
+        address = old_address(deep)
+        url = f"{origin}/{name}/{address}/" if address else f"{origin}/{name}/"
+        code, text = get(url)
+        target = REFRESH.search(text)
+        if code != 200 or not target or not target.group(1).startswith(f"{hub}#doc-"):
+            problems.append(
+                f"deep path {url} does not forward to a section of {hub} (status {code})"
+            )
     return problems
 
 

@@ -185,9 +185,12 @@ def test_a_project_page_renders_its_pages_folder_and_a_missing_one_stops_the_bui
     tree = tmp_path / "core-one"
     (tree / "pages").mkdir(parents=True)
     (tree / "README.md").write_text(
-        "# Core\n\n[old](https://knuckles-team.github.io/core-one/)\n", encoding="utf-8"
+        "# Core\n\n[old](https://knuckles-team.github.io/core-one/)\n\n![logo](docs/assets/logo.png)\n",
+        encoding="utf-8",
     )
-    (tree / "pages" / "index.md").write_text("# Home\n\n## Part\n", encoding="utf-8")
+    (tree / "pages" / "index.md").write_text(
+        "# Home\n\n## Part\n\n![shot](img/shot.png)\n", encoding="utf-8"
+    )
     registry = {
         "connectors": [],
         "projects": [
@@ -201,3 +204,12 @@ def test_a_project_page_renders_its_pages_folder_and_a_missing_one_stops_the_bui
     docs = build_site.project_documentation(registry, {}, tmp_path, False)
     assert docs["core-one"]["pages"] == 2
     assert 'href="/projects/core-one/"' in docs["core-one"]["html"]
+    html = docs["core-one"]["html"]
+    assert (
+        'src="https://raw.githubusercontent.com/Knuckles-Team/core-one/HEAD/docs/assets/logo.png"'
+        in html
+    )
+    assert (
+        'src="https://raw.githubusercontent.com/Knuckles-Team/core-one/HEAD/pages/img/shot.png"'
+        in html
+    )
