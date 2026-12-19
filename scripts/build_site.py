@@ -525,8 +525,9 @@ def connector_documentation(
         repo = connector["id"]
         root = connector_docs.load_tree(docs_src, repo)
         version = facts.get(repo, {}).get("version")
-        if root is None and cache is not None and version:
-            root = connector_docs.fetch(repo, f"v{version}", token, cache)
+        if root is None and cache is not None:
+            tag = f"v{version}" if version else connector_docs.latest_tag(repo, token)
+            root = connector_docs.fetch(repo, tag, token, cache) if tag else None
         if root is not None and (rendered := connector_docs.render(root, repo)):
             docs[repo] = rendered
     if docs_src or fetch:

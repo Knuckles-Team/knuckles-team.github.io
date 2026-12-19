@@ -48,6 +48,23 @@ def slug(relative: str) -> str:
     return "-".join(parts).lower().replace("_", "-").replace(" ", "-") or "home"
 
 
+def latest_tag(repo: str, token: str | None) -> str | None:
+    """The newest release tag of ``repo`` (a ``v`` tag), or ``None`` when it has none or the network is not there."""
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{OWNER}/{repo}/tags?per_page=30",
+        headers={
+            "Accept": "application/vnd.github+json",
+            **({"Authorization": f"Bearer {token}"} if token else {}),
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            tags = [t["name"] for t in json.load(response)]
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError):
+        return None
+    return next((t for t in tags if re.fullmatch(r"v\d+(\.\d+)*", t)), None)
+
+
 def fetch(repo: str, tag: str, token: str | None, dest: Path) -> Path | None:
     """Download the released tree of ``repo`` at ``tag`` and keep its README, ``docs/`` and ``mkdocs.yml``.
 

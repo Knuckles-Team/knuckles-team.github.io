@@ -161,3 +161,7 @@
   .doc-layout { grid-template-columns: 17rem minmax(0, 1fr); align-items: start; }
   .doc-toc { position: sticky; top: 72px; max-height: calc(100vh - 96px); overflow-y: auto; }
 }
+
+/* A long name or command never widens a phone page */
+.hub-section, .cat-detail { min-width: 0; overflow-wrap: anywhere; }
+.hub pre { overflow-x: auto; max-width: 100%; }
