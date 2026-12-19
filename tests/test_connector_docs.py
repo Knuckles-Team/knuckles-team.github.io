@@ -122,3 +122,21 @@ def test_the_connector_page_shows_the_documentation_block_and_its_action(
     )
     bare = base._catalog().connector_page(demo)
     assert 'id="documentation"' not in bare
+
+
+@pytest.mark.spec("SITE-FRONT-R044")
+def test_a_heading_link_that_misses_and_an_old_site_link_never_leave_a_broken_address(
+    tmp_path: Path,
+) -> None:
+    tree = _tree(tmp_path)
+    (tree / "README.md").write_text(
+        "# Demo\n\n[a](#security--governance) [b](#tools)\n\n## Tools\n\n"
+        "[old](https://knuckles-team.github.io/gone-project/deployment/) "
+        "[mine](https://knuckles-team.github.io/demo-mcp/usage/) "
+        "[tab](https://knuckles-team.github.io/agents/)\n",
+        encoding="utf-8",
+    )
+    html = connector_docs.render(tree, "demo-mcp", {"demo-mcp"})["html"]
+    assert 'href="#doc-readme"' in html and 'href="#doc-readme--tools"' in html
+    assert "gone-project" not in html and ">old<" not in html.replace("old</", "old<")
+    assert 'href="/connectors/demo-mcp/"' in html and 'href="/agents/"' in html

@@ -154,7 +154,57 @@ def _links(fragment: str, here: str, pages: set[str]) -> str:
     return re.sub(r'href="([^"]*)"', rewrite, fragment)
 
 
-def render(root: Path, connector: str) -> dict | None:
+ORIGIN = "https://knuckles-team.github.io"
+HUB_ROUTES = {
+    "connectors",
+    "agents",
+    "architecture",
+    "use",
+    "build",
+    "status",
+    "contribute",
+    "use-cases",
+    "videos",
+}
+ANCHOR = re.compile(r'<a href="([^"]*)"([^>]*)>(.*?)</a>', re.DOTALL)
+
+
+def _own_site(fragment: str, connectors: set[str]) -> str:
+    """Links to this site's old connector sites go to the hub page. A link to a page that no longer exists is text."""
+
+    def rewrite(match: re.Match) -> str:
+        href, _rest, label = match.groups()
+        if not href.startswith(ORIGIN):
+            return match.group(0)
+        parts = [p for p in href[len(ORIGIN) :].split("#")[0].split("/") if p]
+        if not parts or parts[0] in HUB_ROUTES:
+            return f'<a href="{href[len(ORIGIN) :] or "/"}">{label}</a>'
+        if parts[0] in connectors:
+            return f'<a href="/connectors/{parts[0]}/">{label}</a>'
+        return label
+
+    return ANCHOR.sub(rewrite, fragment)
+
+
+def _anchors(body: str, ident: str) -> str:
+    """An in-page link whose heading the renderer numbered differently points at the top of its own section."""
+    ids = set(re.findall(r'id="([^"]+)"', body))
+    return re.sub(
+        r'href="#(doc-[^"]+)"',
+        lambda m: (
+            m.group(0)
+            if m.group(1) in ids
+            or m.group(1).startswith("doc-")
+            and "--" not in m.group(1)
+            else f'href="#doc-{ident}"'
+        ),
+        body,
+    )
+
+
+def render(
+    root: Path, connector: str, connectors: set[str] | None = None
+) -> dict | None:
     """The documentation block of the released tree at ``root``: ``{"html", "toc", "pages"}``, or ``None``."""
     if markdown is None:
         return None
@@ -198,7 +248,8 @@ def render(root: Path, connector: str) -> dict | None:
             lambda m, ident=ident: f'href="#doc-{ident}--{m.group(1)}"',
             body,
         )
-        body = clean(_links(body, relative, pages))
+        body = clean(_own_site(_links(body, relative, pages), connectors or set()))
+        body = _anchors(body, ident)
         if not re.search(r"<h2\b", body):
             body = f"<h2>{html.escape(title)}</h2>" + body
         sections.append(

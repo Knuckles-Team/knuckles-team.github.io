@@ -528,7 +528,11 @@ def connector_documentation(
         if root is None and cache is not None:
             tag = f"v{version}" if version else connector_docs.latest_tag(repo, token)
             root = connector_docs.fetch(repo, tag, token, cache) if tag else None
-        if root is not None and (rendered := connector_docs.render(root, repo)):
+        if root is not None and (
+            rendered := connector_docs.render(
+                root, repo, {c["id"] for c in registry["connectors"]}
+            )
+        ):
             docs[repo] = rendered
     if docs_src or fetch:
         print(
