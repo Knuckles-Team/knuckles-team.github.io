@@ -63,7 +63,16 @@ def inject_bar(page: str) -> str:
         ".app{height:calc(100vh - var(--sx-height,56px) - var(--canopy-bar-h));"
         "height:calc(100dvh - var(--sx-height,56px) - var(--canopy-bar-h))}</style>"
     )
-    return page.replace(marker, fit + bar("map") + marker, 1)
+    page = page.replace(marker, fit + bar("map") + marker, 1)
+    if (
+        'rel="icon"' not in page and "</head>" in page
+    ):  # a page without an icon makes the browser ask for /favicon.ico
+        page = page.replace(
+            "</head>",
+            '<link rel="icon" href="/assets/shell/icons/arbora.png" type="image/png"></head>',
+            1,
+        )
+    return page
 
 
 def _read(canopy: Path, name: str) -> dict:
@@ -110,7 +119,7 @@ def tiles(items: list[tuple[int | float | str, str]]) -> str:
         else:
             num = f"<strong>{_e(value)}</strong>"
         out.append(f'<li class="canopy-tile">{num}<span>{_e(label)}</span></li>')
-    return f'<ul class="canopy-tiles" data-motion="stagger">{"".join(out)}</ul>'
+    return f'<ul class="canopy-tiles" style="--n:{len(out)}" data-motion="stagger">{"".join(out)}</ul>'
 
 
 _STATE_KIND = {
@@ -121,6 +130,9 @@ _STATE_KIND = {
     "passed": "ok",
     "failed": "danger",
 }
+
+
+PHONE_TOP = 20
 
 
 def _n(value) -> str:
@@ -203,24 +215,31 @@ def tour(canopy: Path, numbers: dict, data: dict) -> str:
 # --- Program ----------------------------------------------------------------------------------------------------
 def program_index(canopy: Path, numbers: dict) -> str:
     prog = _read(canopy, "program")["families"]
+    kinds = {r: v.get("kind", "") for r, v in numbers.get("by_repo", {}).items()}
+    totals = {r: sum(f["rows"] for f in fams.values()) for r, fams in prog.items()}
+    ranked = sorted(prog, key=lambda r: (-totals[r], r))
+    top = set(ranked[:PHONE_TOP])
     lines = []
-    for repo, fams in sorted(
-        prog.items(), key=lambda kv: -sum(f["rows"] for f in kv[1].values())
-    ):
-        f = list(fams.values())
+    for repo in ranked:
+        f = list(prog[repo].values())
+        cells = [
+            len(f),
+            totals[repo],
+            sum(x["verified"] for x in f),
+            sum(x["specified"] for x in f),
+            sum(x["tests_bound"] for x in f),
+            sum(x["tasks_done"] for x in f),
+            sum(1 for x in f if x["task_drift"]),
+        ]
+        done, all_tasks = cells[5], sum(x["tasks_done"] + x["tasks_open"] for x in f)
+        kind = kinds.get(repo, "")
+        first = "1" if kind == "core" or repo in top else "0"
         lines.append(
-            [
-                _th(f'<a href="/architecture/program/{_slug(repo)}/">{_e(repo)}</a>'),
-                _n(len(f)),
-                _n(sum(x["rows"] for x in f)),
-                _n(sum(x["verified"] for x in f)),
-                _n(sum(x["specified"] for x in f)),
-                _n(sum(x["tests_bound"] for x in f)),
-                _t(
-                    f"{sum(x['tasks_done'] for x in f):,} of {sum(x['tasks_done'] + x['tasks_open'] for x in f):,}"
-                ),
-                _n(sum(1 for x in f if x["task_drift"])),
-            ]
+            f'<tr data-kind="{_e(kind or "other")}" data-first="{first}" data-name="{_e(repo)}">'
+            + _th(f'<a href="/architecture/program/{_slug(repo)}/">{_e(repo)}</a>')
+            + "".join(f'<td data-v="{v}">{v:,}</td>' for v in cells[:5])
+            + f'<td data-v="{done}">{done:,} of {all_tasks:,}</td>'
+            + f'<td data-v="{cells[6]}">{cells[6]:,}</td></tr>'
         )
     rule = (
         '<section class="canopy-rule" data-motion="reveal"><h2>How a row gets its status</h2>'
@@ -229,18 +248,21 @@ def program_index(canopy: Path, numbers: dict) -> str:
         "Each status is computed from the default branch at build time. A retired row leaves the percentage.</p>"
         f"<p>{_e(_scope(numbers))}</p></section>"
     )
-    table = _table(
-        [
-            "Repository",
-            "Families",
-            "Rows",
-            "Verified",
-            "Specified",
-            "Rows with a bound test",
-            "Tasks checked",
-            "Families where tasks disagree",
-        ],
-        lines,
+    heads = [
+        "Repository",
+        "Families",
+        "Rows",
+        "Verified",
+        "Specified",
+        "Rows with a bound test",
+        "Tasks checked",
+        "Families where tasks disagree",
+    ]
+    th = "".join(f'<th scope="col">{h}</th>' for h in heads)
+    table = (
+        f'<div class="canopy-table" data-program="1" data-total="{len(lines)}"><table id="program-table">'
+        f"<thead><tr>{th}</tr></thead><tbody>{''.join(lines)}</tbody></table></div>"
+        '<script src="/assets/canopy-program.js" defer></script>'
     )
     drift = (
         '<p class="canopy-note">Task checkboxes are kept by hand in each family\'s task file. Where the share of tasks checked is far below the share of rows '

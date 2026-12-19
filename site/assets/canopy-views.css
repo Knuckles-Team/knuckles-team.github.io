@@ -8,7 +8,7 @@
   position: relative; z-index: 3; margin: 0 auto; width: var(--content, 100%); max-width: 100%; padding: var(--s-2, 8px) 0;
   view-transition-name: canopy-bar;
 }
-.canopy-bar ul { display: flex; flex-wrap: nowrap; gap: var(--s-2, 8px); margin: 0; padding: 0 var(--s-1, 4px); list-style: none; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.hub .canopy-bar ul, .canopy-bar ul { width: 100%; max-width: none !important; display: flex; flex-wrap: nowrap; gap: var(--s-2, 8px); margin: 0; padding: 0 var(--s-1, 4px); list-style: none; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .canopy-bar ul::-webkit-scrollbar { display: none; }
 .canopy-bar a {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-4, 16px); border: 1px solid var(--cb-line); border-radius: var(--cb-r);
@@ -37,7 +37,7 @@
 .canopy-table thead th { color: var(--ink-2); font-weight: var(--w-bold); background: var(--surf-2); position: sticky; top: 0; }
 .canopy-table td:not(:first-child) { font-variant-numeric: tabular-nums; }
 .canopy-note { color: var(--ink-2); }
-.canopy-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+.canopy-tiles, .hub ul.canopy-tiles { width: 100%; max-width: none !important; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
 .canopy-tile { background: var(--surf-1); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s-4); box-shadow: var(--elev-1); }
 .canopy-tile strong { display: block; font-size: var(--t-2xl); font-weight: var(--w-black); color: var(--glacier-ink); line-height: var(--lh-tight); }
 .canopy-tile span { color: var(--ink-2); font-size: var(--t-sm); }
@@ -64,3 +64,25 @@
   .tour-step { padding: var(--s-4); border-radius: var(--r-md); }
 }
 .hub > .canopy-bar { grid-column: 1 / -1; width: 100%; }
+@media (min-width: 640px) { .canopy-tiles, .hub ul.canopy-tiles { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); } }
+/* On a screen narrower than the seven pills, the bar scrolls sideways and the right edge fades. */
+@media (max-width: 1279px) { .canopy-bar ul { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); } }
+.canopy-tools { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin: 0; }
+.canopy-tools input, .canopy-tools select { min-height: 44px; padding: 0 var(--s-3); border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--surf-1); color: var(--ink-1); font: inherit; }
+.canopy-tools input { flex: 1 1 14rem; }
+.canopy-tools button, .canopy-sort { min-height: 44px; padding: 0 var(--s-4); border: 1px solid var(--line-strong); border-radius: var(--r-pill); background: var(--surf-1); color: var(--ink-1); font: inherit; cursor: pointer; }
+.canopy-sort { min-height: 0; padding: 0; border: 0; background: none; font-weight: inherit; }
+th[aria-sort="ascending"] .canopy-sort::after { content: " \25B2"; }
+th[aria-sort="descending"] .canopy-sort::after { content: " \25BC"; }
+.canopy-tools [hidden], .canopy-table tr[hidden] { display: none; }
+.canopy-count { color: var(--ink-2); }
+/* A table stays a table on a phone: it scrolls sideways inside its frame instead of stacking its cells. */
+.canopy-table { overflow-x: auto; max-width: 100%; }
+.hub .canopy-table table { display: table; min-width: 640px; }
+.hub .canopy-table table thead { display: table-header-group; position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+.hub .canopy-table table tbody { display: table-row-group; }
+.hub .canopy-table table tr { display: table-row; }
+.hub .canopy-table table th, .hub .canopy-table table td { display: table-cell; }
+.hub .canopy-table table td::before { content: none; }
+.hub .canopy-table table tr[hidden] { display: none; }
+.canopy-sort { color: inherit; text-align: left; }

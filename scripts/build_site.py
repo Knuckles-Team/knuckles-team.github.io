@@ -813,9 +813,8 @@ def build(
         index.write_text(
             canopy_pages.inject_bar(index.read_text(encoding="utf-8")), encoding="utf-8"
         )
-        shutil.copy(
-            ROOT / "site/assets/canopy-views.css", out / "assets/canopy-views.css"
-        )
+        for asset in ("canopy-views.css", "canopy-program.js"):
+            shutil.copy(ROOT / "site/assets" / asset, out / "assets" / asset)
         try:
             canopy_pages.write_all(site, out / "architecture", numbers)
         except canopy_pages.CanopyViewRefused as exc:
@@ -852,7 +851,11 @@ def _shader() -> dict[str, bytes]:
     """The pinned hero effect, verified; an unreachable registry leaves the hero on its static gradient."""
     try:
         return site_shader.vendor_files()
-    except Exception as error:  # the page works without the effect
+    except (
+        site_shader.site_tokens.TokenError,
+        OSError,
+        ValueError,
+    ) as error:  # the page works without the effect
         print(f"site: the hero effect was not vendored ({error})", file=sys.stderr)
         return {}
 
