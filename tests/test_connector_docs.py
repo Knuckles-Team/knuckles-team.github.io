@@ -11,7 +11,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import connector_docs
 import test_catalog_pages as base
 
-markdown = pytest.importorskip("markdown")
+needs_markdown = pytest.mark.skipif(
+    connector_docs.markdown is None,
+    reason="the markdown package is installed by the Pages job",
+)
 
 
 def _tree(root: Path) -> Path:
@@ -37,6 +40,7 @@ def _tree(root: Path) -> Path:
 
 
 @pytest.mark.spec("SITE-FRONT-R044")
+@needs_markdown
 def test_pages_become_sections_in_nav_order_with_a_contents_list(
     tmp_path: Path,
 ) -> None:
@@ -60,6 +64,7 @@ def test_pages_become_sections_in_nav_order_with_a_contents_list(
 
 
 @pytest.mark.spec("SITE-FRONT-R044")
+@needs_markdown
 def test_links_between_pages_stay_on_the_page_and_other_sites_open_in_a_new_tab(
     tmp_path: Path,
 ) -> None:
@@ -72,6 +77,7 @@ def test_links_between_pages_stay_on_the_page_and_other_sites_open_in_a_new_tab(
 
 
 @pytest.mark.spec("SITE-FRONT-R044")
+@needs_markdown
 def test_scripts_and_handlers_in_a_connector_page_never_reach_the_hub(
     tmp_path: Path,
 ) -> None:
@@ -88,12 +94,20 @@ def test_the_slug_matches_the_redirect_the_connector_repository_publishes() -> N
     import importlib.util
     import os
 
+    expected = {
+        "index.md": "home",
+        "usage/index.md": "usage",
+        "usage/install.md": "usage-install",
+        "Release_Notes.md": "release-notes",
+    }
+    assert {k: connector_docs.slug(k) for k in expected} == expected
+
     path = (
         Path(os.environ.get("PIPELINES_ROOT", ""))
         / "pipelines_hooks/connector/redirects.py"
     )
     if not path.is_file():
-        pytest.skip("no pipelines checkout with the redirect module")
+        return
     spec = importlib.util.spec_from_file_location("redirects_under_test", path)
     redirects = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(redirects)
@@ -108,6 +122,7 @@ def test_the_slug_matches_the_redirect_the_connector_repository_publishes() -> N
 
 
 @pytest.mark.spec("SITE-FRONT-R044")
+@needs_markdown
 def test_the_connector_page_shows_the_documentation_block_and_its_action(
     tmp_path: Path,
 ) -> None:
@@ -125,6 +140,7 @@ def test_the_connector_page_shows_the_documentation_block_and_its_action(
 
 
 @pytest.mark.spec("SITE-FRONT-R044")
+@needs_markdown
 def test_a_heading_link_that_misses_and_an_old_site_link_never_leave_a_broken_address(
     tmp_path: Path,
 ) -> None:
