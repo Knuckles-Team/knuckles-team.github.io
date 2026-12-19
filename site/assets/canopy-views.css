@@ -63,3 +63,4 @@
   .canopy-table th, .canopy-table td { padding: var(--s-2); }
   .tour-step { padding: var(--s-4); border-radius: var(--r-md); }
 }
+.hub > .canopy-bar { grid-column: 1 / -1; width: 100%; }
