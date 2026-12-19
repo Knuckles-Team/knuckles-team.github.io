@@ -13,6 +13,8 @@ import re
 from collections import Counter
 from pathlib import Path
 
+import canopy_palette
+
 ROOT = Path(__file__).resolve().parents[1]
 NAV = ROOT / "site/data/canopy-nav.json"
 TOUR = ROOT / "site/data/canopy-tour.json"
@@ -63,7 +65,7 @@ def inject_bar(page: str) -> str:
         ".app{height:calc(100vh - var(--sx-height,56px) - var(--canopy-bar-h));"
         "height:calc(100dvh - var(--sx-height,56px) - var(--canopy-bar-h))}</style>"
     )
-    page = page.replace(marker, fit + bar("map") + marker, 1)
+    page = page.replace(marker, fit + canopy_palette.css() + bar("map") + marker, 1)
     if (
         'rel="icon"' not in page and "</head>" in page
     ):  # a page without an icon makes the browser ask for /favicon.ico

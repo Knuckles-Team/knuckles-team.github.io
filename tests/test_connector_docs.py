@@ -156,3 +156,20 @@ def test_a_heading_link_that_misses_and_an_old_site_link_never_leave_a_broken_ad
     assert 'href="#doc-readme"' in html and 'href="#doc-readme--tools"' in html
     assert "gone-project" not in html and ">old<" not in html.replace("old</", "old<")
     assert 'href="/connectors/demo-mcp/"' in html and 'href="/agents/"' in html
+
+
+@needs_markdown
+@pytest.mark.spec("SITE-FRONT-R044")
+def test_a_connector_with_no_documentation_stops_the_build_and_is_named(
+    tmp_path: Path,
+) -> None:
+    import build_site
+
+    _tree(tmp_path)
+    registry = {"connectors": [{"id": "demo-mcp"}, {"id": "bare-mcp"}]}
+    with pytest.raises(SystemExit, match=r"CONNECTOR_DOCS_MISSING: bare-mcp"):
+        build_site.connector_documentation(registry, {}, tmp_path, False)
+    docs = build_site.connector_documentation(
+        {"connectors": [{"id": "demo-mcp"}]}, {}, tmp_path, False
+    )
+    assert list(docs) == ["demo-mcp"]

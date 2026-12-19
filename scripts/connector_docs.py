@@ -15,6 +15,7 @@ import io
 import json
 import re
 import tarfile
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path, PurePosixPath
@@ -65,22 +66,31 @@ def latest_tag(repo: str, token: str | None) -> str | None:
     return next((t for t in tags if re.fullmatch(r"v\d+(\.\d+)*", t)), None)
 
 
-def fetch(repo: str, tag: str, token: str | None, dest: Path) -> Path | None:
-    """Download the released tree of ``repo`` at ``tag`` and keep its README, ``docs/`` and ``mkdocs.yml``.
+def fetch(repo: str, tag: str | None, token: str | None, dest: Path) -> Path | None:
+    """Download the tree of ``repo`` at ``tag`` (the default branch when ``tag`` is empty) and keep its README, ``docs/`` and ``mkdocs.yml``.
 
     Returns the directory, or ``None`` when the release or the network is not there.
     """
     request = urllib.request.Request(
-        f"https://api.github.com/repos/{OWNER}/{repo}/tarball/{tag}",
+        f"https://api.github.com/repos/{OWNER}/{repo}/tarball/{tag or ''}".rstrip("/"),
         headers={
             "Accept": "application/vnd.github+json",
             **({"Authorization": f"Bearer {token}"} if token else {}),
         },
     )
-    try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            data = response.read(MAX_BYTES + 1)
-    except (urllib.error.URLError, TimeoutError, OSError):
+    data = b""
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                data = response.read(MAX_BYTES + 1)
+            break
+        except urllib.error.HTTPError as error:
+            if error.code in {403, 404}:
+                return None
+        except (urllib.error.URLError, TimeoutError, OSError):
+            pass
+        time.sleep(2 * (attempt + 1))
+    else:
         return None
     if len(data) > MAX_BYTES:
         return None

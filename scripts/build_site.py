@@ -516,29 +516,47 @@ def connector_documentation(
     """The rendered documentation of each connector's released tree (SITE-FRONT-R044).
 
     A tree comes from ``docs_src`` (one folder for each connector) or, with ``fetch``, from the release tag of the
-    connector's repository. A connector with neither shows no documentation block.
+    connector's repository. A connector with no rendered page stops the build with CONNECTOR_DOCS_MISSING.
     """
     docs: dict[str, dict] = {}
+    missing: list[str] = []
     token = os.environ.get("GITHUB_TOKEN")
     cache = Path(tempfile.mkdtemp(prefix="connector-docs-")) if fetch else None
+    names = {c["id"] for c in registry["connectors"]}
     for connector in registry["connectors"]:
         repo = connector["id"]
         root = connector_docs.load_tree(docs_src, repo)
-        version = facts.get(repo, {}).get("version")
+        why = "no tree in the documentation directory"
         if root is None and cache is not None:
-            tag = f"v{version}" if version else connector_docs.latest_tag(repo, token)
-            root = connector_docs.fetch(repo, tag, token, cache) if tag else None
-        if root is not None and (
-            rendered := connector_docs.render(
-                root, repo, {c["id"] for c in registry["connectors"]}
-            )
-        ):
+            version = facts.get(repo, {}).get("version")
+            # the release tag, then the newest tag, then the default branch of a connector with no release yet
+            for tag in dict.fromkeys(
+                [
+                    f"v{version}" if version else None,
+                    connector_docs.latest_tag(repo, token),
+                    None,
+                ]
+            ):
+                root = connector_docs.fetch(repo, tag, token, cache)
+                if root is not None:
+                    break
+            why = "the repository tree could not be fetched"
+        rendered = (
+            connector_docs.render(root, repo, names) if root is not None else None
+        )
+        if rendered:
             docs[repo] = rendered
+        else:
+            missing.append(
+                f"{repo}: {why if root is None else 'no README or docs pages'}"
+            )
     if docs_src or fetch:
         print(
             f"docs: {len(docs)} of {len(registry['connectors'])} connectors render their documentation",
             file=sys.stderr,
         )
+        if missing:
+            raise SystemExit("CONNECTOR_DOCS_MISSING: " + "; ".join(missing))
     return docs
 
 

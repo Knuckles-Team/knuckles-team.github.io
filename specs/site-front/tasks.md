@@ -56,3 +56,4 @@
 - [ ] T044 [US2] SITE-FRONT-R044 The connector page is the connector's documentation page.
 - [ ] T045 [US2] SITE-FRONT-R045 Content is visible before any motion runs.
 - [ ] T046 [US2] SITE-FRONT-R046 The agents list is compact, searchable and filterable.
+- [ ] T047 [US2] SITE-FRONT-R047 The Canopy map is drawn in the design language v2 palette.
