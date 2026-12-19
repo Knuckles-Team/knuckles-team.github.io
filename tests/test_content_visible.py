@@ -70,6 +70,7 @@ def served(tmp_path_factory):
 
 
 @base.needs_pipelines
+@pytest.mark.browser
 @pytest.mark.spec("SITE-FRONT-R045")
 @pytest.mark.parametrize("scripts", [False, True], ids=["no-js", "js"])
 @pytest.mark.parametrize("theme", ["light", "dark"])
@@ -105,6 +106,7 @@ def test_every_tab_shows_its_cards_with_and_without_scripts(
 
 
 @base.needs_pipelines
+@pytest.mark.browser
 @pytest.mark.spec("SITE-FRONT-R045")
 def test_a_tall_section_is_visible_at_load_though_it_can_never_be_a_tenth_on_screen(
     served,

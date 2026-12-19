@@ -8,3 +8,9 @@ dependencies = []
 # The pre-push fast-tests hook runs this repository's affected tests through
 # `uv run --frozen pytest`; the version follows the scion-sdk pin.
 dev = ["pytest==9.2.0", "jsonschema==4.26.0", "playwright==1.66.0"]
+
+[tool.pytest.ini_options]
+markers = [
+  "spec(id): the specification row a test is bound to",
+  "browser: drives a headless browser; the pre-push fast tests leave it to the Pages workflow",
+]
