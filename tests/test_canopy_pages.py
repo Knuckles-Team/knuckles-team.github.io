@@ -310,3 +310,13 @@ def test_the_releases_view_shows_each_phase_with_its_scenario(
         and "2 of 4 (50%)" in text
     )
     assert "3 rows are not scheduled" in text
+
+
+@pytest.mark.spec("SITE-FRONT-R060")
+def test_the_command_line_parses_and_names_the_canopy_option_once(capsys) -> None:
+    import build_site
+
+    with pytest.raises(SystemExit) as stop:
+        build_site.main(["--help"])
+    assert stop.value.code == 0
+    assert capsys.readouterr().out.count("  --canopy CANOPY") == 1

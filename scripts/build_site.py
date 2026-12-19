@@ -797,11 +797,6 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="fail the build when a registry address does not answer",
     )
-    parser.add_argument(
-        "--canopy",
-        type=Path,
-        help="a built Canopy tree; its export/numbers.json is the one count of connectors",
-    )
     args = parser.parse_args(argv)
     site = build(
         args.pipelines,
