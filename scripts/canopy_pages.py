@@ -49,6 +49,14 @@ def bar(active: str) -> str:
     )
 
 
+FULL_HEADER = re.compile(r"<header\b[^>]*data-sx-header[^>]*>.*?</header>", re.DOTALL)
+
+
+def use_shared_header(page: str, header: str) -> str:
+    """Replace the explorer's header by the site's own, so the tabs and the width match every other page."""
+    return FULL_HEADER.sub(lambda _m: header.replace(" sx-wide", ""), page, count=1)
+
+
 def inject_bar(page: str) -> str:
     """Put the bar above the map's application frame, once."""
     if 'class="canopy-bar"' in page:

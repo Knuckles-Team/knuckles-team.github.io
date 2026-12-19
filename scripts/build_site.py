@@ -753,9 +753,14 @@ def build(
     if canopy is not None:
         shutil.copytree(canopy, out / "architecture", dirs_exist_ok=True)
         index = out / "architecture/index.html"
-        index.write_text(
-            canopy_pages.inject_bar(index.read_text(encoding="utf-8")), encoding="utf-8"
-        )
+        text = canopy_pages.inject_bar(index.read_text(encoding="utf-8"))
+        if (
+            "data-sx-header" in text
+        ):  # the same header, with the same tabs, as every other page
+            text = canopy_pages.use_shared_header(
+                text, site.lib.header_html(site.shell, section="canopy")
+            )
+        index.write_text(text, encoding="utf-8")
         for asset in ("canopy-views.css", "canopy-program.js"):
             shutil.copy(ROOT / "site/assets" / asset, out / "assets" / asset)
         try:

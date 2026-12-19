@@ -320,3 +320,46 @@ def test_the_command_line_parses_and_names_the_canopy_option_once(capsys) -> Non
         build_site.main(["--help"])
     assert stop.value.code == 0
     assert capsys.readouterr().out.count("  --canopy CANOPY") == 1
+
+
+@needs_pipelines
+@pytest.mark.spec("SITE-FRONT-R048")
+def test_every_page_header_lists_the_same_tabs_and_the_map_marks_canopy(
+    tmp_path: Path, monkeypatch
+) -> None:
+    import canopy_fixture
+
+    real = canopy_fixture.build
+
+    def with_header(root, **kw):
+        out = real(root, **kw)
+        page = out / "index.html"
+        page.write_text(
+            page.read_text(encoding="utf-8").replace(
+                "<body>",
+                '<body><header class="sx-header sx-wide" data-sx-header><nav class="sx-nav" data-sx-nav>'
+                '<a class="sx-link" href="/architecture/">Canopy</a></nav></header>',
+                1,
+            ),
+            encoding="utf-8",
+        )
+        return out
+
+    monkeypatch.setattr(canopy_fixture, "build", with_header)
+    out = _site(tmp_path, monkeypatch)
+    tabs: dict[str, list[str]] = {}
+    for page in sorted(out.rglob("index.html")):
+        html = page.read_text(encoding="utf-8")
+        nav = re.search(
+            r'<nav class="sx-nav"[^>]*data-sx-nav>(.*?)</nav>', html, re.DOTALL
+        )
+        if nav:
+            tabs[page.relative_to(out).as_posix()] = re.findall(
+                r'<a class="sx-link" href="([^"]+)"', nav.group(1)
+            )
+    assert "architecture/index.html" in tabs and len(tabs) > 20
+    assert "/agents/" in tabs["architecture/index.html"]
+    assert {tuple(v) for v in tabs.values()} == {tuple(tabs["architecture/index.html"])}
+    arch = (out / "architecture/index.html").read_text(encoding="utf-8")
+    assert re.search(r'href="/architecture/"[^>]*aria-current="page"', arch)
+    assert "sx-wide" not in arch

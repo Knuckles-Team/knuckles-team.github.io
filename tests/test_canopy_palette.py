@@ -45,3 +45,32 @@ def test_the_page_carries_the_computed_palette_after_the_explorer_block() -> Non
         r'<style id="canopy-palette">(.*?)</style>', page, re.DOTALL
     ).group(1)
     assert ':root[data-theme="dark"]' in style and "prefers-color-scheme:dark" in style
+
+
+@pytest.mark.spec("SITE-FRONT-R047")
+def test_the_pipelines_mirror_of_the_tokens_and_its_palette_match_the_site_source() -> (
+    None
+):
+    import importlib.util
+    import json
+    import os
+
+    base = Path(os.environ.get("PIPELINES_ROOT", "")) / "scripts/architecture_explorer"
+    if not (base / "palette_v2.py").is_file():
+        return
+    assert (
+        json.loads((base / "design-v2-tokens.json").read_text(encoding="utf-8"))
+        == canopy_palette.blocks()
+    )
+    spec = importlib.util.spec_from_file_location(
+        "palette_v2_under_test", base / "palette_v2.py"
+    )
+    mirror = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mirror)
+    both = canopy_palette.blocks()
+    assert mirror.palette(both["light"], False) == canopy_palette.palette(
+        both["light"], False
+    )
+    assert mirror.palette(both["dark"], True) == canopy_palette.palette(
+        both["dark"], True
+    )
