@@ -1,0 +1,11 @@
+{
+  "views": [
+    {"id": "tour", "title": "Tour", "href": "/architecture/tour/", "question": "What is this?"},
+    {"id": "map", "title": "Map", "href": "/architecture/", "question": "How does it fit together?"},
+    {"id": "program", "title": "Program", "href": "/architecture/program/", "question": "Is the work real?"},
+    {"id": "constitution", "title": "Constitution", "href": "/architecture/constitution/", "question": "What rules is it held to?"},
+    {"id": "metrics", "title": "Metrics", "href": "/architecture/metrics/", "question": "How is it going?"},
+    {"id": "releases", "title": "Releases", "href": "/architecture/releases/", "question": "What ships, and when?"},
+    {"id": "open", "title": "Open work", "href": "/architecture/open/", "question": "Where can I help?"}
+  ]
+}

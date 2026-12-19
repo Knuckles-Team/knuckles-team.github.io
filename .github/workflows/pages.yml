@@ -219,6 +219,15 @@ jobs:
             fi
             git clone --depth 1 --quiet ${ref} "https://github.com/Knuckles-Team/${slug}.git" "skills-src/${slug}"
           done
+      - name: Build architecture explorer
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          npm ci --prefix generator/scripts/architecture_explorer --no-audit --no-fund
+          python3 generator/scripts/architecture_explorer/build.py --mode github \
+            --source-families generator/scripts/architecture_explorer/source-families.json \
+            --page hub/build/canopy/index.html
       - name: Build the front site
         env:
           PYTHONPATH: generator
@@ -230,20 +239,11 @@ jobs:
           if [ -f hub/site/data/recordings/use.json ] && [ -f hub/site/data/recordings/build.json ]; then require="--require-recordings"; fi
           python3 hub/scripts/build_site.py --pipelines generator --out hub/build/site \
             --status hub/build/status.html --use-cases hub/build/use-cases --probe \
-            --skills-src skills-src ${require}
+            --skills-src skills-src --canopy hub/build/canopy ${require}
       - name: Compare the guides with the shared facts
         run: |
           facts=skills-src/arbora/arbora/harness_plugins/guide_facts.toml
           if [ -f "${facts}" ]; then python3 hub/scripts/check_guide_facts.py "${facts}" hub/build/site; else echo "no shared facts file in this arbora revision; the check waits for the release that carries it"; fi
-      - name: Build architecture explorer
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          npm ci --prefix generator/scripts/architecture_explorer --no-audit --no-fund
-          python3 generator/scripts/architecture_explorer/build.py --mode github \
-            --source-families generator/scripts/architecture_explorer/source-families.json \
-            --page hub/build/site/architecture/index.html
       - name: Verify export
         run: |
           set -euo pipefail

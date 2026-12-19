@@ -34,7 +34,7 @@ def _between(text: str, start: str, end: str) -> str:
     return text[i : text.index(end, i)]
 
 
-def split(report: str) -> dict[str, str]:
+def split(report: str, numbers: dict | None = None) -> dict[str, str]:
     """Pages by path: ``status/index.html`` and ``status/<repository>/index.html``."""
     main_start = report.index("<main>")
     main_end = report.index("</main>")
@@ -48,6 +48,18 @@ def split(report: str) -> dict[str, str]:
     rest = after.replace(script, "", 1)
 
     intro = main[: main.index("<h2>Specifications</h2>")]
+    if numbers is not None:
+        # SITE-FRONT-R061: the totals come from the one numbers document, which covers every scanned repository.
+        import site_numbers
+
+        head, _, _ = intro.partition("<h2>Requirement delivery</h2>")
+        head = re.sub(
+            r"<p><strong>(\d+) specs</strong>",
+            r"<p>Read in detail below: <strong>\1 specs</strong>",
+            head,
+            count=1,
+        )
+        intro = head + site_numbers.status_block(numbers)
     legend = _between(main, "<details><summary>State legend", "<label>Search")
     controls = _between(main, "<label>Search", "<table>")
     tail = main[main.index("<h2>Authority register</h2>") :]

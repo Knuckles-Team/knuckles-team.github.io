@@ -15,6 +15,8 @@ import re
 from html import escape
 from pathlib import Path
 
+import site_numbers
+
 AGENT_PAGE = "/agents/"
 # The size at which an earlier text list was cut. A tool count that equals it means a list was truncated, not counted.
 TOOL_PAGE_SIZE = 60
@@ -60,30 +62,6 @@ def band_style(key: str) -> str:
 PACKAGE_WORD = re.compile(r"\b\w+-(?:mcp|api|agent|connector)\b", re.IGNORECASE)
 
 
-def load_numbers(canopy: Path | None) -> dict | None:
-    """The numbers document of a built Canopy tree (``export/numbers.json``), or None when no tree is given."""
-    if canopy is None:
-        return None
-    path = canopy / "export" / "numbers.json"
-    if not path.is_file():
-        raise ValueError(
-            f"NUMBERS_DISAGREE: {path} is missing; Canopy must be built first"
-        )
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def check_numbers(numbers: dict | None, registry: dict) -> None:
-    """The directory lists exactly the connectors that the numbers document counts (registered, live, not core)."""
-    if numbers is None:
-        return
-    listed = len(registry["connectors"])
-    counted = numbers["repositories"]["connectors"]
-    if listed != counted:
-        raise ValueError(
-            f"NUMBERS_DISAGREE: the directory lists {listed} connectors and the numbers document counts {counted}"
-        )
-
-
 class Catalog:
     """Builds the pages from the registry, the connector texts, the use cases and the agent data."""
 
@@ -98,7 +76,6 @@ class Catalog:
         facts: dict[str, dict],
         numbers: dict | None = None,
     ) -> None:
-        check_numbers(numbers, registry)
         self.numbers = numbers
         self.registry = registry
         self.copy = copy
@@ -204,6 +181,11 @@ class Catalog:
             if self.numbers
             else len(reg["connectors"])
         )
+        scope = (
+            f'<p class="hub-status" id="scope">{_e(site_numbers.connector_line(self.numbers))} {_e(site_numbers.scope(self.numbers))}</p>'
+            if self.numbers and "rows" in self.numbers
+            else ""
+        )
         return f"""
 <div class="hub-page-head">
   <h1>Connectors</h1>
@@ -216,6 +198,7 @@ class Catalog:
   <p class="hub-status" id="count" role="status" aria-live="polite">{n} connectors</p>
   <div id="bands">{"".join(bands)}</div>
   <p class="hub-empty" id="none" hidden>No connector matches. Try a shorter search or clear the category.</p>
+  {scope}
 </section>
 <script>{CONNECTOR_JS}</script>
 """

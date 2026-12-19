@@ -23,10 +23,12 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 USE_CASES = ROOT / "use-cases/data/usecases.json"
 sys.path.insert(0, str(HERE))
+import canopy_pages
 import catalog_pages
 import ecosystem_registry
 import guide_plans
 import guides
+import site_numbers
 import site_shader
 import skills_reference
 import status_split
@@ -125,7 +127,15 @@ def v2_head(*, pages: bool) -> str:
 class Site:
     """One build: the shell library, the registry document and the output directory."""
 
-    def __init__(self, pipelines: Path, out: Path, registry: dict, base: str) -> None:
+    def __init__(
+        self,
+        pipelines: Path,
+        out: Path,
+        registry: dict,
+        base: str,
+        numbers: dict | None = None,
+    ) -> None:
+        self.numbers = numbers
         self.lib = load_shell_lib(pipelines)
         self.shell = with_agents_nav(
             self.lib.load_shell(pipelines / "templates/mkdocs-theme/shell/shell.json")
@@ -219,6 +229,17 @@ class Site:
             f'<li class="hub-card{cls}"><img src="{_e(self._local(project["icon"]))}" alt="" width="48" height="48" loading="lazy">'
             f'<h3>{title}</h3><p>{_e(project["purpose"])}</p><div class="hub-links">{"".join(links)}</div></li>'
         )
+
+    def canopy_tile(self) -> str:
+        """The home tile for Canopy; its figures come from the one numbers document (SITE-FRONT-R060)."""
+        if self.numbers is None:
+            return "A zoomable map of the whole ecosystem and the state of every requirement."
+        return _e(site_numbers.canopy_tile(self.numbers))
+
+    def connector_scope(self) -> str:
+        if self.numbers is None:
+            return ""
+        return f'<p class="hub-status">{_e(site_numbers.connector_line(self.numbers))} {_e(site_numbers.scope(self.numbers))}</p>'
 
     def home(self) -> str:
         reg = self.registry
@@ -314,7 +335,7 @@ class Site:
     <a class="hub-tile lift" href="/use/" target="_self"><h3>Use Arbora</h3><p>Connect your assistant once, ask in plain words, approve what changes.</p></a>
     <a class="hub-tile lift" href="/build/" target="_self"><h3>Build with Arbora</h3><p>Connect a new system, create an agent or a skill, or change the platform.</p></a>
     <a class="hub-tile lift" href="/use-cases/" target="_self"><h3>Use cases</h3><p>Real jobs, and which projects and connectors do each part.</p></a>
-    <a class="hub-tile lift" href="/architecture/" target="_self"><h3>Canopy</h3><p>A zoomable map of the whole ecosystem and the state of every requirement.</p></a>
+    <a class="hub-tile lift" href="/architecture/" target="_self"><h3>Canopy</h3><p>{self.canopy_tile()}</p></a>
     <a class="hub-tile lift" href="/status/" target="_self"><h3>Delivery status</h3><p>What each project has delivered and what is still open.</p></a>
     {video_tile}
   </div>
@@ -457,6 +478,11 @@ def agent_files(base: str) -> tuple[str, str]:
             {"question": q["q"], "go_to": base + q["url"]} for q in data["questions"]
         ],
         "registry": base + "/ecosystem.json",
+        "canopy": [
+            {"id": v["id"], "url": base + v["href"], "answers": v["question"]}
+            for v in canopy_pages.views()
+        ],
+        "numbers": base + "/architecture/export/numbers.json",
     }
     lines = [
         "# Knuckles-Team ecosystem: start here.",
@@ -479,13 +505,6 @@ def row_spans(count: int) -> list[int]:
     base, extra = divmod(count, rows)
     sizes = [base] * (rows - extra) + [base + 1] * extra
     return [12 // size for size in sizes for _ in range(size)]
-
-
-def _numbers(canopy: Path | None) -> dict | None:
-    try:
-        return catalog_pages.load_numbers(canopy)
-    except ValueError as exc:
-        raise SystemExit(str(exc)) from exc
 
 
 def build(
@@ -529,10 +548,15 @@ def build(
             )
     if problems:
         raise SystemExit("ecosystem.json is not sound:\n" + "\n".join(problems))
+    numbers = site_numbers.load(canopy)
+    try:
+        site_numbers.check(numbers, registry)
+    except site_numbers.NumbersDisagree as exc:
+        raise SystemExit(str(exc)) from exc
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    site = Site(pipelines, out, registry, base)
+    site = Site(pipelines, out, registry, base, numbers)
     # shell assets (css, js, icons) and the tokens the whole origin shares
     from importlib import import_module  # noqa: F401
 
@@ -624,7 +648,9 @@ def build(
         ),
     )
     if status and status.is_file():
-        for rel, page in status_split.split(status.read_text(encoding="utf-8")).items():
+        for rel, page in status_split.split(
+            status.read_text(encoding="utf-8"), numbers
+        ).items():
             site.write(rel, site.wrap_existing(page, section=None))
     else:
         site.write(
@@ -659,12 +685,24 @@ def build(
         agents=load_agents(usecases),
         details=catalog_pages.load_details(usecases),
         facts=catalog_pages.load_facts(usecases),
-        numbers=_numbers(canopy),
+        numbers=numbers,
     )
     catalog.write(site)
     site.unsourced = catalog.unsourced
     for line in catalog.unsourced:
         print(f"catalog: {line}", file=sys.stderr)
+    if canopy is not None:
+        shutil.copytree(canopy, out / "architecture", dirs_exist_ok=True)
+        index = out / "architecture/index.html"
+        index.write_text(
+            canopy_pages.inject_bar(index.read_text(encoding="utf-8")), encoding="utf-8"
+        )
+        for asset in ("canopy-views.css", "canopy-program.js"):
+            shutil.copy(ROOT / "site/assets" / asset, out / "assets" / asset)
+        try:
+            canopy_pages.write_all(site, out / "architecture", numbers)
+        except canopy_pages.CanopyViewRefused as exc:
+            raise SystemExit(str(exc)) from exc
     (out / "ecosystem.json").write_text(
         json.dumps(registry, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
     )
@@ -701,6 +739,7 @@ def _shader() -> dict[str, bytes]:
         site_shader.site_tokens.TokenError,
         OSError,
         tarfile.TarError,
+        ValueError,
     ) as error:  # the page works without the effect
         print(f"site: the hero effect was not vendored ({error})", file=sys.stderr)
         return {}
@@ -747,6 +786,11 @@ def main(argv: list[str] | None = None) -> int:
         "--require-recordings",
         action="store_true",
         help="fail the build when a guide has no complete recording (publishing uses this)",
+    )
+    parser.add_argument(
+        "--canopy",
+        type=Path,
+        help="a built Canopy directory to publish at /architecture/, with its views and the one numbers document",
     )
     parser.add_argument(
         "--probe",

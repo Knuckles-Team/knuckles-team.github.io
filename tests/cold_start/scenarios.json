@@ -518,6 +518,75 @@
      ]
     }
    ]
+  },
+  {
+   "id": "where-is-it-proven",
+   "task": "How much of the specified work is built and proven, and where can I see it for one repository?",
+   "landing": [
+    "/architecture/program/",
+    "/status/"
+   ],
+   "rubric": [
+    {
+     "fact": "says status is computed from the default branch rather than written by hand",
+     "any": [
+      "computed",
+      "default branch"
+     ]
+    },
+    {
+     "fact": "points to the program view or the status page",
+     "any": [
+      "program",
+      "status"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "which-rules-apply",
+   "task": "What rules is the ecosystem held to, and how is each one enforced?",
+   "landing": [
+    "/architecture/constitution/"
+   ],
+   "rubric": [
+    {
+     "fact": "names the constitution",
+     "any": [
+      "constitution"
+     ]
+    },
+    {
+     "fact": "says a gate or a check enforces the rules",
+     "any": [
+      "gate",
+      "check",
+      "enforc"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "which-numbers-are-measured",
+   "task": "Which of the ecosystem's metrics are actually measured, and what does the site say about the others?",
+   "landing": [
+    "/architecture/metrics/"
+   ],
+   "rubric": [
+    {
+     "fact": "says some metrics are not measured",
+     "any": [
+      "not measured"
+     ]
+    },
+    {
+     "fact": "says a record or source of truth backs a measured figure",
+     "any": [
+      "record",
+      "source"
+     ]
+    }
+   ]
   }
  ]
 }

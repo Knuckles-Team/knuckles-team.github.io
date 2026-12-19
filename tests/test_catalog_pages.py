@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import catalog_pages
 import ecosystem_registry as reg
+import site_numbers
 
 PIPELINES = Path(os.environ.get("PIPELINES_ROOT", ROOT.parent / "generator"))
 needs_pipelines = pytest.mark.usefixtures(
@@ -514,22 +515,11 @@ def test_the_connector_count_is_the_numbers_document_and_a_disagreement_fails_th
         numbers=doc,
     )
     assert "Search 2 connectors" in ok.connectors_index()
-    with pytest.raises(ValueError, match="NUMBERS_DISAGREE"):
-        catalog_pages.Catalog(
-            _registry(),
-            copy=COPY,
-            usecases=None,
-            agents=[],
-            details={},
-            facts={},
-            numbers={"repositories": {"connectors": 114}},
-        )
-    with pytest.raises(ValueError, match="NUMBERS_DISAGREE"):
-        catalog_pages.load_numbers(tmp_path)
-    (tmp_path / "export").mkdir()
-    (tmp_path / "export/numbers.json").write_text(json.dumps(doc), encoding="utf-8")
-    assert catalog_pages.load_numbers(tmp_path) == doc
-    assert catalog_pages.load_numbers(None) is None
+    with pytest.raises(site_numbers.NumbersDisagree, match="NUMBERS_DISAGREE"):
+        site_numbers.check({"repositories": {"connectors": 114}}, _registry())
+    with pytest.raises(site_numbers.NumbersDisagree, match="NUMBERS_DISAGREE"):
+        site_numbers.load(tmp_path)
+    assert site_numbers.load(None) is None
 
 
 @pytest.mark.spec("SITE-FRONT-R024")
