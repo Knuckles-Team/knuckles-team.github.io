@@ -87,7 +87,7 @@ def test_registry_lists_projects_and_live_connectors_with_one_line_purposes() ->
     assert [p["id"] for p in doc["projects"]] == ["alpha", "beta"]
     assert (
         doc["projects"][1]["page_url"] is None
-        and doc["projects"][0]["page_url"] == "https://o.test/alpha/"
+        and doc["projects"][0]["page_url"] == "https://o.test/projects/alpha/"
     )
     assert [c["id"] for c in doc["connectors"]] == [
         "c-one"

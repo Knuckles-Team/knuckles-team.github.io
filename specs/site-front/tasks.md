@@ -58,3 +58,4 @@
 - [ ] T046 [US2] SITE-FRONT-R046 The agents list is compact, searchable and filterable.
 - [ ] T047 [US2] SITE-FRONT-R047 The Canopy map is drawn in the design language v2 palette.
 - [ ] T048 [US2] SITE-FRONT-R048 Every page header lists the same tabs.
+- [ ] T049 [US2] SITE-FRONT-R049 Every project page is its documentation.

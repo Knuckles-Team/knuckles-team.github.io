@@ -77,9 +77,11 @@ class Catalog:
         facts: dict[str, dict],
         numbers: dict | None = None,
         docs: dict[str, dict] | None = None,
+        project_docs: dict[str, dict] | None = None,
     ) -> None:
         self.numbers = numbers
         self.docs = docs or {}
+        self.project_docs = project_docs or {}
         self.registry = registry
         self.copy = copy
         self.cases = (usecases or {}).get("use_cases", [])
@@ -205,6 +207,23 @@ class Catalog:
 </section>
 <script>{CONNECTOR_JS}</script>
 """
+
+    # --- one project ----------------------------------------------------------------------------
+    def project_page(self, p: dict) -> str:
+        """A project's page is its documentation: the README and the docs tree of its released tree (SITE-FRONT-R049)."""
+        repo = p["id"]
+        actions = [
+            '<a class="cx-action cx-action--primary press" href="/" target="_self">Back to the ecosystem</a>',
+            '<a class="cx-action press" href="#documentation" target="_self">Documentation</a>',
+            f'<a class="cx-action press" href="/architecture/#repo={_e(repo)}" target="_self">Canopy</a>'
+            + new_tab(p["repo_url"]),
+        ]
+        return (
+            f'<div class="hub-page-head">{crumbs(("Ecosystem", "/"), (p["name"], None))}'
+            f'<h1>{_e(p["name"])}</h1><p class="hub-lede">{_e(p["purpose"])}</p>'
+            f'<div class="cx-actions">{"".join(actions)}</div></div>'
+            f"{connector_docs.block(self.project_docs.get(repo))}"
+        )
 
     def category_page(self, cat: dict) -> str:
         members = [c for c in self.registry["connectors"] if c["domain"] == cat["key"]]
@@ -635,6 +654,17 @@ class Catalog:
                         title=f"{cat['title']} connectors | Arbora ecosystem",
                         section="connectors",
                         description=cat["description"],
+                    ),
+                )
+        for p in self.registry["projects"]:
+            if p.get("page_url") and p["id"] in self.project_docs:
+                site.write(
+                    f"projects/{p['id']}/index.html",
+                    site.wrap(
+                        self.project_page(p),
+                        title=f"{p['name']} | Arbora ecosystem",
+                        section=None,
+                        description=p["purpose"],
                     ),
                 )
         for c in self.registry["connectors"]:

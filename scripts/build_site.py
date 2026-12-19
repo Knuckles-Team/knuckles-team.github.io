@@ -510,26 +510,31 @@ def row_spans(count: int) -> list[int]:
     return [12 // size for size in sizes for _ in range(size)]
 
 
-def connector_documentation(
-    registry: dict, facts: dict, docs_src: Path | None, fetch: bool
+def _documents(
+    ids: list[str],
+    facts: dict,
+    docs_src: Path | None,
+    fetch: bool,
+    *,
+    code: str,
+    kind: str,
+    links: dict,
+    git: bool,
 ) -> dict[str, dict]:
-    """The rendered documentation of each connector's released tree (SITE-FRONT-R044).
+    """The rendered documentation of each repository's released tree.
 
-    A tree comes from ``docs_src`` (one folder for each connector) or, with ``fetch``, from the release tag of the
-    connector's repository. A connector with no rendered page stops the build with CONNECTOR_DOCS_MISSING.
+    A tree comes from ``docs_src`` (one folder for each repository) or, with ``fetch``, from the release tag of the
+    repository, then its newest tag, then its default branch. A repository with no rendered page stops the build.
     """
     docs: dict[str, dict] = {}
     missing: list[str] = []
     token = os.environ.get("GITHUB_TOKEN")
-    cache = Path(tempfile.mkdtemp(prefix="connector-docs-")) if fetch else None
-    names = {c["id"] for c in registry["connectors"]}
-    for connector in registry["connectors"]:
-        repo = connector["id"]
+    cache = Path(tempfile.mkdtemp(prefix="repo-docs-")) if fetch else None
+    for repo in ids:
         root = connector_docs.load_tree(docs_src, repo)
         why = "no tree in the documentation directory"
         if root is None and cache is not None:
             version = facts.get(repo, {}).get("version")
-            # the release tag, then the newest tag, then the default branch of a connector with no release yet
             for tag in dict.fromkeys(
                 [
                     f"v{version}" if version else None,
@@ -537,12 +542,16 @@ def connector_documentation(
                     None,
                 ]
             ):
-                root = connector_docs.fetch(repo, tag, token, cache)
+                root = (
+                    connector_docs.fetch_git(repo, tag, cache)
+                    if git
+                    else connector_docs.fetch(repo, tag, token, cache)
+                )
                 if root is not None:
                     break
             why = "the repository tree could not be fetched"
         rendered = (
-            connector_docs.render(root, repo, names) if root is not None else None
+            connector_docs.render(root, repo, **links) if root is not None else None
         )
         if rendered:
             docs[repo] = rendered
@@ -552,12 +561,50 @@ def connector_documentation(
             )
     if docs_src or fetch:
         print(
-            f"docs: {len(docs)} of {len(registry['connectors'])} connectors render their documentation",
+            f"docs: {len(docs)} of {len(ids)} {kind} render their documentation",
             file=sys.stderr,
         )
         if missing:
-            raise SystemExit("CONNECTOR_DOCS_MISSING: " + "; ".join(missing))
+            raise SystemExit(f"{code}: " + "; ".join(missing))
     return docs
+
+
+def connector_documentation(
+    registry: dict, facts: dict, docs_src: Path | None, fetch: bool
+) -> dict[str, dict]:
+    """The rendered documentation of each connector's released tree (SITE-FRONT-R044); CONNECTOR_DOCS_MISSING."""
+    return _documents(
+        [c["id"] for c in registry["connectors"]],
+        facts,
+        docs_src,
+        fetch,
+        code="CONNECTOR_DOCS_MISSING",
+        kind="connectors",
+        links={
+            "connectors": {c["id"] for c in registry["connectors"]},
+            "projects": {p["id"] for p in registry.get("projects", [])},
+        },
+        git=False,
+    )
+
+
+def project_documentation(
+    registry: dict, facts: dict, docs_src: Path | None, fetch: bool
+) -> dict[str, dict]:
+    """The rendered documentation of each project's released tree (SITE-FRONT-R049); PROJECT_DOCS_MISSING."""
+    return _documents(
+        [p["id"] for p in registry.get("projects", []) if p.get("page_url")],
+        facts,
+        docs_src,
+        fetch,
+        code="PROJECT_DOCS_MISSING",
+        kind="projects",
+        links={
+            "connectors": {c["id"] for c in registry["connectors"]},
+            "projects": {p["id"] for p in registry.get("projects", [])},
+        },
+        git=True,
+    )
 
 
 def build(
@@ -731,9 +778,9 @@ def build(
                     else:
                         (out / rel).parent.mkdir(parents=True, exist_ok=True)
                         shutil.copy(path, out / rel)
-    docs = connector_documentation(
-        registry, catalog_pages.load_facts(usecases), docs_src, docs_fetch
-    )
+    facts = catalog_pages.load_facts(usecases)
+    docs = connector_documentation(registry, facts, docs_src, docs_fetch)
+    project_docs = project_documentation(registry, facts, docs_src, docs_fetch)
     catalog = catalog_pages.Catalog(
         registry,
         copy=ecosystem_registry.load_copy(),
@@ -745,6 +792,7 @@ def build(
         facts=catalog_pages.load_facts(usecases),
         numbers=numbers,
         docs=docs,
+        project_docs=project_docs,
     )
     catalog.write(site)
     site.unsourced = catalog.unsourced

@@ -13,7 +13,10 @@ from __future__ import annotations
 import html
 import io
 import json
+import os
 import re
+import shutil
+import subprocess
 import tarfile
 import time
 import urllib.error
@@ -114,9 +117,67 @@ def fetch(repo: str, tag: str | None, token: str | None, dest: Path) -> Path | N
     return root if root.is_dir() else None
 
 
+def docs_name(root: Path) -> str:
+    """The documentation folder of a tree: ``docs``, or ``pages`` for a repository that keeps its pages there."""
+    return (
+        "docs" if (root / "docs").is_dir() or not (root / "pages").is_dir() else "pages"
+    )
+
+
+def fetch_git(repo: str, tag: str | None, dest: Path) -> Path | None:
+    """Fetch only the README, ``mkdocs.yml`` and the Markdown under ``docs/`` and ``pages/`` of a large repository.
+
+    A partial, sparse, shallow clone moves a few megabytes where a tarball of the whole tree can move hundreds.
+    Returns the directory, or ``None`` when the release or the network is not there.
+    """
+    root = dest / repo
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    url = f"https://github.com/{OWNER}/{repo}.git"
+    branch = ["--branch", tag] if tag else []
+    steps = [
+        [
+            "git",
+            "clone",
+            "-q",
+            "--depth",
+            "1",
+            "--filter=blob:none",
+            "--no-checkout",
+            *branch,
+            url,
+            str(root),
+        ],
+        [
+            "git",
+            "-C",
+            str(root),
+            "sparse-checkout",
+            "set",
+            "--no-cone",
+            "/README.md",
+            "/mkdocs.yml",
+            "/docs/**/*.md",
+            "/pages/**/*.md",
+        ],
+        ["git", "-C", str(root), "checkout", "-q"],
+    ]
+    for step in steps:
+        for attempt in range(3):
+            done = subprocess.run(
+                step, env=env, capture_output=True, timeout=300, check=False
+            )
+            if done.returncode == 0:
+                break
+            time.sleep(2 * (attempt + 1))
+        else:
+            shutil.rmtree(root, ignore_errors=True)
+            return None
+    return root
+
+
 def order(root: Path) -> list[str]:
-    """Documentation pages of ``root`` as paths under ``docs/``: the ``nav`` order first, then the rest alphabetically."""
-    docs = root / "docs"
+    """Documentation pages of ``root`` as paths under its documentation folder: the ``nav`` order first, then the rest alphabetically."""
+    docs = root / docs_name(root)
     found = (
         sorted(p.relative_to(docs).as_posix() for p in docs.rglob("*.md"))
         if docs.is_dir()
@@ -175,12 +236,15 @@ HUB_ROUTES = {
     "contribute",
     "use-cases",
     "videos",
+    "projects",
 }
 ANCHOR = re.compile(r'<a href="([^"]*)"([^>]*)>(.*?)</a>', re.DOTALL)
 
 
-def _own_site(fragment: str, connectors: set[str]) -> str:
-    """Links to this site's old connector sites go to the hub page. A link to a page that no longer exists is text."""
+def _own_site(
+    fragment: str, connectors: set[str], projects: set[str] | None = None
+) -> str:
+    """Links to this site's old connector and project sites go to the hub page. A link to a page that no longer exists is text."""
 
     def rewrite(match: re.Match) -> str:
         href, _rest, label = match.groups()
@@ -191,6 +255,8 @@ def _own_site(fragment: str, connectors: set[str]) -> str:
             return f'<a href="{href[len(ORIGIN) :] or "/"}">{label}</a>'
         if parts[0] in connectors:
             return f'<a href="/connectors/{parts[0]}/">{label}</a>'
+        if parts[0] in (projects or set()):
+            return f'<a href="/projects/{parts[0]}/">{label}</a>'
         return label
 
     return ANCHOR.sub(rewrite, fragment)
@@ -213,7 +279,10 @@ def _anchors(body: str, ident: str) -> str:
 
 
 def render(
-    root: Path, connector: str, connectors: set[str] | None = None
+    root: Path,
+    connector: str,
+    connectors: set[str] | None = None,
+    projects: set[str] | None = None,
 ) -> dict | None:
     """The documentation block of the released tree at ``root``: ``{"html", "toc", "pages"}``, or ``None``."""
     if markdown is None:
@@ -224,7 +293,7 @@ def render(
         return None
     pages = set(names)
     sources = ([("README.md", "readme", readme)] if readme.is_file() else []) + [
-        (n, slug(n), root / "docs" / n) for n in names
+        (n, slug(n), root / docs_name(root) / n) for n in names
     ]
     sections, toc = [], []
     for relative, ident, path in sources:
@@ -258,7 +327,9 @@ def render(
             lambda m, ident=ident: f'href="#doc-{ident}--{m.group(1)}"',
             body,
         )
-        body = clean(_own_site(_links(body, relative, pages), connectors or set()))
+        body = clean(
+            _own_site(_links(body, relative, pages), connectors or set(), projects)
+        )
         body = _anchors(body, ident)
         if not re.search(r"<h2\b", body):
             body = f"<h2>{html.escape(title)}</h2>" + body

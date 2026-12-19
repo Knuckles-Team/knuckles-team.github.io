@@ -173,3 +173,31 @@ def test_a_connector_with_no_documentation_stops_the_build_and_is_named(
         {"connectors": [{"id": "demo-mcp"}]}, {}, tmp_path, False
     )
     assert list(docs) == ["demo-mcp"]
+
+
+@pytest.mark.spec("SITE-FRONT-R049")
+@needs_markdown
+def test_a_project_page_renders_its_pages_folder_and_a_missing_one_stops_the_build(
+    tmp_path: Path,
+) -> None:
+    import build_site
+
+    tree = tmp_path / "core-one"
+    (tree / "pages").mkdir(parents=True)
+    (tree / "README.md").write_text(
+        "# Core\n\n[old](https://knuckles-team.github.io/core-one/)\n", encoding="utf-8"
+    )
+    (tree / "pages" / "index.md").write_text("# Home\n\n## Part\n", encoding="utf-8")
+    registry = {
+        "connectors": [],
+        "projects": [
+            {"id": "core-one", "page_url": "u"},
+            {"id": "bare", "page_url": "u"},
+        ],
+    }
+    with pytest.raises(SystemExit, match=r"PROJECT_DOCS_MISSING: bare"):
+        build_site.project_documentation(registry, {}, tmp_path, False)
+    registry["projects"].pop()
+    docs = build_site.project_documentation(registry, {}, tmp_path, False)
+    assert docs["core-one"]["pages"] == 2
+    assert 'href="/projects/core-one/"' in docs["core-one"]["html"]

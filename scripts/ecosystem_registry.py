@@ -123,7 +123,7 @@ def build_registry(
             "group": project["group"],
             "purpose": project["purpose"],
             "icon": f"{origin}/assets/shell/icons/{slug}.png",
-            "page_url": f"{origin}/{slug}/" if pages else None,
+            "page_url": f"{origin}/projects/{slug}/" if pages else None,
             "repo_url": f"https://github.com/{ORG}/{slug}",
             "use_cases": [],
         }
@@ -208,6 +208,8 @@ def probe_links(
     for kind in ("projects", "connectors"):
         for entry in document.get(kind, []):
             for key in ("page_url", "repo_url", "video_url"):
+                if key == "page_url" and kind == "projects":
+                    continue  # the hub renders a project's page itself
                 if entry.get(key):
                     checks.append((entry, key))
     with ThreadPoolExecutor(max_workers=workers) as pool:
