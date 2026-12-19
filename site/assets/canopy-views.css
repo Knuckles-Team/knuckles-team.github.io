@@ -23,7 +23,8 @@
 ::view-transition-group(canopy-pill) { animation-duration: var(--dur-base, 260ms); animation-timing-function: var(--ease-out, ease-out); }
 @media (prefers-reduced-motion: reduce) { .canopy-bar a { transition: none; } .canopy-bar a:hover, .canopy-bar a:active { scale: none; } }
 
-.canopy-view { display: grid; gap: var(--s-5); padding-bottom: var(--s-8); }
+.canopy-view { display: grid; gap: var(--s-5); padding-bottom: var(--s-8); min-width: 0; }
+.canopy-view > * { min-width: 0; max-width: 100%; }
 .canopy-view h2 { margin: var(--s-5) 0 var(--s-2); font-size: var(--t-xl); font-weight: var(--w-bold); }
 .canopy-view p { max-width: var(--w-prose, 70ch); }
 .canopy-view a { color: var(--sx-link); }
