@@ -10,7 +10,9 @@
   var MAX_ANIMATED = 24;
   var io = null;
 
+  var waiting = [];
   function visible(el) {
+    el.classList.remove("mo-wait");
     el.classList.add("is-in");
     if (el.getAttribute("data-motion") === "count") startCount(el);
     el.dispatchEvent(new CustomEvent("motion:in", { bubbles: true }));
@@ -19,6 +21,12 @@
     if (reduced || !io) { visible(el); return; }
     if (el.__moSeen) return;
     el.__moSeen = true;
+    /* Content is visible by default: only an element that sits wholly below the fold and is not taller than the
+       screen waits for its reveal, and a timer shows whatever the observer has not reached. */
+    var box = el.getBoundingClientRect(), vh = window.innerHeight || 800;
+    if (box.height > vh * 0.8 || box.top < vh) { visible(el); return; }
+    el.classList.add("mo-wait");
+    waiting.push(el);
     io.observe(el);
   }
   if (!reduced && "IntersectionObserver" in window) {
@@ -28,7 +36,8 @@
         io.unobserve(entry.target);
         visible(entry.target);
       });
-    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.1 });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0 });
+    setTimeout(function () { waiting.forEach(function (el) { if (!el.classList.contains("is-in")) visible(el); }); }, 3000);
   }
 
   function startCount(el) {

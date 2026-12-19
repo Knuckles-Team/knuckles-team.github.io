@@ -12,10 +12,12 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import re
 import shutil
 import sys
 import tarfile
+import tempfile
 from html import escape
 from pathlib import Path
 
@@ -25,6 +27,7 @@ USE_CASES = ROOT / "use-cases/data/usecases.json"
 sys.path.insert(0, str(HERE))
 import canopy_pages
 import catalog_pages
+import connector_docs
 import ecosystem_registry
 import guide_plans
 import guides
@@ -507,6 +510,33 @@ def row_spans(count: int) -> list[int]:
     return [12 // size for size in sizes for _ in range(size)]
 
 
+def connector_documentation(
+    registry: dict, facts: dict, docs_src: Path | None, fetch: bool
+) -> dict[str, dict]:
+    """The rendered documentation of each connector's released tree (SITE-FRONT-R044).
+
+    A tree comes from ``docs_src`` (one folder for each connector) or, with ``fetch``, from the release tag of the
+    connector's repository. A connector with neither shows no documentation block.
+    """
+    docs: dict[str, dict] = {}
+    token = os.environ.get("GITHUB_TOKEN")
+    cache = Path(tempfile.mkdtemp(prefix="connector-docs-")) if fetch else None
+    for connector in registry["connectors"]:
+        repo = connector["id"]
+        root = connector_docs.load_tree(docs_src, repo)
+        version = facts.get(repo, {}).get("version")
+        if root is None and cache is not None and version:
+            root = connector_docs.fetch(repo, f"v{version}", token, cache)
+        if root is not None and (rendered := connector_docs.render(root, repo)):
+            docs[repo] = rendered
+    if docs_src or fetch:
+        print(
+            f"docs: {len(docs)} of {len(registry['connectors'])} connectors render their documentation",
+            file=sys.stderr,
+        )
+    return docs
+
+
 def build(
     pipelines: Path,
     out: Path,
@@ -521,6 +551,8 @@ def build(
     recordings: Path | None = None,
     require_recordings: bool = False,
     canopy: Path | None = None,
+    docs_src: Path | None = None,
+    docs_fetch: bool = False,
 ) -> Site:
     recs = load_recordings(
         recordings or ROOT / "site/data/recordings", require_recordings
@@ -676,6 +708,9 @@ def build(
                     else:
                         (out / rel).parent.mkdir(parents=True, exist_ok=True)
                         shutil.copy(path, out / rel)
+    docs = connector_documentation(
+        registry, catalog_pages.load_facts(usecases), docs_src, docs_fetch
+    )
     catalog = catalog_pages.Catalog(
         registry,
         copy=ecosystem_registry.load_copy(),
@@ -686,6 +721,7 @@ def build(
         details=catalog_pages.load_details(usecases),
         facts=catalog_pages.load_facts(usecases),
         numbers=numbers,
+        docs=docs,
     )
     catalog.write(site)
     site.unsourced = catalog.unsourced
@@ -793,6 +829,16 @@ def main(argv: list[str] | None = None) -> int:
         help="a built Canopy directory to publish at /architecture/, with its views and the one numbers document",
     )
     parser.add_argument(
+        "--docs-src",
+        type=Path,
+        help="a directory with one released tree for each connector, rendered into its page",
+    )
+    parser.add_argument(
+        "--docs-fetch",
+        action="store_true",
+        help="download each connector's released tree from its release tag and render its documentation",
+    )
+    parser.add_argument(
         "--probe",
         action="store_true",
         help="fail the build when a registry address does not answer",
@@ -811,6 +857,8 @@ def main(argv: list[str] | None = None) -> int:
         recordings=args.recordings,
         require_recordings=args.require_recordings,
         canopy=args.canopy,
+        docs_src=args.docs_src,
+        docs_fetch=args.docs_fetch,
     )
     print(f"site: {len(site.pages)} pages written to {args.out}")
     return 0

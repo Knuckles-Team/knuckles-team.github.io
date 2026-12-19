@@ -5,15 +5,17 @@
 @property --n { syntax: "<integer>"; inherits: true; initial-value: 0; }
 
 /* reveal and stagger */
-.mo [data-motion="reveal"], .mo [data-motion="stagger"] > * {
+.mo [data-motion="reveal"].mo-wait, .mo [data-motion="stagger"].mo-wait > * {
   opacity: 0; transform: translate3d(0, var(--reveal-distance), 0);
+}
+.mo [data-motion="reveal"], .mo [data-motion="stagger"] > * {
   transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
   transition-delay: calc(var(--i, 0) * var(--stagger));
 }
 .mo [data-motion="reveal"].is-in, .mo [data-motion="stagger"].is-in > * { opacity: 1; transform: none; }
 .mo [data-motion="stagger"] > .no-mo { opacity: 1; transform: none; transition: none; }
-.mo [data-motion="reveal"][data-from="left"] { transform: translate3d(calc(var(--reveal-distance) * -1.5), 0, 0); }
-.mo [data-motion="reveal"][data-from="scale"] { transform: scale(.96); }
+.mo [data-motion="reveal"].mo-wait[data-from="left"] { transform: translate3d(calc(var(--reveal-distance) * -1.5), 0, 0); }
+.mo [data-motion="reveal"].mo-wait[data-from="scale"] { transform: scale(.96); }
 .mo [data-motion="reveal"].is-in[data-from] { transform: none; }
 
 /* draw-on paths: authors give each target pathLength="1" */

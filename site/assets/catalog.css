@@ -109,3 +109,55 @@
 .hub ul.cat-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
 .hub ul.hub-agents { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
 .hub-agent-group { min-width: 0; }
+
+/* Agents: a compact list under collapsed groups, filtered by search and chips (SITE-FRONT-R021) */
+.agent-tools { display: flex; flex-wrap: wrap; gap: var(--s-3, 12px); align-items: center; }
+.agent-tools .hub-search { flex: 1 1 16rem; }
+.agent-toggle { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: inherit; font: inherit; cursor: pointer; }
+.agent-group { margin: 0 0 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); min-width: 0; }
+.agent-group[hidden] { display: none; }
+.agent-group > summary { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; cursor: pointer; font-weight: 650; list-style: none; }
+.agent-group > summary::-webkit-details-marker { display: none; }
+.agent-group > summary::after { content: "+"; margin-left: auto; color: var(--sx-quiet); font-size: 1.2em; }
+.agent-group[open] > summary::after { content: "\2212"; }
+.agent-group > summary small { color: var(--sx-quiet); font-weight: 500; }
+.hub .agent-group ul.hub-agents:not(.hub-chips):not(.hub-cards) { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 0 8px 8px; max-width: none; }
+@media (min-width: 72em) { .hub .agent-group ul.hub-agents:not(.hub-chips):not(.hub-cards) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hub .agent-group .hub-agent { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 8.5rem 6.5rem; align-items: center; gap: 2px 12px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; }
+.hub .agent-group .hub-agent:hover { background: var(--secondary, var(--card)); border-color: var(--border); }
+.hub-agent__owner { color: var(--sx-quiet); font-size: 13px; overflow-wrap: anywhere; }
+.hub-agent__cases { color: var(--sx-quiet); font-size: 13px; text-align: right; }
+.hub-agent__state { font-size: 12px; }
+.hub-agent__state--ok { color: var(--status-ok, var(--sx-quiet)); }
+@media (max-width: 40em) {
+  .hub .agent-group .hub-agent { grid-template-columns: minmax(0, 1fr) auto auto; padding: 2px 12px 8px; }
+  .hub .agent-group .hub-agent .hub-agent__name { grid-column: 1 / -1; }
+  .hub-agent__cases { text-align: left; }
+}
+/* Links inside cards and rows are not underlined text: the card or row is the target. */
+.hub :is(.cat-card, .hub-card, .hub-tile, .hub-agent, .g-card, .cat-tool, .path-box, .hub-chip) a,
+.hub :is(.cat-cards, .hub-cards, .hub-agents) a { text-decoration: none; }
+.hub :is(.cat-card, .hub-card, .hub-agent) a:hover { color: var(--lagoon-ink, var(--sx-link)); }
+.hub :is(.cat-card, .hub-agent) a:focus-visible { outline: 2px solid var(--lagoon-ink, var(--sx-link)); outline-offset: 2px; }
+
+/* The connector page is its documentation page: a contents list beside the rendered pages (SITE-FRONT-R044) */
+.doc-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.doc-toc { font-size: 14px; }
+.doc-toc summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 650; }
+.doc-toc ul { list-style: none; margin: 0; padding: 0; }
+.doc-toc li ul { padding-left: 14px; border-left: 1px solid var(--border); margin: 2px 0 6px; }
+.doc-toc a { display: block; padding: 5px 8px; border-radius: 6px; text-decoration: none; overflow-wrap: anywhere; }
+.doc-toc a:hover { background: var(--card); }
+.doc-body { min-width: 0; }
+.doc-section { padding: 0 0 28px; margin: 0 0 28px; border-bottom: 1px solid var(--border); scroll-margin-top: 72px; }
+.doc-section :is(h2, h3, h4) { scroll-margin-top: 72px; }
+.doc-section pre { overflow-x: auto; max-width: 100%; padding: 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); }
+.doc-section table { display: block; overflow-x: auto; max-width: 100%; border-collapse: collapse; }
+.doc-section :is(th, td) { padding: 6px 10px; border: 1px solid var(--border); }
+.doc-section img { max-width: 100%; height: auto; }
+.doc-section .admonition { padding: 8px 14px; border-left: 4px solid var(--status-info, var(--sx-link)); background: var(--card); border-radius: 8px; }
+.doc-section .admonition-title { font-weight: 650; margin: 0 0 4px; }
+@media (min-width: 64em) {
+  .doc-layout { grid-template-columns: 17rem minmax(0, 1fr); align-items: start; }
+  .doc-toc { position: sticky; top: 72px; max-height: calc(100vh - 96px); overflow-y: auto; }
+}

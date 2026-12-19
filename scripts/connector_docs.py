@@ -1,0 +1,232 @@
+"""Render a connector's released documentation into its hub page (SITE-FRONT-R044).
+
+The connector page at ``/connectors/<id>/`` is the connector's documentation page. This module reads the README and
+the ``docs/`` tree of the connector's released tree and returns one navigable block: a contents list and one section
+for each page. A connector with no released tree has no block.
+
+The section id of a page is ``doc-<slug>``: the path without ``.md`` and without a trailing ``index``, joined by
+hyphens. The pipelines repository writes a redirect page to the same ids (``connector/redirects.py``).
+"""
+
+from __future__ import annotations
+
+import html
+import io
+import json
+import re
+import tarfile
+import urllib.error
+import urllib.request
+from pathlib import Path, PurePosixPath
+
+try:  # the Pages job installs it; a local build without it shows no documentation block
+    import markdown
+except ImportError:  # pragma: no cover - environment dependent
+    markdown = None
+
+OWNER = "Knuckles-Team"
+MAX_BYTES = 12 * 1024 * 1024
+NAV_LINE = re.compile(r"^\s*-\s+(?:[^:]+:\s*)?([\w./ -]+\.md)\s*$", re.MULTILINE)
+PAIRED = re.compile(
+    r"<\s*(script|style|iframe|object|embed|form)\b.*?</\s*\1\s*>",
+    re.IGNORECASE | re.DOTALL,
+)
+STRAY = re.compile(
+    r"</?\s*(?:script|style|iframe|object|embed|form|link|meta)\b[^>]*>", re.IGNORECASE
+)
+HANDLER = re.compile(r"""\s+on\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)""", re.IGNORECASE)
+SCRIPT_URL = re.compile(
+    r"""(href|src)\s*=\s*(["'])\s*(?:javascript|data):[^"']*\2""", re.IGNORECASE
+)
+
+
+def slug(relative: str) -> str:
+    """The section id suffix of a documentation page (matches ``pipelines_hooks.connector.redirects.doc_slug``)."""
+    parts = PurePosixPath(relative).with_suffix("").parts
+    if parts and parts[-1] == "index":
+        parts = parts[:-1]
+    return "-".join(parts).lower().replace("_", "-").replace(" ", "-") or "home"
+
+
+def fetch(repo: str, tag: str, token: str | None, dest: Path) -> Path | None:
+    """Download the released tree of ``repo`` at ``tag`` and keep its README, ``docs/`` and ``mkdocs.yml``.
+
+    Returns the directory, or ``None`` when the release or the network is not there.
+    """
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{OWNER}/{repo}/tarball/{tag}",
+        headers={
+            "Accept": "application/vnd.github+json",
+            **({"Authorization": f"Bearer {token}"} if token else {}),
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            data = response.read(MAX_BYTES + 1)
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return None
+    if len(data) > MAX_BYTES:
+        return None
+    root = dest / repo
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+        for member in tar.getmembers():
+            name = PurePosixPath(member.name)
+            rel = PurePosixPath(*name.parts[1:])
+            keep = (
+                rel.name in {"README.md", "mkdocs.yml"}
+                and len(rel.parts) == 1
+                or (rel.parts[:1] == ("docs",) and rel.suffix == ".md")
+            )
+            if not member.isfile() or not keep or ".." in rel.parts:
+                continue
+            target = root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            handle = tar.extractfile(member)
+            if handle is not None:
+                target.write_bytes(handle.read())
+    return root if root.is_dir() else None
+
+
+def order(root: Path) -> list[str]:
+    """Documentation pages of ``root`` as paths under ``docs/``: the ``nav`` order first, then the rest alphabetically."""
+    docs = root / "docs"
+    found = (
+        sorted(p.relative_to(docs).as_posix() for p in docs.rglob("*.md"))
+        if docs.is_dir()
+        else []
+    )
+    config = root / "mkdocs.yml"
+    listed: list[str] = []
+    if config.is_file():
+        text = config.read_text(encoding="utf-8", errors="replace")
+        block = text.split("\nnav:", 1)[1] if "\nnav:" in text else ""
+        block = re.split(r"\n[A-Za-z_]", block, maxsplit=1)[0]
+        listed = [m.strip() for m in NAV_LINE.findall(block) if m.strip() in found]
+    ordered = list(
+        dict.fromkeys(listed + (["index.md"] if "index.md" in found else []) + found)
+    )
+    return ordered
+
+
+def clean(fragment: str) -> str:
+    """Drop what a connector's Markdown must not bring into the hub page: scripts, styles, frames and handlers."""
+    fragment = STRAY.sub("", PAIRED.sub("", fragment))
+    fragment = HANDLER.sub("", fragment)
+    return SCRIPT_URL.sub(r"\1=\2#\2", fragment)
+
+
+def _links(fragment: str, here: str, pages: set[str]) -> str:
+    """Point a link to another documentation page at that page's section, and open other sites in a new tab."""
+
+    def rewrite(match: re.Match) -> str:
+        href = match.group(1)
+        if href.startswith(("http://", "https://")):
+            return f'href="{href}" target="_blank" rel="noopener noreferrer"'
+        if href.startswith(("#", "mailto:")):
+            return match.group(0)
+        path, _, _anchor = href.partition("#")
+        target = (PurePosixPath(here).parent / path).as_posix()
+        target = (
+            target[5:] if here == "README.md" and target.startswith("docs/") else target
+        )
+        norm = str(PurePosixPath(*[p for p in target.split("/") if p not in ("", ".")]))
+        if norm in pages:
+            return f'href="#doc-{slug(norm)}"'
+        return 'href="#documentation"'
+
+    return re.sub(r'href="([^"]*)"', rewrite, fragment)
+
+
+def render(root: Path, connector: str) -> dict | None:
+    """The documentation block of the released tree at ``root``: ``{"html", "toc", "pages"}``, or ``None``."""
+    if markdown is None:
+        return None
+    readme = root / "README.md"
+    names = order(root)
+    if not names and not readme.is_file():
+        return None
+    pages = set(names)
+    sources = ([("README.md", "readme", readme)] if readme.is_file() else []) + [
+        (n, slug(n), root / "docs" / n) for n in names
+    ]
+    sections, toc = [], []
+    for relative, ident, path in sources:
+        md = markdown.Markdown(
+            extensions=["extra", "toc", "admonition", "sane_lists"],
+            extension_configs={
+                "toc": {"baselevel": 2, "toc_depth": "2-4", "permalink": False}
+            },
+        )
+        body = md.convert(path.read_text(encoding="utf-8", errors="replace"))
+        title = (
+            next(
+                iter(
+                    re.findall(
+                        r"^#\s+(.+)$",
+                        path.read_text(encoding="utf-8", errors="replace"),
+                        re.MULTILINE,
+                    )
+                ),
+                "",
+            )
+            or PurePosixPath(relative).stem.replace("-", " ").replace("_", " ").title()
+        ).strip()
+        body = re.sub(
+            r'id="([^"]+)"',
+            lambda m, ident=ident: f'id="doc-{ident}--{m.group(1)}"',
+            body,
+        )
+        body = re.sub(
+            r'href="#(?!doc-)([^"]+)"',
+            lambda m, ident=ident: f'href="#doc-{ident}--{m.group(1)}"',
+            body,
+        )
+        body = clean(_links(body, relative, pages))
+        if not re.search(r"<h2\b", body):
+            body = f"<h2>{html.escape(title)}</h2>" + body
+        sections.append(
+            f'<section class="doc-section" id="doc-{ident}" data-doc="{html.escape(relative)}">{body}</section>'
+        )
+        tokens = md.toc_tokens
+        if len(tokens) == 1:
+            tokens = tokens[0].get("children", [])
+        sub = "".join(
+            f'<li><a href="#doc-{ident}--{t["id"]}">{t["name"]}</a></li>'
+            for t in tokens
+        )
+        toc.append(
+            f'<li><a href="#doc-{ident}">{html.escape(title)}</a>{f"<ul>{sub}</ul>" if sub else ""}</li>'
+        )
+    return {
+        "html": "".join(sections),
+        "toc": f'<ul class="doc-toc__list">{"".join(toc)}</ul>',
+        "pages": len(sources),
+    }
+
+
+def block(docs: dict | None) -> str:
+    """The section of the connector page: a contents list beside the rendered pages."""
+    if not docs:
+        return ""
+    return (
+        '<section class="hub-section doc-block" id="documentation"><h2>Documentation</h2>'
+        '<div class="doc-layout"><nav class="doc-toc" aria-label="In this documentation">'
+        f"<details open><summary>Contents <small>{docs['pages']}</small></summary>{docs['toc']}</details></nav>"
+        f'<div class="doc-body">{docs["html"]}</div></div></section>'
+    )
+
+
+def load_tree(directory: Path | None, repo: str) -> Path | None:
+    """A released tree prepared in advance (a directory holding one folder for each connector)."""
+    if directory is None:
+        return None
+    root = directory / repo
+    return root if root.is_dir() else None
+
+
+def write_index(docs: dict[str, dict], path: Path) -> None:
+    """Which connectors show documentation, for the build log and the checks."""
+    path.write_text(
+        json.dumps({k: v["pages"] for k, v in sorted(docs.items())}, indent=1),
+        encoding="utf-8",
+    )

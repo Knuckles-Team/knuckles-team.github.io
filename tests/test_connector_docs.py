@@ -1,0 +1,124 @@
+"""The connector page renders the connector's released documentation (SITE-FRONT-R044)."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import connector_docs
+import test_catalog_pages as base
+
+markdown = pytest.importorskip("markdown")
+
+
+def _tree(root: Path) -> Path:
+    tree = root / "demo-mcp"
+    (tree / "docs" / "usage").mkdir(parents=True)
+    (tree / "README.md").write_text(
+        "# Demo\n\nSee [install](docs/usage/install.md). <script>steal()</script>\n\n## Tools\n",
+        encoding="utf-8",
+    )
+    (tree / "docs" / "index.md").write_text(
+        "# Home\n\n[install](usage/install.md) [site](https://example.org) [gone](missing.md)\n\n## Part\n",
+        encoding="utf-8",
+    )
+    (tree / "docs" / "usage" / "install.md").write_text(
+        '# Install\n\n<img src=x onerror="steal()">\n\n```bash\npip install x\n```\n',
+        encoding="utf-8",
+    )
+    (tree / "mkdocs.yml").write_text(
+        "site_name: demo-mcp\nnav:\n  - Setup:\n    - Install: usage/install.md\n  - Home: index.md\n",
+        encoding="utf-8",
+    )
+    return tree
+
+
+@pytest.mark.spec("SITE-FRONT-R044")
+def test_pages_become_sections_in_nav_order_with_a_contents_list(
+    tmp_path: Path,
+) -> None:
+    docs = connector_docs.render(_tree(tmp_path), "demo-mcp")
+    assert docs and docs["pages"] == 3
+    ids = [
+        i
+        for i in __import__("re").findall(
+            r'<section class="doc-section" id="([^"]+)"', docs["html"]
+        )
+    ]
+    assert ids == ["doc-readme", "doc-usage-install", "doc-home"]
+    assert (
+        'href="#doc-usage-install"' in docs["toc"]
+        and 'href="#doc-home--part"' in docs["toc"]
+    )
+    assert (
+        connector_docs.slug("usage/index.md") == "usage"
+        and connector_docs.slug("index.md") == "home"
+    )
+
+
+@pytest.mark.spec("SITE-FRONT-R044")
+def test_links_between_pages_stay_on_the_page_and_other_sites_open_in_a_new_tab(
+    tmp_path: Path,
+) -> None:
+    html = connector_docs.render(_tree(tmp_path), "demo-mcp")["html"]
+    assert html.count('href="#doc-usage-install"') == 2
+    assert (
+        'href="https://example.org" target="_blank" rel="noopener noreferrer"' in html
+    )
+    assert 'href="#documentation"' in html
+
+
+@pytest.mark.spec("SITE-FRONT-R044")
+def test_scripts_and_handlers_in_a_connector_page_never_reach_the_hub(
+    tmp_path: Path,
+) -> None:
+    html = connector_docs.render(_tree(tmp_path), "demo-mcp")["html"]
+    assert (
+        "<script" not in html
+        and "steal()" not in html.replace("pip install x", "")
+        and "onerror" not in html
+    )
+
+
+@pytest.mark.spec("SITE-FRONT-R044")
+def test_the_slug_matches_the_redirect_the_connector_repository_publishes() -> None:
+    import importlib.util
+    import os
+
+    path = (
+        Path(os.environ.get("PIPELINES_ROOT", ""))
+        / "pipelines_hooks/connector/redirects.py"
+    )
+    if not path.is_file():
+        pytest.skip("no pipelines checkout with the redirect module")
+    spec = importlib.util.spec_from_file_location("redirects_under_test", path)
+    redirects = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(redirects)
+    for name in (
+        "index.md",
+        "usage/index.md",
+        "usage/install.md",
+        "Release_Notes.md",
+        "a/B c.md",
+    ):
+        assert connector_docs.slug(name) == redirects.doc_slug(name)
+
+
+@pytest.mark.spec("SITE-FRONT-R044")
+def test_the_connector_page_shows_the_documentation_block_and_its_action(
+    tmp_path: Path,
+) -> None:
+    catalog = base._catalog()
+    catalog.docs = {"demo-mcp": connector_docs.render(_tree(tmp_path), "demo-mcp")}
+    demo = catalog.by_id["demo-mcp"]
+    page = catalog.connector_page(demo)
+    assert (
+        'id="documentation"' in page
+        and 'class="doc-toc"' in page
+        and 'href="#documentation"' in page
+    )
+    bare = base._catalog().connector_page(demo)
+    assert 'id="documentation"' not in bare

@@ -174,7 +174,7 @@ jobs:
             --repo axil=sources/geniusbot \
             --output hub/build/status.html
       - name: Install pinned architecture scoring dependency
-        run: python3 -m pip install --disable-pip-version-check networkx==3.6.1
+        run: python3 -m pip install --disable-pip-version-check networkx==3.6.1 markdown==3.11.4
       - name: Validate architecture explorer imports
         run: |
           python3 generator/scripts/architecture_explorer/build.py --help
@@ -231,6 +231,7 @@ jobs:
       - name: Build the front site
         env:
           PYTHONPATH: generator
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           # A guide must carry a complete recording from a release once recordings exist.
@@ -239,7 +240,7 @@ jobs:
           if [ -f hub/site/data/recordings/use.json ] && [ -f hub/site/data/recordings/build.json ]; then require="--require-recordings"; fi
           python3 hub/scripts/build_site.py --pipelines generator --out hub/build/site \
             --status hub/build/status.html --use-cases hub/build/use-cases --probe \
-            --skills-src skills-src --canopy hub/build/canopy ${require}
+            --skills-src skills-src --canopy hub/build/canopy --docs-fetch ${require}
       - name: Compare the guides with the shared facts
         run: |
           facts=skills-src/arbora/arbora/harness_plugins/guide_facts.toml

@@ -15,6 +15,7 @@ import re
 from html import escape
 from pathlib import Path
 
+import connector_docs
 import site_numbers
 
 AGENT_PAGE = "/agents/"
@@ -75,8 +76,10 @@ class Catalog:
         details: dict[str, dict],
         facts: dict[str, dict],
         numbers: dict | None = None,
+        docs: dict[str, dict] | None = None,
     ) -> None:
         self.numbers = numbers
+        self.docs = docs or {}
         self.registry = registry
         self.copy = copy
         self.cases = (usecases or {}).get("use_cases", [])
@@ -223,7 +226,11 @@ class Catalog:
         actions = [
             '<a class="cx-action cx-action--primary press" href="/" target="_self">Back to the ecosystem</a>'
         ]
-        if docs:
+        if repo in self.docs:
+            actions.append(
+                '<a class="cx-action press" href="#documentation" target="_self">Documentation</a>'
+            )
+        elif docs:
             actions.append(
                 f'<a class="cx-action press" href="{_e(docs)}" target="_self">Documentation</a>'
             )
@@ -239,6 +246,7 @@ class Catalog:
         sections.append(self._status(page, c, facts))
         sections.append(self._specs(page, facts))
         sections.append(self._install(c))
+        sections.append(connector_docs.block(self.docs.get(repo)))
         chips = f'<span class="cx-chip cx-chip--category" {band_style(cat["key"])}>{_e(cat["title"])}</span>'
         system = (
             f'<p class="cat-system">Connects {_e(c["system"])}</p>'
@@ -372,18 +380,35 @@ class Catalog:
         )
 
     # --- the Agents tab ------------------------------------------------------------------------
-    def agent_item(self, a: dict) -> str:
-        state = "Released" if a["avail"] == "works_today" else "Not yet released"
+    def agent_item(self, a: dict, cat: str = "") -> str:
+        released = a["avail"] == "works_today"
         cases = len(a.get("usecases", []))
-        meta = (
-            f' <span class="hub-agent__state">{cases} use case{"s" if cases != 1 else ""}</span>'
-            if cases
-            else ""
+        owner = a["owner"]
+        who = (
+            f'<a class="hub-agent__owner" href="/connectors/{_e(owner)}/" target="_self">{_e(owner)}</a>'
+            if owner in self.by_id
+            else f'<span class="hub-agent__owner">{_e(owner) if not a["builtin"] else "Arbora"}</span>'
         )
         return (
-            f'<li class="hub-agent" data-agent data-role="{_e(a["role_line"])}">'
+            f'<li class="hub-agent" data-agent data-role="{_e(a["role_line"])}" data-cat="{_e(cat)}" '
+            f'data-state="{"released" if released else "soon"}" data-owner="{_e(owner)}">'
             f'<a class="hub-agent__name" href="{_e(agent_href(a))}" target="_self" title="{_e(a["role_line"])}">{_e(a["name"])}</a>'
-            f'<span class="hub-agent__state">{state}</span>{meta}</li>'
+            f"{who}"
+            f'<span class="hub-agent__state hub-agent__state--{"ok" if released else "soon"}">{"Released" if released else "Not yet released"}</span>'
+            f'<span class="hub-agent__cases">{f"{cases} use case" + ("s" if cases != 1 else "") if cases else "\u2014"}</span></li>'
+        )
+
+    def _agent_group(
+        self, key: str, title: str, items: list[dict], style: str = ""
+    ) -> str:
+        rows = "".join(
+            self.agent_item(a, key)
+            for a in sorted(items, key=lambda a: (a["name"].lower(), a["owner"]))
+        )
+        return (
+            f'<details class="agent-group" data-agent-group data-cat="{_e(key)}" {style}>'
+            f'<summary><span class="agent-group__title">{_e(title)}</span> <small data-total="{len(items)}">{len(items)}</small></summary>'
+            f'<ul class="hub-agents">{rows}</ul></details>'
         )
 
     def agents_index(self) -> str:
@@ -396,57 +421,56 @@ class Catalog:
                 head
                 + '<section class="hub-section"><p class="hub-empty">The list of agents is generated with the use cases. This local build did not generate it.</p></section>'
             )
+        groups: list[tuple[str, str, list[dict], str]] = []
         builtin = [a for a in self.agents if a["builtin"]]
-        bands = []
         if builtin:
-            items = "".join(
-                self.agent_item(a)
-                for a in sorted(builtin, key=lambda a: a["name"].lower())
-            )
-            bands.append(
-                f'<section class="cat-band" data-agent-group><header class="cat-band__head"><h2>Built into Arbora <small>{len(builtin)}</small></h2></header>'
-                f'<ul class="hub-agents">{items}</ul></section>'
-            )
-        owners = sorted({a["owner"] for a in self.agents if not a["builtin"]})
+            groups.append(("arbora", "Built into Arbora", builtin, ""))
+        owners = {a["owner"] for a in self.agents if not a["builtin"]}
+        placed: set[str] = set()
         for cat in self.registry["categories"]:
-            groups = []
-            for owner in owners:
-                connector = self.by_id.get(owner)
-                if connector is None or connector["domain"] != cat["key"]:
-                    continue
-                items = "".join(self.agent_item(a) for a in self.agents_of(owner))
+            members = [
+                a
+                for a in self.agents
+                if not a["builtin"]
+                and self.by_id.get(a["owner"], {}).get("domain") == cat["key"]
+            ]
+            if members:
+                placed.update(a["owner"] for a in members)
                 groups.append(
-                    f'<section class="hub-agent-group" data-agent-group><h3><a href="/connectors/{_e(owner)}/" target="_self">{_e(owner)}</a> <small>{len(self.agents_of(owner))}</small></h3>'
-                    f'<ul class="hub-agents">{items}</ul></section>'
+                    (cat["key"], cat["title"], members, band_style(cat["key"]))
                 )
-            if groups:
-                total = sum(
-                    len(self.agents_of(o))
-                    for o in owners
-                    if self.by_id.get(o, {}).get("domain") == cat["key"]
-                )
-                bands.append(
-                    f'<section class="cat-band" data-agent-group {band_style(cat["key"])}><header class="cat-band__head">'
-                    f"<h2>{_e(cat['title'])} <small>{total}</small></h2></header>{''.join(groups)}</section>"
-                )
-        stray = [o for o in owners if o not in self.by_id]
+        stray = sorted(owners - placed)
         if stray:
-            items = "".join(
-                self.agent_item(a) for o in stray for a in self.agents_of(o)
-            )
-            bands.append(
-                f'<section class="cat-band" data-agent-group><header class="cat-band__head"><h2>Served elsewhere</h2></header><ul class="hub-agents">{items}</ul></section>'
+            groups.append(
+                (
+                    "elsewhere",
+                    "Served elsewhere",
+                    [a for a in self.agents if a["owner"] in stray],
+                    "",
+                )
             )
             self.missing.setdefault(
                 "a category for the agents of " + ", ".join(stray), []
             ).append("/agents/")
+        chips = "".join(
+            f'<li><button class="hub-chip" type="button" data-agent-cat="{_e(k)}" aria-pressed="false">{_e(t)} <small>{len(m)}</small></button></li>'
+            for k, t, m, _ in groups
+        )
+        states = "".join(
+            f'<li><button class="hub-chip" type="button" data-agent-state="{k}" aria-pressed="false">{t}</button></li>'
+            for k, t in (("released", "Released"), ("soon", "Not yet released"))
+        )
         n = len(self.agents)
+        bands = "".join(self._agent_group(k, t, m, st) for k, t, m, st in groups)
         return (
             head + '<section class="hub-section">'
-            '<label class="sx-visually-hidden" for="aq">Search agents</label>'
+            '<div class="agent-tools"><label class="sx-visually-hidden" for="aq">Search agents</label>'
             f'<input class="hub-search" id="aq" type="search" placeholder="Search {n} agents" autocomplete="off">'
+            '<button class="agent-toggle" type="button" id="atoggle" hidden>Expand all</button></div>'
+            f'<ul class="hub-chips" id="acats" aria-label="Category">{chips}</ul>'
+            f'<ul class="hub-chips" id="astates" aria-label="Status">{states}</ul>'
             f'<p class="hub-status" id="acount" role="status" aria-live="polite">{n} agents</p>'
-            f'{"".join(bands)}<p class="hub-empty" id="anone" hidden>No agent matches. Try a shorter search.</p></section>'
+            f'{bands}<p class="hub-empty" id="anone" hidden>No agent matches. Try a shorter search.</p></section>'
             f"<script>{AGENT_JS}</script>"
         )
 
@@ -762,4 +786,8 @@ CONNECTOR_JS = """
 })();
 """
 
-AGENT_JS = """(function(){var q=document.getElementById('aq');if(!q)return;var rows=[].slice.call(document.querySelectorAll('[data-agent]'));var groups=[].slice.call(document.querySelectorAll('[data-agent-group]'));var count=document.getElementById('acount');var none=document.getElementById('anone');q.addEventListener('input',function(){var parts=q.value.toLowerCase().split(/\\s+/).filter(Boolean);var shown=0;rows.forEach(function(r){var t=(r.textContent+' '+r.getAttribute('data-role')).toLowerCase();var ok=parts.every(function(p){return t.indexOf(p)>=0});r.hidden=!ok;if(ok)shown++});groups.forEach(function(g){g.hidden=!g.querySelector('[data-agent]:not([hidden])')});count.textContent=shown+(shown===1?' agent':' agents')+(parts.length?' match':'');none.hidden=shown>0})})();"""
+AGENT_JS = """(function(){var q=document.getElementById('aq');if(!q)return;var rows=[].slice.call(document.querySelectorAll('[data-agent]'));var groups=[].slice.call(document.querySelectorAll('[data-agent-group]'));var count=document.getElementById('acount');var none=document.getElementById('anone');var toggle=document.getElementById('atoggle');var cat='',state='';toggle.hidden=false;
+function chips(sel,attr,set){[].forEach.call(document.querySelectorAll(sel),function(b){b.addEventListener('click',function(){var v=b.getAttribute(attr);var on=b.getAttribute('aria-pressed')==='true';[].forEach.call(document.querySelectorAll(sel),function(o){o.setAttribute('aria-pressed','false')});if(!on)b.setAttribute('aria-pressed','true');set(on?'':v);apply()})})}
+chips('[data-agent-cat]','data-agent-cat',function(v){cat=v});chips('[data-agent-state]','data-agent-state',function(v){state=v});
+function apply(){var parts=q.value.toLowerCase().split(/\\s+/).filter(Boolean);var narrowed=parts.length>0||cat!==''||state!=='';var shown=0;rows.forEach(function(r){var t=(r.textContent+' '+r.getAttribute('data-role')).toLowerCase();var ok=parts.every(function(p){return t.indexOf(p)>=0})&&(!cat||r.getAttribute('data-cat')===cat)&&(!state||r.getAttribute('data-state')===state);r.hidden=!ok;if(ok)shown++});groups.forEach(function(g){var n=g.querySelectorAll('[data-agent]:not([hidden])').length;g.hidden=n===0;var s=g.querySelector('summary small');s.textContent=narrowed?n+' of '+s.getAttribute('data-total'):s.getAttribute('data-total');if(narrowed)g.open=n>0;else g.open=false});count.textContent=shown+(shown===1?' agent':' agents')+(narrowed?' match':'');none.hidden=shown>0;toggle.textContent='Expand all'}
+q.addEventListener('input',apply);toggle.addEventListener('click',function(){var open=toggle.textContent==='Expand all';groups.forEach(function(g){if(!g.hidden)g.open=open});toggle.textContent=open?'Collapse all':'Expand all'})})();"""

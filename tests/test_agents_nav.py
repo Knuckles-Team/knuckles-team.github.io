@@ -280,3 +280,43 @@ def test_the_link_check_resolves_every_agent_link_and_fails_on_an_unknown_agent(
     assert (
         second.returncode != 0 and "#agent/ghost/none" in second.stdout + second.stderr
     )
+
+
+# spec: SITE-FRONT-R046
+@needs_pipelines
+@pytest.mark.spec("SITE-FRONT-R046")
+def test_agents_are_grouped_collapsed_and_filterable(
+    tmp_path: Path, monkeypatch
+) -> None:
+    agents = [_agent(i, owner=f"owner-{i % 3}") for i in range(1, 31)]
+    agents[1]["name"] = agents[0]["name"] = "Platform reliability engineer"
+    out = _build(tmp_path, _use_case_dir(tmp_path / "uc", agents), monkeypatch)
+    index = (out / "agents/index.html").read_text(encoding="utf-8")
+    groups = re.findall(r"<details class=\"agent-group\"[^>]*>", index)
+    assert groups and all(" open" not in g for g in groups)
+    assert re.search(
+        r"<summary><span class=\"agent-group__title\">[^<]+</span> <small data-total=\"\d+\">\d+</small>",
+        index,
+    )
+    assert (
+        'id="aq"' in index
+        and 'data-agent-cat="' in index
+        and 'data-agent-state="released"' in index
+    )
+    rows = re.findall(r'<li class="hub-agent"[^>]*data-owner="([^"]+)"', index)
+    assert len(rows) == 30 and all(
+        'class="hub-agent__owner"' in index for _ in rows[:1]
+    )
+    twins = [
+        m
+        for m in re.findall(
+            r'hub-agent__name"[^>]*>([^<]+)</a><(?:a|span) class="hub-agent__owner"[^>]*>([^<]+)<',
+            index,
+        )
+        if m[0] == "Platform reliability engineer"
+    ]
+    assert len({owner for _, owner in twins}) == len(twins) == 2
+    css = (ROOT / "site/assets/catalog.css").read_text(encoding="utf-8")
+    assert re.search(
+        r"\.hub-agent[^{]*a[^{]*\{[^}]*text-decoration:\s*none", css.replace("\n", " ")
+    )

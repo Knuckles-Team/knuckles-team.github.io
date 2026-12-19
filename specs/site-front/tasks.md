@@ -53,3 +53,6 @@
 - [ ] T067 [US1] SITE-FRONT-R067 The open-work view orders open rows into bundles: build it, bind the tests named on the row and run them.
 - [ ] T068 [US1] SITE-FRONT-R068 A cold start reaches each view: build it, bind the tests named on the row and run them.
 - [ ] T069 [US1] SITE-FRONT-R069 The releases view shows each phase and its scenario: build it, bind the tests named on the row and run them.
+- [ ] T044 [US2] SITE-FRONT-R044 The connector page is the connector's documentation page.
+- [ ] T045 [US2] SITE-FRONT-R045 Content is visible before any motion runs.
+- [ ] T046 [US2] SITE-FRONT-R046 The agents list is compact, searchable and filterable.
