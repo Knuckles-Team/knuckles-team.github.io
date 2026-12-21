@@ -92,6 +92,7 @@ ACT_VERBS = frozenset(
         "send",
         "publish",
         "upload",
+        "store",
         "restore",
         "share",
         "run",

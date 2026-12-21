@@ -616,3 +616,11 @@ def test_a_gap_is_planned_under_allow_gaps_and_other_violations_still_fail(
     broken = mutated(lambda c: c["steps"][0].update(tool="demo_get_nothing"))
     report, _ = verify.verify_doc(broken, sources, allow_gaps=True)
     assert "TOOL_UNKNOWN" in {e["code"] for e in report.errors}
+
+
+def test_store_is_a_write_verb():
+    """ORG-CATALOGUE-R005: a connector whose create operations are named store_* has act steps
+    that name a write, and a store_* tool in a read step is refused as a write."""
+    assert verify.verb_of("firefly_iii_store_transaction", "firefly_iii") == "store"
+    assert "store" in verify.ACT_VERBS
+    assert "store" not in verify.READ_VERBS

@@ -1,0 +1,436 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "paperless-ngx-mcp": {
+   "name": "Paperless-ngx",
+   "what": "a scanned-document archive"
+  },
+  "firefly-iii-mcp": {
+   "name": "Firefly III",
+   "what": "personal finance: accounts, bills and transactions"
+  },
+  "emerald-exchange": {
+   "name": "Emerald Exchange",
+   "what": "market data, orders and payments"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "file-financial-statements",
+   "title": "File my bank, tax and card statements and book them",
+   "question": "Here are this year's bank, card and tax statements: file them in the archive and record their transactions in the ledger.",
+   "asked_by": "A household or small-business owner",
+   "who": [
+    "home",
+    "business"
+   ],
+   "wants": [
+    "keep-in-sync",
+    "fix"
+   ],
+   "summary": "Each statement goes into the document archive with its correspondent, type and tags, and its transactions are booked in the ledger against the right account, linked back to the filed document. Every write is shown to you first.",
+   "steps": [
+    {
+     "id": "files",
+     "kind": "input",
+     "label": "Hand over the statement files",
+     "short": "the statements",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the statement files"
+     }
+    },
+    {
+     "id": "tags",
+     "kind": "read",
+     "label": "List the tags, correspondents and document types in use",
+     "short": "the filing vocabulary",
+     "after": [],
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_list_tags",
+     "agent": "paperless-ngx-mcp/prompts/paperless-ngx-archivist"
+    },
+    {
+     "id": "file",
+     "kind": "act",
+     "label": "File each statement in the archive",
+     "short": "the filing",
+     "after": [
+      "files",
+      "tags"
+     ],
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_post_document",
+     "agent": "paperless-ngx-mcp/prompts/paperless-ngx-archivist"
+    },
+    {
+     "id": "accounts",
+     "kind": "read",
+     "label": "Find the ledger accounts the statements belong to",
+     "short": "the accounts",
+     "after": [],
+     "connector": "firefly-iii-mcp",
+     "tool": "firefly_iii_list_account",
+     "agent": "firefly-iii-mcp/prompts/firefly-iii-bookkeeper"
+    },
+    {
+     "id": "dupes",
+     "kind": "read",
+     "label": "Check which transactions are already booked",
+     "short": "the existing transactions",
+     "after": [
+      "accounts"
+     ],
+     "connector": "firefly-iii-mcp",
+     "tool": "firefly_iii_search_transactions",
+     "agent": "firefly-iii-mcp/prompts/firefly-iii-bookkeeper"
+    },
+    {
+     "id": "plan",
+     "kind": "reason",
+     "label": "Match each statement line to an account, skipping lines already booked",
+     "short": "the booking plan",
+     "after": [
+      "file",
+      "dupes"
+     ],
+     "agent": "firefly-iii-mcp/prompts/firefly-iii-bookkeeper"
+    },
+    {
+     "id": "book",
+     "kind": "act",
+     "label": "Book the new transactions",
+     "short": "the bookings",
+     "after": [
+      "plan"
+     ],
+     "connector": "firefly-iii-mcp",
+     "tool": "firefly_iii_store_transaction",
+     "agent": "firefly-iii-mcp/prompts/firefly-iii-bookkeeper"
+    },
+    {
+     "id": "link",
+     "kind": "act",
+     "label": "Attach each filed statement to its transactions",
+     "short": "the attachments",
+     "after": [
+      "book"
+     ],
+     "connector": "firefly-iii-mcp",
+     "tool": "firefly_iii_store_attachment",
+     "agent": "firefly-iii-mcp/prompts/firefly-iii-bookkeeper"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "file",
+     "label": "File the documents",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "book",
+     "label": "Book the transactions",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "link",
+     "label": "Attach the statements",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "paperless-ngx-mcp/prompts/paperless-ngx-archivist",
+    "firefly-iii-mcp/prompts/firefly-iii-bookkeeper"
+   ],
+   "answer": {
+    "intro": "The statements are filed and their transactions booked once, each traceable to its document.",
+    "statements": [
+     {
+      "text": "Each statement is filed with an existing correspondent, document type and tags.",
+      "from": [
+       "tags",
+       "file"
+      ]
+     },
+     {
+      "text": "Lines already in the ledger are skipped, so nothing is booked twice.",
+      "from": [
+       "dupes",
+       "plan"
+      ]
+     },
+     {
+      "text": "Each booked transaction carries its statement as an attachment.",
+      "from": [
+       "book",
+       "link"
+      ]
+     },
+     {
+      "text": "Every write is shown to you before it runs.",
+      "from": [
+       "plan"
+      ]
+     }
+    ]
+   },
+   "run_note": "The archive and ledger change only when you confirm each write.",
+   "aliases": []
+  },
+  {
+   "id": "financial-strategy-review",
+   "title": "How should I handle my debts, savings and investments?",
+   "question": "Looking at my accounts, debts, 401(k), stocks and crypto, what options do I have to pay down debt faster and invest more sensibly?",
+   "asked_by": "A household owner",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "plan",
+    "find-out"
+   ],
+   "summary": "The ledger's accounts, debts, spending and holdings are read, and the strategist lays out options with their trade-offs. Educational recommendations only, never financial advice; nothing is moved or traded.",
+   "steps": [
+    {
+     "id": "summary",
+     "kind": "read",
+     "label": "Read net worth, income and spending for the period",
+     "short": "the summary",
+     "after": [],
+     "connector": "firefly-iii-mcp",
+     "tool": "firefly_iii_get_basic_summary",
+     "agent": "firefly-iii-mcp/prompts/firefly-iii-financial-strategist"
+    },
+    {
+     "id": "accounts",
+     "kind": "read",
+     "label": "Read every account, including debts, retirement and brokerage balances",
+     "short": "the accounts",
+     "after": [],
+     "connector": "firefly-iii-mcp",
+     "tool": "firefly_iii_list_account",
+     "agent": "firefly-iii-mcp/prompts/firefly-iii-financial-strategist"
+    },
+    {
+     "id": "spend",
+     "kind": "read",
+     "label": "Read actual spending by category",
+     "short": "the spending",
+     "after": [],
+     "connector": "firefly-iii-mcp",
+     "tool": "firefly_iii_insight_expense_category",
+     "agent": "firefly-iii-mcp/prompts/firefly-iii-financial-strategist"
+    },
+    {
+     "id": "trend",
+     "kind": "read",
+     "label": "Read balance history",
+     "short": "the balance trend",
+     "after": [],
+     "connector": "firefly-iii-mcp",
+     "tool": "firefly_iii_get_chart_balance",
+     "agent": "firefly-iii-mcp/prompts/firefly-iii-financial-strategist"
+    },
+    {
+     "id": "options",
+     "kind": "reason",
+     "label": "Compare debt payoff orders, emergency fund months, retirement match capture and investment concentration",
+     "short": "the options",
+     "after": [
+      "summary",
+      "accounts",
+      "spend",
+      "trend"
+     ],
+     "agent": "firefly-iii-mcp/prompts/firefly-iii-financial-strategist"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "firefly-iii-mcp/prompts/firefly-iii-financial-strategist"
+   ],
+   "answer": {
+    "intro": "Options, not advice: each grounded in your own figures, with trade-offs, and nothing acted on.",
+    "statements": [
+     {
+      "text": "Debts are ordered by interest rate and by balance, with the interest each order saves.",
+      "from": [
+       "accounts",
+       "options"
+      ]
+     },
+     {
+      "text": "The emergency fund is measured in months of your actual spending.",
+      "from": [
+       "spend",
+       "summary",
+       "options"
+      ]
+     },
+     {
+      "text": "Retirement contributions and investment concentration (single stocks, crypto share of net worth) are reviewed.",
+      "from": [
+       "accounts",
+       "trend",
+       "options"
+      ]
+     },
+     {
+      "text": "Every recommendation states that it is educational, not financial advice, and suggests confirming with a licensed professional.",
+      "from": [
+       "options"
+      ]
+     }
+    ]
+   },
+   "run_note": "Read only: nothing is booked, moved or traded.",
+   "aliases": []
+  },
+  {
+   "id": "exchange-holdings-to-ledger",
+   "title": "Keep my exchange holdings in the ledger",
+   "question": "Record my brokerage and crypto holdings and their value in the ledger so my net worth is complete.",
+   "asked_by": "A household owner with brokerage or crypto accounts",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "keep-in-sync"
+   ],
+   "summary": "The exchange account's positions and valuation are read and the change since the last record is booked to the matching ledger investment account, shown to you first. Read only on the exchange: nothing is traded.",
+   "steps": [
+    {
+     "id": "positions",
+     "kind": "read",
+     "label": "Read the account's positions",
+     "short": "the positions",
+     "after": [],
+     "connector": "emerald-exchange",
+     "tool": "emerald_exchange_get_account_positions",
+     "agent": "emerald-exchange/prompts/emerald-exchange-portfolio-accountant"
+    },
+    {
+     "id": "value",
+     "kind": "read",
+     "label": "Read the account's valuation",
+     "short": "the valuation",
+     "after": [],
+     "connector": "emerald-exchange",
+     "tool": "emerald_exchange_get_account_valuation",
+     "agent": "emerald-exchange/prompts/emerald-exchange-portfolio-accountant"
+    },
+    {
+     "id": "ledger",
+     "kind": "read",
+     "label": "Find the matching investment account in the ledger",
+     "short": "the ledger account",
+     "after": [],
+     "connector": "firefly-iii-mcp",
+     "tool": "firefly_iii_list_account",
+     "agent": "firefly-iii-mcp/prompts/firefly-iii-bookkeeper"
+    },
+    {
+     "id": "diff",
+     "kind": "reason",
+     "label": "Work out the change in value since the ledger's last record",
+     "short": "the change",
+     "after": [
+      "positions",
+      "value",
+      "ledger"
+     ],
+     "agent": "firefly-iii-mcp/prompts/firefly-iii-bookkeeper"
+    },
+    {
+     "id": "book",
+     "kind": "act",
+     "label": "Book the change to the investment account",
+     "short": "the booking",
+     "after": [
+      "diff"
+     ],
+     "connector": "firefly-iii-mcp",
+     "tool": "firefly_iii_store_transaction",
+     "agent": "firefly-iii-mcp/prompts/firefly-iii-bookkeeper"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "book",
+     "label": "Book the valuation change",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "emerald-exchange/prompts/emerald-exchange-portfolio-accountant",
+    "firefly-iii-mcp/prompts/firefly-iii-bookkeeper"
+   ],
+   "answer": {
+    "intro": "The ledger's investment account matches the exchange's valuation, and nothing is traded.",
+    "statements": [
+     {
+      "text": "Positions and valuation come from the exchange account.",
+      "from": [
+       "positions",
+       "value"
+      ]
+     },
+     {
+      "text": "Only the change since the last ledger record is booked.",
+      "from": [
+       "ledger",
+       "diff"
+      ]
+     },
+     {
+      "text": "The booking is shown to you before it runs.",
+      "from": [
+       "diff"
+      ]
+     }
+    ]
+   },
+   "run_note": "The ledger changes when you confirm; the exchange is only read.",
+   "aliases": []
+  }
+ ]
+}
