@@ -60,3 +60,4 @@
 - [ ] T048 [US2] SITE-FRONT-R048 Every page header lists the same tabs.
 - [ ] T049 [US2] SITE-FRONT-R049 Every project page is its documentation.
 - [ ] T050 [US2] SITE-FRONT-R050 One command checks that every repository forwards to a hub page that renders documentation.
+- [ ] T051 [US2] SITE-FRONT-R070 The contribute page spells out the path of a new connector.

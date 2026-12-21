@@ -147,3 +147,24 @@ def test_an_answer_from_a_page_that_carries_it_passes_when_it_names_that_page():
         },
     )
     assert not elsewhere["passed"]
+
+
+# spec: SITE-FRONT-R070
+def test_the_contribute_page_spells_out_the_path_of_a_new_connector():
+    text = _text("/contribute/")
+    # The page names the builder skill and links to it.
+    assert "connector-builder" in text
+    assert "scion-sdk/blob/main/scion_sdk/skills/connector-builder/SKILL.md" in text
+    # The overlap rule refuses a connector the fleet already covers.
+    assert "OVERLAP_COVERED" in text
+    assert "fewest connectors" in text
+    # The brief, the generate command and the effect declaration are named.
+    assert "scion-connector brief" in text
+    assert "scion-connector new" in text
+    assert "effect" in text
+    # The repository's own gates run, and the owner approves before release.
+    assert "gates" in text
+    assert "approval" in text
+    assert "regenerate" in text
+    # The release step links to the release process.
+    assert '/release/' in text
