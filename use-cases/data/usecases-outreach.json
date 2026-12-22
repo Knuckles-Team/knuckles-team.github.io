@@ -592,7 +592,7 @@
       {
        "repo": "erpnext-agent",
        "path": "specs/erpnext-agent/requirements.md",
-       "quote": "`CONN-ERPNEXT-AGENT-R016.1`",
+       "quote": "Trigger: When a person accepts the customer of a won opportunity",
        "label": "Written in the specification of this step",
        "plain": "This step is specified to run only after your approval."
       }
@@ -613,7 +613,7 @@
       {
        "repo": "erpnext-agent",
        "path": "specs/erpnext-agent/requirements.md",
-       "quote": "`CONN-ERPNEXT-AGENT-R016.2`",
+       "quote": "Trigger: When a person accepts the quotation lines",
        "label": "Written in the specification of this step",
        "plain": "This step is specified to run only after your approval."
       }

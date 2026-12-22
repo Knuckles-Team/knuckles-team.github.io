@@ -470,11 +470,11 @@
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       },
       {
-       "repo": "grocy-connector",
-       "path": "specs/grocy-connector/requirements.md",
-       "quote": "`CONN-GROCY-CONNECTOR-R003.3`",
-       "label": "Written in the specification of this step",
-       "plain": "This step is specified to run only after your approval."
+       "repo": "knuckles-team.github.io",
+       "path": "specs/usecase-catalogue/requirements.md",
+       "quote": "Approvals: each replacement",
+       "label": "Written in the specification of this use case",
+       "plain": "This use case is specified to ask for your approval here."
       }
      ]
     }

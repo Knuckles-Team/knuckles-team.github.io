@@ -658,9 +658,16 @@
       {
        "repo": "farhand-connector",
        "path": "specs/farhand-connector/requirements.md",
-       "quote": "`CONN-FARHAND-CONNECTOR-R001`",
+       "quote": "Every other method is destructive and needs a confirmed approval",
        "label": "Written in the specification of this step",
        "plain": "This step is specified to run only after your approval."
+      },
+      {
+       "repo": "farhand-connector",
+       "path": "specs/farhand-connector/requirements.md",
+       "quote": "The person at the peer consents in the client's own prompt",
+       "label": "Written in the specification of this step",
+       "plain": "The person at the host also consents."
       }
      ]
     },
@@ -679,7 +686,7 @@
       {
        "repo": "farhand-connector",
        "path": "specs/farhand-connector/requirements.md",
-       "quote": "`CONN-FARHAND-CONNECTOR-R001`",
+       "quote": "Every other method is destructive and needs a confirmed approval",
        "label": "Written in the specification of this step",
        "plain": "This step is specified to run only after your approval."
       }
@@ -700,9 +707,9 @@
       {
        "repo": "farhand-connector",
        "path": "specs/farhand-connector/requirements.md",
-       "quote": "`CONN-FARHAND-CONNECTOR-R001`",
+       "quote": "`stop` and `revoke` are writes that need no approval, because they only take access away",
        "label": "Written in the specification of this step",
-       "plain": "This step is specified to run only after your approval."
+       "plain": "Ending the session is specified to need no approval, because it only takes access away."
       }
      ]
     }

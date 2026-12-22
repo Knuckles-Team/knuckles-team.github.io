@@ -568,3 +568,15 @@ def test_case_code_and_review_from_the_phone(tmp_path):
 # spec: ORG-CATALOGUE-R041.4
 def test_case_walk_through_my_ecosystem(tmp_path):
     check_case_against_row("R041.4", tmp_path)
+
+
+def test_no_approval_rests_on_a_row_id_alone():
+    """A quoted rule must say something; a row id does not state an approval."""
+    bare = [
+        f"{case_id}: {approval['step']}: {rule['quote']}"
+        for case_id, case in CASES.items()
+        for approval in case["approvals"]
+        for rule in approval["rules"]
+        if re.fullmatch(r"`?[A-Z][A-Z0-9-]*-R[0-9.]+`?", rule["quote"])
+    ]
+    assert not bare, bare

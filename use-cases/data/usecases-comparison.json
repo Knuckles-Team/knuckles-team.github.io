@@ -96,11 +96,11 @@
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       },
       {
-       "repo": "medulla",
-       "path": "specs/decision-engine/requirements.md",
-       "quote": "`MEDULLA-DECISION-ENGINE-R707.7.3`",
-       "label": "Written in the specification of this step",
-       "plain": "This step is specified to run only after your approval."
+       "repo": "knuckles-team.github.io",
+       "path": "specs/usecase-catalogue/requirements.md",
+       "quote": "Approvals: the write of the comparison record",
+       "label": "Written in the specification of this use case",
+       "plain": "This use case is specified to ask for your approval here."
       }
      ]
     }
@@ -208,11 +208,11 @@
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       },
       {
-       "repo": "medulla",
-       "path": "specs/decision-engine/requirements.md",
-       "quote": "`MEDULLA-DECISION-ENGINE-R707.7.5`",
-       "label": "Written in the specification of this step",
-       "plain": "This step is specified to run only after your approval."
+       "repo": "knuckles-team.github.io",
+       "path": "specs/usecase-catalogue/requirements.md",
+       "quote": "Approvals: the write of the comparison record",
+       "label": "Written in the specification of this use case",
+       "plain": "This use case is specified to ask for your approval here."
       }
      ]
     }
@@ -500,11 +500,11 @@
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       },
       {
-       "repo": "medulla",
-       "path": "specs/decision-engine/requirements.md",
-       "quote": "`MEDULLA-DECISION-ENGINE-R707.7.6`",
-       "label": "Written in the specification of this step",
-       "plain": "This step is specified to run only after your approval."
+       "repo": "knuckles-team.github.io",
+       "path": "specs/usecase-catalogue/requirements.md",
+       "quote": "Approvals: each proposed row, by the reviewer, and the branch with its pull request",
+       "label": "Written in the specification of this use case",
+       "plain": "This use case is specified to ask for your approval here."
       }
      ]
     },
