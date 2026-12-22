@@ -1,0 +1,1752 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "grocy-connector": {
+   "name": "Grocy",
+   "what": "pantry stock and the shopping list (connector not built yet)"
+  },
+  "cornucopia-connector": {
+   "name": "Food sources",
+   "what": "farms, markets, offers and product facts (connector not built yet)"
+  },
+  "farhand-connector": {
+   "name": "Remote desktop",
+   "what": "screen help on your own hosts (connector not built yet)"
+  },
+  "quartermaster-connector": {
+   "name": "Inventory and parts",
+   "what": "Homebox, Part-DB and Snipe-IT (connector not built yet)"
+  },
+  "prospector-connector": {
+   "name": "Prospect search",
+   "what": "organizations from open sources (connector not built yet)"
+  },
+  "twenty-mcp": {
+   "name": "Twenty",
+   "what": "customers, contacts and opportunities"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "what-is-running-out",
+   "title": "Keep my pantry and my shopping list in Grocy",
+   "question": "What is running out or about to expire at home? Put what I need on my Grocy shopping list and show the same list in Mealie. Ask me before each change.",
+   "asked_by": "The person who does the shopping for a household",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "keep-in-sync",
+    "plan"
+   ],
+   "summary": "Grocy holds the pantry and the main shopping list. I see what ends soon or is missing, confirm what to buy, and Mealie gets a copy of the list. Grocy is not connected yet: its connector is specified and not built.",
+   "situation": "I keep the pantry in Grocy and cook from Mealie, and I want a single list that I can trust when I walk into the store. I ask what runs out or expires soon. The assistant reads the stock warnings and the current list from Grocy, proposes what to add, and waits for my yes. Then it adds the items in Grocy and then copies them to the Mealie list. Not yet released: the Grocy connector is specified and not built.",
+   "steps": [
+    {
+     "id": "ending",
+     "kind": "read",
+     "label": "Read what ends soon, is overdue, is expired or is below its minimum",
+     "short": "what runs out",
+     "after": [],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R001.2"
+     },
+     "tool": "grocy_stock_attention"
+    },
+    {
+     "id": "list",
+     "kind": "read",
+     "label": "Read my main shopping list",
+     "short": "the list",
+     "after": [],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R003.1"
+     },
+     "tool": "grocy_shopping_list"
+    },
+    {
+     "id": "need",
+     "kind": "reason",
+     "label": "Propose what to use first and what to buy, without doubling an item",
+     "short": "the proposal",
+     "after": [
+      "ending",
+      "list"
+     ],
+     "assistant": true
+    },
+    {
+     "id": "add",
+     "kind": "act",
+     "label": "Add the missing items to my Grocy list",
+     "short": "the additions",
+     "after": [
+      "need"
+     ],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R003.2"
+     }
+    },
+    {
+     "id": "copy",
+     "kind": "act",
+     "label": "Copy the list to Mealie",
+     "short": "the Mealie copy",
+     "after": [
+      "add"
+     ],
+     "connector": "mealie-mcp",
+     "tool": "mealie_post_households_shopping_items_create_bulk",
+     "agent": "mealie-mcp/prompts/mealie-meal-planner"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "add",
+     "label": "Add to the Grocy list",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "grocy-connector",
+       "path": "specs/grocy-connector/requirements.md",
+       "quote": "`grocy_list_add` takes at most 100 lines",
+       "label": "Written in the connector's specification",
+       "plain": "The specification of grocy_list_add has you confirm what to buy, and an open item grows only by the difference."
+      }
+     ]
+    },
+    {
+     "step": "copy",
+     "label": "Copy the list to Mealie",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "mealie-mcp/prompts/mealie-meal-planner"
+   ],
+   "answer": {
+    "intro": "Some food should be used first, and a few things belong on the list.",
+    "statements": [
+     {
+      "text": "The yogurt is due soon and the flour is below its minimum.",
+      "from": [
+       "ending"
+      ]
+     },
+     {
+      "text": "Milk is already on the list, so only the missing amount is added.",
+      "from": [
+       "list",
+       "need"
+      ]
+     },
+     {
+      "text": "The Mealie list shows the same items once you say yes.",
+      "from": [
+       "copy"
+      ]
+     }
+    ]
+   },
+   "run_note": "Grocy stays the list of record; the Mealie list is a copy of it.",
+   "aliases": []
+  },
+  {
+   "id": "cook-from-the-pantry",
+   "title": "Cook from what I already have",
+   "question": "Which of my Mealie recipes can I cook from what is in stock, starting with the food that expires first, and what is still missing? Ask me before each change.",
+   "asked_by": "A home cook who hates throwing food away",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "plan"
+   ],
+   "summary": "The Grocy stock is compared with my Mealie recipes, the food that expires first is used first, and only the missing items go on the list. After cooking I confirm what was used. The Grocy part is specified and not built.",
+   "situation": "On a weekday evening I want dinner from what is already in the kitchen. The assistant reads the stock and the expiry warnings from Grocy and my recipes and meal plan from Mealie. It proposes dinners that use the oldest food first and names what is missing. Putting a dinner on the Mealie plan, adding missing items to the Grocy list and booking the food I used are separate steps. Arbora previews each one and I give my yes before it is sent. Not yet released: the Grocy connector is specified and not built.",
+   "steps": [
+    {
+     "id": "stock",
+     "kind": "read",
+     "label": "Read what is in stock",
+     "short": "the stock",
+     "after": [],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R001.1"
+     },
+     "tool": "grocy_stock"
+    },
+    {
+     "id": "ending",
+     "kind": "read",
+     "label": "Read what expires soon",
+     "short": "what expires",
+     "after": [],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R001.2"
+     },
+     "tool": "grocy_stock_attention"
+    },
+    {
+     "id": "recipes",
+     "kind": "read",
+     "label": "Read my recipes",
+     "short": "the recipes",
+     "after": [],
+     "connector": "mealie-mcp",
+     "tool": "mealie_get_recipes",
+     "agent": "mealie-mcp/prompts/mealie-recipe-curator"
+    },
+    {
+     "id": "plan",
+     "kind": "read",
+     "label": "Read the meal plan so far",
+     "short": "the meal plan",
+     "after": [],
+     "connector": "mealie-mcp",
+     "tool": "mealie_get_households_mealplans",
+     "agent": "mealie-mcp/prompts/mealie-meal-planner"
+    },
+    {
+     "id": "match",
+     "kind": "reason",
+     "label": "Pick recipes the stock covers and list what is missing",
+     "short": "the dinners",
+     "after": [
+      "stock",
+      "ending",
+      "recipes",
+      "plan"
+     ],
+     "assistant": true
+    },
+    {
+     "id": "meals",
+     "kind": "act",
+     "label": "Put the chosen dinners on the meal plan",
+     "short": "the planned dinners",
+     "after": [
+      "match"
+     ],
+     "connector": "mealie-mcp",
+     "tool": "mealie_post_households_mealplans",
+     "agent": "mealie-mcp/prompts/mealie-meal-planner"
+    },
+    {
+     "id": "missing",
+     "kind": "act",
+     "label": "Add the missing ingredients to my Grocy list",
+     "short": "the missing items",
+     "after": [
+      "match"
+     ],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R003.2"
+     }
+    },
+    {
+     "id": "used",
+     "kind": "act",
+     "label": "Book the food I used after cooking",
+     "short": "the used food",
+     "after": [
+      "meals"
+     ],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R002.2"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "meals",
+     "label": "Plan the dinners",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "missing",
+     "label": "Add the missing items",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "grocy-connector",
+       "path": "specs/grocy-connector/requirements.md",
+       "quote": "`grocy_list_add` takes at most 100 lines",
+       "label": "Written in the connector's specification",
+       "plain": "The specification of grocy_list_add has you confirm what to buy."
+      }
+     ]
+    },
+    {
+     "step": "used",
+     "label": "Book the used food",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "grocy-connector",
+       "path": "specs/grocy-connector/requirements.md",
+       "quote": "`grocy_consume` takes at most 60 lines",
+       "label": "Written in the connector's specification",
+       "plain": "The specification of grocy_consume has you confirm that the food was used or thrown away."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "mealie-mcp/prompts/mealie-recipe-curator",
+    "mealie-mcp/prompts/mealie-meal-planner"
+   ],
+   "answer": {
+    "intro": "A few dinners fit the stock, and the oldest food goes first.",
+    "statements": [
+     {
+      "text": "The spinach that expires first is in the first dinner.",
+      "from": [
+       "ending",
+       "match"
+      ]
+     },
+     {
+      "text": "Only the missing lemons go on the list.",
+      "from": [
+       "match",
+       "missing"
+      ]
+     },
+     {
+      "text": "The stock falls only by the amounts you confirm after cooking.",
+      "from": [
+       "used"
+      ]
+     }
+    ]
+   },
+   "run_note": "Recipes stay in Mealie and stock stays in Grocy.",
+   "aliases": []
+  },
+  {
+   "id": "local-food-and-deals",
+   "title": "Find local farms and good prices for my list",
+   "question": "For the things on my shopping list, which farms, markets and stores near my town sell them, what do they cost this week, and what is a cheaper swap?",
+   "asked_by": "A parent watching the food budget",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out",
+    "plan"
+   ],
+   "summary": "My list is compared with nearby farms, markets and store offers, each with its price, link and the time it was read. Nothing is bought. The food sources and Grocy connectors are specified and not built.",
+   "situation": "Before the weekly shop I want to know where the things on my list cost least and which farms nearby sell eggs and vegetables. The assistant reads the list from Grocy, then asks the food sources for places near a town I name, for current offers and for swaps that meet our rules. It shows each price with its source and read time and says which source did not answer. A note on the list is written only if I approve it, and the assistant buys nothing. Not yet released: both connectors are specified and not built.",
+   "steps": [
+    {
+     "id": "list",
+     "kind": "read",
+     "label": "Read my shopping list",
+     "short": "the list",
+     "after": [],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R003.1"
+     },
+     "tool": "grocy_shopping_list"
+    },
+    {
+     "id": "places",
+     "kind": "read",
+     "label": "Find farms, markets and stores near the town I name",
+     "short": "nearby places",
+     "after": [],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.1"
+     },
+     "tool": "cornucopia_places_near"
+    },
+    {
+     "id": "offers",
+     "kind": "read",
+     "label": "Read current offers for the listed foods",
+     "short": "the offers",
+     "after": [
+      "list"
+     ],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.2"
+     },
+     "tool": "cornucopia_offers"
+    },
+    {
+     "id": "swaps",
+     "kind": "read",
+     "label": "Look for swaps that meet our food rules",
+     "short": "the swaps",
+     "after": [
+      "list"
+     ],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.4"
+     },
+     "tool": "cornucopia_swap_candidates"
+    },
+    {
+     "id": "compare",
+     "kind": "reason",
+     "label": "Compare price per unit and say what is unknown",
+     "short": "the comparison",
+     "after": [
+      "places",
+      "offers",
+      "swaps"
+     ],
+     "assistant": true
+    },
+    {
+     "id": "note",
+     "kind": "act",
+     "label": "Note the chosen store on the list items",
+     "short": "the note",
+     "after": [
+      "compare"
+     ],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R003.3"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "note",
+     "label": "Write the note",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "grocy-connector",
+       "path": "specs/grocy-connector/requirements.md",
+       "quote": "`grocy_list_update`",
+       "label": "Written in the connector's specification",
+       "plain": "The specification gives grocy_list_update the change of list items; you confirm it first."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "Each offer carries its outlet, price and read time, and the gaps are named.",
+    "statements": [
+     {
+      "text": "A farm stand nearby states that it sells eggs in this season.",
+      "from": [
+       "places"
+      ]
+     },
+     {
+      "text": "One store is cheaper per unit for rice this week.",
+      "from": [
+       "offers",
+       "compare"
+      ]
+     },
+     {
+      "text": "A product with a missing label is shown as undecided, not as a match.",
+      "from": [
+       "swaps"
+      ]
+     }
+    ]
+   },
+   "run_note": "Prices are what the source states; I decide where to buy.",
+   "aliases": []
+  },
+  {
+   "id": "training-drives-meals",
+   "title": "Let my training set my meals, and my meals feed back",
+   "question": "Given my workouts and calorie needs, adjust my food targets and next dinners, and record what I actually ate so next week learns from it. Ask me before each change.",
+   "asked_by": "Someone training for strength who cooks at home",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "plan",
+    "keep-in-sync"
+   ],
+   "summary": "Logged workouts and nutrition targets from wger shape the dinners from Mealie, using food from the Grocy stock, and what I ate goes back into the diary. The Grocy part is specified and not built.",
+   "situation": "I train several days a week and my appetite and needs change with it. The assistant reads my logged sessions, my nutrition plan and my food diary from wger, my meal plan from Mealie and my stock from Grocy. It proposes new calorie and protein targets and dinners that fit them. Changing the targets, planning the dinners and writing what I ate into the diary are separate steps. Arbora previews each one and I give my yes before it is sent. This is planning help and not medical advice. Not yet released: the Grocy connector is specified and not built.",
+   "steps": [
+    {
+     "id": "sessions",
+     "kind": "read",
+     "label": "Read my logged workouts",
+     "short": "my workouts",
+     "after": [],
+     "connector": "wger-agent",
+     "tool": "wger_get_workout_sessions",
+     "agent": "wger-agent/prompts/wger-progress-tracker"
+    },
+    {
+     "id": "targets",
+     "kind": "read",
+     "label": "Read my nutrition targets",
+     "short": "my targets",
+     "after": [],
+     "connector": "wger-agent",
+     "tool": "wger_get_nutrition_plans",
+     "agent": "wger-agent/prompts/wger-nutrition-coach"
+    },
+    {
+     "id": "diary",
+     "kind": "read",
+     "label": "Read what I ate recently",
+     "short": "my diary",
+     "after": [],
+     "connector": "wger-agent",
+     "tool": "wger_get_nutrition_diary",
+     "agent": "wger-agent/prompts/wger-nutrition-coach"
+    },
+    {
+     "id": "plan",
+     "kind": "read",
+     "label": "Read the planned meals",
+     "short": "the meal plan",
+     "after": [],
+     "connector": "mealie-mcp",
+     "tool": "mealie_get_households_mealplans",
+     "agent": "mealie-mcp/prompts/mealie-meal-planner"
+    },
+    {
+     "id": "stock",
+     "kind": "read",
+     "label": "Read the food in stock",
+     "short": "the stock",
+     "after": [],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R001.1"
+     },
+     "tool": "grocy_stock"
+    },
+    {
+     "id": "fit",
+     "kind": "reason",
+     "label": "Propose targets and dinners that fit the training and the diary",
+     "short": "the adjustment",
+     "after": [
+      "sessions",
+      "targets",
+      "diary",
+      "plan",
+      "stock"
+     ],
+     "assistant": true
+    },
+    {
+     "id": "update",
+     "kind": "act",
+     "label": "Update my nutrition plan",
+     "short": "the new targets",
+     "after": [
+      "fit"
+     ],
+     "connector": "wger-agent",
+     "tool": "wger_update_nutrition_plan",
+     "agent": "wger-agent/prompts/wger-nutrition-coach"
+    },
+    {
+     "id": "meals",
+     "kind": "act",
+     "label": "Plan the next dinners",
+     "short": "the dinners",
+     "after": [
+      "fit"
+     ],
+     "connector": "mealie-mcp",
+     "tool": "mealie_post_households_mealplans",
+     "agent": "mealie-mcp/prompts/mealie-meal-planner"
+    },
+    {
+     "id": "eaten",
+     "kind": "act",
+     "label": "Record what I ate in the diary",
+     "short": "the diary entry",
+     "after": [
+      "meals"
+     ],
+     "connector": "wger-agent",
+     "tool": "wger_create_nutrition_diary_entry",
+     "agent": "wger-agent/prompts/wger-nutrition-coach"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "update",
+     "label": "Update the targets",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "meals",
+     "label": "Plan the dinners",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "eaten",
+     "label": "Record the meal",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "wger-agent/prompts/wger-progress-tracker",
+    "wger-agent/prompts/wger-nutrition-coach",
+    "mealie-mcp/prompts/mealie-meal-planner"
+   ],
+   "answer": {
+    "intro": "Targets and dinners follow the training, and the diary closes the loop.",
+    "statements": [
+     {
+      "text": "Training went up, so the plan proposes more energy on training days.",
+      "from": [
+       "sessions",
+       "fit"
+      ]
+     },
+     {
+      "text": "Recent protein was under the target, so the dinners raise it.",
+      "from": [
+       "diary",
+       "targets",
+       "fit"
+      ]
+     },
+     {
+      "text": "What you confirm as eaten is read again next time.",
+      "from": [
+       "eaten"
+      ]
+     }
+    ]
+   },
+   "run_note": "Matching recipe nutrients to targets is the assistant's estimate.",
+   "aliases": []
+  },
+  {
+   "id": "remote-help-on-a-screen",
+   "title": "Help someone on their screen, only with their yes",
+   "question": "My relative cannot print. Can I see their screen and help, and only if they agree on their own computer?",
+   "asked_by": "The person the family calls about computers",
+   "who": [
+    "home",
+    "ops"
+   ],
+   "wants": [
+    "fix"
+   ],
+   "summary": "A remote desktop session in which the person at the computer accepts with a click, sees what happens and can take over or stop. The remote desktop connector is specified and not built.",
+   "situation": "A relative calls because the printer stopped working. The assistant checks whether that computer can be reached and how. Setting up the client, switching to access that needs a click, opening the session and doing an action on the screen are separate steps that each ask me first, and the person at the computer also has to accept in the client's own prompt. They can take over or stop at any moment, and stopping needs no approval. Not yet released: the remote desktop connector is specified and not built.",
+   "steps": [
+    {
+     "id": "status",
+     "kind": "read",
+     "label": "Check whether the host can be reached and how",
+     "short": "the status",
+     "after": [],
+     "connector": "farhand-connector",
+     "planned": {
+      "repo": "farhand-connector",
+      "row": "CONN-FARHAND-CONNECTOR-R003"
+     },
+     "tool": "fh_client"
+    },
+    {
+     "id": "setup",
+     "kind": "act",
+     "label": "Install the official client from a pinned release",
+     "short": "the client",
+     "after": [
+      "status"
+     ],
+     "connector": "farhand-connector",
+     "planned": {
+      "repo": "farhand-connector",
+      "row": "CONN-FARHAND-CONNECTOR-R004"
+     }
+    },
+    {
+     "id": "mode",
+     "kind": "act",
+     "label": "Allow sessions only with a click at the host",
+     "short": "attended access",
+     "after": [
+      "setup"
+     ],
+     "connector": "farhand-connector",
+     "planned": {
+      "repo": "farhand-connector",
+      "row": "CONN-FARHAND-CONNECTOR-R006"
+     }
+    },
+    {
+     "id": "open",
+     "kind": "act",
+     "label": "Open a session that the person accepts",
+     "short": "the session",
+     "after": [
+      "mode"
+     ],
+     "connector": "farhand-connector",
+     "planned": {
+      "repo": "farhand-connector",
+      "row": "CONN-FARHAND-CONNECTOR-R011"
+     }
+    },
+    {
+     "id": "look",
+     "kind": "read",
+     "label": "Look at the screen",
+     "short": "the screen",
+     "after": [
+      "open"
+     ],
+     "connector": "farhand-connector",
+     "planned": {
+      "repo": "farhand-connector",
+      "row": "CONN-FARHAND-CONNECTOR-R012"
+     },
+     "tool": "fh_session"
+    },
+    {
+     "id": "guide",
+     "kind": "reason",
+     "label": "Explain the problem and propose the next action",
+     "short": "the advice",
+     "after": [
+      "look"
+     ],
+     "assistant": true
+    },
+    {
+     "id": "do",
+     "kind": "act",
+     "label": "Perform the agreed action on the screen",
+     "short": "the action",
+     "after": [
+      "guide"
+     ],
+     "connector": "farhand-connector",
+     "planned": {
+      "repo": "farhand-connector",
+      "row": "CONN-FARHAND-CONNECTOR-R012"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "setup",
+     "label": "Install the client",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "farhand-connector",
+       "path": "specs/farhand-connector/requirements.md",
+       "quote": "`fh_client` has the methods `install`, `upgrade` and `remove`.",
+       "label": "Written in the connector's specification",
+       "plain": "The specification makes installing with fh_client a change that needs your approval."
+      }
+     ]
+    },
+    {
+     "step": "mode",
+     "label": "Set attended access",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "farhand-connector",
+       "path": "specs/farhand-connector/requirements.md",
+       "quote": "lets a person at the host accept each connection with a click",
+       "label": "Written in the connector's specification",
+       "plain": "With fh_access in attended mode a person at the host accepts each connection with a click."
+      }
+     ]
+    },
+    {
+     "step": "open",
+     "label": "Open the session",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "farhand-connector",
+       "path": "specs/farhand-connector/requirements.md",
+       "quote": "The person at the peer consents in the client's own prompt",
+       "label": "Written in the connector's specification",
+       "plain": "The person at that computer consents to the fh_session request in the client's own prompt."
+      }
+     ]
+    },
+    {
+     "step": "do",
+     "label": "Act on the screen",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "farhand-connector",
+       "path": "specs/farhand-connector/requirements.md",
+       "quote": "An action needs a current state id.",
+       "label": "Written in the connector's specification",
+       "plain": "Each fh_session action is approved, and input from the person stops the agent."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "The session starts only after both of you agree.",
+    "statements": [
+     {
+      "text": "The computer has no client yet, so setting it up comes first.",
+      "from": [
+       "status",
+       "setup"
+      ]
+     },
+     {
+      "text": "The person clicks to accept before you see anything.",
+      "from": [
+       "mode",
+       "open"
+      ]
+     },
+     {
+      "text": "A stuck print job is the likely cause, and clearing it is proposed.",
+      "from": [
+       "look",
+       "guide"
+      ]
+     }
+    ]
+   },
+   "run_note": "If the client offers no official control surface, the session is refused.",
+   "aliases": []
+  },
+  {
+   "id": "deploy-on-my-own-hosts",
+   "title": "Put Arbora and its connectors on my own machines",
+   "question": "Deploy Arbora and the connectors I use onto my own hosts, and later add a new machine and a new service. Ask me before each change.",
+   "asked_by": "Someone who wants to run the whole system at home",
+   "who": [
+    "home",
+    "ops",
+    "platform"
+   ],
+   "wants": [
+    "build",
+    "plan"
+   ],
+   "summary": "The hosts and what already runs there are read, a deployment plan is written, and each host entry and each rollout is a change I approve.",
+   "situation": "I have a few machines and want Arbora and its connectors running on them, with no dependency on anyone else's service. The assistant reads the host list from Tunnel Manager and the running stacks from Container Manager, then writes a plan: which machine holds what, which secrets and sign-in pieces are needed and in which order. Adding a new machine to the host list and rolling out a stack are separate steps. Arbora previews each one and I give my yes before it is sent. Extending later follows the same path.",
+   "steps": [
+    {
+     "id": "wish",
+     "kind": "input",
+     "label": "Say which machines and which connectors",
+     "short": "my wishes",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the machines and the connectors wanted"
+     }
+    },
+    {
+     "id": "hosts",
+     "kind": "read",
+     "label": "List the hosts I already have",
+     "short": "the hosts",
+     "after": [],
+     "connector": "tunnel-manager",
+     "tool": "tunnel_manager_list_hosts",
+     "agent": "tunnel-manager/prompts/tunnel-manager-operator"
+    },
+    {
+     "id": "running",
+     "kind": "read",
+     "label": "Read the stacks already running",
+     "short": "the running stacks",
+     "after": [],
+     "connector": "container-manager-mcp",
+     "tool": "docker_stack_services",
+     "agent": "container-manager-mcp/prompts/container-manager-mcp-operator"
+    },
+    {
+     "id": "design",
+     "kind": "reason",
+     "label": "Write the deployment plan with placement, secrets and order",
+     "short": "the plan",
+     "after": [
+      "wish",
+      "hosts",
+      "running"
+     ],
+     "assistant": true
+    },
+    {
+     "id": "addhost",
+     "kind": "act",
+     "label": "Add the new machine to the host list",
+     "short": "the new host",
+     "after": [
+      "design"
+     ],
+     "connector": "tunnel-manager",
+     "tool": "tunnel_manager_add_host",
+     "agent": "tunnel-manager/prompts/tunnel-manager-operator"
+    },
+    {
+     "id": "deploy",
+     "kind": "act",
+     "label": "Roll out the Arbora and connector stacks",
+     "short": "the rollout",
+     "after": [
+      "addhost"
+     ],
+     "connector": "container-manager-mcp",
+     "tool": "docker_stack_deploy",
+     "agent": "container-manager-mcp/prompts/container-manager-mcp-operator"
+    },
+    {
+     "id": "verify",
+     "kind": "read",
+     "label": "Check that every service came up",
+     "short": "the check",
+     "after": [
+      "deploy"
+     ],
+     "connector": "container-manager-mcp",
+     "tool": "docker_stack_services",
+     "agent": "container-manager-mcp/prompts/container-manager-mcp-operator"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "addhost",
+     "label": "Add the host",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "deploy",
+     "label": "Roll out the stack",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "tunnel-manager/prompts/tunnel-manager-operator",
+    "container-manager-mcp/prompts/container-manager-mcp-operator"
+   ],
+   "answer": {
+    "intro": "A plan first, then only the rollouts you approve.",
+    "statements": [
+     {
+      "text": "The new machine has room for the connectors, so the engine stays where it is.",
+      "from": [
+       "hosts",
+       "running",
+       "design"
+      ]
+     },
+     {
+      "text": "Each rollout is shown with its services before it is run.",
+      "from": [
+       "design",
+       "deploy"
+      ]
+     },
+     {
+      "text": "The check reports which services are up and which are not.",
+      "from": [
+       "verify"
+      ]
+     }
+    ]
+   },
+   "run_note": "The first install of a bare machine follows the deployment skill and takes more than a click.",
+   "aliases": []
+  },
+  {
+   "id": "lend-things-and-keep-warranties",
+   "title": "Know who borrowed what and which warranties end",
+   "question": "Where is my drill, who has the spare laptop, and which warranties or care tasks end in the next months?",
+   "asked_by": "A household or small office that lends equipment",
+   "who": [
+    "home",
+    "business"
+   ],
+   "wants": [
+    "find-out",
+    "keep-in-sync"
+   ],
+   "summary": "Household things in Homebox and lent assets in Snipe-IT answer together through an inventory connector, and a loan or a care entry is written after I approve it. The connector is specified and not built.",
+   "situation": "I keep household things in Homebox and the equipment I lend in Snipe-IT. The assistant searches the configured inventories at once, lists warranties and care tasks that end, and says which system did not answer. When a friend takes the spare laptop it records the check-out, and after a repair it adds a maintenance entry. Each write asks me first and reaches only the system named. Not yet released: the inventory connector is specified and not built.",
+   "steps": [
+    {
+     "id": "find",
+     "kind": "read",
+     "label": "Find the thing in every configured inventory",
+     "short": "where it is",
+     "after": [],
+     "connector": "quartermaster-connector",
+     "planned": {
+      "repo": "quartermaster-connector",
+      "row": "CONN-QUARTERMASTER-CONNECTOR-R002.1"
+     },
+     "tool": "quartermaster_find"
+    },
+    {
+     "id": "dates",
+     "kind": "read",
+     "label": "List warranties, support ends and care tasks",
+     "short": "what ends",
+     "after": [],
+     "connector": "quartermaster-connector",
+     "planned": {
+      "repo": "quartermaster-connector",
+      "row": "CONN-QUARTERMASTER-CONNECTOR-R002.3"
+     },
+     "tool": "quartermaster_dates"
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "Put the answers together and name missing dates",
+     "short": "the overview",
+     "after": [
+      "find",
+      "dates"
+     ],
+     "assistant": true
+    },
+    {
+     "id": "lend",
+     "kind": "act",
+     "label": "Check the laptop out to the borrower",
+     "short": "the loan",
+     "after": [
+      "answer"
+     ],
+     "connector": "quartermaster-connector",
+     "planned": {
+      "repo": "quartermaster-connector",
+      "row": "CONN-QUARTERMASTER-CONNECTOR-R003.4"
+     }
+    },
+    {
+     "id": "care",
+     "kind": "act",
+     "label": "Add a maintenance entry to the household item",
+     "short": "the care entry",
+     "after": [
+      "answer"
+     ],
+     "connector": "quartermaster-connector",
+     "planned": {
+      "repo": "quartermaster-connector",
+      "row": "CONN-QUARTERMASTER-CONNECTOR-R003.1"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "lend",
+     "label": "Record the loan",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "quartermaster-connector",
+       "path": "specs/quartermaster-connector/requirements.md",
+       "quote": "`quartermaster_assets_write` creates an asset",
+       "label": "Written in the connector's specification",
+       "plain": "The specification of quartermaster_assets_write reads the asset state first and refuses a second check-out; you confirm the loan."
+      }
+     ]
+    },
+    {
+     "step": "care",
+     "label": "Add the care entry",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "quartermaster-connector",
+       "path": "specs/quartermaster-connector/requirements.md",
+       "quote": "`quartermaster_household_write` creates an item",
+       "label": "Written in the connector's specification",
+       "plain": "The specification of quartermaster_household_write has you confirm a change of the household inventory."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "Each thing is shown with its system and place.",
+    "statements": [
+     {
+      "text": "The drill is in the garage shelf recorded in Homebox.",
+      "from": [
+       "find"
+      ]
+     },
+     {
+      "text": "The washing machine warranty ends this quarter; some items have no date.",
+      "from": [
+       "dates",
+       "answer"
+      ]
+     },
+     {
+      "text": "The loan is recorded only after your yes.",
+      "from": [
+       "lend"
+      ]
+     }
+    ]
+   },
+   "run_note": "Items are not copied between the inventory systems.",
+   "aliases": []
+  },
+  {
+   "id": "parts-for-a-project",
+   "title": "Do I have the parts for this board?",
+   "question": "Here is the parts list of my board. What is in stock, what is missing, and what would I need to buy?",
+   "asked_by": "An electronics hobbyist with a shelf of parts",
+   "who": [
+    "home",
+    "dev"
+   ],
+   "wants": [
+    "plan",
+    "find-out"
+   ],
+   "summary": "The parts list is checked against the stock in Part-DB, missing lines become a purchase proposal, and taking the parts is a change I approve. The inventory connector is specified and not built.",
+   "situation": "I want to build a small board this weekend. I hand the assistant the export of my schematic tool. It reads the list, checks each line against my stock in Part-DB, shows needed, in stock and missing, and turns the missing lines into a proposal with suppliers and stated prices. It orders nothing. Taking the parts out of stock is a separate step that asks me first. Not yet released: the inventory connector is specified and not built.",
+   "steps": [
+    {
+     "id": "file",
+     "kind": "input",
+     "label": "Hand over the parts list",
+     "short": "the parts list",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the export of the schematic tool"
+     }
+    },
+    {
+     "id": "bom",
+     "kind": "read",
+     "label": "Read the lines of the parts list",
+     "short": "the lines",
+     "after": [
+      "file"
+     ],
+     "connector": "quartermaster-connector",
+     "planned": {
+      "repo": "quartermaster-connector",
+      "row": "CONN-QUARTERMASTER-CONNECTOR-R002.5"
+     },
+     "tool": "quartermaster_read_bom"
+    },
+    {
+     "id": "check",
+     "kind": "read",
+     "label": "Check the build against stock",
+     "short": "the build check",
+     "after": [
+      "bom"
+     ],
+     "connector": "quartermaster-connector",
+     "planned": {
+      "repo": "quartermaster-connector",
+      "row": "CONN-QUARTERMASTER-CONNECTOR-R002.4"
+     },
+     "tool": "quartermaster_build_check"
+    },
+    {
+     "id": "low",
+     "kind": "read",
+     "label": "See what runs low anyway",
+     "short": "what runs low",
+     "after": [],
+     "connector": "quartermaster-connector",
+     "planned": {
+      "repo": "quartermaster-connector",
+      "row": "CONN-QUARTERMASTER-CONNECTOR-R002.2"
+     },
+     "tool": "quartermaster_low_stock"
+    },
+    {
+     "id": "buy",
+     "kind": "read",
+     "label": "Turn the missing lines into a purchase proposal",
+     "short": "the proposal",
+     "after": [
+      "check"
+     ],
+     "connector": "quartermaster-connector",
+     "planned": {
+      "repo": "quartermaster-connector",
+      "row": "CONN-QUARTERMASTER-CONNECTOR-R003.5"
+     },
+     "tool": "quartermaster_purchase_proposal"
+    },
+    {
+     "id": "take",
+     "kind": "act",
+     "label": "Take the parts of the build from stock",
+     "short": "the take",
+     "after": [
+      "check",
+      "buy",
+      "low"
+     ],
+     "connector": "quartermaster-connector",
+     "planned": {
+      "repo": "quartermaster-connector",
+      "row": "CONN-QUARTERMASTER-CONNECTOR-R003.3"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "take",
+     "label": "Take the parts",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "quartermaster-connector",
+       "path": "specs/quartermaster-connector/requirements.md",
+       "quote": "`quartermaster_build_take` takes the matched lines of a checked build",
+       "label": "Written in the connector's specification",
+       "plain": "The specification of quartermaster_build_take takes each line once, after you confirm."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "Each line says how many are missing, and no similar part is counted.",
+    "statements": [
+     {
+      "text": "Two resistor values are missing.",
+      "from": [
+       "bom",
+       "check"
+      ]
+     },
+     {
+      "text": "The proposal lists suppliers and prices; nothing is ordered.",
+      "from": [
+       "buy"
+      ]
+     },
+     {
+      "text": "The connector also shows other parts under their minimum.",
+      "from": [
+       "low"
+      ]
+     }
+    ]
+   },
+   "run_note": "Buying is up to me.",
+   "aliases": []
+  },
+  {
+   "id": "customer-follow-ups",
+   "title": "Which customers need a follow-up from me?",
+   "question": "Which open opportunities in my CRM have gone quiet, and what would you suggest I write to each contact? Ask me before you change a record.",
+   "asked_by": "The owner of a small business",
+   "who": [
+    "business"
+   ],
+   "wants": [
+    "plan",
+    "keep-in-sync"
+   ],
+   "summary": "Opportunities and contacts are read from Twenty, a follow-up list with draft messages is proposed, and only a record change that I approve is written. No message is sent.",
+   "situation": "I lose track of who I promised to call. The assistant reads the opportunities and the people from Twenty, picks those that have gone quiet, and writes a short draft for each with the reason it chose them. I send messages myself, if I want to; the assistant has no step that sends. Updating an opportunity with the next date is a separate step that Arbora previews, and I give my yes before it is sent.",
+   "steps": [
+    {
+     "id": "opps",
+     "kind": "read",
+     "label": "Read the open opportunities",
+     "short": "the opportunities",
+     "after": [],
+     "connector": "twenty-mcp",
+     "tool": "twenty_get_opportunities",
+     "agent": "twenty-mcp/prompts/twenty-sales-representative"
+    },
+    {
+     "id": "people",
+     "kind": "read",
+     "label": "Read the contacts",
+     "short": "the contacts",
+     "after": [],
+     "connector": "twenty-mcp",
+     "tool": "twenty_get_people",
+     "agent": "twenty-mcp/prompts/twenty-sales-representative"
+    },
+    {
+     "id": "draft",
+     "kind": "reason",
+     "label": "Pick the quiet ones and draft a message for each",
+     "short": "the drafts",
+     "after": [
+      "opps",
+      "people"
+     ],
+     "assistant": true
+    },
+    {
+     "id": "update",
+     "kind": "act",
+     "label": "Set the next follow-up date on the opportunity",
+     "short": "the date",
+     "after": [
+      "draft"
+     ],
+     "connector": "twenty-mcp",
+     "tool": "twenty_update_opportunity",
+     "agent": "twenty-mcp/prompts/twenty-sales-representative"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "update",
+     "label": "Update the opportunity",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "twenty-mcp/prompts/twenty-sales-representative"
+   ],
+   "answer": {
+    "intro": "A short list with a draft for each, and nothing sent.",
+    "statements": [
+     {
+      "text": "A few opportunities have had no change for weeks.",
+      "from": [
+       "opps"
+      ]
+     },
+     {
+      "text": "Each draft names why that contact was chosen.",
+      "from": [
+       "people",
+       "draft"
+      ]
+     },
+     {
+      "text": "The next date is written only after your yes.",
+      "from": [
+       "update"
+      ]
+     }
+    ]
+   },
+   "run_note": "Drafts are proposals; I send them or not.",
+   "aliases": []
+  },
+  {
+   "id": "prospects-without-sending",
+   "title": "Find local businesses I could help, and only propose outreach",
+   "question": "Find shops in my area that have no website, check which I already know, and prepare outreach for me to review. Ask me before you add anything, and send nothing.",
+   "asked_by": "A one-person web service looking for work",
+   "who": [
+    "business"
+   ],
+   "wants": [
+    "find-out",
+    "plan"
+   ],
+   "summary": "Organizations are found in open sources with the origin of each fact, checked against Twenty, and kept as records only when I choose them. Outreach stays a draft. The search connector is specified and not built.",
+   "situation": "I want a short list of local shops that might need a website. The assistant searches open sources for a category and an area, keeps where each fact came from, and checks Twenty for duplicates. I pick the ones to keep; adding them as companies is previewed, and I give my yes before it is sent. It writes draft messages that I review, and it contacts nobody. Not yet released: the prospect search connector is specified and not built.",
+   "steps": [
+    {
+     "id": "search",
+     "kind": "read",
+     "label": "Search organizations in the area",
+     "short": "the candidates",
+     "after": [],
+     "connector": "prospector-connector",
+     "planned": {
+      "repo": "prospector-connector",
+      "row": "CONN-PROSPECTOR-CONNECTOR-R002.1"
+     },
+     "tool": "prospector_search"
+    },
+    {
+     "id": "known",
+     "kind": "read",
+     "label": "Check which are already in my CRM",
+     "short": "the duplicates",
+     "after": [
+      "search"
+     ],
+     "connector": "twenty-mcp",
+     "tool": "twenty_find_duplicates",
+     "agent": "twenty-mcp/prompts/twenty-sales-representative"
+    },
+    {
+     "id": "shape",
+     "kind": "read",
+     "label": "Shape the chosen ones for the CRM",
+     "short": "the chosen ones",
+     "after": [
+      "known"
+     ],
+     "connector": "prospector-connector",
+     "planned": {
+      "repo": "prospector-connector",
+      "row": "CONN-PROSPECTOR-CONNECTOR-R002.4"
+     },
+     "tool": "prospector_handoff"
+    },
+    {
+     "id": "draft",
+     "kind": "reason",
+     "label": "Draft a short message for each, for me to review",
+     "short": "the drafts",
+     "after": [
+      "shape"
+     ],
+     "assistant": true
+    },
+    {
+     "id": "keep",
+     "kind": "act",
+     "label": "Add the chosen shops as companies",
+     "short": "the new companies",
+     "after": [
+      "shape"
+     ],
+     "connector": "twenty-mcp",
+     "tool": "twenty_create_company",
+     "agent": "twenty-mcp/prompts/twenty-sales-representative"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "keep",
+     "label": "Add the companies",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "twenty-mcp/prompts/twenty-sales-representative"
+   ],
+   "answer": {
+    "intro": "A short list with origins, and drafts that wait with me.",
+    "statements": [
+     {
+      "text": "Some shops in the list show no website in the sources.",
+      "from": [
+       "search"
+      ]
+     },
+     {
+      "text": "Those already in the CRM are left out.",
+      "from": [
+       "known"
+      ]
+     },
+     {
+      "text": "No message is sent; the drafts are yours to edit.",
+      "from": [
+       "draft"
+      ]
+     }
+    ]
+   },
+   "run_note": "The connectors named here offer no step that sends.",
+   "aliases": []
+  },
+  {
+   "id": "compare-with-other-tools",
+   "title": "How does my setup compare with another tool?",
+   "question": "Compare what my setup can do with this other tool, show the evidence, and propose what is worth adding.",
+   "asked_by": "A builder deciding what to improve next",
+   "who": [
+    "platform",
+    "dev"
+   ],
+   "wants": [
+    "learn",
+    "find-out"
+   ],
+   "summary": "Public pages of the other tool are read and compared with what my setup offers, each claim with its source, and a gap becomes an issue only when I approve it.",
+   "situation": "A friend recommends another agent tool and I want to know whether it does something mine does not. The assistant searches the web with SearXNG, fetches the public pages with Webarchiver, and compares them with what Arbora offers here. It separates what a page claims from what was measured in my own runs. Writing a gap into GitHub as an issue is a separate step that asks for my approval.",
+   "steps": [
+    {
+     "id": "search",
+     "kind": "read",
+     "label": "Search for the other tool",
+     "short": "the search",
+     "after": [],
+     "connector": "searxng-mcp",
+     "tool": "web_search"
+    },
+    {
+     "id": "pages",
+     "kind": "read",
+     "label": "Read its public pages",
+     "short": "its pages",
+     "after": [
+      "search"
+     ],
+     "connector": "webarchiver",
+     "tool": "web_fetch"
+    },
+    {
+     "id": "compare",
+     "kind": "reason",
+     "label": "Compare the claims with what my setup offers",
+     "short": "the comparison",
+     "after": [
+      "pages"
+     ],
+     "assistant": true
+    },
+    {
+     "id": "issue",
+     "kind": "act",
+     "label": "Record a gap as an issue",
+     "short": "the issue",
+     "after": [
+      "compare"
+     ],
+     "connector": "github-agent",
+     "tool": "github_create_issue"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "issue",
+     "label": "Create the issue",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "A table of gaps and strengths, each with its source.",
+    "statements": [
+     {
+      "text": "The other tool's page claims a feature I do not offer.",
+      "from": [
+       "pages",
+       "compare"
+      ]
+     },
+     {
+      "text": "Claims from a page are marked as claims, not as measurements.",
+      "from": [
+       "compare"
+      ]
+     },
+     {
+      "text": "An issue is filed only after your yes.",
+      "from": [
+       "issue"
+      ]
+     }
+    ]
+   },
+   "run_note": "A published claim is not a benchmark; a fair test needs the same tasks run on each.",
+   "aliases": []
+  }
+ ]
+}

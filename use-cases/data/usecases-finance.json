@@ -318,8 +318,8 @@
   },
   {
    "id": "exchange-holdings-to-ledger",
-   "title": "Keep my exchange holdings in the ledger",
-   "question": "Record my brokerage and crypto holdings and their value in the ledger so my net worth is complete.",
+   "title": "Keep my exchange holdings and trades in the ledger",
+   "question": "Record my brokerage and crypto holdings, their value and my trades in the ledger so my net worth is complete.",
    "asked_by": "A household owner with brokerage or crypto accounts",
    "who": [
     "home"
@@ -327,7 +327,7 @@
    "wants": [
     "keep-in-sync"
    ],
-   "summary": "The exchange account's positions and valuation are read and the change since the last record is booked to the matching ledger investment account, shown to you first. Read only on the exchange: nothing is traded.",
+   "summary": "The exchange account's positions, valuation and orders are read, and the trades and the change in value that are not yet recorded are booked in the ledger, shown to me first. Read only on the exchange: nothing is traded.",
    "steps": [
     {
      "id": "positions",
@@ -350,6 +350,16 @@
      "agent": "emerald-exchange/prompts/emerald-exchange-portfolio-accountant"
     },
     {
+     "id": "trades",
+     "kind": "read",
+     "label": "Read the account's orders and trades",
+     "short": "the trades",
+     "after": [],
+     "connector": "emerald-exchange",
+     "tool": "emerald_exchange_list_orders",
+     "agent": "emerald-exchange/prompts/emerald-exchange-trading-desk"
+    },
+    {
      "id": "ledger",
      "kind": "read",
      "label": "Find the matching investment account in the ledger",
@@ -360,21 +370,34 @@
      "agent": "firefly-iii-mcp/prompts/firefly-iii-bookkeeper"
     },
     {
+     "id": "booked",
+     "kind": "read",
+     "label": "Check which trades are already booked",
+     "short": "the booked trades",
+     "after": [
+      "trades"
+     ],
+     "connector": "firefly-iii-mcp",
+     "tool": "firefly_iii_search_transactions",
+     "agent": "firefly-iii-mcp/prompts/firefly-iii-bookkeeper"
+    },
+    {
      "id": "diff",
      "kind": "reason",
-     "label": "Work out the change in value since the ledger's last record",
-     "short": "the change",
+     "label": "Work out the new trades and the change in value since the ledger's last record",
+     "short": "the changes",
      "after": [
       "positions",
       "value",
-      "ledger"
+      "ledger",
+      "booked"
      ],
      "agent": "firefly-iii-mcp/prompts/firefly-iii-bookkeeper"
     },
     {
      "id": "book",
      "kind": "act",
-     "label": "Book the change to the investment account",
+     "label": "Book the new trades and the change in value",
      "short": "the booking",
      "after": [
       "diff"
@@ -387,7 +410,7 @@
    "approvals": [
     {
      "step": "book",
-     "label": "Book the valuation change",
+     "label": "Book the trades and the valuation change",
      "who": "you, the person who asked",
      "rules": [
       {
@@ -402,6 +425,7 @@
    ],
    "agents": [
     "emerald-exchange/prompts/emerald-exchange-portfolio-accountant",
+    "emerald-exchange/prompts/emerald-exchange-trading-desk",
     "firefly-iii-mcp/prompts/firefly-iii-bookkeeper"
    ],
    "answer": {
@@ -412,6 +436,13 @@
       "from": [
        "positions",
        "value"
+      ]
+     },
+     {
+      "text": "Trades already in the ledger are skipped, so none is booked twice.",
+      "from": [
+       "trades",
+       "booked"
       ]
      },
      {
