@@ -30,32 +30,32 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R024`: `use-cases/tests/test_verify.py::test_each_guard_needs_its_statement` (planned) — four records, one per guard, fail without it; `use-cases/tests/test_verify.py::test_a_finance_case_moves_no_money` (planned) — an order step is `MONEY_MOVES`; `use-cases/tests/test_verify.py::test_example_text_holds_no_personal_data` (planned) — each pattern is refused.
 - `ORG-CATALOGUE-R025`: `use-cases/tests/test_register.py::test_the_register_holds_each_required_use_case_once` (planned) — 52 numbers, 52 identifiers and 52 rows; `use-cases/tests/test_register.py::test_an_entry_with_no_case_is_reported` (planned) — the code, the number and the row are in the report; `use-cases/tests/test_register.py::test_an_entry_with_an_open_link_is_not_available_yet` (planned) — an entry whose link names no row, or a row that is not on main, reads `not available yet` with the link; the same case as data is `REGISTER_LINK_OPEN`; `use-cases/tests/test_register.py::test_a_case_with_a_planned_part_is_planned_until_the_part_is_on_main` (planned) — the availability changes with the tree. `use-cases/tests/test_register.py::test_each_step_of_a_required_case_names_what_runs_it` (planned) — a read or a write with no tool, operation or engine method is refused.
 - `ORG-CATALOGUE-R026`: `use-cases/tests/test_build.py::test_drafts_coverage_and_register_agree_in_one_build` (planned) — the three outputs hold the same counts.
-- `ORG-CATALOGUE-R030`: `use-cases/tests/test_register.py::test_the_finance_cases_are_in_the_register` (planned) — the rollup journey.
-- `ORG-CATALOGUE-R030.1`: `use-cases/tests/test_register.py::test_case_file_financial_statements` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R030.2`: `use-cases/tests/test_register.py::test_case_financial_strategy_review` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R030.3`: `use-cases/tests/test_register.py::test_case_exchange_holdings_to_ledger` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R031`: `use-cases/tests/test_register.py::test_the_food_cases_are_in_the_register` (planned) — the rollup journey.
-- `ORG-CATALOGUE-R031.1`: `use-cases/tests/test_register.py::test_case_deals_for_my_meal_plan` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R031.2`: `use-cases/tests/test_register.py::test_case_cook_from_this_weeks_deals` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R031.3`: `use-cases/tests/test_register.py::test_case_farm_fresh_near_me` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R031.4`: `use-cases/tests/test_register.py::test_case_swap_to_meet_my_criteria` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R031.5`: `use-cases/tests/test_register.py::test_case_price_watch_on_staples` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R031.6`: `use-cases/tests/test_register.py::test_case_food_spending_against_plan_cost` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R032`: `use-cases/tests/test_register.py::test_the_health_cases_are_in_the_register` (planned) — the rollup journey.
-- `ORG-CATALOGUE-R032.1`: `use-cases/tests/test_register.py::test_case_what_should_i_eat_for_my_training` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R032.2`: `use-cases/tests/test_register.py::test_case_meal_plan_for_my_target_on_a_budget` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R032.3`: `use-cases/tests/test_register.py::test_case_cook_this_weeks_deals_within_my_macros` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R032.4`: `use-cases/tests/test_register.py::test_case_log_what_i_ate` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R032.5`: `use-cases/tests/test_register.py::test_case_am_i_on_track` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R032.6`: `use-cases/tests/test_register.py::test_case_grocery_spending_for_my_diet` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R033`: `use-cases/tests/test_register.py::test_the_food_cases_are_in_the_register` (planned) — the rollup journey.
-- `ORG-CATALOGUE-R033.1`: `use-cases/tests/test_register.py::test_case_what_is_in_my_pantry` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R033.2`: `use-cases/tests/test_register.py::test_case_cook_from_what_i_have` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R033.3`: `use-cases/tests/test_register.py::test_case_shop_only_for_what_is_missing` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R033.4`: `use-cases/tests/test_register.py::test_case_put_the_groceries_away` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R033.5`: `use-cases/tests/test_register.py::test_case_cooked_it_so_consume_it` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R034`: `use-cases/tests/test_register.py::test_the_authority_cases_are_in_the_register` (planned) — the rollup journey.
-- `ORG-CATALOGUE-R034.1`: `use-cases/tests/test_register.py::test_case_which_system_holds_the_truth` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R030`: `use-cases/tests/test_register.py::test_the_finance_cases_are_in_the_register` — the rollup journey.
+- `ORG-CATALOGUE-R030.1`: `use-cases/tests/test_register.py::test_case_file_financial_statements` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R030.2`: `use-cases/tests/test_register.py::test_case_financial_strategy_review` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R030.3`: `use-cases/tests/test_register.py::test_case_exchange_holdings_to_ledger` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R031`: `use-cases/tests/test_register.py::test_the_food_cases_are_in_the_register` — the rollup journey.
+- `ORG-CATALOGUE-R031.1`: `use-cases/tests/test_register.py::test_case_deals_for_my_meal_plan` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R031.2`: `use-cases/tests/test_register.py::test_case_cook_from_this_weeks_deals` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R031.3`: `use-cases/tests/test_register.py::test_case_farm_fresh_near_me` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R031.4`: `use-cases/tests/test_register.py::test_case_swap_to_meet_my_criteria` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R031.5`: `use-cases/tests/test_register.py::test_case_price_watch_on_staples` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R031.6`: `use-cases/tests/test_register.py::test_case_food_spending_against_plan_cost` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R032`: `use-cases/tests/test_register.py::test_the_health_cases_are_in_the_register` — the rollup journey.
+- `ORG-CATALOGUE-R032.1`: `use-cases/tests/test_register.py::test_case_what_should_i_eat_for_my_training` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R032.2`: `use-cases/tests/test_register.py::test_case_meal_plan_for_my_target_on_a_budget` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R032.3`: `use-cases/tests/test_register.py::test_case_cook_this_weeks_deals_within_my_macros` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R032.4`: `use-cases/tests/test_register.py::test_case_log_what_i_ate` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R032.5`: `use-cases/tests/test_register.py::test_case_am_i_on_track` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R032.6`: `use-cases/tests/test_register.py::test_case_grocery_spending_for_my_diet` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R033`: `use-cases/tests/test_register.py::test_the_food_cases_are_in_the_register` — the rollup journey.
+- `ORG-CATALOGUE-R033.1`: `use-cases/tests/test_register.py::test_case_what_is_in_my_pantry` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R033.2`: `use-cases/tests/test_register.py::test_case_cook_from_what_i_have` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R033.3`: `use-cases/tests/test_register.py::test_case_shop_only_for_what_is_missing` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R033.4`: `use-cases/tests/test_register.py::test_case_put_the_groceries_away` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R033.5`: `use-cases/tests/test_register.py::test_case_cooked_it_so_consume_it` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R034`: `use-cases/tests/test_register.py::test_the_authority_cases_are_in_the_register` — the rollup journey.
+- `ORG-CATALOGUE-R034.1`: `use-cases/tests/test_register.py::test_case_which_system_holds_the_truth` — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R035`: `use-cases/tests/test_register.py::test_the_inventory_cases_are_in_the_register` (planned) — the rollup journey.
 - `ORG-CATALOGUE-R035.1`: `use-cases/tests/test_register.py::test_case_where_is_it` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R035.2`: `use-cases/tests/test_register.py::test_case_can_i_build_this_board` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.

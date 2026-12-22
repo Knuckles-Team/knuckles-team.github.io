@@ -1,0 +1,267 @@
+"""Each required use case is checked against the row that asks for it (ORG-CATALOGUE-R030...)."""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import verify
+
+ROWS = {
+    m[1]: line
+    for line in (ROOT.parent / "specs/usecase-catalogue/requirements.md")
+    .read_text()
+    .splitlines()
+    if (m := re.match(r"\| `ORG-CATALOGUE-(R\d+(?:\.\d+)?)` \|", line))
+}
+CASES = {
+    case["id"]: case
+    for path in sorted((ROOT / "data").glob("usecases-*.json"))
+    for case in json.loads(path.read_text())["use_cases"]
+}
+
+# the connector that serves the tools of each prefix a row names
+CONNECTORS = {
+    "cornucopia_": "cornucopia-connector",
+    "emerald_exchange_": "emerald-exchange",
+    "firefly_": "firefly-iii-mcp",
+    "grocy_": "grocy-connector",
+    "mealie_": "mealie-mcp",
+    "paperless_": "paperless-ngx-mcp",
+    "wger_": "wger-agent",
+}
+# verifier findings that need no source tree
+SOURCE_FREE = {
+    "ACT_WITHOUT_APPROVAL",
+    "NUMBER_IN_PROSE",
+    "STEP_CYCLE",
+    "STEP_DEPENDENCY_UNKNOWN",
+}
+STATEMENTS = {
+    "finance": "not financial advice",
+    "health": "not medical or dietetic advice",
+}
+
+
+def connector_of(token):
+    return next((c for p, c in CONNECTORS.items() if token.startswith(p)), None)
+
+
+def row_steps(line):
+    """The numbered steps of a row as (names in backticks, engine step, asks)."""
+    text = re.search(r"Steps: (.*?)(?= Approvals:)", line)[1]
+    return [
+        (
+            re.findall(r"`([^`]+)`", part),
+            part.startswith(("The engine", "The assistant")),
+            "(approval" in part,
+        )
+        for part in re.split(r"\(\d+\) ", text)
+        if part
+    ]
+
+
+def carries(step, names, engine, asks, approved):
+    """Whether a case step does what a row step says."""
+    if asks and step["id"] not in approved:
+        return False
+    agent = step.get("agent", "").split("/")[-1]
+    if engine:
+        return step["kind"] in ("read", "reason") and not agent
+    first = names[0] if names else ""
+    # a part that is not released may have no agent yet; a named one must be the row's
+    if "-" in first and not (agent == first or (not agent and step.get("planned"))):
+        return False
+    if "-" in first and not names[1:] and step["kind"] not in ("reason", "input"):
+        return False
+    tools = [n for n in names if connector_of(n)]
+    if tools:
+        if step.get("tool"):
+            return step["tool"] in tools
+        return step["kind"] == "act" and step.get("connector") in {
+            connector_of(t) for t in tools
+        }
+    operations = [
+        n
+        for n in names
+        if re.fullmatch(r"[a-z]+(\.[a-z_]+)+", n) and n[:9] != "household"
+    ]
+    if operations and not step.get("planned"):
+        return step.get("operation", {}).get("id") in operations
+    return True
+
+
+def check_case_against_row(row, tmp_path):
+    line = ROWS[row]
+    case_id = re.search(r"case `([a-z0-9-]+)`", line)[1]
+    case = CASES[case_id]
+    assert case["question"] == re.search(r'Question: "(.*?)" Steps:', line)[1]
+
+    # each step of the row is a step of the case, in the row's order
+    approved = {a["step"] for a in case["approvals"]}
+    steps = iter(case["steps"])
+    for number, wanted in enumerate(row_steps(line), 1):
+        assert any(carries(step, *wanted, approved) for step in steps), (
+            f"{case_id}: step {number} of {row} is missing: {wanted}"
+        )
+    for step in case["steps"]:
+        assert step["kind"] != "act" or step["id"] in approved, (
+            f"{case_id}: {step['id']} writes without the person's yes"
+        )
+
+    guard = re.search(r"Guard: ([^;.]*)", line)
+    wanted_guards = set(re.findall(r"`(\w+)`", guard[1])) if guard else set()
+    guards = set(case.get("guards", []))
+    assert wanted_guards <= guards, f"{case_id}: guards {wanted_guards - guards}"
+    answer = json.dumps(case["answer"])
+    for name, sentence in STATEMENTS.items():
+        assert name not in guards or sentence in answer, f"{case_id}: {name} statement"
+    if "private" in guards:
+        assert "made up" in case["run_note"], f"{case_id}: example values"
+
+    doc = verify.load_doc(ROOT / "data")
+    doc["use_cases"] = [case]
+    doc.pop("core_use_cases", None)
+    report, _ = verify.verify_doc(doc, tmp_path, allow_gaps=True)
+    found = [e for e in report.errors if e["use_case"] == case_id]
+    assert not [e for e in found if e["code"] in SOURCE_FREE], found
+
+
+def check_group(tmp_path, *groups):
+    for group in groups:
+        children = re.findall(
+            r"`ORG-CATALOGUE-(R\d+\.\d+)`",
+            ROWS[group].split("Children:")[1].split("|")[0],
+        )
+        assert children, group
+        for row in children:
+            check_case_against_row(row, tmp_path)
+
+
+# spec: ORG-CATALOGUE-R030
+def test_the_finance_cases_are_in_the_register(tmp_path):
+    check_group(tmp_path, "R030")
+
+
+# spec: ORG-CATALOGUE-R031, ORG-CATALOGUE-R033
+def test_the_food_cases_are_in_the_register(tmp_path):
+    check_group(tmp_path, "R031", "R033")
+
+
+# spec: ORG-CATALOGUE-R032
+def test_the_health_cases_are_in_the_register(tmp_path):
+    check_group(tmp_path, "R032")
+
+
+# spec: ORG-CATALOGUE-R034
+def test_the_authority_cases_are_in_the_register(tmp_path):
+    check_group(tmp_path, "R034")
+
+
+# spec: ORG-CATALOGUE-R030.1
+def test_case_file_financial_statements(tmp_path):
+    check_case_against_row("R030.1", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R030.2
+def test_case_financial_strategy_review(tmp_path):
+    check_case_against_row("R030.2", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R030.3
+def test_case_exchange_holdings_to_ledger(tmp_path):
+    check_case_against_row("R030.3", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R031.1
+def test_case_deals_for_my_meal_plan(tmp_path):
+    check_case_against_row("R031.1", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R031.2
+def test_case_cook_from_this_weeks_deals(tmp_path):
+    check_case_against_row("R031.2", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R031.3
+def test_case_farm_fresh_near_me(tmp_path):
+    check_case_against_row("R031.3", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R031.4
+def test_case_swap_to_meet_my_criteria(tmp_path):
+    check_case_against_row("R031.4", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R031.5
+def test_case_price_watch_on_staples(tmp_path):
+    check_case_against_row("R031.5", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R031.6
+def test_case_food_spending_against_plan_cost(tmp_path):
+    check_case_against_row("R031.6", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R033.1
+def test_case_what_is_in_my_pantry(tmp_path):
+    check_case_against_row("R033.1", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R033.2
+def test_case_cook_from_what_i_have(tmp_path):
+    check_case_against_row("R033.2", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R033.3
+def test_case_shop_only_for_what_is_missing(tmp_path):
+    check_case_against_row("R033.3", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R033.4
+def test_case_put_the_groceries_away(tmp_path):
+    check_case_against_row("R033.4", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R033.5
+def test_case_cooked_it_so_consume_it(tmp_path):
+    check_case_against_row("R033.5", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R032.1
+def test_case_what_should_i_eat_for_my_training(tmp_path):
+    check_case_against_row("R032.1", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R032.2
+def test_case_meal_plan_for_my_target_on_a_budget(tmp_path):
+    check_case_against_row("R032.2", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R032.3
+def test_case_cook_this_weeks_deals_within_my_macros(tmp_path):
+    check_case_against_row("R032.3", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R032.4
+def test_case_log_what_i_ate(tmp_path):
+    check_case_against_row("R032.4", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R032.5
+def test_case_am_i_on_track(tmp_path):
+    check_case_against_row("R032.5", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R032.6
+def test_case_grocery_spending_for_my_diet(tmp_path):
+    check_case_against_row("R032.6", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R034.1
+def test_case_which_system_holds_the_truth(tmp_path):
+    check_case_against_row("R034.1", tmp_path)

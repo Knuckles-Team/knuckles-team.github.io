@@ -53,11 +53,13 @@
      "after": [
       "target"
      ],
-     "assistant": true
+     "agent": "wger-agent/prompts/wger-nutrition-coach"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "wger-agent/prompts/wger-nutrition-coach"
+   ],
    "answer": {
     "intro": "A target for energy, protein, carbohydrate and fat, with how it was derived.",
     "statements": [
@@ -659,12 +661,13 @@
      "after": [
       "trend"
      ],
-     "assistant": true
+     "agent": "wger-agent/prompts/wger-nutrition-coach"
     }
    ],
    "approvals": [],
    "agents": [
-    "wger-agent/prompts/wger-progress-tracker"
+    "wger-agent/prompts/wger-progress-tracker",
+    "wger-agent/prompts/wger-nutrition-coach"
    ],
    "answer": {
     "intro": "Mean intake, the weight trend and one small suggested change.",
@@ -805,13 +808,21 @@
       "from": [
        "choices"
       ]
+     },
+     {
+      "text": "This is not medical or dietetic advice.",
+      "from": [
+       "choices"
+      ]
      }
     ]
    },
-   "run_note": "Nothing is written.",
+   "run_note": "Nothing is written. The example values are made up.",
    "aliases": [],
    "guards": [
-    "finance"
+    "finance",
+    "health",
+    "private"
    ]
   }
  ]

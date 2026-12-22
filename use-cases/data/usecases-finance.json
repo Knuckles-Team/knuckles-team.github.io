@@ -46,11 +46,31 @@
     {
      "id": "tags",
      "kind": "read",
-     "label": "List the tags, correspondents and document types in use",
-     "short": "the filing vocabulary",
+     "label": "Read the tags in use",
+     "short": "the tags",
      "after": [],
      "connector": "paperless-ngx-mcp",
      "tool": "paperless_ngx_list_tags",
+     "agent": "paperless-ngx-mcp/prompts/paperless-ngx-archivist"
+    },
+    {
+     "id": "correspondents",
+     "kind": "read",
+     "label": "Read the correspondents in use",
+     "short": "the correspondents",
+     "after": [],
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_list_correspondents",
+     "agent": "paperless-ngx-mcp/prompts/paperless-ngx-archivist"
+    },
+    {
+     "id": "types",
+     "kind": "read",
+     "label": "Read the document types in use",
+     "short": "the document types",
+     "after": [],
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_list_document_types",
      "agent": "paperless-ngx-mcp/prompts/paperless-ngx-archivist"
     },
     {
@@ -60,7 +80,9 @@
      "short": "the filing",
      "after": [
       "files",
-      "tags"
+      "tags",
+      "correspondents",
+      "types"
      ],
      "connector": "paperless-ngx-mcp",
      "tool": "paperless_ngx_post_document",
@@ -179,6 +201,8 @@
       "text": "Each statement is filed with an existing correspondent, document type and tags.",
       "from": [
        "tags",
+       "correspondents",
+       "types",
        "file"
       ]
      },
@@ -220,7 +244,7 @@
   {
    "id": "financial-strategy-review",
    "title": "How should I handle my debts, savings and investments?",
-   "question": "Looking at my accounts, debts, 401(k), stocks and crypto, what options do I have to pay down debt faster and invest more sensibly?",
+   "question": "Looking at my accounts, debts, retirement plan, stocks and crypto, what options do I have to pay down debt faster and invest more sensibly?",
    "asked_by": "A household owner",
    "who": [
     "home"
@@ -339,7 +363,7 @@
   {
    "id": "exchange-holdings-to-ledger",
    "title": "Keep my exchange holdings and trades in the ledger",
-   "question": "Record my brokerage and crypto holdings, their value and my trades in the ledger so my net worth is complete.",
+   "question": "Bring my exchange balances and positions into my ledger and keep them up to date.",
    "asked_by": "A household owner with brokerage or crypto accounts",
    "who": [
     "home"
