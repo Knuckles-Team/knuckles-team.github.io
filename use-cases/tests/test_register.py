@@ -482,17 +482,52 @@ def test_case_weekly_improvement_report(tmp_path):
     check_case_against_row("R040.7", tmp_path)
 
 
+# what each leaving step of R041.5 names, and the case steps that do it
+LEAVING = (
+    ("outer gate", {"edge"}),
+    ("sign-in account is switched off", {"off"}),
+    ("sign-in sessions end", {"out"}),
+    ("service account is switched off", {"gl", "jf", "gr"}),
+    ("read again", {"verify"}),
+)
+
+
+def check_leaving_order():
+    """The leaving case takes the steps of its row in the row's order."""
+    row = ROWS["R041.5"].split("Steps to leave:")[1].split("Approvals:")[0]
+    parts = [part for part in re.split(r"\(\d+\) ", row) if part.strip()]
+    case = CASES["offboard-a-person-from-home-services"]
+    steps = {step["id"]: step for step in case["steps"]}
+
+    def before(step_id):
+        found = set(steps[step_id]["after"])
+        for earlier in list(found):
+            found |= before(earlier)
+        return found
+
+    assert len(parts) == len(LEAVING)
+    done = set()
+    for part, (words, ids) in zip(parts, LEAVING):
+        assert words in part, f"R041.5 no longer says: {words}"
+        for step_id in ids:
+            assert done <= before(step_id), f"{step_id} runs before {done}"
+        done |= ids
+    services = LEAVING[3][1]
+    for step_id in LEAVING[0][1] | LEAVING[1][1] | LEAVING[2][1]:
+        assert not before(step_id) & services, f"{step_id} waits for a service"
+    for step_id in services:
+        assert "end its sessions" in steps[step_id]["label"], step_id
+
+
 def check_joining_and_leaving(tmp_path):
     """R041.5 names two present records and the order of their steps."""
+    check_leaving_order()
     for case_id, order in (
         (
             "onboard-a-person",
             ("preview", "ensure", "group", "edge", "gl", "jf", "vault", "welcome"),
         ),
-        (
-            "offboard-a-person-from-home-services",
-            ("edge", "gl", "off", "out", "verify"),
-        ),
+        ("offboard-a-person-from-home-services", ()),
     ):
         case = CASES[case_id]
         ids = [step["id"] for step in case["steps"]]

@@ -510,7 +510,7 @@
     "fix",
     "keep-in-sync"
    ],
-   "summary": "The reverse of adding a person. Her access at the outer gate ends first, then each service account is blocked or disabled, then her sign-in is turned off and her sessions end, and every system is read again. Nothing is deleted unless you approve that as a separate step.",
+   "summary": "The reverse of adding a person. Her access at the outer gate ends first, then her sign-in is turned off and her sessions end, then each service account is blocked or disabled, and every system is read again. A failed service step stops nothing that comes before it and is named in the report. Nothing is deleted unless you approve that as a separate step.",
    "steps": [
     {
      "id": "who",
@@ -550,53 +550,12 @@
      }
     },
     {
-     "id": "gl",
-     "kind": "act",
-     "label": "Block the code-host account",
-     "short": "the code-host account",
-     "after": [
-      "edge"
-     ],
-     "planned": {
-      "repo": "gitlab-api",
-      "row": "CONN-GITLAB-API-R009.3"
-     }
-    },
-    {
-     "id": "jf",
-     "kind": "act",
-     "label": "Disable the media account",
-     "short": "the media account",
-     "after": [
-      "edge"
-     ],
-     "planned": {
-      "repo": "jellyfin-mcp",
-      "row": "CONN-JELLYFIN-MCP-R008"
-     }
-    },
-    {
-     "id": "gr",
-     "kind": "act",
-     "label": "Set the family-tree account to disabled",
-     "short": "the family-tree account",
-     "after": [
-      "edge"
-     ],
-     "planned": {
-      "repo": "gramps-mcp",
-      "row": "CONN-GRAMPS-MCP-CONNECTOR-CONTENT-R023"
-     }
-    },
-    {
      "id": "off",
      "kind": "act",
      "label": "Turn the sign-in account off",
      "short": "the account state",
      "after": [
-      "gl",
-      "jf",
-      "gr"
+      "edge"
      ],
      "planned": {
       "repo": "keycloak-agent",
@@ -617,12 +576,53 @@
      }
     },
     {
+     "id": "gl",
+     "kind": "act",
+     "label": "Block the code-host account and end its sessions where the service can",
+     "short": "the code-host account",
+     "after": [
+      "out"
+     ],
+     "planned": {
+      "repo": "gitlab-api",
+      "row": "CONN-GITLAB-API-R009.3"
+     }
+    },
+    {
+     "id": "jf",
+     "kind": "act",
+     "label": "Disable the media account and end its sessions where the service can",
+     "short": "the media account",
+     "after": [
+      "out"
+     ],
+     "planned": {
+      "repo": "jellyfin-mcp",
+      "row": "CONN-JELLYFIN-MCP-R008"
+     }
+    },
+    {
+     "id": "gr",
+     "kind": "act",
+     "label": "Set the family-tree account to disabled and end its sessions where the service can",
+     "short": "the family-tree account",
+     "after": [
+      "out"
+     ],
+     "planned": {
+      "repo": "gramps-mcp",
+      "row": "CONN-GRAMPS-MCP-CONNECTOR-CONTENT-R023"
+     }
+    },
+    {
      "id": "verify",
      "kind": "reason",
      "label": "Read every system again and report what is off, what is already off and what failed",
      "short": "the report",
      "after": [
-      "out"
+      "gl",
+      "jf",
+      "gr"
      ],
      "agent": "arbora/prompts/builtin-access-steward"
     }
@@ -750,17 +750,18 @@
     "intro": "One report per system: off, already off, or failed with the step to resume.",
     "statements": [
      {
-      "text": "Her outside access ends before the accounts are switched off.",
+      "text": "Her outside access, sign-in and sign-in sessions end before any service account is touched.",
       "from": [
        "find",
-       "edge"
+       "edge",
+       "off",
+       "out"
       ]
      },
      {
-      "text": "The sign-in account is off and her sessions are ended.",
+      "text": "A service account that could not be switched off is named with the step to resume.",
       "from": [
-       "off",
-       "out"
+       "verify"
       ]
      },
      {
