@@ -79,12 +79,12 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R038.3`: `use-cases/tests/test_register.py::test_case_compare_with_an_open_project_by_code` — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R038.4`: `use-cases/tests/test_register.py::test_case_compare_at_the_requirement_level` — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R038.5`: `use-cases/tests/test_register.py::test_case_follow_a_comparison_over_time` — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R039`: `use-cases/tests/test_register.py::test_the_release_cases_are_in_the_register` (planned) — the rollup journey.
-- `ORG-CATALOGUE-R039.1`: `use-cases/tests/test_register.py::test_case_scope_the_next_release` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R039.2`: `use-cases/tests/test_register.py::test_case_order_releases_across_repositories` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R039.3`: `use-cases/tests/test_register.py::test_case_plan_the_next_two_releases_everywhere` (planned) — the record passes the verifier; its steps, agents and approvals equal this row. `use-cases/tests/test_register.py::test_each_core_repository_is_in_the_workspace_manifest` (planned) — each name of `core_repositories` is in the packaged manifest, and both release cases read this list.
-- `ORG-CATALOGUE-R039.4`: `use-cases/tests/test_register.py::test_case_is_this_release_ready` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R039.5`: `use-cases/tests/test_register.py::test_case_release_notes_from_verified_rows` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R039`: `use-cases/tests/test_register.py::test_the_release_cases_are_in_the_register` — the rollup journey.
+- `ORG-CATALOGUE-R039.1`: `use-cases/tests/test_register.py::test_case_scope_the_next_release` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R039.2`: `use-cases/tests/test_register.py::test_case_order_releases_across_repositories` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R039.3`: `use-cases/tests/test_register.py::test_case_plan_the_next_two_releases_everywhere` — the record passes the verifier; its steps, agents and approvals equal this row. `use-cases/tests/test_register.py::test_each_core_repository_is_in_the_workspace_manifest` — each name of `core_repositories` is in the packaged manifest, and both release cases read this list.
+- `ORG-CATALOGUE-R039.4`: `use-cases/tests/test_register.py::test_case_is_this_release_ready` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R039.5`: `use-cases/tests/test_register.py::test_case_release_notes_from_verified_rows` — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R040`: `use-cases/tests/test_register.py::test_the_evolution_cases_are_in_the_register` (planned) — the rollup journey.
 - `ORG-CATALOGUE-R040.1`: `use-cases/tests/test_register.py::test_case_why_did_this_get_worse` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R040.2`: `use-cases/tests/test_register.py::test_case_optimize_a_prompt` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.

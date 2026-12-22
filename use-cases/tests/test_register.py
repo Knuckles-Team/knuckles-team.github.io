@@ -410,3 +410,33 @@ def test_case_compare_at_the_requirement_level(tmp_path):
 # spec: ORG-CATALOGUE-R038.5
 def test_case_follow_a_comparison_over_time(tmp_path):
     check_case_against_row("R038.5", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R039
+def test_the_release_cases_are_in_the_register(tmp_path):
+    check_group(tmp_path, "R039")
+
+
+# spec: ORG-CATALOGUE-R039.1
+def test_case_scope_the_next_release(tmp_path):
+    check_case_against_row("R039.1", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R039.2
+def test_case_order_releases_across_repositories(tmp_path):
+    check_case_against_row("R039.2", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R039.3
+def test_case_plan_the_next_two_releases_everywhere(tmp_path):
+    check_case_against_row("R039.3", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R039.4
+def test_case_is_this_release_ready(tmp_path):
+    check_case_against_row("R039.4", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R039.5
+def test_case_release_notes_from_verified_rows(tmp_path):
+    check_case_against_row("R039.5", tmp_path)

@@ -1,0 +1,526 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {},
+ "use_cases": [
+  {
+   "id": "scope-the-next-release",
+   "title": "The next release of a repository is scoped from open rows",
+   "question": "What should go into the next release of this repository?",
+   "asked_by": "A maintainer planning the next version",
+   "who": [
+    "dev",
+    "platform"
+   ],
+   "wants": [
+    "plan"
+   ],
+   "summary": "The rows that belong in the next release are chosen and explained, and the scope files arrive as a pull request.",
+   "situation": "I want the next version to have a clear content. The assistant asks which rows fit, explains each choice and each row left out, and after my approval commits the scope files on a branch and opens a pull request for a person to merge.",
+   "steps": [
+    {
+     "id": "scope",
+     "kind": "read",
+     "label": "Ask what the next release should hold",
+     "short": "the scope",
+     "after": [],
+     "operation": {
+      "id": "spec.query",
+      "effect": "read",
+      "scope": "kg:read"
+     }
+    },
+    {
+     "id": "explain",
+     "kind": "reason",
+     "label": "Explain each choice and each row left out",
+     "short": "the reasons",
+     "after": [
+      "scope"
+     ],
+     "agent": "arbora/prompts/builtin-dev-copilot"
+    },
+    {
+     "id": "commit",
+     "kind": "act",
+     "label": "Commit the scope files on a branch",
+     "short": "the branch",
+     "after": [
+      "explain"
+     ],
+     "connector": "repository-manager",
+     "tool": "rm_git_commit",
+     "agent": "repository-manager/prompts/repository-manager-repository-maintainer"
+    },
+    {
+     "id": "pr",
+     "kind": "act",
+     "label": "Open the pull request",
+     "short": "the pull request",
+     "after": [
+      "commit"
+     ],
+     "connector": "github-agent",
+     "tool": "github_create_pull_request",
+     "agent": "github-agent/prompts/github-mcp-release-manager"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "commit",
+     "label": "Commit the scope files",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "pr",
+     "label": "Open the pull request",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-dev-copilot",
+    "repository-manager/prompts/repository-manager-repository-maintainer",
+    "github-agent/prompts/github-mcp-release-manager"
+   ],
+   "answer": {
+    "intro": "The proposed content of the release with a reason for each row.",
+    "statements": [
+     {
+      "text": "Each row left out has its reason.",
+      "from": [
+       "scope",
+       "explain"
+      ]
+     },
+     {
+      "text": "A person merges the scope.",
+      "from": [
+       "pr"
+      ]
+     }
+    ]
+   },
+   "run_note": "The engine learns the scope when the reviewed files are ingested.",
+   "aliases": []
+  },
+  {
+   "id": "order-releases-across-repositories",
+   "title": "Releases are ordered with their critical path",
+   "question": "In which order must we release, and what holds everything up?",
+   "asked_by": "Someone releasing several connected repositories",
+   "who": [
+    "dev",
+    "platform",
+    "ops"
+   ],
+   "wants": [
+    "plan",
+    "find-out"
+   ],
+   "summary": "Releases are put in dependency order, with what is rolled out and what blocks the critical path.",
+   "situation": "Several repositories depend on each other. The assistant asks for the release order, reads the package dependencies and the running image digests, and explains the critical path and the blockers, including digests that are not the released ones.",
+   "steps": [
+    {
+     "id": "order",
+     "kind": "read",
+     "label": "Ask for the release order",
+     "short": "the order",
+     "after": [],
+     "operation": {
+      "id": "spec.query",
+      "effect": "read",
+      "scope": "kg:read"
+     }
+    },
+    {
+     "id": "deps",
+     "kind": "read",
+     "label": "Read the package dependencies",
+     "short": "the dependencies",
+     "after": [],
+     "connector": "repository-manager",
+     "tool": "repository_manager_get_project_map",
+     "agent": "repository-manager/prompts/repository-manager-release-engineer"
+    },
+    {
+     "id": "running",
+     "kind": "read",
+     "label": "Read the running image digests",
+     "short": "the running digests",
+     "after": [],
+     "connector": "container-manager-mcp",
+     "tool": "k8s_get_resource",
+     "agent": "container-manager-mcp/prompts/kubernetes-operator"
+    },
+    {
+     "id": "explain",
+     "kind": "reason",
+     "label": "Explain the critical path and blockers",
+     "short": "the blockers",
+     "after": [
+      "order",
+      "deps",
+      "running"
+     ],
+     "agent": "arbora/prompts/builtin-dev-copilot"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "repository-manager/prompts/repository-manager-release-engineer",
+    "container-manager-mcp/prompts/kubernetes-operator",
+    "arbora/prompts/builtin-dev-copilot"
+   ],
+   "answer": {
+    "intro": "The order, the critical path and the drift in what runs.",
+    "statements": [
+     {
+      "text": "A digest that is not the released one counts as rollout drift.",
+      "from": [
+       "running",
+       "explain"
+      ]
+     },
+     {
+      "text": "The blockers are named with their repository.",
+      "from": [
+       "order",
+       "deps",
+       "explain"
+      ]
+     }
+    ]
+   },
+   "run_note": "Nothing is written.",
+   "aliases": []
+  },
+  {
+   "id": "plan-the-next-two-releases-everywhere",
+   "title": "Every core repository has its next two releases scoped",
+   "question": "Show the next two releases of every core repository, and which rows are in none.",
+   "asked_by": "A maintainer of many core repositories",
+   "who": [
+    "dev",
+    "platform"
+   ],
+   "wants": [
+    "plan"
+   ],
+   "summary": "The next releases of every core repository are listed with the unscoped rows, and scope files go out as pull requests.",
+   "situation": "I want to see two releases ahead everywhere. The assistant asks for the scope of each core repository and the release order, lists the slots and every unscoped row with its reason, and after my approvals commits scope files and opens a pull request per repository.",
+   "steps": [
+    {
+     "id": "scope",
+     "kind": "read",
+     "label": "Ask the scope of each core repository",
+     "short": "the scopes",
+     "after": [],
+     "operation": {
+      "id": "spec.query",
+      "effect": "read",
+      "scope": "kg:read"
+     }
+    },
+    {
+     "id": "order",
+     "kind": "read",
+     "label": "Ask the release order for all",
+     "short": "the order",
+     "after": [],
+     "operation": {
+      "id": "spec.query",
+      "effect": "read",
+      "scope": "kg:read"
+     }
+    },
+    {
+     "id": "slots",
+     "kind": "reason",
+     "label": "List the slots and each unscoped row",
+     "short": "the slots",
+     "after": [
+      "scope",
+      "order"
+     ],
+     "agent": "arbora/prompts/builtin-dev-copilot"
+    },
+    {
+     "id": "commit",
+     "kind": "act",
+     "label": "Commit the scope files per repository",
+     "short": "the branches",
+     "after": [
+      "slots"
+     ],
+     "connector": "repository-manager",
+     "tool": "rm_git_commit",
+     "agent": "repository-manager/prompts/repository-manager-repository-maintainer"
+    },
+    {
+     "id": "pr",
+     "kind": "act",
+     "label": "Open a pull request per repository",
+     "short": "the pull requests",
+     "after": [
+      "commit"
+     ],
+     "connector": "github-agent",
+     "tool": "github_create_pull_request",
+     "agent": "github-agent/prompts/github-mcp-release-manager"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "commit",
+     "label": "Commit the scope files",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "pr",
+     "label": "Open the pull requests",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-dev-copilot",
+    "repository-manager/prompts/repository-manager-repository-maintainer",
+    "github-agent/prompts/github-mcp-release-manager"
+   ],
+   "answer": {
+    "intro": "Two release slots per repository and the rows in none, each with a reason.",
+    "statements": [
+     {
+      "text": "A row in no release is listed with why.",
+      "from": [
+       "slots"
+      ]
+     },
+     {
+      "text": "A person merges each pull request.",
+      "from": [
+       "pr"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each repository gets its own branch and pull request.",
+   "aliases": []
+  },
+  {
+   "id": "is-this-release-ready",
+   "title": "A release states what it still lacks",
+   "question": "Is this release ready, and what is missing?",
+   "asked_by": "The person who signs off a release",
+   "who": [
+    "dev",
+    "platform"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Each release check is read, and each missing item is named with its owner.",
+   "situation": "Before I sign off I want facts. The assistant reads whether rows are verified, gates passed, artifacts complete, smoke tests passed, dependencies released and sign-off given, reads the gate verdicts and the smoke deployment, and names what is missing and who owns it.",
+   "steps": [
+    {
+     "id": "checks",
+     "kind": "read",
+     "label": "Read the release checks",
+     "short": "the checks",
+     "after": [],
+     "operation": {
+      "id": "spec.query",
+      "effect": "read",
+      "scope": "kg:read"
+     }
+    },
+    {
+     "id": "gates",
+     "kind": "read",
+     "label": "Read the gate verdicts of the commit",
+     "short": "the verdicts",
+     "after": [],
+     "connector": "repository-manager",
+     "tool": "rm_gates_status",
+     "agent": "repository-manager/prompts/repository-manager-release-engineer"
+    },
+    {
+     "id": "smoke",
+     "kind": "read",
+     "label": "Read the smoke deployment and its digests",
+     "short": "the smoke run",
+     "after": [],
+     "connector": "container-manager-mcp",
+     "tool": "k8s_describe_deployment",
+     "agent": "container-manager-mcp/prompts/kubernetes-operator"
+    },
+    {
+     "id": "missing",
+     "kind": "reason",
+     "label": "Name each missing item and owner",
+     "short": "the gaps",
+     "after": [
+      "checks",
+      "gates",
+      "smoke"
+     ],
+     "agent": "arbora/prompts/builtin-dev-copilot"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "repository-manager/prompts/repository-manager-release-engineer",
+    "container-manager-mcp/prompts/kubernetes-operator",
+    "arbora/prompts/builtin-dev-copilot"
+   ],
+   "answer": {
+    "intro": "Each check as met, missing or not needed, with an owner for each gap.",
+    "statements": [
+     {
+      "text": "A check that is not needed is shown as such.",
+      "from": [
+       "checks"
+      ]
+     },
+     {
+      "text": "Signing off stays my own act.",
+      "from": [
+       "missing"
+      ]
+     }
+    ]
+   },
+   "run_note": "Nothing is written.",
+   "aliases": []
+  },
+  {
+   "id": "release-notes-from-verified-rows",
+   "title": "Release notes are written from what was verified",
+   "question": "Write the notes of this release in plain words.",
+   "asked_by": "Someone publishing release notes",
+   "who": [
+    "dev",
+    "platform"
+   ],
+   "wants": [
+    "build"
+   ],
+   "summary": "Release notes are rendered from verified rows without a model writing them, and published after my yes.",
+   "situation": "I want notes a user can trust. The assistant asks for the facts of the release, renders the notes so that each line links to its row, explains a line when I ask and updates the release text after my approval. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "facts",
+     "kind": "read",
+     "label": "Ask for the facts of the release",
+     "short": "the facts",
+     "after": [],
+     "operation": {
+      "id": "spec.query",
+      "effect": "read",
+      "scope": "kg:read"
+     }
+    },
+    {
+     "id": "render",
+     "kind": "reason",
+     "label": "Render the notes from the facts",
+     "short": "the notes",
+     "after": [
+      "facts"
+     ],
+     "planned": {
+      "repo": "pipelines",
+      "row": "PIPE-RELEASE-R036.3"
+     }
+    },
+    {
+     "id": "publish",
+     "kind": "act",
+     "label": "Update the release text",
+     "short": "the release text",
+     "after": [
+      "render"
+     ],
+     "connector": "github-agent",
+     "tool": "github_update_release",
+     "agent": "github-agent/prompts/github-mcp-release-manager"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "publish",
+     "label": "Publish the notes",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "github-agent/prompts/github-mcp-release-manager"
+   ],
+   "answer": {
+    "intro": "Plain notes, each line linked to its requirement.",
+    "statements": [
+     {
+      "text": "No model writes the text.",
+      "from": [
+       "render"
+      ]
+     },
+     {
+      "text": "Each line links to a row.",
+      "from": [
+       "facts",
+       "render"
+      ]
+     }
+    ]
+   },
+   "run_note": "Publishing is shown to you first.",
+   "aliases": []
+  }
+ ]
+}
