@@ -17,7 +17,7 @@
     "plan"
    ],
    "summary": "The rows that belong in the next release are chosen and explained, and the scope files arrive as a pull request.",
-   "situation": "I want the next version to have a clear content. The assistant asks which rows fit, explains each choice and each row left out, and after my approval commits the scope files on a branch and opens a pull request for a person to merge.",
+   "situation": "I want the next version to have a clear content. The assistant asks which rows fit, explains each choice and each row left out, and after my approval commits the scope files on a branch and opens a pull request for a person to merge. Not yet released: parts of this are specified and not built.",
    "steps": [
     {
      "id": "scope",
@@ -28,7 +28,12 @@
      "operation": {
       "id": "spec.query",
       "effect": "read",
-      "scope": "kg:read"
+      "scope": "kg:read",
+      "question": "release_scope"
+     },
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SDLC-R018.10"
      }
     },
     {
@@ -137,7 +142,7 @@
     "find-out"
    ],
    "summary": "Releases are put in dependency order, with what is rolled out and what blocks the critical path.",
-   "situation": "Several repositories depend on each other. The assistant asks for the release order, reads the package dependencies and the running image digests, and explains the critical path and the blockers, including digests that are not the released ones.",
+   "situation": "Several repositories depend on each other. The assistant asks for the release order, reads the package dependencies and the running image digests, and explains the critical path and the blockers, including digests that are not the released ones. Not yet released: parts of this are specified and not built.",
    "steps": [
     {
      "id": "order",
@@ -148,7 +153,12 @@
      "operation": {
       "id": "spec.query",
       "effect": "read",
-      "scope": "kg:read"
+      "scope": "kg:read",
+      "question": "release_order"
+     },
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SDLC-R018.11"
      }
     },
     {
@@ -226,7 +236,7 @@
     "plan"
    ],
    "summary": "The next releases of every core repository are listed with the unscoped rows, and scope files go out as pull requests.",
-   "situation": "I want to see two releases ahead everywhere. The assistant asks for the scope of each core repository and the release order, lists the slots and every unscoped row with its reason, and after my approvals commits scope files and opens a pull request per repository.",
+   "situation": "I want to see two releases ahead everywhere. The assistant asks for the scope of each core repository and the release order, lists the slots and every unscoped row with its reason, and after my approvals commits scope files and opens a pull request per repository. Not yet released: parts of this are specified and not built.",
    "steps": [
     {
      "id": "scope",
@@ -237,7 +247,12 @@
      "operation": {
       "id": "spec.query",
       "effect": "read",
-      "scope": "kg:read"
+      "scope": "kg:read",
+      "question": "release_scope"
+     },
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SDLC-R018.10"
      }
     },
     {
@@ -249,7 +264,12 @@
      "operation": {
       "id": "spec.query",
       "effect": "read",
-      "scope": "kg:read"
+      "scope": "kg:read",
+      "question": "release_order"
+     },
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SDLC-R018.11"
      }
     },
     {
@@ -356,7 +376,7 @@
     "find-out"
    ],
    "summary": "Each release check is read, and each missing item is named with its owner.",
-   "situation": "Before I sign off I want facts. The assistant reads whether rows are verified, gates passed, artifacts complete, smoke tests passed, dependencies released and sign-off given, reads the gate verdicts and the smoke deployment, and names what is missing and who owns it.",
+   "situation": "Before I sign off I want facts. The assistant reads whether rows are verified, gates passed, artifacts complete, smoke tests passed, dependencies released and sign-off given, reads the gate verdicts and the smoke deployment, and names what is missing and who owns it. Not yet released: parts of this are specified and not built.",
    "steps": [
     {
      "id": "checks",
@@ -367,7 +387,12 @@
      "operation": {
       "id": "spec.query",
       "effect": "read",
-      "scope": "kg:read"
+      "scope": "kg:read",
+      "question": "release_readiness"
+     },
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SDLC-R018.13"
      }
     },
     {
@@ -453,7 +478,12 @@
      "operation": {
       "id": "spec.query",
       "effect": "read",
-      "scope": "kg:read"
+      "scope": "kg:read",
+      "question": "release_notes_facts"
+     },
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SDLC-R018.14"
      }
     },
     {

@@ -157,6 +157,46 @@ OPERATION_EFFECT_CLASS = {
 }
 
 
+# operations that answer a closed set of named questions: where arbora declares the set
+QUESTION_LISTS = {"spec.query": ("arbora/api/ops/development.py", "Question")}
+
+
+def served_questions(tree, op_id: str) -> set[str]:
+    """The questions a tree of arbora accepts for the operation."""
+    path, name = QUESTION_LISTS[op_id]
+    declared = re.search(
+        rf"^{name} = Literal\[(.*?)\]", tree.text(path), re.MULTILINE | re.DOTALL
+    )
+    return set(re.findall(r'"([a-z_]+)"', declared[1])) if declared else set()
+
+
+def check_question(step: dict, cid: str, arbora, report: "Report", note) -> None:
+    """A step that asks a named question names it, and arbora accepts that name."""
+    operation = step.get("operation") or {}
+    if operation.get("id") not in QUESTION_LISTS:
+        return
+    sid, question = step["id"], operation.get("question")
+    if not question:
+        report.fail(
+            cid, "QUESTION_MISSING", f"{sid}: {operation['id']} names no question"
+        )
+    elif step.get("planned"):
+        return
+    elif question not in served_questions(arbora.main, operation["id"]):
+        report.fail(
+            cid,
+            "QUESTION_UNKNOWN",
+            f"{sid}: arbora accepts no question {question}; claim the step as planned with its spec row instead",
+        )
+    elif arbora.release.exists() and question not in served_questions(
+        arbora.release, operation["id"]
+    ):
+        note(
+            Availability.NEXT_RELEASE,
+            f"The question {question} is on the arbora main branch only.",
+        )
+
+
 def declared_effect(step: dict, sources: Sources) -> str | None:
     """The effect class a step's operation or tool declares; None when it declares none.
 
@@ -692,6 +732,7 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
         engine = step.get("engine")
         planned = step.get("planned")
         conn = step.get("connector")
+        check_question(step, cid, sources.repo("arbora"), report, note)
         if planned:
             if planned["repo"] != "this" and not sources.repo(planned["repo"]).exists:
                 report.fail(

@@ -479,14 +479,18 @@
      }
     ]
    },
-   "run_note": "Reading the feeds also stores a copy of the items, unless that is switched off. The search cannot filter by date, so the agent selects today's items afterwards. A page that the fetch policy refuses is reported as a coverage gap. Delivering the digest to a channel is not part of this case.",
+   "run_note": "Reading the feeds also stores a copy of the items, unless that is switched off. The search cannot filter by date, so the agent selects today's items afterwards. A page that the fetch policy refuses is reported as a coverage gap. Delivering the digest to a channel is not part of this case. Running this on a schedule is not released yet.",
    "standing": {
     "when": "daily digest schedule",
     "agent": "arbora/prompts/builtin-radar-briefing",
     "operations": [
      "schedules.create",
      "schedules.runs"
-    ]
+    ],
+    "planned": {
+     "repo": "arbora",
+     "row": "ARBORA-OPS-R022.2.17"
+    }
    },
    "aliases": [
     "uc-q53"
@@ -602,14 +606,18 @@
      }
     ]
    },
-   "run_note": "Saving a draft needs write access to be switched on for the mailbox; otherwise the call is refused and the agent says so. The agent drafts only; sending the exact text is a later call that needs your approval. Sorting is shown without deleting anything, and junk removal with a receipt is not part of this case.",
+   "run_note": "Saving a draft needs write access to be switched on for the mailbox; otherwise the call is refused and the agent says so. The agent drafts only; sending the exact text is a later call that needs your approval. Sorting is shown without deleting anything, and junk removal with a receipt is not part of this case. Running this on a schedule is not released yet.",
    "standing": {
     "when": "inbox sweep schedule",
     "agent": "arbora/prompts/builtin-inbox-triage",
     "operations": [
      "schedules.create",
      "schedules.runs"
-    ]
+    ],
+    "planned": {
+     "repo": "arbora",
+     "row": "ARBORA-OPS-R022.2.17"
+    }
    },
    "aliases": [
     "uc-q47",

@@ -633,3 +633,24 @@ def test_a_write_without_a_write_verb_is_still_a_write():
         assert "writes" in verify.tool_kind_fault("read", tool, "rm")
     assert "act" in verify.tool_kind_fault("act", "demo_get_thing", "demo")
     assert verify.tool_kind_fault("read", "demo_get_thing", "demo") is None
+
+
+# spec: ORG-CATALOGUE-R001
+def test_a_question_that_arbora_does_not_accept_is_planned_or_refused(
+    tmp_path, sources
+):
+    listed = sources / "arbora/main/arbora/api/ops/development.py"
+    listed.parent.mkdir(parents=True, exist_ok=True)
+    listed.write_text('Question = Literal[\n    "next_unblocked_task",\n]\n')
+
+    def ask(question, **extra):
+        operation = {"id": "spec.query", "effect": "read", "question": question}
+        step = {"operation": operation, **extra}
+        codes, _ = run(tmp_path, sources, mutated(lambda c: c["steps"][0].update(step)))
+        return codes
+
+    assert "QUESTION_UNKNOWN" in ask("release_order")
+    assert "QUESTION_MISSING" in ask("")
+    assert "QUESTION_UNKNOWN" not in ask("next_unblocked_task")
+    planned = {"planned": {"repo": "this", "row": "ORG-CATALOGUE-R001"}}
+    assert "QUESTION_UNKNOWN" not in ask("release_order", **planned)

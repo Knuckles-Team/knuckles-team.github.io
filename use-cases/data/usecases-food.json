@@ -563,12 +563,11 @@
      "after": [
       "message"
      ],
-     "operation": {
-      "id": "schedules.create",
-      "effect": "write",
-      "scope": "loops:control"
-     },
-     "agent": "arbora/prompts/builtin-fleet-ops"
+     "agent": "arbora/prompts/builtin-fleet-ops",
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-OPS-R022.2.17"
+     }
     },
     {
      "id": "send",
@@ -636,7 +635,7 @@
      }
     ]
    },
-   "run_note": "The message goes only to the person who set up the job.",
+   "run_note": "The message goes only to the person who set up the job. Running this on a schedule is not released yet.",
    "aliases": []
   },
   {

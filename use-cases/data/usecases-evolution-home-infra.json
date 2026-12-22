@@ -205,14 +205,18 @@
      }
     ]
    },
-   "run_note": "These operations are served on arbora's main branch and are not in a release yet. The friction-report reads are a separate planned case. A cause with no run or measure behind it is listed as a hypothesis and ranked last.",
+   "run_note": "These operations are served on arbora's main branch and are not in a release yet. The friction-report reads are a separate planned case. A cause with no run or measure behind it is listed as a hypothesis and ranked last. Running this on a schedule is not released yet.",
    "standing": {
     "when": "weekly review of friction and evaluation reports",
     "agent": "arbora/prompts/builtin-evolution-steward",
     "operations": [
      "schedules.create",
      "schedules.runs"
-    ]
+    ],
+    "planned": {
+     "repo": "arbora",
+     "row": "ARBORA-OPS-R022.2.17"
+    }
    },
    "aliases": [
     "uc-q33",

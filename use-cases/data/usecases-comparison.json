@@ -618,12 +618,11 @@
      "after": [
       "seal"
      ],
-     "operation": {
-      "id": "schedules.create",
-      "effect": "write",
-      "scope": "loops:control"
-     },
-     "agent": "arbora/prompts/builtin-fleet-ops"
+     "agent": "arbora/prompts/builtin-fleet-ops",
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-OPS-R022.2.17"
+     }
     },
     {
      "id": "send",
@@ -692,7 +691,7 @@
      }
     ]
    },
-   "run_note": "The messages go only to the person who set it up.",
+   "run_note": "The messages go only to the person who set it up. Running this on a schedule is not released yet.",
    "aliases": []
   }
  ]
