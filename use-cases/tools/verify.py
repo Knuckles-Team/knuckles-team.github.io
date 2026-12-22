@@ -273,6 +273,21 @@ def verb_of(tool: str, prefix: str) -> str:
     return rest.split("_")[0]
 
 
+# writes whose name holds no write verb
+WRITE_TOOLS = frozenset({"rm_git_clone", "rm_git_commit"})
+
+
+def tool_kind_fault(kind: str, tool: str, prefix: str) -> str | None:
+    """Why a step of this kind cannot use the tool, judged from the tool's name."""
+    verb = verb_of(tool, prefix)
+    writes = tool in WRITE_TOOLS or verb in ACT_VERBS
+    if kind == "read" and writes and (tool in WRITE_TOOLS or verb not in READ_VERBS):
+        return f"{tool} writes but the step is a read"
+    if kind == "act" and not writes:
+        return f"{tool} does not look like a write but the step is an act"
+    return None
+
+
 def stages_of(steps: list[dict]) -> list[list[str]]:
     """ASAP layering: a step runs in the first stage after all it waits for."""
     ids = [s["id"] for s in steps]
@@ -954,21 +969,9 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                         repo, state, f'"{step["label"]}" ({sources_name(conn)})'
                     ),
                 )
-                verb = verb_of(tool, repo.main.tool_prefix())
-                if (
-                    step["kind"] == "read"
-                    and verb in ACT_VERBS
-                    and verb not in READ_VERBS
-                ):
-                    report.fail(
-                        cid, "TOOL_KIND", f"{sid}: {tool} writes but the step is a read"
-                    )
-                if step["kind"] == "act" and verb not in ACT_VERBS:
-                    report.fail(
-                        cid,
-                        "TOOL_KIND",
-                        f"{sid}: {tool} does not look like a write but the step is an act",
-                    )
+                fault = tool_kind_fault(step["kind"], tool, repo.main.tool_prefix())
+                if fault:
+                    report.fail(cid, "TOOL_KIND", f"{sid}: {fault}")
         stores = step.get("stores")
         if stores:
             tree = repo.release if repo.release.exists() else repo.main

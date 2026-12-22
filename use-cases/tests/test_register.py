@@ -84,7 +84,7 @@ def row_steps(line):
             re.findall(r"`([^`]+)`", part),
             part.startswith(("The engine", "The assistant"))
             and not operations_of(re.findall(r"`([^`]+)`", part)),
-            "(approval" in part,
+            "approval)" in part,
         )
         for part in re.split(r"\(\d+\) ", text)
         if part
@@ -97,7 +97,8 @@ def carries(step, names, engine, asks, approved):
         return False
     agent = step.get("agent", "").split("/")[-1]
     if engine:
-        return step["kind"] in ("read", "reason") and not agent
+        kinds = ("act",) if asks else ("read", "reason")
+        return step["kind"] in kinds and not agent
     first = names[0] if names else ""
     # a part that is not released may have no agent yet; a named one must be the row's
     if re.fullmatch(r"[a-z]+(-[a-z]+)+", first) and not (
@@ -379,3 +380,33 @@ def test_case_plan_and_send_a_campaign(tmp_path):
 # spec: ORG-CATALOGUE-R036.4
 def test_case_won_now_invoice(tmp_path):
     check_case_against_row("R036.4", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R038
+def test_the_comparison_cases_are_in_the_register(tmp_path):
+    check_group(tmp_path, "R038")
+
+
+# spec: ORG-CATALOGUE-R038.1
+def test_case_compare_two_products(tmp_path):
+    check_case_against_row("R038.1", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R038.2
+def test_case_compare_one_with_many(tmp_path):
+    check_case_against_row("R038.2", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R038.3
+def test_case_compare_with_an_open_project_by_code(tmp_path):
+    check_case_against_row("R038.3", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R038.4
+def test_case_compare_at_the_requirement_level(tmp_path):
+    check_case_against_row("R038.4", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R038.5
+def test_case_follow_a_comparison_over_time(tmp_path):
+    check_case_against_row("R038.5", tmp_path)

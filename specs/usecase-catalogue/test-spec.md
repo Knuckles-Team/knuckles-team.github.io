@@ -73,12 +73,12 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R037.4`: `use-cases/tests/test_register.py::test_case_add_a_host` — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R037.5`: `use-cases/tests/test_register.py::test_case_help_on_a_remote_host` — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R037.6`: `use-cases/tests/test_register.py::test_case_rebuild_a_wiped_host` — the record passes the verifier; its steps, agents and approvals equal this row. `use-cases/tests/test_register.py::test_the_rebuild_takes_its_substrate_from_the_inventory_entry` — the case runs against stubs with five inventory entries: a cluster node and a container host each reach `host.rebuild.apply` with the substrate of their entry, an entry with no substrate and one declared `bare-metal` are `SUBSTRATE_UNDECLARED` with the text that the host must first be declared as a cluster node or a container host, and an entry with two is `SUBSTRATE_AMBIGUOUS`; each refusal leaves the call list of the stubs empty.
-- `ORG-CATALOGUE-R038`: `use-cases/tests/test_register.py::test_the_comparison_cases_are_in_the_register` (planned) — the rollup journey.
-- `ORG-CATALOGUE-R038.1`: `use-cases/tests/test_register.py::test_case_compare_two_products` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R038.2`: `use-cases/tests/test_register.py::test_case_compare_one_with_many` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R038.3`: `use-cases/tests/test_register.py::test_case_compare_with_an_open_project_by_code` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R038.4`: `use-cases/tests/test_register.py::test_case_compare_at_the_requirement_level` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R038.5`: `use-cases/tests/test_register.py::test_case_follow_a_comparison_over_time` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R038`: `use-cases/tests/test_register.py::test_the_comparison_cases_are_in_the_register` — the rollup journey.
+- `ORG-CATALOGUE-R038.1`: `use-cases/tests/test_register.py::test_case_compare_two_products` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R038.2`: `use-cases/tests/test_register.py::test_case_compare_one_with_many` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R038.3`: `use-cases/tests/test_register.py::test_case_compare_with_an_open_project_by_code` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R038.4`: `use-cases/tests/test_register.py::test_case_compare_at_the_requirement_level` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R038.5`: `use-cases/tests/test_register.py::test_case_follow_a_comparison_over_time` — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R039`: `use-cases/tests/test_register.py::test_the_release_cases_are_in_the_register` (planned) — the rollup journey.
 - `ORG-CATALOGUE-R039.1`: `use-cases/tests/test_register.py::test_case_scope_the_next_release` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R039.2`: `use-cases/tests/test_register.py::test_case_order_releases_across_repositories` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.

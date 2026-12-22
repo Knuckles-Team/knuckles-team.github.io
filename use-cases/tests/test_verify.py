@@ -624,3 +624,12 @@ def test_store_is_a_write_verb():
     assert verify.verb_of("firefly_iii_store_transaction", "firefly_iii") == "store"
     assert "store" in verify.ACT_VERBS
     assert "store" not in verify.READ_VERBS
+
+
+# spec: ORG-CATALOGUE-R001
+def test_a_write_without_a_write_verb_is_still_a_write():
+    for tool in ("rm_git_clone", "rm_git_commit"):
+        assert verify.tool_kind_fault("act", tool, "rm") is None
+        assert "writes" in verify.tool_kind_fault("read", tool, "rm")
+    assert "act" in verify.tool_kind_fault("act", "demo_get_thing", "demo")
+    assert verify.tool_kind_fault("read", "demo_get_thing", "demo") is None

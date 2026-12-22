@@ -1,0 +1,699 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "repository-manager": {
+   "name": "Repository Manager",
+   "what": "repositories, worktrees and releases"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "compare-two-products",
+   "title": "Two products are compared with a source for each claim",
+   "question": "Compare our engine with this product at every level that applies.",
+   "asked_by": "Someone weighing our engine against another product",
+   "who": [
+    "research",
+    "business",
+    "dev"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Documents, papers and code facts are compared level by level, each finding with its source, and the result is sealed as a record.",
+   "situation": "I want an honest comparison, not marketing. The assistant reads the published documents and release notes, finds the papers on both, takes the code facts where a subject is ingested, writes findings level by level with source and date and seals a matrix after my yes. A claim of the maker is marked as vendor reported. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "docs",
+     "kind": "read",
+     "label": "Read the documents and release notes",
+     "short": "the documents",
+     "after": [],
+     "connector": "webarchiver",
+     "tool": "web_extract",
+     "agent": "webarchiver/prompts/webarchiver_market_researcher"
+    },
+    {
+     "id": "papers",
+     "kind": "read",
+     "label": "Find the papers on both",
+     "short": "the papers",
+     "after": [],
+     "connector": "scholarx",
+     "tool": "scholarx_search",
+     "agent": "scholarx/prompts/scholarx-research-scout"
+    },
+    {
+     "id": "facts",
+     "kind": "read",
+     "label": "Read the code facts of ingested subjects",
+     "short": "the code facts",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R707.7"
+     }
+    },
+    {
+     "id": "findings",
+     "kind": "reason",
+     "label": "Write findings per level with source and date",
+     "short": "the findings",
+     "after": [
+      "docs",
+      "papers",
+      "facts"
+     ],
+     "agent": "arbora/prompts/builtin-research-analyst"
+    },
+    {
+     "id": "seal",
+     "kind": "act",
+     "label": "Store the findings and seal the comparison",
+     "short": "the record",
+     "after": [
+      "findings"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R707.7.3"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "seal",
+     "label": "Store the comparison record",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "medulla",
+       "path": "specs/decision-engine/requirements.md",
+       "quote": "`MEDULLA-DECISION-ENGINE-R707.7.3`",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "webarchiver/prompts/webarchiver_market_researcher",
+    "scholarx/prompts/scholarx-research-scout",
+    "arbora/prompts/builtin-research-analyst"
+   ],
+   "answer": {
+    "intro": "A matrix with a standing for each level and the source of each finding.",
+    "statements": [
+     {
+      "text": "Claims of the maker are marked as vendor reported.",
+      "from": [
+       "docs",
+       "findings"
+      ]
+     },
+     {
+      "text": "Code facts exist only for ingested subjects.",
+      "from": [
+       "facts"
+      ]
+     }
+    ]
+   },
+   "run_note": "The record is written after your yes.",
+   "aliases": []
+  },
+  {
+   "id": "compare-one-with-many",
+   "title": "One product is ranked against several",
+   "question": "Where do we lead and where do we lag against these projects?",
+   "asked_by": "Someone deciding where to invest effort",
+   "who": [
+    "research",
+    "business",
+    "dev"
+   ],
+   "wants": [
+    "find-out",
+    "plan"
+   ],
+   "summary": "A matrix shows where we lead and where we lag against several projects, capability by capability.",
+   "situation": "I have a list of projects and want one picture. The assistant reads their documents, takes code facts for the ingested ones, writes findings per subject and level and seals a matrix with a standing for each capability after my yes. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "docs",
+     "kind": "read",
+     "label": "Read the documents of the projects",
+     "short": "the documents",
+     "after": [],
+     "connector": "webarchiver",
+     "tool": "web_extract",
+     "agent": "webarchiver/prompts/webarchiver_market_researcher"
+    },
+    {
+     "id": "facts",
+     "kind": "read",
+     "label": "Read the code facts of the ingested ones",
+     "short": "the code facts",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R707.7.5"
+     }
+    },
+    {
+     "id": "findings",
+     "kind": "reason",
+     "label": "Write findings per subject and level",
+     "short": "the findings",
+     "after": [
+      "docs",
+      "facts"
+     ],
+     "agent": "arbora/prompts/builtin-research-analyst"
+    },
+    {
+     "id": "seal",
+     "kind": "act",
+     "label": "Store the findings and seal the matrix",
+     "short": "the matrix",
+     "after": [
+      "findings"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R707.7.5"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "seal",
+     "label": "Store the comparison record",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "medulla",
+       "path": "specs/decision-engine/requirements.md",
+       "quote": "`MEDULLA-DECISION-ENGINE-R707.7.5`",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "webarchiver/prompts/webarchiver_market_researcher",
+    "arbora/prompts/builtin-research-analyst"
+   ],
+   "answer": {
+    "intro": "For each capability, whether we lead, match or lag, with the source.",
+    "statements": [
+     {
+      "text": "A project that is not ingested has document findings only.",
+      "from": [
+       "docs",
+       "findings"
+      ]
+     },
+     {
+      "text": "Each standing names its subjects.",
+      "from": [
+       "seal"
+      ]
+     }
+    ]
+   },
+   "run_note": "The record is written after your yes.",
+   "aliases": []
+  },
+  {
+   "id": "compare-with-an-open-project-by-code",
+   "title": "An open project is ingested and compared by its code",
+   "question": "Ingest this open-source project and compare it with ours in the code graph.",
+   "asked_by": "A developer studying an open project",
+   "who": [
+    "dev",
+    "research"
+   ],
+   "wants": [
+    "find-out",
+    "learn"
+   ],
+   "summary": "An open project is cloned and ingested after my yes, compared by code, and the licence limits are stated.",
+   "situation": "I found an open project and want to know what it does that ours does not. The assistant checks it is not here yet, clones it and ingests it into the code graph after my approvals, compares capabilities, operations, dependencies and symbols at the commit of the clone and explains the differences and what the licence allows. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "have",
+     "kind": "read",
+     "label": "Check the project is not here yet",
+     "short": "the check",
+     "after": [],
+     "connector": "repository-manager",
+     "tool": "repository_manager_discover_projects",
+     "agent": "repository-manager/prompts/repository-manager-repository-maintainer"
+    },
+    {
+     "id": "clone",
+     "kind": "act",
+     "label": "Clone it",
+     "short": "the clone",
+     "after": [
+      "have"
+     ],
+     "connector": "repository-manager",
+     "tool": "rm_git_clone",
+     "agent": "repository-manager/prompts/repository-manager-repository-maintainer"
+    },
+    {
+     "id": "commit",
+     "kind": "read",
+     "label": "Read the commit of the clone",
+     "short": "the commit",
+     "after": [
+      "clone"
+     ],
+     "connector": "repository-manager",
+     "tool": "rm_git_status",
+     "agent": "repository-manager/prompts/repository-manager-repository-maintainer"
+    },
+    {
+     "id": "ingest",
+     "kind": "act",
+     "label": "Ingest it into the code graph",
+     "short": "the ingest",
+     "after": [
+      "commit"
+     ],
+     "operation": {
+      "id": "ingest.repositories.index",
+      "effect": "write",
+      "scope": "ingest:write"
+     }
+    },
+    {
+     "id": "compare",
+     "kind": "reason",
+     "label": "Compare the code at that commit and seal it",
+     "short": "the comparison",
+     "after": [
+      "ingest"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R707.7.7"
+     }
+    },
+    {
+     "id": "explain",
+     "kind": "reason",
+     "label": "Explain differences and what the licence allows",
+     "short": "the explanation",
+     "after": [
+      "compare"
+     ],
+     "agent": "arbora/prompts/builtin-research-analyst"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "clone",
+     "label": "Clone the project",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "ingest",
+     "label": "Ingest it",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "repository-manager/prompts/repository-manager-repository-maintainer",
+    "arbora/prompts/builtin-research-analyst"
+   ],
+   "answer": {
+    "intro": "What differs, at which commit, and what the licence lets me reuse.",
+    "statements": [
+     {
+      "text": "The comparison names the commit of the clone.",
+      "from": [
+       "commit",
+       "compare"
+      ]
+     },
+     {
+      "text": "Code is taken over only where the licence allows it, in a separate change.",
+      "from": [
+       "explain"
+      ]
+     }
+    ]
+   },
+   "run_note": "Nothing is copied into our code here.",
+   "aliases": []
+  },
+  {
+   "id": "compare-at-the-requirement-level",
+   "title": "Requirement rows are mapped to another product's features",
+   "question": "Which of their features do our requirements cover, and which rows are missing?",
+   "asked_by": "A product owner checking the requirements",
+   "who": [
+    "dev",
+    "business"
+   ],
+   "wants": [
+    "plan",
+    "keep-in-sync"
+   ],
+   "summary": "Their features are matched against our requirement rows, and each gap can become a proposed row that a person merges.",
+   "situation": "I want to know which of their features our requirements do not cover. The engine matches features to rows as covered, partial or missing, a statement without a product name is drafted for each gap, I decide which become proposals, and after further approvals the proposed row goes to a branch and a pull request that a person merges. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "read",
+     "kind": "read",
+     "label": "Read our rows and their features",
+     "short": "the features",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R707.7.6"
+     }
+    },
+    {
+     "id": "seal",
+     "kind": "reason",
+     "label": "Seal the comparison at requirement level",
+     "short": "the matrix",
+     "after": [
+      "read"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R707.7.6"
+     }
+    },
+    {
+     "id": "draft",
+     "kind": "reason",
+     "label": "Draft a statement for each gap",
+     "short": "the statements",
+     "after": [
+      "seal"
+     ],
+     "agent": "arbora/prompts/builtin-research-analyst"
+    },
+    {
+     "id": "choose",
+     "kind": "input",
+     "label": "Review each gap",
+     "short": "my decisions",
+     "after": [
+      "draft"
+     ],
+     "source": {
+      "from": "person",
+      "ref": "which gaps to propose"
+     }
+    },
+    {
+     "id": "propose",
+     "kind": "act",
+     "label": "File a row proposal for each chosen gap",
+     "short": "the proposals",
+     "after": [
+      "choose"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R707.7.6"
+     }
+    },
+    {
+     "id": "commit",
+     "kind": "act",
+     "label": "Commit the proposed row on a branch",
+     "short": "the branch",
+     "after": [
+      "propose"
+     ],
+     "connector": "repository-manager",
+     "tool": "rm_git_commit",
+     "agent": "repository-manager/prompts/repository-manager-repository-maintainer"
+    },
+    {
+     "id": "pr",
+     "kind": "act",
+     "label": "Open the pull request",
+     "short": "the pull request",
+     "after": [
+      "commit"
+     ],
+     "connector": "github-agent",
+     "tool": "github_create_pull_request",
+     "agent": "github-agent/prompts/github-mcp-release-manager"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "propose",
+     "label": "Propose these rows",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "medulla",
+       "path": "specs/decision-engine/requirements.md",
+       "quote": "`MEDULLA-DECISION-ENGINE-R707.7.6`",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    },
+    {
+     "step": "commit",
+     "label": "Commit the row",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "pr",
+     "label": "Open the pull request",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-research-analyst",
+    "repository-manager/prompts/repository-manager-repository-maintainer",
+    "github-agent/prompts/github-mcp-release-manager"
+   ],
+   "answer": {
+    "intro": "Each feature as covered, partial or missing, and the proposals opened.",
+    "statements": [
+     {
+      "text": "A row only we have is listed as ours only.",
+      "from": [
+       "seal"
+      ]
+     },
+     {
+      "text": "A person merges each proposed row.",
+      "from": [
+       "pr"
+      ]
+     }
+    ]
+   },
+   "run_note": "No requirement row is written directly.",
+   "aliases": []
+  },
+  {
+   "id": "follow-a-comparison-over-time",
+   "title": "A comparison runs again when the other side releases",
+   "question": "Tell me what changed in this comparison since their last release.",
+   "asked_by": "Someone who follows a competitor",
+   "who": [
+    "research",
+    "business"
+   ],
+   "wants": [
+    "keep-in-sync"
+   ],
+   "summary": "A new release is noticed, the comparison is redone, and only what changed is sent to me each week.",
+   "situation": "I do not want to reread a whole matrix. When the other project releases, the assistant reads the release page, collects findings for the changed levels, seals a comparison that points back to the earlier one and sends me the changed cells. I approve the weekly job once when I set it up. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "page",
+     "kind": "read",
+     "label": "Read the release page and detect a new version",
+     "short": "the release",
+     "after": [],
+     "connector": "webarchiver",
+     "tool": "web_extract",
+     "agent": "webarchiver/prompts/webarchiver_market_researcher"
+    },
+    {
+     "id": "collect",
+     "kind": "reason",
+     "label": "Collect findings again for changed levels",
+     "short": "the findings",
+     "after": [
+      "page"
+     ],
+     "agent": "arbora/prompts/builtin-research-analyst"
+    },
+    {
+     "id": "seal",
+     "kind": "reason",
+     "label": "Open and seal a comparison that names its predecessor",
+     "short": "the new record",
+     "after": [
+      "collect"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R707.7.1"
+     }
+    },
+    {
+     "id": "schedule",
+     "kind": "act",
+     "label": "Set up the weekly job",
+     "short": "the schedule",
+     "after": [
+      "seal"
+     ],
+     "operation": {
+      "id": "schedules.create",
+      "effect": "write",
+      "scope": "loops:control"
+     },
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "send",
+     "kind": "act",
+     "label": "Send me the changed cells",
+     "short": "the notice",
+     "after": [
+      "schedule"
+     ],
+     "operation": {
+      "id": "messaging.inbox.send",
+      "effect": "write",
+      "scope": "bus:write"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "schedule",
+     "label": "Set up the weekly job",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "send",
+     "label": "Send the changes to me",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "webarchiver/prompts/webarchiver_market_researcher",
+    "arbora/prompts/builtin-research-analyst",
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "Only the cells that changed since their last release.",
+    "statements": [
+     {
+      "text": "Each change points back to the earlier comparison.",
+      "from": [
+       "seal"
+      ]
+     },
+     {
+      "text": "The job runs weekly once approved.",
+      "from": [
+       "schedule"
+      ]
+     }
+    ]
+   },
+   "run_note": "The messages go only to the person who set it up.",
+   "aliases": []
+  }
+ ]
+}
