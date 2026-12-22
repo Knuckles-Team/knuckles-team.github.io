@@ -7,6 +7,7 @@ on:
       - site/**
       - scripts/**
       - specs/**
+      - use-cases/**
       - .github/workflows/pages.yml
   # The architecture explorer reads every repository's default branch at build
   # time, so the schedule is what keeps it current; a specs-changed dispatch
