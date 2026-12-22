@@ -4,14 +4,23 @@ Provider: firefly-iii-mcp CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R006
 Consumer: root-site ORG-CATALOGUE-R030.1
 Provider: firefly-iii-mcp CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R006
 Consumer: root-site ORG-CATALOGUE-R030.3
+Provider: firefly-iii-mcp CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R017
 Consumer: root-site ORG-CATALOGUE-R030.2
+Provider: firefly-iii-mcp CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R010.1
 Consumer: root-site ORG-CATALOGUE-R031.6
+Provider: firefly-iii-mcp CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R010.1
 Consumer: root-site ORG-CATALOGUE-R032.6
+Provider: firefly-iii-mcp CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R010.2
 Consumer: root-site ORG-CATALOGUE-R033.4
+Provider: firefly-iii-mcp CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R010.2
 Consumer: root-site ORG-CATALOGUE-R035.2
+Provider: firefly-iii-mcp CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R010.3
 Consumer: root-site ORG-CATALOGUE-R031.6
+Provider: firefly-iii-mcp CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R010.3
 Consumer: root-site ORG-CATALOGUE-R032.6
+Provider: firefly-iii-mcp CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R010.3
 Consumer: root-site ORG-CATALOGUE-R033.4
+Provider: firefly-iii-mcp CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R010.3
 Consumer: root-site ORG-CATALOGUE-R035.2
 
 ## Wire shape

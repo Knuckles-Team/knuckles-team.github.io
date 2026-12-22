@@ -81,3 +81,16 @@ The Pages workflow calls the three tools above, then the site build copies the o
 - `ORG-CATALOGUE-R014` reads the operations that arbora serves, through a dump of its registry. Contract: [contracts/operations-dump.md](contracts/operations-dump.md).
 - `ORG-CATALOGUE-R015` publishes the catalogue document that arbora pins by digest. Contract: [contracts/published-catalogue.md](contracts/published-catalogue.md).
 - `CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R006` and 4 more rows of `firefly-iii-mcp` serve the register cases. Contract: [contracts/register-firefly-iii-mcp.md](contracts/register-firefly-iii-mcp.md).
+- `SCION-COMPUTER-USE-R001` and 10 more rows of `scion-sdk` serve the register cases. Contract: [contracts/register-scion-sdk.md](contracts/register-scion-sdk.md).
+- `MEDULLA-BUSINESS-OPS-R007.1` and 61 more rows of `medulla` serve the register cases. Contract: [contracts/register-medulla.md](contracts/register-medulla.md).
+- `CONN-MEALIE-MCP-CONNECTOR-CONTENT-R026.2` and 4 more rows of `mealie-mcp` serve the register cases. Contract: [contracts/register-mealie-mcp.md](contracts/register-mealie-mcp.md).
+- `CONN-WEBARCHIVER-WEB-SOURCE-R020.1` and 2 more rows of `webarchiver` serve the register cases. Contract: [contracts/register-webarchiver.md](contracts/register-webarchiver.md).
+- `ARBORA-BUILTIN-R090.2` and 50 more rows of `arbora` serve the register cases. Contract: [contracts/register-arbora.md](contracts/register-arbora.md).
+- `CONN-WGER-AGENT-CONNECTOR-CONTENT-R025.2` and 4 more rows of `wger-agent` serve the register cases. Contract: [contracts/register-wger-agent.md](contracts/register-wger-agent.md).
+- `CONN-TWENTY-MCP-R004.1` and 5 more rows of `twenty-mcp` serve the register cases. Contract: [contracts/register-twenty-mcp.md](contracts/register-twenty-mcp.md).
+- `CONN-LISTMONK-API-R010.1` and 3 more rows of `listmonk-api` serve the register cases. Contract: [contracts/register-listmonk-api.md](contracts/register-listmonk-api.md).
+- `CONN-ERPNEXT-AGENT-R016.1` and 2 more rows of `erpnext-agent` serve the register cases. Contract: [contracts/register-erpnext-agent.md](contracts/register-erpnext-agent.md).
+- `CONN-SYSTEMS-MANAGER-COMPUTER-USE-R013` and 6 more rows of `systems-manager` serve the register cases. Contract: [contracts/register-systems-manager.md](contracts/register-systems-manager.md).
+- `PIPE-GATES-R134` and 4 more rows of `pipelines` serve the register cases. Contract: [contracts/register-pipelines.md](contracts/register-pipelines.md).
+- `CONN-CONTAINER-MANAGER-MCP-R038.1` and 2 more rows of `container-manager-mcp` serve the register cases. Contract: [contracts/register-container-manager-mcp.md](contracts/register-container-manager-mcp.md).
+- `US-SKILL-BUILDER-R004` of `universal-skills` serves the register cases. Contract: [contracts/register-universal-skills.md](contracts/register-universal-skills.md).
