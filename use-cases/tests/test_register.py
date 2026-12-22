@@ -27,6 +27,19 @@ CASES = {
 # the connector that serves the tools of each prefix a row names
 CONNECTORS = {
     "cornucopia_": "cornucopia-connector",
+    "prospector_": "prospector-connector",
+    "twenty_": "twenty-mcp",
+    "webarchiver_": "webarchiver",
+    "web_": "webarchiver",
+    "scholarx_": "scholarx",
+    "listmonk_": "listmonk-api",
+    "erpnext_": "erpnext-agent",
+    "repository_manager_": "repository-manager",
+    "rm_": "repository-manager",
+    "k8s_": "container-manager-mcp",
+    "github_": "github-agent",
+    "langfuse_": "langfuse-agent",
+    "lgtm_": "lgtm-mcp",
     "emerald_exchange_": "emerald-exchange",
     "firefly_": "firefly-iii-mcp",
     "grocy_": "grocy-connector",
@@ -87,9 +100,15 @@ def carries(step, names, engine, asks, approved):
         return step["kind"] in ("read", "reason") and not agent
     first = names[0] if names else ""
     # a part that is not released may have no agent yet; a named one must be the row's
-    if "-" in first and not (agent == first or (not agent and step.get("planned"))):
+    if re.fullmatch(r"[a-z]+(-[a-z]+)+", first) and not (
+        agent == first or (not agent and step.get("planned"))
+    ):
         return False
-    if "-" in first and not names[1:] and step["kind"] not in ("reason", "input"):
+    if (
+        re.fullmatch(r"[a-z]+(-[a-z]+)+", first)
+        and not names[1:]
+        and step["kind"] not in ("reason", "input")
+    ):
         return False
     tools = [n for n in names if connector_of(n)]
     if tools:
@@ -335,3 +354,28 @@ def test_case_help_on_a_remote_host(tmp_path):
 # spec: ORG-CATALOGUE-R037.6
 def test_case_rebuild_a_wiped_host(tmp_path):
     check_case_against_row("R037.6", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R036
+def test_the_outreach_cases_are_in_the_register(tmp_path):
+    check_group(tmp_path, "R036")
+
+
+# spec: ORG-CATALOGUE-R036.1
+def test_case_find_prospects(tmp_path):
+    check_case_against_row("R036.1", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R036.2
+def test_case_enrich_a_lead(tmp_path):
+    check_case_against_row("R036.2", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R036.3
+def test_case_plan_and_send_a_campaign(tmp_path):
+    check_case_against_row("R036.3", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R036.4
+def test_case_won_now_invoice(tmp_path):
+    check_case_against_row("R036.4", tmp_path)

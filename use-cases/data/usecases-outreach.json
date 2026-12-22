@@ -1,0 +1,673 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {},
+ "use_cases": [
+  {
+   "id": "find-prospects",
+   "title": "Open registers give new leads with their source",
+   "question": "Find plumbing companies in my area that are not in my customer list yet, and add the good ones as leads.",
+   "asked_by": "A small trade business looking for customers",
+   "who": [
+    "business"
+   ],
+   "wants": [
+    "find-out",
+    "build"
+   ],
+   "summary": "New companies in my area are searched, checked against who I already know and who opted out, and only the ones I tick become leads.",
+   "situation": "I want more customers nearby without writing to people who already know me or who said no. The assistant searches open map and business register data, compares the results with my customer records, drops the suppressed ones and shows the rest with their source and collection date. I tick the good ones and they become leads after my yes. Nothing is sent to anyone. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "search",
+     "kind": "read",
+     "label": "Search open map and business registers",
+     "short": "the search",
+     "after": [],
+     "connector": "prospector-connector",
+     "planned": {
+      "repo": "prospector-connector",
+      "row": "CONN-PROSPECTOR-CONNECTOR-R002.1"
+     },
+     "tool": "prospector_search"
+    },
+    {
+     "id": "known",
+     "kind": "read",
+     "label": "Read the companies and people I know",
+     "short": "my records",
+     "after": [],
+     "connector": "twenty-mcp",
+     "tool": "twenty_find_records",
+     "agent": "twenty-mcp/prompts/twenty-data-steward"
+    },
+    {
+     "id": "match",
+     "kind": "reason",
+     "label": "Match the results to known records",
+     "short": "the matches",
+     "after": [
+      "search",
+      "known"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R010.5"
+     }
+    },
+    {
+     "id": "drop",
+     "kind": "reason",
+     "label": "Drop the suppressed ones",
+     "short": "the eligible ones",
+     "after": [
+      "match"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R010.2"
+     }
+    },
+    {
+     "id": "show",
+     "kind": "reason",
+     "label": "Show new prospects with source and date",
+     "short": "the list",
+     "after": [
+      "drop"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-BUILTIN-R090.6"
+     }
+    },
+    {
+     "id": "import",
+     "kind": "act",
+     "label": "Add the ticked prospects as leads",
+     "short": "the leads",
+     "after": [
+      "show"
+     ],
+     "connector": "twenty-mcp",
+     "planned": {
+      "repo": "twenty-mcp",
+      "row": "CONN-TWENTY-MCP-R004.2"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "import",
+     "label": "Add the ticked leads",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "twenty-mcp",
+       "path": "specs/twenty-mcp/requirements.md",
+       "quote": "Refuses: APPROVAL_REQUIRED, PROVENANCE_MISSING, TOO_MANY_ITEMS, SCHEMA_MISSING",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "twenty-mcp/prompts/twenty-data-steward"
+   ],
+   "answer": {
+    "intro": "New companies with their source and date, without the ones already known.",
+    "statements": [
+     {
+      "text": "Companies already in my records are left out.",
+      "from": [
+       "known",
+       "match"
+      ]
+     },
+     {
+      "text": "Someone who opted out is not listed.",
+      "from": [
+       "drop",
+       "show"
+      ]
+     }
+    ]
+   },
+   "run_note": "Nothing is sent. Only sources whose terms allow this use are read. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "outreach",
+    "private"
+   ]
+  },
+  {
+   "id": "enrich-a-lead",
+   "title": "A lead gets its published contact and its registry status",
+   "question": "Complete this lead: how do I reach them, and is the company still active?",
+   "asked_by": "Someone preparing to call on a lead",
+   "who": [
+    "business"
+   ],
+   "wants": [
+    "find-out",
+    "keep-in-sync"
+   ],
+   "summary": "A lead is completed from what the company itself publishes and the register, and only empty fields are filled after my yes.",
+   "situation": "I have a company name and little else. The assistant reads the lead, the contacts the company publishes on its own site and its register status, shows each value with its page and date and fills only the empty fields after my yes. A dissolved company is proposed for removal, never removed by itself. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "lead",
+     "kind": "read",
+     "label": "Read the lead",
+     "short": "the lead",
+     "after": [],
+     "connector": "twenty-mcp",
+     "tool": "twenty_get_company",
+     "agent": "twenty-mcp/prompts/twenty-sales-representative"
+    },
+    {
+     "id": "site",
+     "kind": "read",
+     "label": "Read the contacts the company publishes",
+     "short": "the contacts",
+     "after": [
+      "lead"
+     ],
+     "connector": "webarchiver",
+     "planned": {
+      "repo": "webarchiver",
+      "row": "CONN-WEBARCHIVER-WEB-SOURCE-R020.2"
+     },
+     "tool": "webarchiver_site_contacts"
+    },
+    {
+     "id": "status",
+     "kind": "read",
+     "label": "Read the register status",
+     "short": "the status",
+     "after": [
+      "lead"
+     ],
+     "connector": "prospector-connector",
+     "planned": {
+      "repo": "prospector-connector",
+      "row": "CONN-PROSPECTOR-CONNECTOR-R002.1"
+     },
+     "tool": "prospector_search"
+    },
+    {
+     "id": "show",
+     "kind": "reason",
+     "label": "Show each value with its page and date",
+     "short": "the findings",
+     "after": [
+      "site",
+      "status"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-BUILTIN-R090.6"
+     }
+    },
+    {
+     "id": "fill",
+     "kind": "act",
+     "label": "Fill the empty fields",
+     "short": "the update",
+     "after": [
+      "show"
+     ],
+     "connector": "twenty-mcp",
+     "planned": {
+      "repo": "twenty-mcp",
+      "row": "CONN-TWENTY-MCP-R004.2"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "fill",
+     "label": "Update the lead",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "twenty-mcp",
+       "path": "specs/twenty-mcp/requirements.md",
+       "quote": "Refuses: APPROVAL_REQUIRED, PROVENANCE_MISSING, TOO_MANY_ITEMS, SCHEMA_MISSING",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "twenty-mcp/prompts/twenty-sales-representative"
+   ],
+   "answer": {
+    "intro": "Each found value with its page and date, and whether the company is still active.",
+    "statements": [
+     {
+      "text": "The contact address comes from the company's own site.",
+      "from": [
+       "site",
+       "show"
+      ]
+     },
+     {
+      "text": "The register lists the company as active.",
+      "from": [
+       "status",
+       "show"
+      ]
+     }
+    ]
+   },
+   "run_note": "Personal contact data the company did not publish is not collected. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "outreach",
+    "private"
+   ]
+  },
+  {
+   "id": "plan-and-send-a-campaign",
+   "title": "A campaign is drafted, checked and sent only after approval",
+   "question": "Write a short campaign for this segment and send it when I approve.",
+   "asked_by": "The person who writes to customers",
+   "who": [
+    "business"
+   ],
+   "wants": [
+    "build",
+    "plan"
+   ],
+   "summary": "A campaign is drafted for a segment, and it is sent only to eligible people after I see the text, the count and the excluded.",
+   "situation": "I want to tell a group of customers about an offer. The assistant reads the segment with consents and opt-outs, the engine decides per person who may be written to, a draft with sender, postal address and opt-out is made, and each step is saved, prepared and started only after I approve it. Before a send I see the final text, how many get it and who is left out. An opt-out wins over my approval. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "audience",
+     "kind": "read",
+     "label": "Read the segment, consents and opt-outs",
+     "short": "the audience",
+     "after": [],
+     "connector": "twenty-mcp",
+     "planned": {
+      "repo": "twenty-mcp",
+      "row": "CONN-TWENTY-MCP-R004.4"
+     },
+     "tool": "twenty_campaign_audience"
+    },
+    {
+     "id": "eligible",
+     "kind": "reason",
+     "label": "Decide per person who may be written to",
+     "short": "who is eligible",
+     "after": [
+      "audience"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R010.2"
+     }
+    },
+    {
+     "id": "draft",
+     "kind": "reason",
+     "label": "Draft the sequence with sender and opt-out",
+     "short": "the draft",
+     "after": [
+      "eligible"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-BUILTIN-R090.6"
+     }
+    },
+    {
+     "id": "save",
+     "kind": "act",
+     "label": "Save the draft",
+     "short": "the saved draft",
+     "after": [
+      "draft"
+     ],
+     "connector": "twenty-mcp",
+     "planned": {
+      "repo": "twenty-mcp",
+      "row": "CONN-TWENTY-MCP-R004.4"
+     }
+    },
+    {
+     "id": "prepare",
+     "kind": "act",
+     "label": "Prepare a step for exactly the eligible people",
+     "short": "the prepared step",
+     "after": [
+      "save"
+     ],
+     "connector": "listmonk-api",
+     "planned": {
+      "repo": "listmonk-api",
+      "row": "CONN-LISTMONK-API-R010.2"
+     }
+    },
+    {
+     "id": "send",
+     "kind": "act",
+     "label": "Ask the outreach gate to start the step",
+     "short": "the send",
+     "after": [
+      "prepare"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-OPS-R200.1"
+     }
+    },
+    {
+     "id": "back",
+     "kind": "read",
+     "label": "Read opt-outs and bounces",
+     "short": "the replies",
+     "after": [
+      "send"
+     ],
+     "connector": "listmonk-api",
+     "planned": {
+      "repo": "listmonk-api",
+      "row": "CONN-LISTMONK-API-R010.4"
+     },
+     "tool": "listmonk_opt_outs"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "save",
+     "label": "Save this draft",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "twenty-mcp",
+       "path": "specs/twenty-mcp/requirements.md",
+       "quote": "Refuses: APPROVAL_REQUIRED, SENDER_IDENTITY_MISSING, SEQUENCE_INVALID, SCHEMA_MISSING",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    },
+    {
+     "step": "prepare",
+     "label": "Prepare the step: final text, number of recipients and excluded people",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "listmonk-api",
+       "path": "specs/listmonk-api/requirements.md",
+       "quote": "Trigger: When the host gate prepares an approved campaign",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    },
+    {
+     "step": "send",
+     "label": "Send it: final text, number of recipients and excluded people",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "What was sent, to how many, who was left out and who opted out.",
+    "statements": [
+     {
+      "text": "People without consent or with an opt-out are excluded.",
+      "from": [
+       "audience",
+       "eligible"
+      ]
+     },
+     {
+      "text": "The send starts only after I saw text, count and exclusions.",
+      "from": [
+       "prepare",
+       "send"
+      ]
+     }
+    ]
+   },
+   "run_note": "Eligibility is decided again at the time of the send. A call or a text needs its own consent. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "outreach",
+    "private"
+   ]
+  },
+  {
+   "id": "won-now-invoice",
+   "title": "A won opportunity becomes a customer and a quotation",
+   "question": "We won this deal: create the customer and the quotation.",
+   "asked_by": "A business owner who just won a deal",
+   "who": [
+    "business"
+   ],
+   "wants": [
+    "keep-in-sync"
+   ],
+   "summary": "A won deal becomes a customer and a draft quotation in the business system, each once, with a link back.",
+   "situation": "We won, and I do not want to type the same data twice. The assistant reads the won opportunity, searches the business system for the customer, shows customer, lines, prices and terms, and creates the customer and a draft quotation after my yes. The reference is written back to the deal. Submitting the quotation and invoicing stay a later decision of a person. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "deal",
+     "kind": "read",
+     "label": "Read the won opportunity",
+     "short": "the deal",
+     "after": [],
+     "connector": "twenty-mcp",
+     "planned": {
+      "repo": "twenty-mcp",
+      "row": "CONN-TWENTY-MCP-R004.5"
+     },
+     "tool": "twenty_won_handoff"
+    },
+    {
+     "id": "search",
+     "kind": "read",
+     "label": "Search for the customer",
+     "short": "the customer",
+     "after": [
+      "deal"
+     ],
+     "connector": "erpnext-agent",
+     "tool": "erpnext_search_link",
+     "agent": "erpnext-agent/prompts/sales_rep"
+    },
+    {
+     "id": "show",
+     "kind": "reason",
+     "label": "Show customer, lines, prices and terms",
+     "short": "the preview",
+     "after": [
+      "search"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-BUILTIN-R090.6"
+     }
+    },
+    {
+     "id": "customer",
+     "kind": "act",
+     "label": "Create the customer when none exists",
+     "short": "the customer record",
+     "after": [
+      "show"
+     ],
+     "connector": "erpnext-agent",
+     "planned": {
+      "repo": "erpnext-agent",
+      "row": "CONN-ERPNEXT-AGENT-R016.1"
+     }
+    },
+    {
+     "id": "quote",
+     "kind": "act",
+     "label": "Create the draft quotation",
+     "short": "the quotation",
+     "after": [
+      "customer"
+     ],
+     "connector": "erpnext-agent",
+     "planned": {
+      "repo": "erpnext-agent",
+      "row": "CONN-ERPNEXT-AGENT-R016.2"
+     }
+    },
+    {
+     "id": "back",
+     "kind": "act",
+     "label": "Write the reference back to the deal",
+     "short": "the link",
+     "after": [
+      "quote"
+     ],
+     "connector": "twenty-mcp",
+     "planned": {
+      "repo": "twenty-mcp",
+      "row": "CONN-TWENTY-MCP-R004.5"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "customer",
+     "label": "Create the customer",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "erpnext-agent",
+       "path": "specs/erpnext-agent/requirements.md",
+       "quote": "`CONN-ERPNEXT-AGENT-R016.1`",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    },
+    {
+     "step": "quote",
+     "label": "Create the draft quotation",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "erpnext-agent",
+       "path": "specs/erpnext-agent/requirements.md",
+       "quote": "`CONN-ERPNEXT-AGENT-R016.2`",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    },
+    {
+     "step": "back",
+     "label": "Write the link back",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "twenty-mcp",
+       "path": "specs/twenty-mcp/requirements.md",
+       "quote": "Refuses: APPROVAL_REQUIRED, OPPORTUNITY_NOT_WON, ALREADY_HANDED_OFF",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "erpnext-agent/prompts/sales_rep"
+   ],
+   "answer": {
+    "intro": "The customer, the draft quotation and the link between them, each once.",
+    "statements": [
+     {
+      "text": "An existing customer is reused.",
+      "from": [
+       "search"
+      ]
+     },
+     {
+      "text": "The quotation stays a draft.",
+      "from": [
+       "quote",
+       "back"
+      ]
+     }
+    ]
+   },
+   "run_note": "No invoice is made here. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "outreach",
+    "private"
+   ]
+  }
+ ]
+}

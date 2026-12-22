@@ -7,10 +7,6 @@
    "name": "Inventory and parts",
    "what": "Homebox, Part-DB and Snipe-IT (connector not built yet)"
   },
-  "prospector-connector": {
-   "name": "Prospect search",
-   "what": "organizations from open sources (connector not built yet)"
-  },
   "twenty-mcp": {
    "name": "Twenty",
    "what": "customers, contacts and opportunities"
@@ -276,131 +272,12 @@
      }
     ]
    },
-   "run_note": "Drafts are proposals; I send them or not.",
-   "aliases": []
-  },
-  {
-   "id": "prospects-without-sending",
-   "title": "Find local businesses I could help, and only propose outreach",
-   "question": "Find shops in my area that have no website, check which I already know, and prepare outreach for me to review. Ask me before you add anything, and send nothing.",
-   "asked_by": "A one-person web service looking for work",
-   "who": [
-    "business"
-   ],
-   "wants": [
-    "find-out",
-    "plan"
-   ],
-   "summary": "Organizations are found in open sources with the origin of each fact, checked against Twenty, and kept as records only when I choose them. Outreach stays a draft. The search connector is specified and not built.",
-   "situation": "I want a short list of local shops that might need a website. The assistant searches open sources for a category and an area, keeps where each fact came from, and checks Twenty for duplicates. I pick the ones to keep; adding them as companies is previewed, and I give my yes before it is sent. It writes draft messages that I review, and it contacts nobody. Not yet released: the prospect search connector is specified and not built.",
-   "steps": [
-    {
-     "id": "search",
-     "kind": "read",
-     "label": "Search organizations in the area",
-     "short": "the candidates",
-     "after": [],
-     "connector": "prospector-connector",
-     "planned": {
-      "repo": "prospector-connector",
-      "row": "CONN-PROSPECTOR-CONNECTOR-R002.1"
-     },
-     "tool": "prospector_search"
-    },
-    {
-     "id": "known",
-     "kind": "read",
-     "label": "Check which are already in my CRM",
-     "short": "the duplicates",
-     "after": [
-      "search"
-     ],
-     "connector": "twenty-mcp",
-     "tool": "twenty_find_duplicates",
-     "agent": "twenty-mcp/prompts/twenty-sales-representative"
-    },
-    {
-     "id": "shape",
-     "kind": "read",
-     "label": "Shape the chosen ones for the CRM",
-     "short": "the chosen ones",
-     "after": [
-      "known"
-     ],
-     "connector": "prospector-connector",
-     "planned": {
-      "repo": "prospector-connector",
-      "row": "CONN-PROSPECTOR-CONNECTOR-R002.4"
-     },
-     "tool": "prospector_handoff"
-    },
-    {
-     "id": "draft",
-     "kind": "reason",
-     "label": "Draft a short message for each, for me to review",
-     "short": "the drafts",
-     "after": [
-      "shape"
-     ],
-     "assistant": true
-    },
-    {
-     "id": "keep",
-     "kind": "act",
-     "label": "Add the chosen shops as companies",
-     "short": "the new companies",
-     "after": [
-      "shape"
-     ],
-     "connector": "twenty-mcp",
-     "tool": "twenty_create_company",
-     "agent": "twenty-mcp/prompts/twenty-sales-representative"
-    }
-   ],
-   "approvals": [
-    {
-     "step": "keep",
-     "label": "Add the companies",
-     "who": "you, the person who asked",
-     "rules": [
-      {
-       "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows the call first",
-       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
-      }
-     ]
-    }
-   ],
-   "agents": [
-    "twenty-mcp/prompts/twenty-sales-representative"
-   ],
-   "answer": {
-    "intro": "A short list with origins, and drafts that wait with me.",
-    "statements": [
-     {
-      "text": "Some shops in the list show no website in the sources.",
-      "from": [
-       "search"
-      ]
-     },
-     {
-      "text": "Those already in the CRM are left out.",
-      "from": [
-       "known"
-      ]
-     },
-     {
-      "text": "No message is sent; the drafts are yours to edit.",
-      "from": [
-       "draft"
-      ]
-     }
-    ]
-   },
-   "run_note": "The connectors named here offer no step that sends.",
-   "aliases": []
+   "run_note": "Drafts are proposals; I send them or not. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "outreach",
+    "private"
+   ]
   },
   {
    "id": "compare-with-other-tools",

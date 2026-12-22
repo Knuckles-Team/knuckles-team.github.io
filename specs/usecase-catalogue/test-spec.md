@@ -61,11 +61,11 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R035.2`: `use-cases/tests/test_register.py::test_case_can_i_build_this_board` — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R035.3`: `use-cases/tests/test_register.py::test_case_low_stock_across_the_house` — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R035.4`: `use-cases/tests/test_register.py::test_case_warranty_and_lifecycle_of_my_hardware` — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R036`: `use-cases/tests/test_register.py::test_the_outreach_cases_are_in_the_register` (planned) — the rollup journey.
-- `ORG-CATALOGUE-R036.1`: `use-cases/tests/test_register.py::test_case_find_prospects` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R036.2`: `use-cases/tests/test_register.py::test_case_enrich_a_lead` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R036.3`: `use-cases/tests/test_register.py::test_case_plan_and_send_a_campaign` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R036.4`: `use-cases/tests/test_register.py::test_case_won_now_invoice` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R036`: `use-cases/tests/test_register.py::test_the_outreach_cases_are_in_the_register` — the rollup journey.
+- `ORG-CATALOGUE-R036.1`: `use-cases/tests/test_register.py::test_case_find_prospects` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R036.2`: `use-cases/tests/test_register.py::test_case_enrich_a_lead` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R036.3`: `use-cases/tests/test_register.py::test_case_plan_and_send_a_campaign` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R036.4`: `use-cases/tests/test_register.py::test_case_won_now_invoice` — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R037`: `use-cases/tests/test_register.py::test_the_hosts_cases_are_in_the_register` — the rollup journey.
 - `ORG-CATALOGUE-R037.1`: `use-cases/tests/test_register.py::test_case_deploy_the_platform_on_my_hosts` — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R037.2`: `use-cases/tests/test_register.py::test_case_deploy_or_upgrade_the_fleet` — the record passes the verifier; its steps, agents and approvals equal this row.
