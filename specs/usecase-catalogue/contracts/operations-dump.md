@@ -9,6 +9,7 @@ Consumer: root-site ORG-CATALOGUE-R018
 
 - `use-cases/tools/dump_operations.py` imports the registry of the fetched arbora tree and writes one JSON object per tree, release and main.
 - Each key is an operation id; each value holds `effect`, `scopes` and `handler`.
+- The dump of main holds every declared operation with its declared scopes and handler, also when the published engine does not know a scope yet; the dump of a release stops at such a scope.
 - The effect is one of `read`, `write`, `admin` or `destructive`, and it decides whether a step asks a person.
 
 ## Refusal codes

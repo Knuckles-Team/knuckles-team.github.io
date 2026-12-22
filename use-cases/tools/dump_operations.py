@@ -38,22 +38,31 @@ def main() -> int:
     # An operation whose scope the pinned engine does not know yet is served
     # without that scope (and refuses until it is known); the declaration is the
     # truth about which scope it needs, so read the scopes before that rebinding.
-    declared: dict[str, set[str]] = {}
+    # The main branch can declare scopes of an engine that is not published yet, so for main
+    # every declared scope counts as awaited; a release has to match its published engine.
+    declared: dict[str, tuple[set[str], str]] = {}
     # An older release has no rebinding to read around: its declared scopes are served as declared.
     original = getattr(registry_factory, "apply_pending_scopes", None)
 
     def capture(curated, catalog_scopes, pending=None):
         curated = list(curated)
         for op in curated:
-            declared[op.id] = {str(s) for s in op.scopes}
+            handler = str(getattr(op.binding, "handler", "") or "")
+            declared[op.id] = ({str(s) for s in op.scopes}, handler)
+        if args.which == "main":
+            pending = frozenset().union(
+                *(op.scopes | op.executor_scopes for op in curated)
+            )
         return original(curated, catalog_scopes, pending)
 
     if original is not None:
         registry_factory.apply_pending_scopes = capture
     ops = {}
     for op in get_registry():
-        scopes = declared.get(op.id) or {str(s) for s in op.scopes}
-        handler = str(getattr(op.binding, "handler", "") or "")
+        scopes, handler = declared.get(op.id) or (
+            {str(s) for s in op.scopes},
+            str(getattr(op.binding, "handler", "") or ""),
+        )
         ops[op.id] = {
             "effect": str(op.effect.value),
             "scopes": sorted(scopes),

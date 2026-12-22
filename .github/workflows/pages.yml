@@ -198,7 +198,10 @@ jobs:
           set -euo pipefail
           python3 -m venv ucvenv-main
           ucvenv-main/bin/pip install --quiet uv
-          ucvenv-main/bin/uv pip install --quiet --python ucvenv-main/bin/python ./ucsrc/arbora/main
+          # Main can require a medulla and a scion-sdk that are not published yet. Only its declared
+          # operations are read here, so the newest published engine and the SDK's main branch do.
+          printf '%s\n' 'medulla' 'scion-sdk[a2a,mcp] @ git+https://github.com/Knuckles-Team/scion-sdk.git@main' > overrides-main.txt
+          ucvenv-main/bin/uv pip install --quiet --python ucvenv-main/bin/python --overrides overrides-main.txt ./ucsrc/arbora/main
           ucvenv-main/bin/python hub/use-cases/tools/dump_operations.py --root ucsrc --which main
       - name: Build the use-case pages
         run: |
