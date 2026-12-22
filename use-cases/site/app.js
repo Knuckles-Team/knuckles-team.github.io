@@ -429,7 +429,7 @@
       h("div", { class: "uc-step-head" }, [
         h("span", { class: "uc-step-n", text: String(s.n) }),
         icon(s.kind),
-        h("span", { class: "uc-step-kind", text: compact && s.kind === "act" ? "Acts" : KIND[s.kind].label })
+        h("span", { class: "uc-step-kind", text: s.kind === "act" && (compact || s.free) ? "Acts" : KIND[s.kind].label })
       ]),
       h("b", { class: "uc-step-label", text: s.label }),
       sysName ? h("span", { class: "uc-chip uc-step-sys" }, [s.system ? sysIcon(s.system) : null, sysName]) : null,
@@ -438,7 +438,7 @@
       compact ? null : (waits.length ? h("p", { class: "uc-waits", text: waitsText(s, waits) })
         : h("p", { class: "uc-waits uc-go", text: "Starts right away" })),
       s.join ? h("p", { class: "uc-join" }, [h("span", { class: "uc-swatch uc-k-join" }), " Joined on: " + s.join]) : null,
-      s.approval ? h("p", { class: "uc-lock" }, [icon("lock"), " " + s.approval]) : null,
+      s.approval ? h("p", { class: s.free ? "uc-waits" : "uc-lock" }, [s.free ? null : icon("lock"), " " + s.approval]) : null,
       s.stores && !compact ? h("p", { class: "uc-stores" }, [icon("store"), " " + s.stores]) : null,
       compact ? null : techBox([["Tool or capability", h("code", { text: s.tool || s.crate || s.planned_row || "" })]].concat(s.records ? [["Record kind", h("code", { text: s.records })]] : []))
     ]);

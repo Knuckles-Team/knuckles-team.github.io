@@ -50,6 +50,26 @@ def test_graph_rules_reject_cycles_and_unapproved_acts(tmp_path, sources):
     assert "STEP_DEPENDENCY_UNKNOWN" in codes
 
 
+# spec: ORG-CATALOGUE-R037.5
+def test_an_act_without_approval_needs_the_owners_sentence_for_it(tmp_path, sources):
+    def freed(quote):
+        def mutate(case):
+            case["approvals"] = []
+            case["steps"][3]["no_approval"] = {
+                "repo": "demo-agent",
+                "path": "specs/demo/requirements.md",
+                "quote": quote,
+            }
+
+        return mutated(mutate)
+
+    codes, _ = run(tmp_path, sources, freed("`stop` needs no approval"))
+    assert "ACT_WITHOUT_APPROVAL" not in codes
+    assert "APPROVAL_QUOTE" in codes  # the sentence must also be in the source
+    codes, _ = run(tmp_path, sources, freed("`stop` ends the session"))
+    assert "ACT_WITHOUT_APPROVAL" in codes
+
+
 # spec: ORG-CATALOGUE-R002
 def test_invented_names_are_rejected(tmp_path, sources):
     for field, value, code in (

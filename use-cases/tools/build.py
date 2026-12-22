@@ -379,8 +379,11 @@ def resolve(
                     else ""
                 ),
                 "join": "; ".join(joins_at.get(s["id"], [])),
+                "free": bool(s.get("no_approval")),
                 "approval": (
-                    ""
+                    "Needs no approval"
+                    if s.get("no_approval")
+                    else ""
                     if s["id"] not in approval_at
                     else "Asks a person first"
                     if asks.get(s["id"])

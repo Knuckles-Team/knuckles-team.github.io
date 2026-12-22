@@ -618,6 +618,11 @@
      "planned": {
       "repo": "farhand-connector",
       "row": "CONN-FARHAND-CONNECTOR-R001"
+     },
+     "no_approval": {
+      "repo": "farhand-connector",
+      "path": "specs/farhand-connector/requirements.md",
+      "quote": "`stop` and `revoke` are writes that need no approval, because they only take access away"
      }
     }
    ],
@@ -689,27 +694,6 @@
        "quote": "Every other method is destructive and needs a confirmed approval",
        "label": "Written in the specification of this step",
        "plain": "This step is specified to run only after your approval."
-      }
-     ]
-    },
-    {
-     "step": "end",
-     "label": "End the session",
-     "who": "you, the person who asked",
-     "rules": [
-      {
-       "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows the call first",
-       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
-      },
-      {
-       "repo": "farhand-connector",
-       "path": "specs/farhand-connector/requirements.md",
-       "quote": "`stop` and `revoke` are writes that need no approval, because they only take access away",
-       "label": "Written in the specification of this step",
-       "plain": "Ending the session is specified to need no approval, because it only takes access away."
       }
      ]
     }

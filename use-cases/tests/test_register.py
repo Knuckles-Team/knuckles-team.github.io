@@ -139,9 +139,9 @@ def check_case_against_row(row, tmp_path):
         )
     for step in case["steps"]:
         assert step.get("agent") in (None, *case["agents"]), f"{case_id}: {step['id']}"
-        assert step["kind"] != "act" or step["id"] in approved, (
-            f"{case_id}: {step['id']} writes without the person's yes"
-        )
+        assert (
+            step["kind"] != "act" or step["id"] in approved or step.get("no_approval")
+        ), f"{case_id}: {step['id']} writes without the person's yes"
 
     guard = re.search(r"Guard: ([^;.]*)", line)
     wanted_guards = set(re.findall(r"`(\w+)`", guard[1])) if guard else set()

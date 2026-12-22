@@ -148,6 +148,7 @@ ACT_VERBS = frozenset(
     ]
 )
 
+NO_APPROVAL = re.compile(r"\bneeds? no approval\b")
 ASKING_EFFECTS = frozenset({"approval_required", "destructive", "publishing"})
 OPERATION_EFFECT_CLASS = {
     "read": "read",
@@ -385,10 +386,12 @@ def check_graph(case: dict, report: Report) -> None:
         stages_of(case["steps"])
     except (ValueError, KeyError, RecursionError) as error:
         report.fail(cid, "STEP_CYCLE", str(error))
-    # An act step must wait for something that read, and must carry an approval.
+    # An act step must wait for something that read, and must carry an approval,
+    # unless it quotes the owner's sentence that none is needed.
     approved = {a["step"] for a in case.get("approvals", [])}
     for step in case["steps"]:
-        if step.get("kind") == "act" and step["id"] not in approved:
+        free = NO_APPROVAL.search(step.get("no_approval", {}).get("quote", ""))
+        if step.get("kind") == "act" and step["id"] not in approved and not free:
             report.fail(
                 cid, "ACT_WITHOUT_APPROVAL", f"{step['id']} acts but names no approval"
             )
@@ -1082,6 +1085,16 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
         check_join(case, join, steps, sources, medulla, note, report)
     rules_meta: dict[str, list[dict]] = {}
     asks: dict[str, bool] = {}
+    for step in case["steps"]:
+        rule = step.get("no_approval")
+        if rule:
+            repo = sources.repo(rule["repo"])
+            if not (repo.exists and repo.main.locate(rule["path"], rule["quote"])):
+                report.fail(
+                    cid,
+                    "APPROVAL_QUOTE",
+                    f"{rule['repo']}: {step['id']}: the sentence that needs no approval is not there",
+                )
     for approval in case.get("approvals", []):
         if not approval.get("rules"):
             report.fail(
