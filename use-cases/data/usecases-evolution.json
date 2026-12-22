@@ -1,0 +1,1084 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {},
+ "use_cases": [
+  {
+   "id": "why-did-this-get-worse",
+   "title": "A worse result is traced to its likely cause",
+   "question": "Why did this get worse, and what would fix it?",
+   "asked_by": "Someone whose agents got slower or worse",
+   "who": [
+    "platform",
+    "ops",
+    "dev"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "Metrics, traces and scores before and after are compared, ranked causes are named or none, and the fix is mine to approve.",
+   "situation": "Something got worse. The assistant reads the metric, traces and scores for before and after, the engine ranks the changes or says it cannot tell, the steward explains and shows one proposed fix, I approve or veto it, and after a further yes the pull request is opened. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "metric",
+     "kind": "read",
+     "label": "Read the metric over both windows",
+     "short": "the metric",
+     "after": [],
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_query_datasource",
+     "agent": "lgtm-mcp/prompts/lgtm-mcp-dashboard-author"
+    },
+    {
+     "id": "traces",
+     "kind": "read",
+     "label": "Read the traces of both windows",
+     "short": "the traces",
+     "after": [],
+     "connector": "langfuse-agent",
+     "tool": "langfuse_trace_list",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer"
+    },
+    {
+     "id": "scores",
+     "kind": "read",
+     "label": "Read the scores of both windows",
+     "short": "the scores",
+     "after": [],
+     "connector": "langfuse-agent",
+     "tool": "langfuse_scores_get_many",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer"
+    },
+    {
+     "id": "cause",
+     "kind": "reason",
+     "label": "Rank the causes or abstain",
+     "short": "the cause",
+     "after": [
+      "metric",
+      "traces",
+      "scores"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R817.5"
+     }
+    },
+    {
+     "id": "explain",
+     "kind": "read",
+     "label": "Explain the cause and read the proposed fix",
+     "short": "the proposal",
+     "after": [
+      "cause"
+     ],
+     "operation": {
+      "id": "evolution.proposals.list",
+      "effect": "read",
+      "scope": "loops:read"
+     },
+     "agent": "arbora/prompts/builtin-evolution-steward"
+    },
+    {
+     "id": "decide",
+     "kind": "act",
+     "label": "Approve or veto the proposal",
+     "short": "my decision",
+     "after": [
+      "explain"
+     ],
+     "operation": {
+      "id": "evolution.proposals.decide",
+      "effect": "write",
+      "scope": "loops:control"
+     }
+    },
+    {
+     "id": "pr",
+     "kind": "act",
+     "label": "Open the pull request",
+     "short": "the pull request",
+     "after": [
+      "decide"
+     ],
+     "connector": "github-agent",
+     "tool": "github_create_pull_request",
+     "agent": "github-agent/prompts/github-mcp-release-manager"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "decide",
+     "label": "Decide the proposal",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "pr",
+     "label": "Open the pull request",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "lgtm-mcp/prompts/lgtm-mcp-dashboard-author",
+    "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
+    "arbora/prompts/builtin-evolution-steward",
+    "github-agent/prompts/github-mcp-release-manager"
+   ],
+   "answer": {
+    "intro": "The likely cause with its traces, and the one fix proposed.",
+    "statements": [
+     {
+      "text": "When no cause is supported the answer says so.",
+      "from": [
+       "cause"
+      ]
+     },
+     {
+      "text": "A person merges the pull request.",
+      "from": [
+       "pr"
+      ]
+     }
+    ]
+   },
+   "run_note": "The fix is applied only through a merged pull request.",
+   "aliases": []
+  },
+  {
+   "id": "optimize-a-prompt",
+   "title": "A better prompt is proposed with its measured gain",
+   "question": "Improve this agent's prompt and prove that it is better.",
+   "asked_by": "Someone tuning an agent's prompt",
+   "who": [
+    "platform",
+    "dev"
+   ],
+   "wants": [
+    "build",
+    "fix"
+   ],
+   "summary": "A new prompt is measured against the old on held-out cases, tried on a small share of runs and adopted only if better.",
+   "situation": "I want proof, not a nicer wording. The assistant reads the prompt versions, the evaluation set and baseline, the steward shows the candidate with its gain, a canary runs on a small share after my yes, I approve the text and a pull request is opened. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "prompt",
+     "kind": "read",
+     "label": "Read the prompt and its versions",
+     "short": "the prompt",
+     "after": [],
+     "connector": "langfuse-agent",
+     "tool": "langfuse_prompts_get",
+     "agent": "langfuse-agent/prompts/langfuse-agent-prompt-engineer"
+    },
+    {
+     "id": "set",
+     "kind": "read",
+     "label": "Read the evaluation set",
+     "short": "the cases",
+     "after": [],
+     "connector": "langfuse-agent",
+     "tool": "langfuse_datasets_get",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer"
+    },
+    {
+     "id": "runs",
+     "kind": "read",
+     "label": "Read the baseline runs",
+     "short": "the baseline",
+     "after": [
+      "set"
+     ],
+     "connector": "langfuse-agent",
+     "tool": "langfuse_datasets_get_runs",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer"
+    },
+    {
+     "id": "proposal",
+     "kind": "read",
+     "label": "Read the proposal and both receipts",
+     "short": "the candidate",
+     "after": [
+      "prompt",
+      "runs"
+     ],
+     "operation": {
+      "id": "evolution.proposals.list",
+      "effect": "read",
+      "scope": "loops:read"
+     },
+     "agent": "arbora/prompts/builtin-evolution-steward"
+    },
+    {
+     "id": "canary",
+     "kind": "act",
+     "label": "Start a canary for a skill prompt",
+     "short": "the canary",
+     "after": [
+      "proposal"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-OPS-R956.1"
+     }
+    },
+    {
+     "id": "verdict",
+     "kind": "read",
+     "label": "Read the canary verdict",
+     "short": "the verdict",
+     "after": [
+      "canary"
+     ],
+     "operation": {
+      "id": "skills.canary.decide",
+      "effect": "read",
+      "scope": "skills:eval"
+     }
+    },
+    {
+     "id": "approve",
+     "kind": "act",
+     "label": "Approve the text",
+     "short": "my approval",
+     "after": [
+      "verdict"
+     ],
+     "operation": {
+      "id": "evolution.proposals.decide",
+      "effect": "write",
+      "scope": "loops:control"
+     }
+    },
+    {
+     "id": "pr",
+     "kind": "act",
+     "label": "Open the pull request",
+     "short": "the pull request",
+     "after": [
+      "approve"
+     ],
+     "connector": "github-agent",
+     "tool": "github_create_pull_request",
+     "agent": "github-agent/prompts/github-mcp-release-manager"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "canary",
+     "label": "Start the canary",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "approve",
+     "label": "Approve the text",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "pr",
+     "label": "Open the pull request",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "langfuse-agent/prompts/langfuse-agent-prompt-engineer",
+    "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
+    "arbora/prompts/builtin-evolution-steward",
+    "github-agent/prompts/github-mcp-release-manager"
+   ],
+   "answer": {
+    "intro": "Baseline, candidate, gain and gate results side by side.",
+    "statements": [
+     {
+      "text": "A missing receipt or gate verdict blocks approval.",
+      "from": [
+       "proposal",
+       "approve"
+      ]
+     },
+     {
+      "text": "A worse measured result stops the canary.",
+      "from": [
+       "canary",
+       "verdict"
+      ]
+     }
+    ]
+   },
+   "run_note": "A person merges the pull request.",
+   "aliases": []
+  },
+  {
+   "id": "evolve-a-skill",
+   "title": "A skill is refined, split, merged or retired on evidence",
+   "question": "Which skills cause friction, and what should happen to them?",
+   "asked_by": "Someone looking after the skill library",
+   "who": [
+    "platform",
+    "dev"
+   ],
+   "wants": [
+    "fix",
+    "keep-in-sync"
+   ],
+   "summary": "Skills that cause friction are found, a change is drafted and measured, and it lands only through a pull request.",
+   "situation": "Some skills get in the way. The steward reads friction and measured results, reads the proposed action per skill, drafts the changed text, checks it on held-out cases and, after my yes, commits it and opens a pull request.",
+   "steps": [
+    {
+     "id": "friction",
+     "kind": "read",
+     "label": "Read the friction by skill",
+     "short": "the friction",
+     "after": [],
+     "operation": {
+      "id": "skills.friction.group",
+      "effect": "read",
+      "scope": "knowledge:flag"
+     },
+     "agent": "arbora/prompts/builtin-evolution-steward"
+    },
+    {
+     "id": "results",
+     "kind": "read",
+     "label": "Read the measured results",
+     "short": "the results",
+     "after": [],
+     "operation": {
+      "id": "skills.eval.report",
+      "effect": "read",
+      "scope": "skills:eval"
+     },
+     "agent": "arbora/prompts/builtin-evolution-steward"
+    },
+    {
+     "id": "action",
+     "kind": "read",
+     "label": "Read the proposed action per skill",
+     "short": "the actions",
+     "after": [
+      "friction",
+      "results"
+     ],
+     "operation": {
+      "id": "evolution.proposals.list",
+      "effect": "read",
+      "scope": "loops:read"
+     },
+     "agent": "arbora/prompts/builtin-evolution-steward"
+    },
+    {
+     "id": "draft",
+     "kind": "reason",
+     "label": "Draft the changed text",
+     "short": "the draft",
+     "after": [
+      "action"
+     ],
+     "agent": "arbora/prompts/builtin-evolution-steward"
+    },
+    {
+     "id": "test",
+     "kind": "read",
+     "label": "Read the draft's held-out result",
+     "short": "the test",
+     "after": [
+      "draft"
+     ],
+     "operation": {
+      "id": "skills.eval.report",
+      "effect": "read",
+      "scope": "skills:eval"
+     },
+     "agent": "arbora/prompts/builtin-evolution-steward"
+    },
+    {
+     "id": "commit",
+     "kind": "act",
+     "label": "Commit the change on a branch",
+     "short": "the branch",
+     "after": [
+      "test"
+     ],
+     "connector": "repository-manager",
+     "tool": "rm_git_commit",
+     "agent": "repository-manager/prompts/repository-manager-repository-maintainer"
+    },
+    {
+     "id": "pr",
+     "kind": "act",
+     "label": "Open the pull request",
+     "short": "the pull request",
+     "after": [
+      "commit"
+     ],
+     "connector": "github-agent",
+     "tool": "github_create_pull_request",
+     "agent": "github-agent/prompts/github-mcp-release-manager"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "commit",
+     "label": "Commit the change",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "pr",
+     "label": "Open the pull request",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-evolution-steward",
+    "repository-manager/prompts/repository-manager-repository-maintainer",
+    "github-agent/prompts/github-mcp-release-manager"
+   ],
+   "answer": {
+    "intro": "The skills with friction, what was proposed and how the draft measured.",
+    "statements": [
+     {
+      "text": "The steward edits no skill itself.",
+      "from": [
+       "draft",
+       "commit"
+      ]
+     },
+     {
+      "text": "A person merges the change.",
+      "from": [
+       "pr"
+      ]
+     }
+    ]
+   },
+   "run_note": "A changed skill reaches the library only through a merged pull request.",
+   "aliases": []
+  },
+  {
+   "id": "fill-a-missing-capability",
+   "title": "A repeated gap becomes a brief or a coverage fix",
+   "question": "What did my agents fail at because a tool or an agent was missing, and how do we close it?",
+   "asked_by": "Someone whose agents keep failing for lack of a tool",
+   "who": [
+    "platform",
+    "dev"
+   ],
+   "wants": [
+    "build",
+    "find-out"
+   ],
+   "summary": "Gaps in capability are grouped, checked against what is already served, and closed by a builder run or a pull request.",
+   "situation": "My agents failed because something was missing. The steward reads the grouped gaps, the assistant checks whether a served tool covers it, shows the brief or agent entry, and after my yes either starts the connector builder or opens a pull request. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "gaps",
+     "kind": "read",
+     "label": "Read the recorded gaps",
+     "short": "the gaps",
+     "after": [],
+     "operation": {
+      "id": "evolution.proposals.list",
+      "effect": "read",
+      "scope": "loops:read"
+     },
+     "agent": "arbora/prompts/builtin-evolution-steward"
+    },
+    {
+     "id": "served",
+     "kind": "read",
+     "label": "Check which served tool covers it",
+     "short": "the coverage",
+     "after": [
+      "gaps"
+     ],
+     "operation": {
+      "id": "fleet.tools",
+      "effect": "read",
+      "scope": "mcp:discover"
+     }
+    },
+    {
+     "id": "brief",
+     "kind": "reason",
+     "label": "Show the brief or the agent entry",
+     "short": "the brief",
+     "after": [
+      "served"
+     ],
+     "agent": "arbora/prompts/builtin-evolution-steward"
+    },
+    {
+     "id": "build",
+     "kind": "act",
+     "label": "Start the connector builder",
+     "short": "the build",
+     "after": [
+      "brief"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R611.2"
+     }
+    },
+    {
+     "id": "pr",
+     "kind": "act",
+     "label": "Open the pull request for the other kinds",
+     "short": "the pull request",
+     "after": [
+      "brief"
+     ],
+     "connector": "github-agent",
+     "tool": "github_create_pull_request",
+     "agent": "github-agent/prompts/github-mcp-release-manager"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "build",
+     "label": "Start the builder",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "pr",
+     "label": "Open the pull request",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-evolution-steward",
+    "github-agent/prompts/github-mcp-release-manager"
+   ],
+   "answer": {
+    "intro": "Each gap, what covers it already, and the chosen way to close it.",
+    "statements": [
+     {
+      "text": "A covered gap leads to an agent entry, not a new connector.",
+      "from": [
+       "served",
+       "brief"
+      ]
+     },
+     {
+      "text": "A person merges each pull request.",
+      "from": [
+       "pr"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each gap is closed by the builder or by a pull request.",
+   "aliases": []
+  },
+  {
+   "id": "grow-the-ontology-from-failed-queries",
+   "title": "Failed questions propose missing classes and joins",
+   "question": "Which questions fail because the ontology lacks a class or a join?",
+   "asked_by": "Someone whose questions come back empty",
+   "who": [
+    "platform",
+    "research"
+   ],
+   "wants": [
+    "fix",
+    "build"
+   ],
+   "summary": "Failed questions become a drafted ontology addition, tested against those questions and admitted by me.",
+   "situation": "Questions fail because a class or a join is missing. The assistant reads the draft proposals the engine grouped, the steward shows which questions each would answer, the engine tests it against them, and I admit or veto it. Question texts are shown without personal data. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "drafts",
+     "kind": "read",
+     "label": "Read the draft ontology proposals",
+     "short": "the proposals",
+     "after": [],
+     "operation": {
+      "id": "query.uql",
+      "effect": "read",
+      "scope": "query:unified"
+     }
+    },
+    {
+     "id": "show",
+     "kind": "reason",
+     "label": "Show the questions each would answer",
+     "short": "the questions",
+     "after": [
+      "drafts"
+     ],
+     "agent": "arbora/prompts/builtin-evolution-steward"
+    },
+    {
+     "id": "test",
+     "kind": "reason",
+     "label": "Test the proposal against those questions",
+     "short": "the test",
+     "after": [
+      "show"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-INGEST-WORKER-R002.13"
+     }
+    },
+    {
+     "id": "admit",
+     "kind": "act",
+     "label": "Admit or veto the proposal",
+     "short": "my decision",
+     "after": [
+      "test"
+     ],
+     "operation": {
+      "id": "evolution.proposals.decide",
+      "effect": "write",
+      "scope": "loops:control"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "admit",
+     "label": "Admit the proposal",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-evolution-steward"
+   ],
+   "answer": {
+    "intro": "Which questions the addition would answer and whether the test passed.",
+    "statements": [
+     {
+      "text": "The proposal adds a class, property or mapping under a core class.",
+      "from": [
+       "drafts"
+      ]
+     },
+     {
+      "text": "It becomes part of the ontology only when admitted.",
+      "from": [
+       "admit"
+      ]
+     }
+    ]
+   },
+   "run_note": "A veto leaves the ontology unchanged.",
+   "aliases": []
+  },
+  {
+   "id": "fix-a-recurring-failure",
+   "title": "A recurring failure becomes a row and a tested fix",
+   "question": "This failure keeps coming back: propose a fix with a test.",
+   "asked_by": "A developer tired of the same failure",
+   "who": [
+    "dev",
+    "platform"
+   ],
+   "wants": [
+    "fix"
+   ],
+   "summary": "A recurring failure gets a requirement row, a failing test and a fix on a branch that the owner reviews and merges.",
+   "situation": "This keeps coming back. The assistant reads the pattern and its runs, finds the code and who depends on it, drafts the row and a failing test, I accept it, the branch is made, checked and committed after my approvals, and the review lands in my approvals list. Nothing merges or deploys by itself. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "pattern",
+     "kind": "read",
+     "label": "Read the failure pattern and runs",
+     "short": "the pattern",
+     "after": [],
+     "operation": {
+      "id": "development.proposal.list",
+      "effect": "read",
+      "scope": "kg:read"
+     }
+    },
+    {
+     "id": "code",
+     "kind": "read",
+     "label": "Find the code",
+     "short": "the code",
+     "after": [
+      "pattern"
+     ],
+     "operation": {
+      "id": "query.nl",
+      "effect": "read",
+      "scope": "query:nl"
+     },
+     "agent": "arbora/prompts/builtin-code-cartographer"
+    },
+    {
+     "id": "users",
+     "kind": "read",
+     "label": "Find who depends on it",
+     "short": "the dependants",
+     "after": [
+      "code"
+     ],
+     "operation": {
+      "id": "query.uql",
+      "effect": "read",
+      "scope": "query:unified"
+     },
+     "agent": "arbora/prompts/builtin-code-cartographer"
+    },
+    {
+     "id": "write",
+     "kind": "reason",
+     "label": "Write the row and a failing test",
+     "short": "the draft",
+     "after": [
+      "users"
+     ],
+     "agent": "arbora/prompts/builtin-dev-copilot"
+    },
+    {
+     "id": "accept",
+     "kind": "act",
+     "label": "Accept the proposal",
+     "short": "my acceptance",
+     "after": [
+      "write"
+     ],
+     "operation": {
+      "id": "development.proposal.review",
+      "effect": "write",
+      "scope": "kg:write"
+     }
+    },
+    {
+     "id": "branch",
+     "kind": "act",
+     "label": "Create the branch",
+     "short": "the branch",
+     "after": [
+      "accept"
+     ],
+     "connector": "repository-manager",
+     "tool": "rm_worktree_add",
+     "agent": "repository-manager/prompts/repository-manager-repository-maintainer"
+    },
+    {
+     "id": "check",
+     "kind": "read",
+     "label": "Run the checks on the branch",
+     "short": "the checks",
+     "after": [
+      "branch"
+     ],
+     "connector": "repository-manager",
+     "tool": "repository_manager_pre_commit",
+     "agent": "repository-manager/prompts/repository-manager-repository-maintainer"
+    },
+    {
+     "id": "commit",
+     "kind": "act",
+     "label": "Commit row, test and fix",
+     "short": "the commit",
+     "after": [
+      "check"
+     ],
+     "connector": "repository-manager",
+     "tool": "rm_git_commit",
+     "agent": "repository-manager/prompts/repository-manager-repository-maintainer"
+    },
+    {
+     "id": "review",
+     "kind": "read",
+     "label": "Ask for the review",
+     "short": "the review request",
+     "after": [
+      "commit"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-OPS-R945.1"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "accept",
+     "label": "Accept the proposal",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "branch",
+     "label": "Create the branch",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "commit",
+     "label": "Commit the change",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-code-cartographer",
+    "arbora/prompts/builtin-dev-copilot",
+    "repository-manager/prompts/repository-manager-repository-maintainer"
+   ],
+   "answer": {
+    "intro": "The pattern, the proposed change and the review waiting for the owner.",
+    "statements": [
+     {
+      "text": "The test fails before the fix.",
+      "from": [
+       "write",
+       "check"
+      ]
+     },
+     {
+      "text": "The owner merges.",
+      "from": [
+       "review"
+      ]
+     }
+    ]
+   },
+   "run_note": "Nothing merges or deploys by itself.",
+   "aliases": []
+  },
+  {
+   "id": "weekly-improvement-report",
+   "title": "One weekly report states what changed and what it did",
+   "question": "What did the platform change about itself this week, and did it help?",
+   "asked_by": "The owner of the platform",
+   "who": [
+    "platform",
+    "ops"
+   ],
+   "wants": [
+    "find-out",
+    "keep-in-sync"
+   ],
+   "summary": "A weekly summary of what the platform changed about itself, what was measured and what was refused.",
+   "situation": "I want to know what changed without digging. The assistant reads the report of the week, the steward summarizes what was applied, measured, refused and is open, and the schedule delivers it. I approve the weekly job once, and a quiet week says so.",
+   "steps": [
+    {
+     "id": "report",
+     "kind": "read",
+     "label": "Read the report of the week",
+     "short": "the report",
+     "after": [],
+     "operation": {
+      "id": "query.uql",
+      "effect": "read",
+      "scope": "query:unified"
+     }
+    },
+    {
+     "id": "summary",
+     "kind": "reason",
+     "label": "Write the summary",
+     "short": "the summary",
+     "after": [
+      "report"
+     ],
+     "agent": "arbora/prompts/builtin-evolution-steward"
+    },
+    {
+     "id": "schedule",
+     "kind": "act",
+     "label": "Set up the weekly job",
+     "short": "the schedule",
+     "after": [
+      "summary"
+     ],
+     "agent": "arbora/prompts/builtin-fleet-ops",
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-OPS-R022.2.17"
+     }
+    },
+    {
+     "id": "send",
+     "kind": "act",
+     "label": "Deliver it to the named readers",
+     "short": "the delivery",
+     "after": [
+      "schedule"
+     ],
+     "operation": {
+      "id": "messaging.inbox.send",
+      "effect": "write",
+      "scope": "bus:write"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "schedule",
+     "label": "Set up the weekly job",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "send",
+     "label": "Deliver the summary",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-evolution-steward",
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "Applied, measured, refused and open changes of the week.",
+    "statements": [
+     {
+      "text": "A week with no change says so.",
+      "from": [
+       "report",
+       "summary"
+      ]
+     },
+     {
+      "text": "Readers are those the tenant names, or else me.",
+      "from": [
+       "send"
+      ]
+     }
+    ]
+   },
+   "run_note": "You approve the weekly job when it is set up. Running this on a schedule is not released yet.",
+   "aliases": []
+  }
+ ]
+}

@@ -440,3 +440,43 @@ def test_case_is_this_release_ready(tmp_path):
 # spec: ORG-CATALOGUE-R039.5
 def test_case_release_notes_from_verified_rows(tmp_path):
     check_case_against_row("R039.5", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R040
+def test_the_evolution_cases_are_in_the_register(tmp_path):
+    check_group(tmp_path, "R040")
+
+
+# spec: ORG-CATALOGUE-R040.1
+def test_case_why_did_this_get_worse(tmp_path):
+    check_case_against_row("R040.1", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R040.2
+def test_case_optimize_a_prompt(tmp_path):
+    check_case_against_row("R040.2", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R040.3
+def test_case_evolve_a_skill(tmp_path):
+    check_case_against_row("R040.3", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R040.4
+def test_case_fill_a_missing_capability(tmp_path):
+    check_case_against_row("R040.4", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R040.5
+def test_case_grow_the_ontology_from_failed_queries(tmp_path):
+    check_case_against_row("R040.5", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R040.6
+def test_case_fix_a_recurring_failure(tmp_path):
+    check_case_against_row("R040.6", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R040.7
+def test_case_weekly_improvement_report(tmp_path):
+    check_case_against_row("R040.7", tmp_path)

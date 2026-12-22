@@ -85,14 +85,14 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R039.3`: `use-cases/tests/test_register.py::test_case_plan_the_next_two_releases_everywhere` — the record passes the verifier; its steps, agents and approvals equal this row. `use-cases/tests/test_register.py::test_each_core_repository_is_in_the_workspace_manifest` — each name of `core_repositories` is in the packaged manifest, and both release cases read this list.
 - `ORG-CATALOGUE-R039.4`: `use-cases/tests/test_register.py::test_case_is_this_release_ready` — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R039.5`: `use-cases/tests/test_register.py::test_case_release_notes_from_verified_rows` — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R040`: `use-cases/tests/test_register.py::test_the_evolution_cases_are_in_the_register` (planned) — the rollup journey.
-- `ORG-CATALOGUE-R040.1`: `use-cases/tests/test_register.py::test_case_why_did_this_get_worse` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R040.2`: `use-cases/tests/test_register.py::test_case_optimize_a_prompt` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R040.3`: `use-cases/tests/test_register.py::test_case_evolve_a_skill` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R040.4`: `use-cases/tests/test_register.py::test_case_fill_a_missing_capability` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R040.5`: `use-cases/tests/test_register.py::test_case_grow_the_ontology_from_failed_queries` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R040.6`: `use-cases/tests/test_register.py::test_case_fix_a_recurring_failure` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R040.7`: `use-cases/tests/test_register.py::test_case_weekly_improvement_report` (planned) — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R040`: `use-cases/tests/test_register.py::test_the_evolution_cases_are_in_the_register` — the rollup journey.
+- `ORG-CATALOGUE-R040.1`: `use-cases/tests/test_register.py::test_case_why_did_this_get_worse` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R040.2`: `use-cases/tests/test_register.py::test_case_optimize_a_prompt` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R040.3`: `use-cases/tests/test_register.py::test_case_evolve_a_skill` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R040.4`: `use-cases/tests/test_register.py::test_case_fill_a_missing_capability` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R040.5`: `use-cases/tests/test_register.py::test_case_grow_the_ontology_from_failed_queries` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R040.6`: `use-cases/tests/test_register.py::test_case_fix_a_recurring_failure` — the record passes the verifier; its steps, agents and approvals equal this row.
+- `ORG-CATALOGUE-R040.7`: `use-cases/tests/test_register.py::test_case_weekly_improvement_report` — the record passes the verifier; its steps, agents and approvals equal this row.
 
 ## Failure modes
 
