@@ -14,7 +14,7 @@ The use cases are data (`use-cases/data/usecases.json`). `use-cases/tools/fetch_
 - **Target Platform**: a static page served from the organization's front-site repository, read in current desktop and phone browsers.
 - **Project Type**: a static site directory with its own build tools and tests.
 - **Performance Goals**: the page opens and filters one hundred use cases without a visible wait, and draws wires on a detail page in one frame.
-- **Scale/Scope**: about sixty use cases today, up to one hundred, over some forty fetched repositories.
+- **Scale/Scope**: about seventy written use cases today, 49 more from the register, and up to 64 drafts for each fetched connector.
 - **Testing**: `python -m pytest -q use-cases/tests`; the browser test uses the installed headless Chrome and the verifier tests use a small fixture of fetched-repository trees.
 - **Constraints**: public text carries no internal names; the directory has no dependency on other files of this repository (the tokens are copied in and a test keeps them equal to the verified block).
 
@@ -27,7 +27,8 @@ The use cases are data (`use-cases/data/usecases.json`). `use-cases/tools/fetch_
 ## Project Structure
 
 - `use-cases/data/usecases.json` — the checked use cases.
-- `use-cases/tools/` — `fetch_sources.py`, `sources.py`, `verify.py`, `build.py`.
+- `use-cases/data/register.json` (new) — the required use cases and the guard table.
+- `use-cases/tools/` — `fetch_sources.py`, `sources.py`, `verify.py`, `build.py`, `drafts.py` (new), `coverage.py` (new).
 - `use-cases/site/` — `template.html`, `app.js`, `app.css`, `tokens.css`.
 - `use-cases/tests/` — verifier, build and browser tests.
 
@@ -49,6 +50,16 @@ The data is checked by one verifier (`use-cases/tools/verify.py`) and resolved b
 - **State:** none stored. Availability, asks and the catalogue are recomputed from the trees on every build.
 - **Environment:** the tools run with the standard library on a build host with no network beyond the fetch step; the browser test needs headless Chrome.
 
+### The register, the drafts and the coverage (ORG-CATALOGUE-R021 to R040)
+
+Three inputs meet in one verifier. The released connector wheels hold drafts that the builder mined from their tools. The owner's register holds 52 required cases. Persons write cases, and a written case replaces its draft. `drafts.py`, `coverage.py` and `check_guards` are the only new code. Each required case is one data record with no code of its own.
+
+A case works across connectors through the engine. A step keeps the agent of its own connector, a rule or a stored query of the engine joins the systems, and the assistant shows the result. No connector agent acts in two connectors. A built-in agent of arbora plans across them, and each write still runs as a call of one connector with its own approval. An act step waits for its own approval, also when one screen shows several of them.
+
+### Links that a case waits for
+
+The links, their owners and the rule are in [data-model.md](data-model.md#links-that-a-case-waits-for). A row names its links by the numbers of that table (ORG-CATALOGUE-R025).
+
 ## Phase 2: Task approach
 
 Each row is bound to a test in `use-cases/tests/`. The verifier tests use a small fixture of fetched trees, the build tests run the real build on it, and the browser tests open the built page in headless Chrome. Order of work follows the row dependencies in [tasks.md](tasks.md).
@@ -69,3 +80,4 @@ The Pages workflow calls the three tools above, then the site build copies the o
 
 - `ORG-CATALOGUE-R014` reads the operations that arbora serves, through a dump of its registry. Contract: [contracts/operations-dump.md](contracts/operations-dump.md).
 - `ORG-CATALOGUE-R015` publishes the catalogue document that arbora pins by digest. Contract: [contracts/published-catalogue.md](contracts/published-catalogue.md).
+- `CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R006` and 4 more rows of `firefly-iii-mcp` serve the register cases. Contract: [contracts/register-firefly-iii-mcp.md](contracts/register-firefly-iii-mcp.md).

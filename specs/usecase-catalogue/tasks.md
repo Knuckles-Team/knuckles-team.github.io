@@ -22,3 +22,61 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T018 [US1] ORG-CATALOGUE-R018 Whether a step asks a person is computed from the declared effect of its operation or tool, never set by hand. Bound to use-cases/tests/test_verify.py::test_asks_follows_the_declared_effect_of_each_step
 - [ ] T019 [US1] ORG-CATALOGUE-R019 An older case reads as one concrete scenario. Bound to use-cases/tests/test_scenarios.py::test_each_older_case_is_a_scenario_with_a_role_a_situation_and_a_prompt.
 - [ ] T020 [US1] ORG-CATALOGUE-R020 Every old `#uc-q<N>` address opens a case. Bound to use-cases/tests/test_scenarios.py::test_every_old_address_opens_one_case_and_none_is_left_over.
+- [ ] T021 [US1] ORG-CATALOGUE-R021 The mined use cases of every connector enter the catalogue through one intake.
+- [ ] T022 [US1] ORG-CATALOGUE-R022 A written case takes the place of the draft it grew from.
+- [ ] T023 [US1] ORG-CATALOGUE-R023 Every agent and every tool group has a use case, and what has none is listed.
+- [ ] T024 [US1] ORG-CATALOGUE-R024 A case about money, health or contact with people carries its guard, and the build proves it.
+- [ ] T025 [US1] ORG-CATALOGUE-R025 The register of required use cases is complete, and no entry can be dropped in silence.
+- [ ] T026 [US1] ORG-CATALOGUE-R026 The intake, the coverage and the register are proven by the real build.
+- [ ] T027 [US1] ORG-CATALOGUE-R030.1 UC-F1: write and verify the case `file-financial-statements`.
+- [ ] T028 [US1] ORG-CATALOGUE-R030.2 UC-F2: write and verify the case `financial-strategy-review`.
+- [ ] T029 [US1] ORG-CATALOGUE-R030.3 UC-F3: write and verify the case `exchange-holdings-to-ledger`.
+- [ ] T030 [US1] ORG-CATALOGUE-R031.1 UC-D1: write and verify the case `deals-for-my-meal-plan`.
+- [ ] T031 [US1] ORG-CATALOGUE-R031.2 UC-D2: write and verify the case `cook-from-this-weeks-deals`.
+- [ ] T032 [US1] ORG-CATALOGUE-R031.3 UC-D3: write and verify the case `farm-fresh-near-me`.
+- [ ] T033 [US1] ORG-CATALOGUE-R031.4 UC-D4: write and verify the case `swap-to-meet-my-criteria`.
+- [ ] T034 [US1] ORG-CATALOGUE-R031.5 UC-D5: write and verify the case `price-watch-on-staples`.
+- [ ] T035 [US1] ORG-CATALOGUE-R031.6 UC-D6: write and verify the case `food-spending-against-plan-cost`.
+- [ ] T036 [US1] ORG-CATALOGUE-R032.1 UC-W1: write and verify the case `what-should-i-eat-for-my-training`.
+- [ ] T037 [US1] ORG-CATALOGUE-R032.2 UC-W2: write and verify the case `meal-plan-for-my-target-on-a-budget`.
+- [ ] T038 [US1] ORG-CATALOGUE-R032.3 UC-W3: write and verify the case `cook-this-weeks-deals-within-my-macros`.
+- [ ] T039 [US1] ORG-CATALOGUE-R032.4 UC-W4: write and verify the case `log-what-i-ate`.
+- [ ] T040 [US1] ORG-CATALOGUE-R032.5 UC-W5: write and verify the case `am-i-on-track`.
+- [ ] T041 [US1] ORG-CATALOGUE-R032.6 UC-W6: write and verify the case `grocery-spending-for-my-diet`.
+- [ ] T042 [US1] ORG-CATALOGUE-R033.1 UC-G1: write and verify the case `what-is-in-my-pantry`.
+- [ ] T043 [US1] ORG-CATALOGUE-R033.2 UC-G2: write and verify the case `cook-from-what-i-have`.
+- [ ] T044 [US1] ORG-CATALOGUE-R033.3 UC-G3: write and verify the case `shop-only-for-what-is-missing`.
+- [ ] T045 [US1] ORG-CATALOGUE-R033.4 UC-G4: write and verify the case `put-the-groceries-away`.
+- [ ] T046 [US1] ORG-CATALOGUE-R033.5 UC-G5: write and verify the case `cooked-it-so-consume-it`.
+- [ ] T047 [US1] ORG-CATALOGUE-R034.1 UC-A1: write and verify the case `which-system-holds-the-truth`.
+- [ ] T048 [US1] ORG-CATALOGUE-R035.1 UC-I1: write and verify the case `where-is-it`.
+- [ ] T049 [US1] ORG-CATALOGUE-R035.2 UC-I2: write and verify the case `can-i-build-this-board`.
+- [ ] T050 [US1] ORG-CATALOGUE-R035.3 UC-I3: write and verify the case `low-stock-across-the-house`.
+- [ ] T051 [US1] ORG-CATALOGUE-R035.4 UC-I4: write and verify the case `warranty-and-lifecycle-of-my-hardware`.
+- [ ] T052 [US1] ORG-CATALOGUE-R036.1 UC-O1: write and verify the case `find-prospects`.
+- [ ] T053 [US1] ORG-CATALOGUE-R036.2 UC-O2: write and verify the case `enrich-a-lead`.
+- [ ] T054 [US1] ORG-CATALOGUE-R036.3 UC-O3: write and verify the case `plan-and-send-a-campaign`.
+- [ ] T055 [US1] ORG-CATALOGUE-R036.4 UC-O4: write and verify the case `won-now-invoice`.
+- [ ] T056 [US1] ORG-CATALOGUE-R037.1 UC-X1: write and verify the case `deploy-the-platform-on-my-hosts`.
+- [ ] T057 [US1] ORG-CATALOGUE-R037.2 UC-X2: write and verify the case `deploy-or-upgrade-the-fleet`.
+- [ ] T058 [US1] ORG-CATALOGUE-R037.3 UC-X3: write and verify the case `connect-to-a-new-system`.
+- [ ] T059 [US1] ORG-CATALOGUE-R037.4 UC-X4: write and verify the case `add-a-host`.
+- [ ] T060 [US1] ORG-CATALOGUE-R037.5 UC-X5: write and verify the case `help-on-a-remote-host`.
+- [ ] T061 [US1] ORG-CATALOGUE-R037.6 UC-X6: write and verify the case `rebuild-a-wiped-host`.
+- [ ] T062 [US1] ORG-CATALOGUE-R038.1 UC-C1: write and verify the case `compare-two-products`.
+- [ ] T063 [US1] ORG-CATALOGUE-R038.2 UC-C2: write and verify the case `compare-one-with-many`.
+- [ ] T064 [US1] ORG-CATALOGUE-R038.3 UC-C3: write and verify the case `compare-with-an-open-project-by-code`.
+- [ ] T065 [US1] ORG-CATALOGUE-R038.4 UC-C4: write and verify the case `compare-at-the-requirement-level`.
+- [ ] T066 [US1] ORG-CATALOGUE-R038.5 UC-C5: write and verify the case `follow-a-comparison-over-time`.
+- [ ] T067 [US1] ORG-CATALOGUE-R039.1 UC-R1: write and verify the case `scope-the-next-release`.
+- [ ] T068 [US1] ORG-CATALOGUE-R039.2 UC-R2: write and verify the case `order-releases-across-repositories`.
+- [ ] T069 [US1] ORG-CATALOGUE-R039.3 UC-R3: write and verify the case `plan-the-next-two-releases-everywhere`.
+- [ ] T070 [US1] ORG-CATALOGUE-R039.4 UC-R4: write and verify the case `is-this-release-ready`.
+- [ ] T071 [US1] ORG-CATALOGUE-R039.5 UC-R5: write and verify the case `release-notes-from-verified-rows`.
+- [ ] T072 [US1] ORG-CATALOGUE-R040.1 UC-E1: write and verify the case `why-did-this-get-worse`.
+- [ ] T073 [US1] ORG-CATALOGUE-R040.2 UC-E2: write and verify the case `optimize-a-prompt`.
+- [ ] T074 [US1] ORG-CATALOGUE-R040.3 UC-E3: write and verify the case `evolve-a-skill`.
+- [ ] T075 [US1] ORG-CATALOGUE-R040.4 UC-E4: write and verify the case `fill-a-missing-capability`.
+- [ ] T076 [US1] ORG-CATALOGUE-R040.5 UC-E5: write and verify the case `grow-the-ontology-from-failed-queries`.
+- [ ] T077 [US1] ORG-CATALOGUE-R040.6 UC-E6: write and verify the case `fix-a-recurring-failure`.
+- [ ] T078 [US1] ORG-CATALOGUE-R040.7 UC-E7: write and verify the case `weekly-improvement-report`.

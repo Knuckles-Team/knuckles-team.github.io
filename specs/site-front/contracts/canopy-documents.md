@@ -1,9 +1,9 @@
 # Canopy documents seam
 
 Provider: pipelines PIPE-PAGES-R111
-Provider: pipelines PIPE-PAGES-R100
-Provider: pipelines PIPE-PAGES-R102
-Provider: pipelines PIPE-PAGES-R103
+Provider: pipelines PIPE-PAGES-R115
+Provider: pipelines PIPE-PAGES-R117
+Provider: pipelines PIPE-PAGES-R118
 Provider: pipelines PIPE-PAGES-R044
 Consumer: knuckles-team.github.io SITE-FRONT-R060
 Consumer: knuckles-team.github.io SITE-FRONT-R064

@@ -11,3 +11,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 5. Open one use case: the question, the example answer, the flow, the agents and the approvals follow in order.
 
 Test command: `python3 -m pytest -q use-cases/tests/test_page_browser.py::test_detail_sections_come_in_order`.
+
+## See what has no use case yet (`ORG-CATALOGUE-R023`, `ORG-CATALOGUE-R025`)
+
+Run the build on the fetched trees and open `catalogue/coverage.json`. Expected: it lists the required use cases with their rows, the connectors with their draft counts, and each agent and tool group with no case.

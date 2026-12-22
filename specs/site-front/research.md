@@ -14,6 +14,7 @@
 
 - A-1: the pipelines checkout provides the shell, the generator and the Canopy builder at the default branch. Status: resolved-by-fact `.github/workflows/pages.yml:1` checks it out before the build. Decision: none needed.
 - A-2: the use-case page is built by its own tool and joins the tree through SITE-FRONT-R005. Status: resolved-by-fact `scripts/build_site.py:1` takes it as an input directory. Decision: none needed.
+- A-3: No repository commits a derived prompt, so the page is the place to review one. Status: decided D-1. Decision: the site shows the prompts of the released wheel (SITE-FRONT-R071).
 
 ## Gap sweep
 
@@ -33,6 +34,10 @@
 - cross-repo-index: none found; `pipelines-hook spec-id-index` lists no other SITE-FRONT row.
 - constitution: none found; the repository articles ask for public, shipped facts and owner specs.
 - ecosystem-boundaries: none found; the routing table gives the front site its own row and prefix.
+
+## Decisions
+
+- D-1 (2026-12-21): A derived prompt is reviewed on its connector's page, which reads the newest released wheel (SITE-FRONT-R071). A committed copy was rejected, because it would need a hand edit after each release of the connector SDK.
 
 ## Alternatives
 
