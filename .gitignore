@@ -5,3 +5,6 @@ __pycache__/
 build/
 specs/*/status.json
 site/use-cases/uc.json
+
+# Logs, including downloaded build logs
+*.log
