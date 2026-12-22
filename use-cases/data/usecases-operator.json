@@ -1,0 +1,326 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {},
+ "use_cases": [
+  {
+   "id": "watch-and-stop-my-agents",
+   "title": "A person sees every running agent and stops one",
+   "question": "What are my agents doing now, and can I stop this one?",
+   "asked_by": "Someone with agents at work who wants to step in",
+   "who": [
+    "platform",
+    "ops"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "Every running and waiting agent is listed with its stage and budget use, and I can stop, pause or move the agent I pick.",
+   "situation": "Agents are working and I want to see them and step in. The assistant reads what runs and waits, I pick an agent, the preview names it and says what is lost, the change runs after my yes and the next read shows it. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "read",
+     "kind": "read",
+     "label": "Read every running and waiting agent",
+     "short": "the agents",
+     "after": [],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-CAPACITY-R755"
+     }
+    },
+    {
+     "id": "pick",
+     "kind": "input",
+     "label": "Pick an agent and ask for pause, stop or another priority",
+     "short": "my choice",
+     "after": [
+      "read"
+     ],
+     "source": {
+      "from": "person",
+      "ref": "the agent and what to do with it"
+     }
+    },
+    {
+     "id": "preview",
+     "kind": "reason",
+     "label": "Name the agent and what is lost",
+     "short": "the preview",
+     "after": [
+      "pick"
+     ],
+     "assistant": true
+    },
+    {
+     "id": "change",
+     "kind": "act",
+     "label": "Stop, pause or move the agent and read again",
+     "short": "the change",
+     "after": [
+      "preview"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-CAPACITY-R756"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "change",
+     "label": "Stop, pause or move this agent",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "Each agent with its stage and budget use, and the effect of the change.",
+    "statements": [
+     {
+      "text": "Each running agent appears once.",
+      "from": [
+       "read"
+      ]
+     },
+     {
+      "text": "A pause can be taken back; a stop ends the run.",
+      "from": [
+       "preview",
+       "change"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each stop is approved on its own.",
+   "aliases": []
+  },
+  {
+   "id": "code-and-review-from-the-phone",
+   "title": "A person edits code and accepts a draft on the phone",
+   "question": "Can I look at the draft of my agent and accept it from my phone?",
+   "asked_by": "A developer away from the desk",
+   "who": [
+    "dev"
+   ],
+   "wants": [
+    "build",
+    "fix"
+   ],
+   "summary": "A waiting draft raises a notification, and on the phone I read it, edit it, accept the parts I want and see the checks.",
+   "situation": "My agent prepared a change while I was out. The app notifies me that a draft waits, I open the changed part in the editor, edit a line or accept parts of it, and the checks of the repository run and show their result. Only the parts I accept reach the workspace. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "notify",
+     "kind": "read",
+     "label": "Notify me of a waiting draft",
+     "short": "the notification",
+     "after": [],
+     "planned": {
+      "repo": "understory",
+      "row": "UNDERSTORY-SURFACES-R020.6"
+     }
+    },
+    {
+     "id": "open",
+     "kind": "input",
+     "label": "Open the changed part in the editor",
+     "short": "the part I open",
+     "after": [
+      "notify"
+     ],
+     "source": {
+      "from": "person",
+      "ref": "the draft part to look at"
+     }
+    },
+    {
+     "id": "edit",
+     "kind": "input",
+     "label": "Edit a line or choose the parts to accept",
+     "short": "my edits",
+     "after": [
+      "open"
+     ],
+     "source": {
+      "from": "person",
+      "ref": "the edits and accepted parts"
+     }
+    },
+    {
+     "id": "accept",
+     "kind": "act",
+     "label": "Write the accepted parts and run the checks",
+     "short": "the checks",
+     "after": [
+      "edit"
+     ],
+     "planned": {
+      "repo": "understory",
+      "row": "UNDERSTORY-SURFACES-R020.6"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "accept",
+     "label": "Accept these parts",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "understory",
+       "path": "specs/app-surface/requirements.md",
+       "quote": "**A person reviews and approves a draft changeset from a notification.** When a draft changeset awaits review, the app posts one local notification per draft",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "What was accepted and the result of the checks.",
+    "statements": [
+     {
+      "text": "Parts I did not accept stay out of the workspace.",
+      "from": [
+       "edit",
+       "accept"
+      ]
+     },
+     {
+      "text": "A push to the main branch is asked for separately.",
+      "from": [
+       "accept"
+      ]
+     }
+    ]
+   },
+   "run_note": "Pushing is not part of this case.",
+   "aliases": []
+  },
+  {
+   "id": "walk-through-my-ecosystem",
+   "title": "A person walks through the running ecosystem as a city",
+   "question": "Can you show me what is running as a place that I can walk through?",
+   "asked_by": "Someone who would rather see the system than read about it",
+   "who": [
+    "home",
+    "platform"
+   ],
+   "wants": [
+    "find-out",
+    "learn"
+   ],
+   "summary": "The running ecosystem appears as a city where buildings are connectors and projects, with their real state.",
+   "situation": "I want to walk around what is running. The city reads the live state, shows each connector and core project as a building, lets me enter one and read its real state, shows running agents at work and marks what failed so I can open the record behind it. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "state",
+     "kind": "read",
+     "label": "Open the city and read the live state",
+     "short": "the live state",
+     "after": [],
+     "planned": {
+      "repo": "arbora-city",
+      "row": "CITY-SOURCE-R004"
+     }
+    },
+    {
+     "id": "buildings",
+     "kind": "read",
+     "label": "Show each connector and core project as a building",
+     "short": "the buildings",
+     "after": [
+      "state"
+     ],
+     "planned": {
+      "repo": "arbora-city",
+      "row": "CITY-MAPPING-R003"
+     }
+    },
+    {
+     "id": "enter",
+     "kind": "read",
+     "label": "Enter a building and read its real state",
+     "short": "the state inside",
+     "after": [
+      "buildings"
+     ],
+     "planned": {
+      "repo": "arbora-city",
+      "row": "CITY-MAPPING-R003"
+     }
+    },
+    {
+     "id": "work",
+     "kind": "read",
+     "label": "See running agents at their work",
+     "short": "the agents",
+     "after": [
+      "buildings"
+     ],
+     "planned": {
+      "repo": "arbora-city",
+      "row": "CITY-AGENTS-R001"
+     }
+    },
+    {
+     "id": "failed",
+     "kind": "read",
+     "label": "Mark what failed and open its record",
+     "short": "the record",
+     "after": [
+      "enter",
+      "work"
+     ],
+     "planned": {
+      "repo": "arbora-city",
+      "row": "CITY-SOURCE-R004"
+     }
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "A place that shows what runs, what works and what failed.",
+    "statements": [
+     {
+      "text": "Each building shows the state that arbora serves.",
+      "from": [
+       "state",
+       "buildings",
+       "enter"
+      ]
+     },
+     {
+      "text": "A failure leads to its record.",
+      "from": [
+       "failed"
+      ]
+     }
+    ]
+   },
+   "run_note": "An action started in the city is previewed like any other.",
+   "aliases": []
+  }
+ ]
+}

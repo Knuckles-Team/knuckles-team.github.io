@@ -54,7 +54,7 @@
     "plan",
     "keep-in-sync"
    ],
-   "summary": "The person is looked up in the sign-in system and created only when absent, given the regular group and nothing wider, and sent a link, usable once, to choose a password. Each service then gets her account the way it supports sign-in: linked ahead of time where the service never creates accounts itself, or created at her first sign-in. Last, her address is added to the outside-access rule. Every change is shown first and approved by you; a step that fails leaves the run resumable.",
+   "summary": "A preview names each account, regular group and vault entry. The sign-in account is found or created with the regular group, her address is let in at the outer gate, each service gets its account or makes it at the first sign-in, any local password goes only into her own vault entry, and she gets a welcome with the addresses. Your approval of the preview covers the accounts and regular groups it names; the welcome and anything wider are asked for alone.",
    "steps": [
     {
      "id": "who",
@@ -68,12 +68,25 @@
      }
     },
     {
+     "id": "preview",
+     "kind": "reason",
+     "label": "Name each account, regular group and vault entry before anything changes",
+     "short": "the preview",
+     "after": [
+      "who"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-FLEET-R141.2"
+     }
+    },
+    {
      "id": "find",
      "kind": "read",
      "label": "Look the person up in the sign-in system by exact email",
      "short": "the account search",
      "after": [
-      "who"
+      "preview"
      ],
      "planned": {
       "repo": "keycloak-agent",
@@ -120,12 +133,39 @@
      }
     },
     {
+     "id": "edge_find",
+     "kind": "read",
+     "label": "Find the outside-access rule that covers each service address",
+     "short": "the access rules",
+     "after": [
+      "group"
+     ],
+     "planned": {
+      "repo": "cloudflare-mcp",
+      "row": "CONN-CLOUDFLARE-MCP-R018.1"
+     }
+    },
+    {
+     "id": "edge",
+     "kind": "act",
+     "label": "Add the person's email to the outside-access rule, nothing else in it",
+     "short": "the outside access",
+     "after": [
+      "edge_find",
+      "link"
+     ],
+     "planned": {
+      "repo": "cloudflare-mcp",
+      "row": "CONN-CLOUDFLARE-MCP-R018.3"
+     }
+    },
+    {
      "id": "gl_find",
      "kind": "read",
      "label": "Look the person up in the code host",
      "short": "the code-host account",
      "after": [
-      "group"
+      "edge"
      ],
      "planned": {
       "repo": "gitlab-api",
@@ -151,7 +191,7 @@
      "label": "Look the person up on the media server",
      "short": "the media account",
      "after": [
-      "group"
+      "edge"
      ],
      "planned": {
       "repo": "jellyfin-mcp",
@@ -177,7 +217,7 @@
      "label": "Look the person up in the family-tree site",
      "short": "the family-tree account",
      "after": [
-      "group"
+      "edge"
      ],
      "planned": {
       "repo": "gramps-mcp",
@@ -190,7 +230,7 @@
      "label": "Read how the fitness journal creates accounts",
      "short": "the account model",
      "after": [
-      "group"
+      "edge"
      ],
      "planned": {
       "repo": "wger-agent",
@@ -203,7 +243,7 @@
      "label": "Look the person up in the recipe site",
      "short": "the recipe account",
      "after": [
-      "group"
+      "edge"
      ],
      "planned": {
       "repo": "mealie-mcp",
@@ -211,31 +251,17 @@
      }
     },
     {
-     "id": "edge_find",
-     "kind": "read",
-     "label": "Find the outside-access rule that covers each service address",
-     "short": "the access rules",
-     "after": [
-      "jf",
-      "gl"
-     ],
-     "planned": {
-      "repo": "cloudflare-mcp",
-      "row": "CONN-CLOUDFLARE-MCP-R018.1"
-     }
-    },
-    {
-     "id": "edge",
+     "id": "vault",
      "kind": "act",
-     "label": "Add the person's email to the outside-access rule, nothing else in it",
-     "short": "the outside access",
+     "label": "Put each local password into the vault entry only that person can read",
+     "short": "the vault entry",
      "after": [
-      "edge_find",
-      "link"
+      "gl",
+      "jf"
      ],
      "planned": {
-      "repo": "cloudflare-mcp",
-      "row": "CONN-CLOUDFLARE-MCP-R018.3"
+      "repo": "arbora",
+      "row": "ARBORA-FLEET-R141.5"
      }
     },
     {
@@ -244,12 +270,27 @@
      "label": "Read every system again and report each service as done, already there, waiting for first sign-in or failed",
      "short": "the report",
      "after": [
-      "edge",
+      "gl",
+      "jf",
       "gr_find",
       "wg",
-      "me_find"
+      "me_find",
+      "vault"
      ],
      "agent": "arbora/prompts/builtin-access-steward"
+    },
+    {
+     "id": "welcome",
+     "kind": "act",
+     "label": "Send one welcome with the addresses",
+     "short": "the welcome",
+     "after": [
+      "verify"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-FLEET-R141.6"
+     }
     }
    ],
    "approvals": [
@@ -366,6 +407,34 @@
        "quote": "you change nothing without approval of the exact change"
       }
      ]
+    },
+    {
+     "step": "vault",
+     "label": "Put the passwords into her vault entry",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "welcome",
+     "label": "Send the welcome",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
     }
    ],
    "agents": [
@@ -417,10 +486,16 @@
       "from": [
        "verify"
       ]
+     },
+     {
+      "text": "The welcome holds the addresses and no password.",
+      "from": [
+       "welcome"
+      ]
      }
     ]
    },
-   "run_note": "The run is a governed action with a record for each step, so asking again resumes it and repeats nothing. Services that create accounts at first sign-in cannot be checked until she has signed in. Local passwords are used nowhere in this case. The example person and address are made up."
+   "run_note": "The run is a governed action with a record for each step, so asking again resumes it and repeats nothing. Services that create accounts at first sign-in cannot be checked until she has signed in. A service that uses the shared sign-in gets no vault entry. The example person and address are made up."
   },
   {
    "id": "offboard-a-person-from-home-services",
@@ -435,7 +510,7 @@
     "fix",
     "keep-in-sync"
    ],
-   "summary": "The reverse of adding a person. Her sign-in is turned off and her sessions ended first, then her outside access is removed, then each service account is blocked or disabled. Nothing is deleted unless you approve that as a separate step.",
+   "summary": "The reverse of adding a person. Her access at the outer gate ends first, then each service account is blocked or disabled, then her sign-in is turned off and her sessions end, and every system is read again. Nothing is deleted unless you approve that as a separate step.",
    "steps": [
     {
      "id": "who",
@@ -462,12 +537,66 @@
      }
     },
     {
+     "id": "edge",
+     "kind": "act",
+     "label": "Remove her address from the outside-access rule, nothing else in it",
+     "short": "the outside access",
+     "after": [
+      "find"
+     ],
+     "planned": {
+      "repo": "cloudflare-mcp",
+      "row": "CONN-CLOUDFLARE-MCP-R018.4"
+     }
+    },
+    {
+     "id": "gl",
+     "kind": "act",
+     "label": "Block the code-host account",
+     "short": "the code-host account",
+     "after": [
+      "edge"
+     ],
+     "planned": {
+      "repo": "gitlab-api",
+      "row": "CONN-GITLAB-API-R009.3"
+     }
+    },
+    {
+     "id": "jf",
+     "kind": "act",
+     "label": "Disable the media account",
+     "short": "the media account",
+     "after": [
+      "edge"
+     ],
+     "planned": {
+      "repo": "jellyfin-mcp",
+      "row": "CONN-JELLYFIN-MCP-R008"
+     }
+    },
+    {
+     "id": "gr",
+     "kind": "act",
+     "label": "Set the family-tree account to disabled",
+     "short": "the family-tree account",
+     "after": [
+      "edge"
+     ],
+     "planned": {
+      "repo": "gramps-mcp",
+      "row": "CONN-GRAMPS-MCP-CONNECTOR-CONTENT-R023"
+     }
+    },
+    {
      "id": "off",
      "kind": "act",
      "label": "Turn the sign-in account off",
      "short": "the account state",
      "after": [
-      "find"
+      "gl",
+      "jf",
+      "gr"
      ],
      "planned": {
       "repo": "keycloak-agent",
@@ -488,67 +617,12 @@
      }
     },
     {
-     "id": "edge",
-     "kind": "act",
-     "label": "Remove her address from the outside-access rule, nothing else in it",
-     "short": "the outside access",
-     "after": [
-      "off"
-     ],
-     "planned": {
-      "repo": "cloudflare-mcp",
-      "row": "CONN-CLOUDFLARE-MCP-R018.4"
-     }
-    },
-    {
-     "id": "gl",
-     "kind": "act",
-     "label": "Block the code-host account",
-     "short": "the code-host account",
-     "after": [
-      "out"
-     ],
-     "planned": {
-      "repo": "gitlab-api",
-      "row": "CONN-GITLAB-API-R009.3"
-     }
-    },
-    {
-     "id": "jf",
-     "kind": "act",
-     "label": "Disable the media account",
-     "short": "the media account",
-     "after": [
-      "out"
-     ],
-     "planned": {
-      "repo": "jellyfin-mcp",
-      "row": "CONN-JELLYFIN-MCP-R008"
-     }
-    },
-    {
-     "id": "gr",
-     "kind": "act",
-     "label": "Set the family-tree account to disabled",
-     "short": "the family-tree account",
-     "after": [
-      "out"
-     ],
-     "planned": {
-      "repo": "gramps-mcp",
-      "row": "CONN-GRAMPS-MCP-CONNECTOR-CONTENT-R023"
-     }
-    },
-    {
      "id": "verify",
      "kind": "reason",
      "label": "Read every system again and report what is off, what is already off and what failed",
      "short": "the report",
      "after": [
-      "edge",
-      "gl",
-      "jf",
-      "gr"
+      "out"
      ],
      "agent": "arbora/prompts/builtin-access-steward"
     }
@@ -676,17 +750,17 @@
     "intro": "One report per system: off, already off, or failed with the step to resume.",
     "statements": [
      {
-      "text": "The sign-in account is off and her sessions are ended before anything else changes.",
+      "text": "Her outside access ends before the accounts are switched off.",
       "from": [
        "find",
-       "off",
-       "out"
+       "edge"
       ]
      },
      {
-      "text": "Her address is out of the outside-access rule and the rule is read back.",
+      "text": "The sign-in account is off and her sessions are ended.",
       "from": [
-       "edge"
+       "off",
+       "out"
       ]
      },
      {

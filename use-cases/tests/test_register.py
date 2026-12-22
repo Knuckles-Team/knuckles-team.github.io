@@ -480,3 +480,56 @@ def test_case_fix_a_recurring_failure(tmp_path):
 # spec: ORG-CATALOGUE-R040.7
 def test_case_weekly_improvement_report(tmp_path):
     check_case_against_row("R040.7", tmp_path)
+
+
+def check_joining_and_leaving(tmp_path):
+    """R041.5 names two present records and the order of their steps."""
+    for case_id, order in (
+        (
+            "onboard-a-person",
+            ("preview", "ensure", "group", "edge", "gl", "jf", "vault", "welcome"),
+        ),
+        (
+            "offboard-a-person-from-home-services",
+            ("edge", "gl", "off", "out", "verify"),
+        ),
+    ):
+        case = CASES[case_id]
+        ids = [step["id"] for step in case["steps"]]
+        assert [i for i in ids if i in order] == list(order), case_id
+        approved = {a["step"] for a in case["approvals"]}
+        for step in case["steps"]:
+            assert step["kind"] != "act" or step["id"] in approved, step["id"]
+            assert "delete" not in step["label"].lower(), step["id"]
+        doc = verify.load_doc(ROOT / "data")
+        doc["use_cases"] = [case]
+        doc.pop("core_use_cases", None)
+        report, _ = verify.verify_doc(doc, tmp_path, allow_gaps=True)
+        assert not [e for e in report.errors if e["code"] in SOURCE_FREE]
+
+
+# spec: ORG-CATALOGUE-R041.5
+def test_the_joining_and_leaving_cases(tmp_path):
+    check_joining_and_leaving(tmp_path)
+
+
+# spec: ORG-CATALOGUE-R041
+def test_the_operator_cases_are_in_the_register(tmp_path):
+    for row in ("R041.2", "R041.3", "R041.4"):
+        check_case_against_row(row, tmp_path)
+    check_joining_and_leaving(tmp_path)
+
+
+# spec: ORG-CATALOGUE-R041.2
+def test_case_watch_and_stop_my_agents(tmp_path):
+    check_case_against_row("R041.2", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R041.3
+def test_case_code_and_review_from_the_phone(tmp_path):
+    check_case_against_row("R041.3", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R041.4
+def test_case_walk_through_my_ecosystem(tmp_path):
+    check_case_against_row("R041.4", tmp_path)

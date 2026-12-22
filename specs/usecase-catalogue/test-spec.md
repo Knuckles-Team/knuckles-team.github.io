@@ -93,11 +93,11 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R040.5`: `use-cases/tests/test_register.py::test_case_grow_the_ontology_from_failed_queries` — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R040.6`: `use-cases/tests/test_register.py::test_case_fix_a_recurring_failure` — the record passes the verifier; its steps, agents and approvals equal this row.
 - `ORG-CATALOGUE-R040.7`: `use-cases/tests/test_register.py::test_case_weekly_improvement_report` — the record passes the verifier; its steps, agents and approvals equal this row.
-- `ORG-CATALOGUE-R041`: planned L1 `use-cases/tests/test_register.py::test_the_operator_cases_are_in_the_register`.
-- `ORG-CATALOGUE-R041.2`: planned L1 `use-cases/tests/test_register.py::test_case_watch_and_stop_my_agents`.
-- `ORG-CATALOGUE-R041.3`: planned L1 `use-cases/tests/test_register.py::test_case_code_and_review_from_the_phone`.
-- `ORG-CATALOGUE-R041.4`: planned L1 `use-cases/tests/test_register.py::test_case_walk_through_my_ecosystem`.
-- `ORG-CATALOGUE-R041.5`: planned L1 `use-cases/tests/test_register.py::test_the_joining_and_leaving_cases`.
+- `ORG-CATALOGUE-R041`: `use-cases/tests/test_register.py::test_the_operator_cases_are_in_the_register`.
+- `ORG-CATALOGUE-R041.2`: `use-cases/tests/test_register.py::test_case_watch_and_stop_my_agents`.
+- `ORG-CATALOGUE-R041.3`: `use-cases/tests/test_register.py::test_case_code_and_review_from_the_phone`.
+- `ORG-CATALOGUE-R041.4`: `use-cases/tests/test_register.py::test_case_walk_through_my_ecosystem`.
+- `ORG-CATALOGUE-R041.5`: `use-cases/tests/test_register.py::test_the_joining_and_leaving_cases`.
 
 ## Failure modes
 
