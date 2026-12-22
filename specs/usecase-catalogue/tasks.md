@@ -80,3 +80,28 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T076 [US1] ORG-CATALOGUE-R040.5 UC-E5: write and verify the case `grow-the-ontology-from-failed-queries`.
 - [ ] T077 [US1] ORG-CATALOGUE-R040.6 UC-E6: write and verify the case `fix-a-recurring-failure`.
 - [ ] T078 [US1] ORG-CATALOGUE-R040.7 UC-E7: write and verify the case `weekly-improvement-report`.
+- [ ] T079 [US1] ORG-CATALOGUE-R041 Collect the three cases of the operator.
+  - Files: new: `use-cases/data/usecases-operator.json`.
+  - Outcome: The four records must be in the register.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest use-cases/tests/test_register.py::test_the_operator_cases_are_in_the_register -q`.
+- [ ] T081 [US1] ORG-CATALOGUE-R041.2 UC-O2: write and verify the case `watch-and-stop-my-agents`.
+  - Files: new: `use-cases/data/usecases-operator.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_watch_and_stop_my_agents -q`.
+- [ ] T082 [US1] ORG-CATALOGUE-R041.3 UC-O3: write and verify the case `code-and-review-from-the-phone`.
+  - Files: new: `use-cases/data/usecases-operator.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_code_and_review_from_the_phone -q`.
+- [ ] T083 [US1] ORG-CATALOGUE-R041.4 UC-O4: write and verify the case `walk-through-my-ecosystem`.
+  - Files: new: `use-cases/data/usecases-operator.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_walk_through_my_ecosystem -q`.
+- [ ] T084 [US1] ORG-CATALOGUE-R041.5 UC-O5: extend and verify the cases `onboard-a-person` and `offboard-a-person-from-home-services`.
+  - Files: `use-cases/data/usecases-person-and-playlist.json`.
+  - Outcome: The two records must pass the verifier, and their steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_the_joining_and_leaving_cases -q`.

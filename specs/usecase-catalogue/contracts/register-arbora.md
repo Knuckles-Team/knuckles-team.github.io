@@ -252,6 +252,28 @@ Provider: arbora ARBORA-DEPLOY-R605.7
 Consumer: root-site ORG-CATALOGUE-R037.6
 Provider: arbora ARBORA-OPS-R962
 Consumer: root-site ORG-CATALOGUE-R040.5
+Provider: arbora ARBORA-CAPACITY-R755
+Consumer: root-site ORG-CATALOGUE-R041.2
+Provider: arbora ARBORA-CAPACITY-R756
+Consumer: root-site ORG-CATALOGUE-R041.2
+Provider: arbora ARBORA-FLEET-R100
+Consumer: root-site ORG-CATALOGUE-R041.2
+Provider: arbora ARBORA-FLEET-R100
+Consumer: root-site ORG-CATALOGUE-R041.3
+Provider: arbora ARBORA-FLEET-R100
+Consumer: root-site ORG-CATALOGUE-R041.4
+Provider: arbora ARBORA-FLEET-R141.1
+Consumer: root-site ORG-CATALOGUE-R041.5
+Provider: arbora ARBORA-FLEET-R141.2
+Consumer: root-site ORG-CATALOGUE-R041.5
+Provider: arbora ARBORA-FLEET-R141.3
+Consumer: root-site ORG-CATALOGUE-R041.5
+Provider: arbora ARBORA-FLEET-R141.4
+Consumer: root-site ORG-CATALOGUE-R041.5
+Provider: arbora ARBORA-FLEET-R141.5
+Consumer: root-site ORG-CATALOGUE-R041.5
+Provider: arbora ARBORA-FLEET-R141.6
+Consumer: root-site ORG-CATALOGUE-R041.5
 
 ## Wire shape
 
