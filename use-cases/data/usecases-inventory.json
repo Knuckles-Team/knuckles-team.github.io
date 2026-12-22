@@ -1,0 +1,458 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "grocy-connector": {
+   "name": "Grocy",
+   "what": "pantry stock and the shopping list (connector not built yet)"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "where-is-it",
+   "title": "A thing is found by its name, tag or serial",
+   "question": "Where are the M4 screws, and who has the impact driver?",
+   "asked_by": "Someone who cannot find a tool",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "A thing is found by its name, tag or serial, with its full place and who has it.",
+   "situation": "I know I own it, but not where it is. The assistant searches household items, parts and lent assets together and shows the storage path, and for a thing that is lent out who has it and when it is due back. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "find",
+     "kind": "read",
+     "label": "Search items, parts and assets",
+     "short": "the matches",
+     "after": [],
+     "connector": "quartermaster-connector",
+     "planned": {
+      "repo": "quartermaster-connector",
+      "row": "CONN-QUARTERMASTER-CONNECTOR-R002.1"
+     },
+     "tool": "quartermaster_find"
+    },
+    {
+     "id": "place",
+     "kind": "reason",
+     "label": "Answer with the place and the open checkout",
+     "short": "the place",
+     "after": [
+      "find"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.2"
+     }
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "The storage path, and the holder and due date of a lent thing.",
+    "statements": [
+     {
+      "text": "The screws are in a drawer of the parts cabinet.",
+      "from": [
+       "find",
+       "place"
+      ]
+     },
+     {
+      "text": "The driver is lent out and due back next week.",
+      "from": [
+       "place"
+      ]
+     }
+    ]
+   },
+   "run_note": "Nothing is written.",
+   "aliases": []
+  },
+  {
+   "id": "can-i-build-this-board",
+   "title": "A parts list is checked against stock and bought once",
+   "question": "Here is the parts list of my board: can I build three, and what must I buy?",
+   "asked_by": "An electronics hobbyist with a shelf of parts",
+   "who": [
+    "home",
+    "dev"
+   ],
+   "wants": [
+    "plan",
+    "find-out"
+   ],
+   "summary": "A parts list is checked against stock, the missing lines become a purchase list by supplier, and the purchase is booked after I bought it.",
+   "situation": "I want to build several copies of a board. I hand over the parts list. The assistant matches each line to my stock, computes what is missing, and lists by supplier what to buy, with stated prices. It places no order: I buy, and later it books the real invoice after my approval. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "file",
+     "kind": "input",
+     "label": "Hand over the parts list and build count",
+     "short": "the list",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the exported parts list and the number of boards"
+     }
+    },
+    {
+     "id": "bom",
+     "kind": "read",
+     "label": "Read the lines of the list",
+     "short": "the lines",
+     "after": [
+      "file"
+     ],
+     "connector": "quartermaster-connector",
+     "planned": {
+      "repo": "quartermaster-connector",
+      "row": "CONN-QUARTERMASTER-CONNECTOR-R002.5"
+     },
+     "tool": "quartermaster_read_bom"
+    },
+    {
+     "id": "check",
+     "kind": "read",
+     "label": "Match each line to a part and its stock",
+     "short": "the check",
+     "after": [
+      "bom"
+     ],
+     "connector": "quartermaster-connector",
+     "planned": {
+      "repo": "quartermaster-connector",
+      "row": "CONN-QUARTERMASTER-CONNECTOR-R002.4"
+     },
+     "tool": "quartermaster_build_check"
+    },
+    {
+     "id": "short",
+     "kind": "reason",
+     "label": "Compute the missing parts",
+     "short": "what is missing",
+     "after": [
+      "check"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.3"
+     }
+    },
+    {
+     "id": "list",
+     "kind": "read",
+     "label": "Make the purchase list by supplier",
+     "short": "the purchase list",
+     "after": [
+      "short"
+     ],
+     "connector": "quartermaster-connector",
+     "planned": {
+      "repo": "quartermaster-connector",
+      "row": "CONN-QUARTERMASTER-CONNECTOR-R003.5"
+     },
+     "tool": "quartermaster_purchase_proposal"
+    },
+    {
+     "id": "choose",
+     "kind": "reason",
+     "label": "Choose the suppliers",
+     "short": "the suppliers",
+     "after": [
+      "list"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.5"
+     }
+    },
+    {
+     "id": "bought",
+     "kind": "input",
+     "label": "Buy the parts and hand over the invoice",
+     "short": "my purchase",
+     "after": [
+      "choose"
+     ],
+     "source": {
+      "from": "person",
+      "ref": "the invoice of what I bought"
+     }
+    },
+    {
+     "id": "book",
+     "kind": "act",
+     "label": "Book the purchase",
+     "short": "the booking",
+     "after": [
+      "bought"
+     ],
+     "connector": "firefly-iii-mcp",
+     "planned": {
+      "repo": "firefly-iii-mcp",
+      "row": "CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R010.2"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "book",
+     "label": "Book the purchase",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "firefly-iii-mcp",
+       "path": "specs/connector-content/requirements.md",
+       "quote": "Trigger: When a person confirms the booking of a receipt or an order",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "Which lines are covered, and a purchase list by supplier with its total.",
+    "statements": [
+     {
+      "text": "Two resistor values are short.",
+      "from": [
+       "check",
+       "short"
+      ]
+     },
+     {
+      "text": "The list groups them by supplier.",
+      "from": [
+       "list",
+       "choose"
+      ]
+     },
+     {
+      "text": "This is educational and is not financial advice.",
+      "from": [
+       "book"
+      ]
+     }
+    ]
+   },
+   "run_note": "No order is placed by the assistant. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "finance",
+    "private"
+   ]
+  },
+  {
+   "id": "low-stock-across-the-house",
+   "title": "Everything below its minimum is in one list",
+   "question": "What is running low across the pantry, the parts drawer and the workshop?",
+   "asked_by": "The person who keeps the house stocked",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Pantry, parts and household things below their minimum in the same list.",
+   "situation": "Things run out in different places. The assistant reads pantry products below their minimum from Grocy and parts, consumables and household items from the other inventories, and the engine puts them into a single list with quantity, minimum, place and source. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "pantry",
+     "kind": "read",
+     "label": "Read pantry products below their minimum",
+     "short": "the pantry",
+     "after": [],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R001.2"
+     },
+     "tool": "grocy_stock_attention"
+    },
+    {
+     "id": "parts",
+     "kind": "read",
+     "label": "Read parts and household items below their minimum",
+     "short": "the parts",
+     "after": [],
+     "connector": "quartermaster-connector",
+     "planned": {
+      "repo": "quartermaster-connector",
+      "row": "CONN-QUARTERMASTER-CONNECTOR-R002.2"
+     },
+     "tool": "quartermaster_low_stock"
+    },
+    {
+     "id": "all",
+     "kind": "reason",
+     "label": "Put them into the same list",
+     "short": "the list",
+     "after": [
+      "pantry",
+      "parts"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.1"
+     }
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "A list with quantity, minimum, place and source system.",
+    "statements": [
+     {
+      "text": "Flour and solder are both below their minimum.",
+      "from": [
+       "pantry",
+       "parts"
+      ]
+     },
+     {
+      "text": "Each line says where it came from.",
+      "from": [
+       "all"
+      ]
+     }
+    ]
+   },
+   "run_note": "Nothing is written.",
+   "aliases": []
+  },
+  {
+   "id": "warranty-and-lifecycle-of-my-hardware",
+   "title": "Ending warranties are matched to the hosts they cover",
+   "question": "Which of my servers and disks lose their warranty soon, and what should I replace first?",
+   "asked_by": "Someone who looks after their own servers",
+   "who": [
+    "home",
+    "ops"
+   ],
+   "wants": [
+    "find-out",
+    "plan"
+   ],
+   "summary": "Ending warranties are matched to the hosts they cover, with disk health and a proposed order of replacement.",
+   "situation": "I want to know which of my servers and disks lose their warranty soon and what to replace first. The assistant reads warranty and support dates, matches each asset to a host by serial or asset tag, reads the disk health of those hosts and orders the candidates by end date and health. It names a host only to a caller who may read the host inventory. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "dates",
+     "kind": "read",
+     "label": "Read warranties and ends of support",
+     "short": "the dates",
+     "after": [],
+     "connector": "quartermaster-connector",
+     "planned": {
+      "repo": "quartermaster-connector",
+      "row": "CONN-QUARTERMASTER-CONNECTOR-R002.3"
+     },
+     "tool": "quartermaster_dates"
+    },
+    {
+     "id": "machines",
+     "kind": "read",
+     "label": "Read my hosts",
+     "short": "my hosts",
+     "after": [],
+     "operation": {
+      "id": "inventory.machines.list",
+      "effect": "read",
+      "scope": "sparql:read"
+     }
+    },
+    {
+     "id": "join",
+     "kind": "reason",
+     "label": "Match each asset to its host",
+     "short": "the matches",
+     "after": [
+      "dates",
+      "machines"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.7"
+     }
+    },
+    {
+     "id": "health",
+     "kind": "read",
+     "label": "Read the disk health of those hosts",
+     "short": "the disk health",
+     "after": [
+      "join"
+     ],
+     "connector": "systems-manager",
+     "tool": "sm_storage_health_report",
+     "agent": "systems-manager/prompts/systems-manager-host-observer"
+    },
+    {
+     "id": "ending",
+     "kind": "reason",
+     "label": "List warranties that end in the next months",
+     "short": "what ends",
+     "after": [
+      "join"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.7"
+     }
+    },
+    {
+     "id": "order",
+     "kind": "reason",
+     "label": "Order the candidates by end date and health",
+     "short": "the order",
+     "after": [
+      "health",
+      "ending"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-BUILTIN-R090.4"
+     }
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "systems-manager/prompts/systems-manager-host-observer"
+   ],
+   "answer": {
+    "intro": "Each ending warranty with its host, its health and a proposed order.",
+    "statements": [
+     {
+      "text": "A disk with warnings ends its warranty soon, so it comes first.",
+      "from": [
+       "health",
+       "ending",
+       "order"
+      ]
+     },
+     {
+      "text": "An asset with no match is named as such.",
+      "from": [
+       "join"
+      ]
+     }
+    ]
+   },
+   "run_note": "Nothing is written.",
+   "aliases": []
+  }
+ ]
+}

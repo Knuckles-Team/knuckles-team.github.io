@@ -32,6 +32,9 @@ CONNECTORS = {
     "grocy_": "grocy-connector",
     "mealie_": "mealie-mcp",
     "paperless_": "paperless-ngx-mcp",
+    "fh_": "farhand-connector",
+    "sm_": "systems-manager",
+    "quartermaster_": "quartermaster-connector",
     "wger_": "wger-agent",
 }
 # verifier findings that need no source tree
@@ -51,13 +54,23 @@ def connector_of(token):
     return next((c for p, c in CONNECTORS.items() if token.startswith(p)), None)
 
 
+def operations_of(names):
+    """The served operations among the names; household.* are engine queries."""
+    return [
+        n
+        for n in names
+        if re.fullmatch(r"[a-z]+(\.[a-z_]+)+", n) and not n.startswith("household.")
+    ]
+
+
 def row_steps(line):
     """The numbered steps of a row as (names in backticks, engine step, asks)."""
     text = re.search(r"Steps: (.*?)(?= Approvals:)", line)[1]
     return [
         (
             re.findall(r"`([^`]+)`", part),
-            part.startswith(("The engine", "The assistant")),
+            part.startswith(("The engine", "The assistant"))
+            and not operations_of(re.findall(r"`([^`]+)`", part)),
             "(approval" in part,
         )
         for part in re.split(r"\(\d+\) ", text)
@@ -85,11 +98,7 @@ def carries(step, names, engine, asks, approved):
         return step["kind"] == "act" and step.get("connector") in {
             connector_of(t) for t in tools
         }
-    operations = [
-        n
-        for n in names
-        if re.fullmatch(r"[a-z]+(\.[a-z_]+)+", n) and n[:9] != "household"
-    ]
+    operations = operations_of(names)
     if operations and not step.get("planned"):
         return step.get("operation", {}).get("id") in operations
     return True
@@ -109,6 +118,7 @@ def check_case_against_row(row, tmp_path):
             f"{case_id}: step {number} of {row} is missing: {wanted}"
         )
     for step in case["steps"]:
+        assert step.get("agent") in (None, *case["agents"]), f"{case_id}: {step['id']}"
         assert step["kind"] != "act" or step["id"] in approved, (
             f"{case_id}: {step['id']} writes without the person's yes"
         )
@@ -265,3 +275,63 @@ def test_case_grocery_spending_for_my_diet(tmp_path):
 # spec: ORG-CATALOGUE-R034.1
 def test_case_which_system_holds_the_truth(tmp_path):
     check_case_against_row("R034.1", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R035
+def test_the_inventory_cases_are_in_the_register(tmp_path):
+    check_group(tmp_path, "R035")
+
+
+# spec: ORG-CATALOGUE-R037
+def test_the_hosts_cases_are_in_the_register(tmp_path):
+    check_group(tmp_path, "R037")
+
+
+# spec: ORG-CATALOGUE-R035.1
+def test_case_where_is_it(tmp_path):
+    check_case_against_row("R035.1", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R035.2
+def test_case_can_i_build_this_board(tmp_path):
+    check_case_against_row("R035.2", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R035.3
+def test_case_low_stock_across_the_house(tmp_path):
+    check_case_against_row("R035.3", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R035.4
+def test_case_warranty_and_lifecycle_of_my_hardware(tmp_path):
+    check_case_against_row("R035.4", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R037.1
+def test_case_deploy_the_platform_on_my_hosts(tmp_path):
+    check_case_against_row("R037.1", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R037.2
+def test_case_deploy_or_upgrade_the_fleet(tmp_path):
+    check_case_against_row("R037.2", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R037.3
+def test_case_connect_to_a_new_system(tmp_path):
+    check_case_against_row("R037.3", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R037.4
+def test_case_add_a_host(tmp_path):
+    check_case_against_row("R037.4", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R037.5
+def test_case_help_on_a_remote_host(tmp_path):
+    check_case_against_row("R037.5", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R037.6
+def test_case_rebuild_a_wiped_host(tmp_path):
+    check_case_against_row("R037.6", tmp_path)

@@ -1,0 +1,851 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {},
+ "use_cases": [
+  {
+   "id": "deploy-the-platform-on-my-hosts",
+   "title": "The platform is deployed from the host inventory",
+   "question": "Deploy the platform on the hosts of my inventory.",
+   "asked_by": "Someone who runs the platform on their own machines",
+   "who": [
+    "home",
+    "ops",
+    "platform"
+   ],
+   "wants": [
+    "build",
+    "plan"
+   ],
+   "summary": "A plan places the platform on the hosts of my inventory, I see each step and its way back, and it is applied after I approve.",
+   "situation": "I have machines in my inventory and want the platform running on them. The assistant reads hosts, roles and capacity, makes a plan, shows each step with what it does and how it is taken back, applies it when I approve the whole list and then checks that it answers. A step that removes data or changes access asks again on its own. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "hosts",
+     "kind": "read",
+     "label": "Read hosts, roles and capacity",
+     "short": "my hosts",
+     "after": [],
+     "operation": {
+      "id": "inventory.machines.list",
+      "effect": "read",
+      "scope": "sparql:read"
+     }
+    },
+    {
+     "id": "plan",
+     "kind": "read",
+     "label": "Make the placement plan",
+     "short": "the plan",
+     "after": [
+      "hosts"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R605.7"
+     }
+    },
+    {
+     "id": "show",
+     "kind": "reason",
+     "label": "Show each step, its consequence and its way back",
+     "short": "the steps",
+     "after": [
+      "plan"
+     ],
+     "assistant": true
+    },
+    {
+     "id": "apply",
+     "kind": "act",
+     "label": "Apply the plan",
+     "short": "the rollout",
+     "after": [
+      "show"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R605.7"
+     }
+    },
+    {
+     "id": "check",
+     "kind": "read",
+     "label": "Run the first-boot checks",
+     "short": "the checks",
+     "after": [
+      "apply"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R605.8"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "apply",
+     "label": "Apply the whole list of steps",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "The platform answers on the chosen hosts, and each check is recorded.",
+    "statements": [
+     {
+      "text": "A host that fails the preflight is refused and nothing changes there.",
+      "from": [
+       "plan"
+      ]
+     },
+     {
+      "text": "A failed step is taken back.",
+      "from": [
+       "apply",
+       "check"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each workload is pinned by digest.",
+   "aliases": []
+  },
+  {
+   "id": "deploy-or-upgrade-the-fleet",
+   "title": "Each connector runs at its released digest",
+   "question": "Upgrade my connectors to their newest release and show that each one works.",
+   "asked_by": "Someone who keeps their connectors current",
+   "who": [
+    "ops",
+    "platform"
+   ],
+   "wants": [
+    "keep-in-sync",
+    "fix"
+   ],
+   "summary": "A rollout plan shows what would change, is applied in waves after I approve, and each connector is probed.",
+   "situation": "New releases of my connectors are out. The assistant compares what runs with what is released, shows what would be created, updated or blocked, applies the plan in waves when I approve and checks that each connector answers. A failed wave goes back to what ran before. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "plan",
+     "kind": "read",
+     "label": "Make the rollout plan",
+     "short": "the plan",
+     "after": [],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R610.1"
+     }
+    },
+    {
+     "id": "show",
+     "kind": "reason",
+     "label": "Show creates, updates and what is blocked",
+     "short": "the changes",
+     "after": [
+      "plan"
+     ],
+     "assistant": true
+    },
+    {
+     "id": "apply",
+     "kind": "act",
+     "label": "Apply the plan in waves",
+     "short": "the upgrade",
+     "after": [
+      "show"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R610.2"
+     }
+    },
+    {
+     "id": "status",
+     "kind": "read",
+     "label": "Read the run and onboardings",
+     "short": "the result",
+     "after": [
+      "apply"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R610.4"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "apply",
+     "label": "Upgrade the connectors",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "Each connector runs its released digest and has answered a call.",
+    "statements": [
+     {
+      "text": "A connector with no digest record is named and left as it is.",
+      "from": [
+       "plan"
+      ]
+     },
+     {
+      "text": "A wave that failed is back on its earlier digests.",
+      "from": [
+       "status"
+      ]
+     }
+    ]
+   },
+   "run_note": "The plan is approved as a whole.",
+   "aliases": []
+  },
+  {
+   "id": "connect-to-a-new-system",
+   "title": "A new system is connected from one sentence",
+   "question": "Connect me to this system.",
+   "asked_by": "Someone who wants a new system connected",
+   "who": [
+    "platform",
+    "dev"
+   ],
+   "wants": [
+    "build"
+   ],
+   "summary": "An existing connector is reused when it covers the system; otherwise a new connector is drafted, released by a person, deployed and checked.",
+   "situation": "I name a system I use and want it connected. The assistant first looks for a served tool that already covers it. If none does, it drafts a brief from the system's own description, the builder writes the repository after I confirm, I release it and create the credential, and the assistant deploys it and reports what now works. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "search",
+     "kind": "read",
+     "label": "Look for a connector that already covers it",
+     "short": "the search",
+     "after": [],
+     "operation": {
+      "id": "fleet.tools",
+      "effect": "read",
+      "scope": "mcp:discover"
+     }
+    },
+    {
+     "id": "start",
+     "kind": "act",
+     "label": "Check the overlap and draft the brief",
+     "short": "the brief",
+     "after": [
+      "search"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R611.2"
+     }
+    },
+    {
+     "id": "confirm",
+     "kind": "act",
+     "label": "Confirm the brief and write the repository",
+     "short": "the repository",
+     "after": [
+      "start"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R611.5"
+     }
+    },
+    {
+     "id": "gates",
+     "kind": "read",
+     "label": "Read gate results, write tools and missing settings",
+     "short": "the gates",
+     "after": [
+      "confirm"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R611.5"
+     }
+    },
+    {
+     "id": "release",
+     "kind": "input",
+     "label": "Release it and create the credential",
+     "short": "my release",
+     "after": [
+      "gates"
+     ],
+     "source": {
+      "from": "person",
+      "ref": "the release run and the new credential"
+     }
+    },
+    {
+     "id": "deploy",
+     "kind": "act",
+     "label": "Deploy the released digest",
+     "short": "the deployment",
+     "after": [
+      "release"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R610.2"
+     }
+    },
+    {
+     "id": "report",
+     "kind": "read",
+     "label": "Read agents, coverage and proposed use cases",
+     "short": "the report",
+     "after": [
+      "deploy"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R611.5"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "start",
+     "label": "Start the expansion",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "confirm",
+     "label": "Confirm the brief",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "deploy",
+     "label": "Deploy it",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "The new system answers, each tool has an agent and its use cases are listed.",
+    "statements": [
+     {
+      "text": "A covered system is extended there instead of building a second connector.",
+      "from": [
+       "search",
+       "start"
+      ]
+     },
+     {
+      "text": "I create the credential myself.",
+      "from": [
+       "release"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each start, release and deployment is a person's decision.",
+   "aliases": []
+  },
+  {
+   "id": "add-a-host",
+   "title": "A new host joins the environment",
+   "question": "I added a server to the inventory: bring it in.",
+   "asked_by": "Someone who added a new server",
+   "who": [
+    "home",
+    "ops",
+    "platform"
+   ],
+   "wants": [
+    "build",
+    "plan"
+   ],
+   "summary": "The new host is read, a plan proposes its role, and it joins with monitoring and remote reach after I approve.",
+   "situation": "I added a server to the inventory and want it brought in. The assistant reads its record and its preflight facts, proposes a role and placement, shows each step with its way back, adds the host after I approve, and then proposes moves. Each move is a separate approval, and an entry that names no substrate, or two, is refused before any step. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "record",
+     "kind": "read",
+     "label": "Read the new host record",
+     "short": "the record",
+     "after": [],
+     "operation": {
+      "id": "inventory.machines.list",
+      "effect": "read",
+      "scope": "sparql:read"
+     }
+    },
+    {
+     "id": "plan",
+     "kind": "read",
+     "label": "Read the preflight and propose role and placement",
+     "short": "the plan",
+     "after": [
+      "record"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R612.6"
+     }
+    },
+    {
+     "id": "show",
+     "kind": "reason",
+     "label": "Show each step and its way back",
+     "short": "the steps",
+     "after": [
+      "plan"
+     ],
+     "assistant": true
+    },
+    {
+     "id": "add",
+     "kind": "act",
+     "label": "Add the host",
+     "short": "the join",
+     "after": [
+      "show"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R612.6"
+     }
+    },
+    {
+     "id": "moves",
+     "kind": "read",
+     "label": "Check the host and show proposed moves",
+     "short": "the check",
+     "after": [
+      "add"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R612.5"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "add",
+     "label": "Add the host",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "The host is in, monitored and reachable, and moves are only proposed.",
+    "statements": [
+     {
+      "text": "The host is proposed as a worker of the substrate named in its entry.",
+      "from": [
+       "record",
+       "plan"
+      ]
+     },
+     {
+      "text": "Nothing is left half done when a step fails.",
+      "from": [
+       "add"
+      ]
+     }
+    ]
+   },
+   "run_note": "The approval covers the whole list of steps.",
+   "aliases": []
+  },
+  {
+   "id": "help-on-a-remote-host",
+   "title": "A person gets help on a remote screen",
+   "question": "Wake the workshop computer and help me fix the printer on it.",
+   "asked_by": "The person the family calls about computers",
+   "who": [
+    "home",
+    "ops"
+   ],
+   "wants": [
+    "fix"
+   ],
+   "summary": "A computer is woken, a screen session is opened only with the consent of the person there, and each change on screen is approved.",
+   "situation": "A relative cannot print from the workshop computer. The assistant checks how the computer can be reached, wakes it from a neighbour on its network, asks for a session that the person there accepts, looks, performs each action I approve and ends the session. The person at the computer can take over or stop at once. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "status",
+     "kind": "read",
+     "label": "Find the host and how it can be reached",
+     "short": "the status",
+     "after": [],
+     "connector": "farhand-connector",
+     "planned": {
+      "repo": "farhand-connector",
+      "row": "CONN-FARHAND-CONNECTOR-R001"
+     },
+     "tool": "fh_client"
+    },
+    {
+     "id": "wake",
+     "kind": "act",
+     "label": "Wake the computer from a neighbour",
+     "short": "the wake",
+     "after": [
+      "status"
+     ],
+     "planned": {
+      "repo": "systems-manager",
+      "row": "CONN-SYSTEMS-MANAGER-CONNECTOR-CONTENT-R020"
+     },
+     "connector": "systems-manager"
+    },
+    {
+     "id": "open",
+     "kind": "act",
+     "label": "Ask for a session that the person there accepts",
+     "short": "the session",
+     "after": [
+      "wake"
+     ],
+     "connector": "farhand-connector",
+     "planned": {
+      "repo": "farhand-connector",
+      "row": "CONN-FARHAND-CONNECTOR-R001"
+     }
+    },
+    {
+     "id": "look",
+     "kind": "read",
+     "label": "Observe the screen",
+     "short": "the screen",
+     "after": [
+      "open"
+     ],
+     "connector": "farhand-connector",
+     "planned": {
+      "repo": "farhand-connector",
+      "row": "CONN-FARHAND-CONNECTOR-R001"
+     },
+     "tool": "fh_session"
+    },
+    {
+     "id": "advise",
+     "kind": "reason",
+     "label": "Explain the problem and propose the next action",
+     "short": "the advice",
+     "after": [
+      "look"
+     ],
+     "assistant": true
+    },
+    {
+     "id": "do",
+     "kind": "act",
+     "label": "Perform the approved action",
+     "short": "the action",
+     "after": [
+      "advise"
+     ],
+     "connector": "farhand-connector",
+     "planned": {
+      "repo": "farhand-connector",
+      "row": "CONN-FARHAND-CONNECTOR-R001"
+     }
+    },
+    {
+     "id": "end",
+     "kind": "act",
+     "label": "End the session",
+     "short": "the end",
+     "after": [
+      "do"
+     ],
+     "connector": "farhand-connector",
+     "planned": {
+      "repo": "farhand-connector",
+      "row": "CONN-FARHAND-CONNECTOR-R001"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "wake",
+     "label": "Wake the computer",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "systems-manager",
+       "path": "specs/connector-content/requirements.md",
+       "quote": "The method is destructive and needs a confirmed approval, because it changes the power state of a machine",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    },
+    {
+     "step": "open",
+     "label": "Open the session",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "farhand-connector",
+       "path": "specs/farhand-connector/requirements.md",
+       "quote": "`CONN-FARHAND-CONNECTOR-R001`",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    },
+    {
+     "step": "do",
+     "label": "Act on the screen",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "farhand-connector",
+       "path": "specs/farhand-connector/requirements.md",
+       "quote": "`CONN-FARHAND-CONNECTOR-R001`",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    },
+    {
+     "step": "end",
+     "label": "End the session",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "farhand-connector",
+       "path": "specs/farhand-connector/requirements.md",
+       "quote": "`CONN-FARHAND-CONNECTOR-R001`",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "The problem is fixed or explained, with a record of what was done and no screen content.",
+    "statements": [
+     {
+      "text": "The computer was asleep and is woken.",
+      "from": [
+       "status",
+       "wake"
+      ]
+     },
+     {
+      "text": "A stuck print job is cleared after your yes.",
+      "from": [
+       "look",
+       "do"
+      ]
+     }
+    ]
+   },
+   "run_note": "The person at the computer consents too.",
+   "aliases": []
+  },
+  {
+   "id": "rebuild-a-wiped-host",
+   "title": "A wiped host gets its role back from the records",
+   "question": "This host was wiped: restore it to what it was.",
+   "asked_by": "Someone whose server was wiped",
+   "who": [
+    "home",
+    "ops",
+    "platform"
+   ],
+   "wants": [
+    "fix",
+    "build"
+   ],
+   "summary": "The host's recorded role is restored from the records, step by step, and missing data is named.",
+   "situation": "A server was wiped. The assistant reads what it was running and where its data lived, compares that with the machine as it is now, shows each step with its way back, rebuilds it after I approve, checks each workload and names the data that needs a restore. A disk that holds data is never formatted without its own approval. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "record",
+     "kind": "read",
+     "label": "Read role, workloads and data places",
+     "short": "the record",
+     "after": [],
+     "operation": {
+      "id": "inventory.machines.list",
+      "effect": "read",
+      "scope": "sparql:read"
+     }
+    },
+    {
+     "id": "plan",
+     "kind": "read",
+     "label": "Compare the machine with its record",
+     "short": "the plan",
+     "after": [
+      "record"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R613.3"
+     }
+    },
+    {
+     "id": "show",
+     "kind": "reason",
+     "label": "Show each step and its way back",
+     "short": "the steps",
+     "after": [
+      "plan"
+     ],
+     "assistant": true
+    },
+    {
+     "id": "rebuild",
+     "kind": "act",
+     "label": "Rebuild the host",
+     "short": "the rebuild",
+     "after": [
+      "show"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R613.3"
+     }
+    },
+    {
+     "id": "check",
+     "kind": "read",
+     "label": "Check each workload and name data to restore",
+     "short": "the check",
+     "after": [
+      "rebuild"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-DEPLOY-R605.3"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "rebuild",
+     "label": "Rebuild the host",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "The host has its role again, and each missing piece of data is named.",
+    "statements": [
+     {
+      "text": "A workload starts from its recorded digest.",
+      "from": [
+       "record",
+       "rebuild"
+      ]
+     },
+     {
+      "text": "A data set with no backup is named, not invented.",
+      "from": [
+       "check"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each data restore and empty start asks on its own.",
+   "aliases": []
+  }
+ ]
+}
