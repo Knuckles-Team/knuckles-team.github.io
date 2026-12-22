@@ -1,0 +1,68 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {},
+ "use_cases": [
+  {
+   "id": "which-system-holds-the-truth",
+   "title": "The ontology states which system holds each concept",
+   "question": "Which system is the source of truth for my shopping list, my stock, my recipes and my hosts, and where does a change go?",
+   "asked_by": "Someone who runs several household systems",
+   "who": [
+    "home",
+    "platform"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "For each kind of record the answer names the system to write to, the fallback and each copy.",
+   "situation": "I have a stock system, a recipe system and a host inventory, and I keep forgetting which one is right. The assistant asks the engine which system holds each kind of record and where a change goes, explains it and names any system that is not connected. A change to that order is only ever a proposal that I approve. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "coverage",
+     "kind": "read",
+     "label": "Answer the precedence, the connected systems and the write target",
+     "short": "the sources",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SRC-AUTH-R014.4"
+     }
+    },
+    {
+     "id": "explain",
+     "kind": "reason",
+     "label": "Explain each answer and name what is not connected",
+     "short": "the explanation",
+     "after": [
+      "coverage"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "One write target for each kind of record, with its fallback and copies.",
+    "statements": [
+     {
+      "text": "The shopping list belongs to the stock system, or else to the recipe system.",
+      "from": [
+       "coverage",
+       "explain"
+      ]
+     },
+     {
+      "text": "A host's purchase facts belong to the asset register.",
+      "from": [
+       "explain"
+      ]
+     }
+    ]
+   },
+   "run_note": "Nothing is written.",
+   "aliases": []
+  }
+ ]
+}

@@ -1,0 +1,1555 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {},
+ "use_cases": [
+  {
+   "id": "deals-for-my-meal-plan",
+   "title": "The meal plan is bought at the best offers",
+   "question": "Where do I get this week's meal plan cheapest at my chosen stores and farms, with my criteria met?",
+   "asked_by": "The person who shops for a household",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "plan",
+    "find-out"
+   ],
+   "summary": "What the planned meals need is matched with offers at the stores and farms I chose, and the list is written after I approve it.",
+   "situation": "I have the week's dinners planned in Mealie and I want to buy them where they cost least without giving up my criteria. The assistant reads what the meals need, reads the offers that are still valid, picks an offer for each line and writes one shopping list grouped by store. It writes the list only when I approve, and it buys nothing. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "needs",
+     "kind": "read",
+     "label": "Read what the planned meals need",
+     "short": "the needs",
+     "after": [],
+     "connector": "mealie-mcp",
+     "planned": {
+      "repo": "mealie-mcp",
+      "row": "CONN-MEALIE-MCP-CONNECTOR-CONTENT-R026.3"
+     },
+     "tool": "mealie_plan_ingredients"
+    },
+    {
+     "id": "offers",
+     "kind": "read",
+     "label": "Read the valid offers of my stores and farms",
+     "short": "the offers",
+     "after": [],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.2"
+     },
+     "tool": "cornucopia_offers"
+    },
+    {
+     "id": "choose",
+     "kind": "reason",
+     "label": "Choose an offer for each needed line",
+     "short": "the choice",
+     "after": [
+      "needs",
+      "offers"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.5"
+     }
+    },
+    {
+     "id": "holder",
+     "kind": "reason",
+     "label": "Name the system that holds the shopping list",
+     "short": "the list holder",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SRC-AUTH-R014.4"
+     }
+    },
+    {
+     "id": "list",
+     "kind": "act",
+     "label": "Write the list grouped by store",
+     "short": "the list",
+     "after": [
+      "choose",
+      "holder"
+     ],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R003.2"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "list",
+     "label": "Write the shopping list",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "grocy-connector",
+       "path": "specs/grocy-connector/requirements.md",
+       "quote": "Trigger: When a person confirms what to buy",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "Each needed item is on the list once, with its store, price and the end date of the offer.",
+    "statements": [
+     {
+      "text": "Rice is cheapest at one store until the offer ends.",
+      "from": [
+       "offers",
+       "choose"
+      ]
+     },
+     {
+      "text": "Each item appears once.",
+      "from": [
+       "needs",
+       "list"
+      ]
+     }
+    ]
+   },
+   "run_note": "I buy it myself.",
+   "aliases": []
+  },
+  {
+   "id": "cook-from-this-weeks-deals",
+   "title": "Recipes are chosen from this week's offers",
+   "question": "What can I cook this week from what is on offer and in season near me?",
+   "asked_by": "A home cook who follows the season",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "plan"
+   ],
+   "summary": "Recipes are found for what is on offer and in season near me, ranked by cost, and the ones I choose go on the meal plan.",
+   "situation": "I would rather cook what is cheap and fresh this week than shop for a fixed list. The assistant reads the offers and the farm products in season, finds recipes in Mealie that use those foods, ranks them and shows which offers each recipe uses. It adds recipes to the plan only when I approve. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "offers",
+     "kind": "read",
+     "label": "Read the current offers",
+     "short": "the offers",
+     "after": [],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.2"
+     },
+     "tool": "cornucopia_offers"
+    },
+    {
+     "id": "season",
+     "kind": "read",
+     "label": "Read the farm products in season",
+     "short": "the season",
+     "after": [],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.1"
+     },
+     "tool": "cornucopia_places_near"
+    },
+    {
+     "id": "recipes",
+     "kind": "read",
+     "label": "Find recipes for those foods",
+     "short": "the recipes",
+     "after": [
+      "offers",
+      "season"
+     ],
+     "connector": "mealie-mcp",
+     "planned": {
+      "repo": "mealie-mcp",
+      "row": "CONN-MEALIE-MCP-CONNECTOR-CONTENT-R026.5"
+     },
+     "tool": "mealie_find_recipes"
+    },
+    {
+     "id": "rank",
+     "kind": "reason",
+     "label": "Rank the recipes by offer and cost",
+     "short": "the ranking",
+     "after": [
+      "recipes"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R009.3"
+     }
+    },
+    {
+     "id": "plan",
+     "kind": "act",
+     "label": "Add the chosen recipes to the meal plan",
+     "short": "the meal plan",
+     "after": [
+      "rank"
+     ],
+     "connector": "mealie-mcp",
+     "tool": "mealie_post_households_mealplans",
+     "agent": "mealie-mcp/prompts/mealie-meal-planner"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "plan",
+     "label": "Add the recipes to the plan",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "mealie-mcp/prompts/mealie-meal-planner"
+   ],
+   "answer": {
+    "intro": "A short ranked list of recipes, each with the offers it uses.",
+    "statements": [
+     {
+      "text": "Squash is in season and on offer, so the soup ranks high.",
+      "from": [
+       "season",
+       "rank"
+      ]
+     },
+     {
+      "text": "The plan holds only the recipes you chose.",
+      "from": [
+       "plan"
+      ]
+     }
+    ]
+   },
+   "run_note": "No nutrition target is used here.",
+   "aliases": []
+  },
+  {
+   "id": "farm-fresh-near-me",
+   "title": "Local farms and markets are found with their dates",
+   "question": "Which farmers markets, farm shares and farm stands near me are open this week and carry what I want?",
+   "asked_by": "Someone who likes to buy from nearby farms",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Farms and markets near the area in my own settings, with opening times, products, the date of the record and its source.",
+   "situation": "I want fresh eggs and vegetables from people nearby. The assistant searches for places around the area I set for myself, orders them by distance, and says what it does not know, for example whether a farm stand still takes my payment programme. It shows the distance and never repeats where I live. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "places",
+     "kind": "read",
+     "label": "Search farms, markets and stands near my area",
+     "short": "the places",
+     "after": [],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.1"
+     },
+     "tool": "cornucopia_places_near"
+    },
+    {
+     "id": "order",
+     "kind": "reason",
+     "label": "Order by distance and state what is unknown",
+     "short": "the answer",
+     "after": [
+      "places"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-BUILTIN-R090.2"
+     }
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "Each place comes with its distance, opening times, products and source link.",
+    "statements": [
+     {
+      "text": "A farm stand nearby states that it is open this week.",
+      "from": [
+       "places"
+      ]
+     },
+     {
+      "text": "An old record is marked as not confirmed this year.",
+      "from": [
+       "order"
+      ]
+     }
+    ]
+   },
+   "run_note": "Nothing is written. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "private"
+   ]
+  },
+  {
+   "id": "swap-to-meet-my-criteria",
+   "title": "List items that miss a criterion get a proposed swap",
+   "question": "Which items on my list are not organic or contain what I avoid, and what can I buy in their place?",
+   "asked_by": "A shopper with strict food criteria",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out",
+    "plan"
+   ],
+   "summary": "Items on my list that miss a criterion are named with their evidence, and a swap is added only when I accept it.",
+   "situation": "I want organic food and I avoid some ingredients. The assistant reads my list from Grocy, checks each product against certification and label records, looks for products that meet the claim and their offers, and proposes a swap for each failing item. I approve each replacement. A claim counts only from a certificate or a label, and a product with missing facts is shown as unverified. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "list",
+     "kind": "read",
+     "label": "Read my shopping list",
+     "short": "the list",
+     "after": [],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R003.1"
+     },
+     "tool": "grocy_shopping_list"
+    },
+    {
+     "id": "facts",
+     "kind": "read",
+     "label": "Read the certificate and label records",
+     "short": "the records",
+     "after": [
+      "list"
+     ],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.3"
+     },
+     "tool": "cornucopia_product_facts"
+    },
+    {
+     "id": "candidates",
+     "kind": "read",
+     "label": "Find products that meet each claim",
+     "short": "the candidates",
+     "after": [
+      "facts"
+     ],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.4"
+     },
+     "tool": "cornucopia_swap_candidates"
+    },
+    {
+     "id": "offers",
+     "kind": "read",
+     "label": "Read the offers for those products",
+     "short": "the offers",
+     "after": [
+      "candidates"
+     ],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.2"
+     },
+     "tool": "cornucopia_offers"
+    },
+    {
+     "id": "choose",
+     "kind": "reason",
+     "label": "Choose a swap for each item",
+     "short": "the swaps",
+     "after": [
+      "offers"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.5"
+     }
+    },
+    {
+     "id": "add",
+     "kind": "act",
+     "label": "Add the accepted products",
+     "short": "the additions",
+     "after": [
+      "choose"
+     ],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R003.2"
+     }
+    },
+    {
+     "id": "remove",
+     "kind": "act",
+     "label": "Remove the items they replace",
+     "short": "the removals",
+     "after": [
+      "add"
+     ],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R003.3"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "add",
+     "label": "Add the replacement",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "grocy-connector",
+       "path": "specs/grocy-connector/requirements.md",
+       "quote": "Trigger: When a person confirms what to buy",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    },
+    {
+     "step": "remove",
+     "label": "Remove the replaced item",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "grocy-connector",
+       "path": "specs/grocy-connector/requirements.md",
+       "quote": "`CONN-GROCY-CONNECTOR-R003.3`",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "Each item is marked as meeting, failing or unverified, with its evidence.",
+    "statements": [
+     {
+      "text": "The listed oats carry no certificate, so they show as unverified.",
+      "from": [
+       "facts"
+      ]
+     },
+     {
+      "text": "An accepted swap replaces the old line.",
+      "from": [
+       "add",
+       "remove"
+      ]
+     }
+    ]
+   },
+   "run_note": "The package label decides.",
+   "aliases": []
+  },
+  {
+   "id": "price-watch-on-staples",
+   "title": "Staples are watched against their own price history",
+   "question": "Tell me when a staple I buy is really cheap, compared with what it usually costs.",
+   "asked_by": "Someone who buys the same staples every week",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out",
+    "keep-in-sync"
+   ],
+   "summary": "A weekly check compares offers with what I usually pay and tells me only about real price drops.",
+   "situation": "I buy the same coffee, rice and oil all year and I want to know when one of them is really cheap. A weekly job reads the offers at my stores, compares each unit price with my own earlier observations and writes a message only for a price below the usual one. I approve the schedule once. The price history begins with the first run. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "offers",
+     "kind": "read",
+     "label": "Read the offers for the watched products",
+     "short": "the offers",
+     "after": [],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.2"
+     },
+     "tool": "cornucopia_offers"
+    },
+    {
+     "id": "compare",
+     "kind": "reason",
+     "label": "Compare each unit price with my own history",
+     "short": "the comparison",
+     "after": [
+      "offers"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.4"
+     }
+    },
+    {
+     "id": "message",
+     "kind": "reason",
+     "label": "Keep only real price drops and write the message",
+     "short": "the message",
+     "after": [
+      "compare"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-BUILTIN-R090.2"
+     }
+    },
+    {
+     "id": "schedule",
+     "kind": "act",
+     "label": "Set up the weekly job",
+     "short": "the schedule",
+     "after": [
+      "message"
+     ],
+     "operation": {
+      "id": "schedules.create",
+      "effect": "write",
+      "scope": "loops:control"
+     },
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "send",
+     "kind": "act",
+     "label": "Send the message to me",
+     "short": "the notice",
+     "after": [
+      "schedule"
+     ],
+     "operation": {
+      "id": "messaging.inbox.send",
+      "effect": "write",
+      "scope": "bus:write"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "schedule",
+     "label": "Set up the weekly job",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "send",
+     "label": "Send me the message",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "You hear from it only when a price is below what you usually pay.",
+    "statements": [
+     {
+      "text": "Coffee is below your usual unit price, based on your earlier observations.",
+      "from": [
+       "offers",
+       "compare"
+      ]
+     },
+     {
+      "text": "A week with no real drop sends nothing.",
+      "from": [
+       "message"
+      ]
+     }
+    ]
+   },
+   "run_note": "The message goes only to the person who set up the job.",
+   "aliases": []
+  },
+  {
+   "id": "food-spending-against-plan-cost",
+   "title": "Food spending is compared with the plan's cost",
+   "question": "What did we spend on food this month, and what would the plan have cost at the best offers?",
+   "asked_by": "The person who watches the household budget",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Booked food spending is set against what the meal plan would have cost at the best offers.",
+   "situation": "At the end of the month I want to know what we spent on food and how that compares with the plan. The assistant reads the food spending by category from Firefly, the meal plans of the same days from Mealie and the offers still held for those days, and shows booked spending, estimated plan cost and the difference. Lines without a price are counted, not guessed. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "spent",
+     "kind": "read",
+     "label": "Read the food spending by category and outlet",
+     "short": "the spending",
+     "after": [],
+     "connector": "firefly-iii-mcp",
+     "planned": {
+      "repo": "firefly-iii-mcp",
+      "row": "CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R010.1"
+     },
+     "tool": "firefly_category_spend"
+    },
+    {
+     "id": "plans",
+     "kind": "read",
+     "label": "Read the meal plans of the same days",
+     "short": "the meal plans",
+     "after": [],
+     "connector": "mealie-mcp",
+     "tool": "mealie_get_households_mealplans",
+     "agent": "mealie-mcp/prompts/mealie-meal-planner"
+    },
+    {
+     "id": "offers",
+     "kind": "read",
+     "label": "Read the offers of those days",
+     "short": "the offers",
+     "after": [
+      "plans"
+     ],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.2"
+     },
+     "tool": "cornucopia_offers"
+    },
+    {
+     "id": "compare",
+     "kind": "reason",
+     "label": "Compare spending with the plan's cost",
+     "short": "the difference",
+     "after": [
+      "spent",
+      "offers"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.6"
+     }
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "mealie-mcp/prompts/mealie-meal-planner"
+   ],
+   "answer": {
+    "intro": "Booked spending, the estimated plan cost and the difference.",
+    "statements": [
+     {
+      "text": "Spending was above the estimate for the plan.",
+      "from": [
+       "spent",
+       "compare"
+      ]
+     },
+     {
+      "text": "Some lines have no price and are counted as such.",
+      "from": [
+       "offers",
+       "compare"
+      ]
+     },
+     {
+      "text": "This is educational and is not financial advice.",
+      "from": [
+       "compare"
+      ]
+     }
+    ]
+   },
+   "run_note": "Nothing is written. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "finance",
+    "private"
+   ]
+  },
+  {
+   "id": "what-is-in-my-pantry",
+   "title": "The pantry states what is on hand and what expires",
+   "question": "What is in my pantry, what expires soon, what is open and what is below its minimum?",
+   "asked_by": "The person who keeps the pantry",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Stock, soon-expiring, open and below-minimum food in the same view.",
+   "situation": "Before I plan or shop I want to know what is in the pantry. The assistant reads the stock and its locations from Grocy, and the engine groups what expires soon, what is open and what is below its minimum, each with quantity, place, date and value. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "stock",
+     "kind": "read",
+     "label": "Read the stock with open amounts and minimums",
+     "short": "the stock",
+     "after": [],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R001.1"
+     },
+     "tool": "grocy_stock"
+    },
+    {
+     "id": "places",
+     "kind": "read",
+     "label": "Read the locations",
+     "short": "the places",
+     "after": [],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R001.4"
+     },
+     "tool": "grocy_locations"
+    },
+    {
+     "id": "onhand",
+     "kind": "reason",
+     "label": "Answer what is on hand",
+     "short": "what is on hand",
+     "after": [
+      "stock",
+      "places"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.1"
+     }
+    },
+    {
+     "id": "expiring",
+     "kind": "reason",
+     "label": "Answer what expires soon",
+     "short": "what expires",
+     "after": [
+      "stock"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.1"
+     }
+    },
+    {
+     "id": "low",
+     "kind": "reason",
+     "label": "Answer what is below its minimum",
+     "short": "what is low",
+     "after": [
+      "stock"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.1"
+     }
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "Each group with quantity, unit, location, date and value.",
+    "statements": [
+     {
+      "text": "The yogurt expires soon and the flour is below its minimum.",
+      "from": [
+       "expiring",
+       "low"
+      ]
+     },
+     {
+      "text": "Each item shows where it is.",
+      "from": [
+       "places",
+       "onhand"
+      ]
+     }
+    ]
+   },
+   "run_note": "Nothing is written.",
+   "aliases": []
+  },
+  {
+   "id": "cook-from-what-i-have",
+   "title": "Meals use what is on hand, the oldest first",
+   "question": "What can I cook from what I have, and what is missing by only one or two things?",
+   "asked_by": "A home cook who hates throwing food away",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "plan"
+   ],
+   "summary": "Meals that need no shopping come first, oldest food first, then meals missing only a little.",
+   "situation": "On a weekday evening I want dinner from what is already in the kitchen. The assistant reads the stock and dates from Grocy, finds recipes in Mealie for those foods, reads my nutrition target if I have one, lists what is missing and ranks by expiry. It adds a meal to the plan only when I approve. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "stock",
+     "kind": "read",
+     "label": "Read the stock and its dates",
+     "short": "the stock",
+     "after": [],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R001.1"
+     },
+     "tool": "grocy_stock"
+    },
+    {
+     "id": "recipes",
+     "kind": "read",
+     "label": "Find recipes for those foods",
+     "short": "the recipes",
+     "after": [
+      "stock"
+     ],
+     "connector": "mealie-mcp",
+     "planned": {
+      "repo": "mealie-mcp",
+      "row": "CONN-MEALIE-MCP-CONNECTOR-CONTENT-R026.5"
+     },
+     "tool": "mealie_find_recipes"
+    },
+    {
+     "id": "target",
+     "kind": "read",
+     "label": "Read my target if I have one",
+     "short": "my target",
+     "after": [],
+     "connector": "wger-agent",
+     "tool": "wger_get_nutrition_plan_info",
+     "agent": "wger-agent/prompts/wger-nutrition-coach"
+    },
+    {
+     "id": "short",
+     "kind": "reason",
+     "label": "List what is missing",
+     "short": "what is missing",
+     "after": [
+      "recipes"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.3"
+     }
+    },
+    {
+     "id": "rank",
+     "kind": "reason",
+     "label": "Rank by expiry, then target",
+     "short": "the ranking",
+     "after": [
+      "short",
+      "target"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R009.3"
+     }
+    },
+    {
+     "id": "plan",
+     "kind": "act",
+     "label": "Add the chosen meal to the plan",
+     "short": "the meal plan",
+     "after": [
+      "rank"
+     ],
+     "connector": "mealie-mcp",
+     "tool": "mealie_post_households_mealplans",
+     "agent": "mealie-mcp/prompts/mealie-meal-planner"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "plan",
+     "label": "Add the meal to the plan",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "wger-agent/prompts/wger-nutrition-coach",
+    "mealie-mcp/prompts/mealie-meal-planner"
+   ],
+   "answer": {
+    "intro": "Meals that need no shopping, then meals that miss a little.",
+    "statements": [
+     {
+      "text": "The spinach that expires first is in the first dinner.",
+      "from": [
+       "stock",
+       "rank"
+      ]
+     },
+     {
+      "text": "The second choice misses only lemons.",
+      "from": [
+       "short"
+      ]
+     },
+     {
+      "text": "This is educational and is not medical or dietetic advice.",
+      "from": [
+       "plan"
+      ]
+     }
+    ]
+   },
+   "run_note": "It works without a nutrition target. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "health",
+    "private"
+   ]
+  },
+  {
+   "id": "shop-only-for-what-is-missing",
+   "title": "The list holds only what the plan lacks",
+   "question": "What does next week's plan still need, and where is it cheapest?",
+   "asked_by": "A shopper who does not want doubles",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "plan",
+    "keep-in-sync"
+   ],
+   "summary": "The list holds only what the planned meals still need, with the best offer for each.",
+   "situation": "I do not want to buy what I already have. The assistant reads what next week's meals need from Mealie and what Grocy holds, computes the missing lines, finds offers, asks which system holds the shopping list and writes each missing item there once, after I approve. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "needs",
+     "kind": "read",
+     "label": "Read what the planned meals need",
+     "short": "the needs",
+     "after": [],
+     "connector": "mealie-mcp",
+     "planned": {
+      "repo": "mealie-mcp",
+      "row": "CONN-MEALIE-MCP-CONNECTOR-CONTENT-R026.3"
+     },
+     "tool": "mealie_plan_ingredients"
+    },
+    {
+     "id": "stock",
+     "kind": "read",
+     "label": "Read the stock",
+     "short": "the stock",
+     "after": [],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R001.1"
+     },
+     "tool": "grocy_stock"
+    },
+    {
+     "id": "short",
+     "kind": "reason",
+     "label": "Compute the missing lines",
+     "short": "what is missing",
+     "after": [
+      "needs",
+      "stock"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.3"
+     }
+    },
+    {
+     "id": "offers",
+     "kind": "read",
+     "label": "Read offers for those lines",
+     "short": "the offers",
+     "after": [
+      "short"
+     ],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.2"
+     },
+     "tool": "cornucopia_offers"
+    },
+    {
+     "id": "choose",
+     "kind": "reason",
+     "label": "Choose the offers",
+     "short": "the choice",
+     "after": [
+      "offers"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.5"
+     }
+    },
+    {
+     "id": "holder",
+     "kind": "reason",
+     "label": "Name the system that holds the shopping list",
+     "short": "the list holder",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SRC-AUTH-R014.4"
+     }
+    },
+    {
+     "id": "list",
+     "kind": "act",
+     "label": "Write the lines to the list",
+     "short": "the list",
+     "after": [
+      "choose",
+      "holder"
+     ],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R003.2"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "list",
+     "label": "Write the shopping list",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "grocy-connector",
+       "path": "specs/grocy-connector/requirements.md",
+       "quote": "Trigger: When a person confirms what to buy",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "Each missing item once, with the best offer that meets your criteria.",
+    "statements": [
+     {
+      "text": "Eggs are in stock, so they are not listed.",
+      "from": [
+       "stock",
+       "short"
+      ]
+     },
+     {
+      "text": "Each line names its store.",
+      "from": [
+       "choose",
+       "list"
+      ]
+     }
+    ]
+   },
+   "run_note": "The engine names the list to write to.",
+   "aliases": []
+  },
+  {
+   "id": "put-the-groceries-away",
+   "title": "A receipt becomes stock and a booking",
+   "question": "Here is my grocery receipt: put the items into the pantry and book the purchase.",
+   "asked_by": "Someone unpacking the shopping",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "keep-in-sync"
+   ],
+   "summary": "The receipt is filed, its items go into the pantry and the purchase is booked once, each after my approval.",
+   "situation": "I come home with groceries and a receipt. The assistant files it in Paperless, reads its lines, matches them to products, shows me lines, amounts and dates to correct, adds the food to Grocy and books the purchase in Firefly with the receipt attached. Filing, stock and booking each need my approval. A best-before date that the receipt lacks is asked for or left empty. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "receipt",
+     "kind": "input",
+     "label": "Hand over the receipt",
+     "short": "the receipt",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the grocery receipt"
+     }
+    },
+    {
+     "id": "file",
+     "kind": "act",
+     "label": "File the receipt",
+     "short": "the filing",
+     "after": [
+      "receipt"
+     ],
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_post_document",
+     "agent": "paperless-ngx-mcp/prompts/paperless-ngx-archivist"
+    },
+    {
+     "id": "lines",
+     "kind": "read",
+     "label": "Read its lines",
+     "short": "the lines",
+     "after": [
+      "file"
+     ],
+     "connector": "paperless-ngx-mcp",
+     "planned": {
+      "repo": "this",
+      "row": "ORG-CATALOGUE-R033.4"
+     },
+     "tool": "paperless_receipt_lines"
+    },
+    {
+     "id": "match",
+     "kind": "reason",
+     "label": "Match each line to a product",
+     "short": "the matches",
+     "after": [
+      "lines"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R007.5"
+     }
+    },
+    {
+     "id": "review",
+     "kind": "reason",
+     "label": "Show lines, amounts and dates for correction",
+     "short": "the review",
+     "after": [
+      "match"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-BUILTIN-R090.5"
+     }
+    },
+    {
+     "id": "stock",
+     "kind": "act",
+     "label": "Add the purchases to stock",
+     "short": "the stock entry",
+     "after": [
+      "review"
+     ],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R002.1"
+     }
+    },
+    {
+     "id": "book",
+     "kind": "act",
+     "label": "Book the purchase and link the receipt",
+     "short": "the booking",
+     "after": [
+      "review"
+     ],
+     "connector": "firefly-iii-mcp",
+     "planned": {
+      "repo": "firefly-iii-mcp",
+      "row": "CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R010.2"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "file",
+     "label": "File the receipt",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "stock",
+     "label": "Add to stock",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "grocy-connector",
+       "path": "specs/grocy-connector/requirements.md",
+       "quote": "Trigger: When a person confirms the lines of a purchase",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    },
+    {
+     "step": "book",
+     "label": "Book the purchase",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "firefly-iii-mcp",
+       "path": "specs/connector-content/requirements.md",
+       "quote": "Trigger: When a person confirms the booking of a receipt or an order",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "paperless-ngx-mcp/prompts/paperless-ngx-archivist"
+   ],
+   "answer": {
+    "intro": "Stock, archive and ledger hold the purchase once.",
+    "statements": [
+     {
+      "text": "The receipt's lines become stock entries you have checked.",
+      "from": [
+       "review",
+       "stock"
+      ]
+     },
+     {
+      "text": "The booking links back to the filed receipt.",
+      "from": [
+       "book"
+      ]
+     },
+     {
+      "text": "This is educational and is not financial advice.",
+      "from": [
+       "book"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each write is its own approval. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "finance",
+    "private"
+   ]
+  },
+  {
+   "id": "cooked-it-so-consume-it",
+   "title": "A cooked meal updates recipe, stock and diary",
+   "question": "We cooked this meal: take its ingredients out of stock and log my serving.",
+   "asked_by": "A cook who keeps stock and diary",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "keep-in-sync"
+   ],
+   "summary": "A shared review covers marking the recipe cooked, taking the food from stock and logging my serving.",
+   "situation": "We cooked a meal from the plan. The assistant reads it and its ingredients, matches them to stock and to diary foods, shows the three changes together, then marks the recipe cooked, takes the food out of Grocy oldest first and logs my own serving in wger. I can refuse any of the writes on its own. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "meal",
+     "kind": "read",
+     "label": "Read the planned meal",
+     "short": "the meal",
+     "after": [],
+     "connector": "mealie-mcp",
+     "tool": "mealie_get_households_mealplans",
+     "agent": "mealie-mcp/prompts/mealie-meal-planner"
+    },
+    {
+     "id": "lines",
+     "kind": "read",
+     "label": "Read its ingredients for the servings",
+     "short": "the ingredients",
+     "after": [
+      "meal"
+     ],
+     "connector": "mealie-mcp",
+     "planned": {
+      "repo": "mealie-mcp",
+      "row": "CONN-MEALIE-MCP-CONNECTOR-CONTENT-R026.3"
+     },
+     "tool": "mealie_plan_ingredients"
+    },
+    {
+     "id": "match",
+     "kind": "reason",
+     "label": "Match ingredients to stock and diary foods",
+     "short": "the matches",
+     "after": [
+      "lines"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R007.5"
+     }
+    },
+    {
+     "id": "review",
+     "kind": "reason",
+     "label": "Show the three changes together",
+     "short": "the review",
+     "after": [
+      "match"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-FLEET-R100"
+     }
+    },
+    {
+     "id": "mark",
+     "kind": "act",
+     "label": "Mark the recipe as cooked",
+     "short": "the cooked mark",
+     "after": [
+      "review"
+     ],
+     "connector": "mealie-mcp",
+     "planned": {
+      "repo": "mealie-mcp",
+      "row": "CONN-MEALIE-MCP-CONNECTOR-CONTENT-R026.4"
+     }
+    },
+    {
+     "id": "consume",
+     "kind": "act",
+     "label": "Take the ingredients from stock, oldest first",
+     "short": "the stock change",
+     "after": [
+      "review"
+     ],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R002.2"
+     }
+    },
+    {
+     "id": "log",
+     "kind": "act",
+     "label": "Log my own serving",
+     "short": "the diary",
+     "after": [
+      "review"
+     ],
+     "connector": "wger-agent",
+     "planned": {
+      "repo": "wger-agent",
+      "row": "CONN-WGER-AGENT-CONNECTOR-CONTENT-R025.4"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "mark",
+     "label": "Mark as cooked",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "mealie-mcp",
+       "path": "specs/connector-content/requirements.md",
+       "quote": "Trigger: When a person confirms that a recipe was cooked",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    },
+    {
+     "step": "consume",
+     "label": "Take from stock",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "grocy-connector",
+       "path": "specs/grocy-connector/requirements.md",
+       "quote": "Trigger: When a person confirms that food was used or thrown away",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    },
+    {
+     "step": "log",
+     "label": "Log my serving",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "wger-agent",
+       "path": "specs/connector-content/requirements.md",
+       "quote": "One confirmation covers the whole meal and not each line, or an approved plan that names this meal",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "mealie-mcp/prompts/mealie-meal-planner"
+   ],
+   "answer": {
+    "intro": "The recipe is marked, the stock is lower and the diary holds one serving.",
+    "statements": [
+     {
+      "text": "The stock falls by the amounts used.",
+      "from": [
+       "consume"
+      ]
+     },
+     {
+      "text": "Only your own serving is logged.",
+      "from": [
+       "log"
+      ]
+     },
+     {
+      "text": "This is educational and is not medical or dietetic advice.",
+      "from": [
+       "log"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each write can be refused alone. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "health",
+    "private"
+   ]
+  }
+ ]
+}

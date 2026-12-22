@@ -1,0 +1,818 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {},
+ "use_cases": [
+  {
+   "id": "what-should-i-eat-for-my-training",
+   "title": "A daily target follows from the training",
+   "question": "What calories and macros should I eat for my training?",
+   "asked_by": "Someone who trains and cooks at home",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out",
+    "plan"
+   ],
+   "summary": "A daily target for energy and macros is derived from my weights, training and goals, with each step explained.",
+   "situation": "I train and I want to know what to eat for it. The assistant reads my weights, training volume and goals from wger, the engine computes a daily target, and the coach explains each input and assumption. Nothing is saved here; storing an accepted target is a separate run with its own confirmation. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "inputs",
+     "kind": "read",
+     "label": "Read weights, training volume and goals",
+     "short": "my inputs",
+     "after": [],
+     "connector": "wger-agent",
+     "planned": {
+      "repo": "wger-agent",
+      "row": "CONN-WGER-AGENT-CONNECTOR-CONTENT-R025.2"
+     },
+     "tool": "wger_target_inputs"
+    },
+    {
+     "id": "target",
+     "kind": "reason",
+     "label": "Compute a daily target",
+     "short": "the target",
+     "after": [
+      "inputs"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R009.2"
+     }
+    },
+    {
+     "id": "explain",
+     "kind": "reason",
+     "label": "Explain each input and step",
+     "short": "the explanation",
+     "after": [
+      "target"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "A target for energy, protein, carbohydrate and fat, with how it was derived.",
+    "statements": [
+     {
+      "text": "The protein target follows from your weight and training volume.",
+      "from": [
+       "inputs",
+       "target"
+      ]
+     },
+     {
+      "text": "Each assumption is listed.",
+      "from": [
+       "explain"
+      ]
+     },
+     {
+      "text": "This is educational and is not medical or dietetic advice.",
+      "from": [
+       "explain"
+      ]
+     }
+    ]
+   },
+   "run_note": "Nothing is written. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "health",
+    "private"
+   ]
+  },
+  {
+   "id": "meal-plan-for-my-target-on-a-budget",
+   "title": "A meal plan meets the target at a low cost",
+   "question": "Plan next week's meals to meet my training target for a fair price.",
+   "asked_by": "Someone who trains on a budget",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "plan"
+   ],
+   "summary": "Next week's meals are fitted to my training target, the stock I have and current offers, and written after I approve.",
+   "situation": "I want next week's meals to meet my target for a fair price. The assistant reads my accepted target, finds recipes with nutrition per serving, looks at what is in stock and on offer, fills the open slots and lists what is missing. Writing the meal plan and writing the shopping list are two approvals. It writes nothing to the training system. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "target",
+     "kind": "read",
+     "label": "Read my accepted target",
+     "short": "my target",
+     "after": [],
+     "connector": "wger-agent",
+     "tool": "wger_get_nutrition_plan_info",
+     "agent": "wger-agent/prompts/wger-nutrition-coach"
+    },
+    {
+     "id": "recipes",
+     "kind": "read",
+     "label": "Find recipes with nutrition per serving",
+     "short": "the recipes",
+     "after": [],
+     "connector": "mealie-mcp",
+     "planned": {
+      "repo": "mealie-mcp",
+      "row": "CONN-MEALIE-MCP-CONNECTOR-CONTENT-R026.5"
+     },
+     "tool": "mealie_find_recipes"
+    },
+    {
+     "id": "stock",
+     "kind": "read",
+     "label": "Read the stock",
+     "short": "the stock",
+     "after": [],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R001.1"
+     },
+     "tool": "grocy_stock"
+    },
+    {
+     "id": "offers",
+     "kind": "read",
+     "label": "Read the valid offers",
+     "short": "the offers",
+     "after": [],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.2"
+     },
+     "tool": "cornucopia_offers"
+    },
+    {
+     "id": "fill",
+     "kind": "reason",
+     "label": "Fill the open meals",
+     "short": "the week",
+     "after": [
+      "target",
+      "recipes",
+      "stock",
+      "offers"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R009.3"
+     }
+    },
+    {
+     "id": "short",
+     "kind": "reason",
+     "label": "List what is missing",
+     "short": "what is missing",
+     "after": [
+      "fill"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R009.3"
+     }
+    },
+    {
+     "id": "holder",
+     "kind": "reason",
+     "label": "Name the system that holds the shopping list",
+     "short": "the list holder",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SRC-AUTH-R014.4"
+     }
+    },
+    {
+     "id": "plan",
+     "kind": "act",
+     "label": "Write the meal plan",
+     "short": "the meal plan",
+     "after": [
+      "fill"
+     ],
+     "connector": "mealie-mcp",
+     "tool": "mealie_post_households_mealplans",
+     "agent": "mealie-mcp/prompts/mealie-meal-planner"
+    },
+    {
+     "id": "list",
+     "kind": "act",
+     "label": "Write the missing items",
+     "short": "the list",
+     "after": [
+      "short",
+      "holder"
+     ],
+     "connector": "grocy-connector",
+     "planned": {
+      "repo": "grocy-connector",
+      "row": "CONN-GROCY-CONNECTOR-R003.2"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "plan",
+     "label": "Write the meal plan",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
+    {
+     "step": "list",
+     "label": "Write the missing items",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "grocy-connector",
+       "path": "specs/grocy-connector/requirements.md",
+       "quote": "Trigger: When a person confirms what to buy",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "wger-agent/prompts/wger-nutrition-coach",
+    "mealie-mcp/prompts/mealie-meal-planner"
+   ],
+   "answer": {
+    "intro": "A week near your target, and a list that holds only what is missing.",
+    "statements": [
+     {
+      "text": "Lentils on offer help reach the protein target.",
+      "from": [
+       "offers",
+       "fill"
+      ]
+     },
+     {
+      "text": "Food already in stock is not listed again.",
+      "from": [
+       "stock",
+       "short"
+      ]
+     },
+     {
+      "text": "This is educational and is not medical or dietetic advice.",
+      "from": [
+       "list"
+      ]
+     }
+    ]
+   },
+   "run_note": "A changed target is a run of its own. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "health",
+    "private"
+   ]
+  },
+  {
+   "id": "cook-this-weeks-deals-within-my-macros",
+   "title": "This week's offers are cooked within the target",
+   "question": "Which recipes use this week's deals and still fit my macros?",
+   "asked_by": "Someone who trains and hunts for deals",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "plan",
+    "find-out"
+   ],
+   "summary": "Recipes that use this week's offers and still fit my macros are ranked, and the ones I choose go on the plan.",
+   "situation": "This week's deals look good, but I do not want them to wreck my macros. The assistant reads the offers and the season, my accepted target and today's intake, finds recipes with nutrition per serving and ranks them by both. It adds to the plan only when I approve. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "offers",
+     "kind": "read",
+     "label": "Read the current offers",
+     "short": "the offers",
+     "after": [],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.2"
+     },
+     "tool": "cornucopia_offers"
+    },
+    {
+     "id": "season",
+     "kind": "read",
+     "label": "Read the farm products in season",
+     "short": "the season",
+     "after": [],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.1"
+     },
+     "tool": "cornucopia_places_near"
+    },
+    {
+     "id": "target",
+     "kind": "read",
+     "label": "Read my accepted target",
+     "short": "my target",
+     "after": [],
+     "connector": "wger-agent",
+     "tool": "wger_get_nutrition_plan_info",
+     "agent": "wger-agent/prompts/wger-nutrition-coach"
+    },
+    {
+     "id": "intake",
+     "kind": "read",
+     "label": "Read today's intake",
+     "short": "today",
+     "after": [],
+     "connector": "wger-agent",
+     "planned": {
+      "repo": "wger-agent",
+      "row": "CONN-WGER-AGENT-CONNECTOR-CONTENT-R025.5"
+     },
+     "tool": "wger_intake_days"
+    },
+    {
+     "id": "recipes",
+     "kind": "read",
+     "label": "Find recipes with nutrition per serving",
+     "short": "the recipes",
+     "after": [
+      "offers",
+      "season"
+     ],
+     "connector": "mealie-mcp",
+     "planned": {
+      "repo": "mealie-mcp",
+      "row": "CONN-MEALIE-MCP-CONNECTOR-CONTENT-R026.5"
+     },
+     "tool": "mealie_find_recipes"
+    },
+    {
+     "id": "rank",
+     "kind": "reason",
+     "label": "Rank by target and offer",
+     "short": "the ranking",
+     "after": [
+      "recipes",
+      "target",
+      "intake"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R009.3"
+     }
+    },
+    {
+     "id": "plan",
+     "kind": "act",
+     "label": "Add the chosen recipes to the plan",
+     "short": "the meal plan",
+     "after": [
+      "rank"
+     ],
+     "connector": "mealie-mcp",
+     "tool": "mealie_post_households_mealplans",
+     "agent": "mealie-mcp/prompts/mealie-meal-planner"
+    }
+   ],
+   "approvals": [
+    {
+     "step": "plan",
+     "label": "Add the recipes to the plan",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "wger-agent/prompts/wger-nutrition-coach",
+    "mealie-mcp/prompts/mealie-meal-planner"
+   ],
+   "answer": {
+    "intro": "Ranked recipes with their gap to the target and the offers they use.",
+    "statements": [
+     {
+      "text": "The bean stew uses an offer and closes most of today's protein gap.",
+      "from": [
+       "rank",
+       "intake"
+      ]
+     },
+     {
+      "text": "Only chosen recipes are added.",
+      "from": [
+       "plan"
+      ]
+     },
+     {
+      "text": "This is educational and is not medical or dietetic advice.",
+      "from": [
+       "plan"
+      ]
+     }
+    ]
+   },
+   "run_note": "Recipe nutrition is only as good as its records. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "health",
+    "private"
+   ]
+  },
+  {
+   "id": "log-what-i-ate",
+   "title": "A cooked meal is logged in the food diary",
+   "question": "I cooked and ate this meal from the plan: log it in my training diary.",
+   "asked_by": "Someone who keeps a food diary",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "keep-in-sync"
+   ],
+   "summary": "The planned meal's ingredients are matched to diary foods, shown to me, and logged after I approve.",
+   "situation": "I cooked a meal from the plan and want it in my diary without typing every ingredient. The assistant reads the planned meal and its ingredients for the servings I ate, matches each to a food in the diary, shows matched and unmatched lines, and writes the entries after one approval for the whole meal. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "meal",
+     "kind": "read",
+     "label": "Read the planned meal",
+     "short": "the meal",
+     "after": [],
+     "connector": "mealie-mcp",
+     "tool": "mealie_get_households_mealplans",
+     "agent": "mealie-mcp/prompts/mealie-meal-planner"
+    },
+    {
+     "id": "lines",
+     "kind": "read",
+     "label": "Read its ingredients for my servings",
+     "short": "the ingredients",
+     "after": [
+      "meal"
+     ],
+     "connector": "mealie-mcp",
+     "planned": {
+      "repo": "mealie-mcp",
+      "row": "CONN-MEALIE-MCP-CONNECTOR-CONTENT-R026.3"
+     },
+     "tool": "mealie_plan_ingredients"
+    },
+    {
+     "id": "match",
+     "kind": "reason",
+     "label": "Match each ingredient to a diary food",
+     "short": "the matches",
+     "after": [
+      "lines"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R007.5"
+     }
+    },
+    {
+     "id": "show",
+     "kind": "reason",
+     "label": "Show matched and unmatched lines",
+     "short": "the review",
+     "after": [
+      "match"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-BUILTIN-R090.3"
+     }
+    },
+    {
+     "id": "log",
+     "kind": "act",
+     "label": "Write the diary entries",
+     "short": "the diary",
+     "after": [
+      "show"
+     ],
+     "connector": "wger-agent",
+     "planned": {
+      "repo": "wger-agent",
+      "row": "CONN-WGER-AGENT-CONNECTOR-CONTENT-R025.4"
+     }
+    }
+   ],
+   "approvals": [
+    {
+     "step": "log",
+     "label": "Log this meal",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "wger-agent",
+       "path": "specs/connector-content/requirements.md",
+       "quote": "One confirmation covers the whole meal and not each line, or an approved plan that names this meal",
+       "label": "Written in the specification of this step",
+       "plain": "This step is specified to run only after your approval."
+      }
+     ]
+    }
+   ],
+   "agents": [
+    "mealie-mcp/prompts/mealie-meal-planner"
+   ],
+   "answer": {
+    "intro": "One diary entry per matched ingredient, in the amount you ate.",
+    "statements": [
+     {
+      "text": "Most ingredients match; the herb mix is shown as unmatched.",
+      "from": [
+       "match",
+       "show"
+      ]
+     },
+     {
+      "text": "The diary is written once for the whole meal.",
+      "from": [
+       "log"
+      ]
+     },
+     {
+      "text": "This is educational and is not medical or dietetic advice.",
+      "from": [
+       "log"
+      ]
+     }
+    ]
+   },
+   "run_note": "Another meal or a changed line needs its own approval. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "health",
+    "private"
+   ]
+  },
+  {
+   "id": "am-i-on-track",
+   "title": "Intake, weight and training are compared with the target",
+   "question": "Am I on track with my nutrition and training, and should next week change?",
+   "asked_by": "Someone a few weeks into a training plan",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Intake, weight and sessions are compared with my target, with no more than a small suggested change.",
+   "situation": "I want to know whether what I eat and how I train is moving me the right way. The assistant reads the logged days, measurements and sessions from wger, compares them with my target and explains the trend with one small suggested change. The change becomes a target only if I accept it in a separate run. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "intake",
+     "kind": "read",
+     "label": "Read the target and the logged days",
+     "short": "my intake",
+     "after": [],
+     "connector": "wger-agent",
+     "planned": {
+      "repo": "wger-agent",
+      "row": "CONN-WGER-AGENT-CONNECTOR-CONTENT-R025.5"
+     },
+     "tool": "wger_intake_days"
+    },
+    {
+     "id": "body",
+     "kind": "read",
+     "label": "Read my measurements",
+     "short": "my measurements",
+     "after": [],
+     "connector": "wger-agent",
+     "tool": "wger_get_measurements",
+     "agent": "wger-agent/prompts/wger-progress-tracker"
+    },
+    {
+     "id": "sessions",
+     "kind": "read",
+     "label": "Read my sessions",
+     "short": "my sessions",
+     "after": [],
+     "connector": "wger-agent",
+     "tool": "wger_get_workout_sessions",
+     "agent": "wger-agent/prompts/wger-progress-tracker"
+    },
+    {
+     "id": "trend",
+     "kind": "reason",
+     "label": "Compare them with the target",
+     "short": "the trend",
+     "after": [
+      "intake",
+      "body",
+      "sessions"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R009.4"
+     }
+    },
+    {
+     "id": "advise",
+     "kind": "reason",
+     "label": "Explain the trend and one suggested change",
+     "short": "the suggestion",
+     "after": [
+      "trend"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "wger-agent/prompts/wger-progress-tracker"
+   ],
+   "answer": {
+    "intro": "Mean intake, the weight trend and one small suggested change.",
+    "statements": [
+     {
+      "text": "Intake was under the target on training days.",
+      "from": [
+       "intake",
+       "trend"
+      ]
+     },
+     {
+      "text": "Weight held steady while sessions rose.",
+      "from": [
+       "body",
+       "sessions"
+      ]
+     },
+     {
+      "text": "This is educational and is not medical or dietetic advice.",
+      "from": [
+       "advise"
+      ]
+     }
+    ]
+   },
+   "run_note": "Nothing is written. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "health",
+    "private"
+   ]
+  },
+  {
+   "id": "grocery-spending-for-my-diet",
+   "title": "The diet's grocery cost is explained",
+   "question": "What does my diet cost me, and could the same target cost less?",
+   "asked_by": "Someone who wants a cheaper diet that still works",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The cost of my diet per day is shown with the foods that drive it and cheaper choices that keep the target.",
+   "situation": "I want to know what eating this way costs and whether it could cost less. The assistant reads food spending from Firefly, my target and intake from wger and current offers for the same foods, then states the cost per day, the estimate at the best offers and which foods make the difference. Not yet released: parts of this are specified and not built.",
+   "steps": [
+    {
+     "id": "spent",
+     "kind": "read",
+     "label": "Read the food spending",
+     "short": "the spending",
+     "after": [],
+     "connector": "firefly-iii-mcp",
+     "planned": {
+      "repo": "firefly-iii-mcp",
+      "row": "CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R010.1"
+     },
+     "tool": "firefly_category_spend"
+    },
+    {
+     "id": "intake",
+     "kind": "read",
+     "label": "Read my target and intake",
+     "short": "my intake",
+     "after": [],
+     "connector": "wger-agent",
+     "planned": {
+      "repo": "wger-agent",
+      "row": "CONN-WGER-AGENT-CONNECTOR-CONTENT-R025.5"
+     },
+     "tool": "wger_intake_days"
+    },
+    {
+     "id": "offers",
+     "kind": "read",
+     "label": "Read offers for the same foods",
+     "short": "the offers",
+     "after": [
+      "intake"
+     ],
+     "connector": "cornucopia-connector",
+     "planned": {
+      "repo": "cornucopia-connector",
+      "row": "CONN-CORNUCOPIA-CONNECTOR-R002.2"
+     },
+     "tool": "cornucopia_offers"
+    },
+    {
+     "id": "compare",
+     "kind": "reason",
+     "label": "Set spending against the diet's days",
+     "short": "the comparison",
+     "after": [
+      "spent",
+      "offers"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-BUSINESS-OPS-R008.6"
+     }
+    },
+    {
+     "id": "choices",
+     "kind": "reason",
+     "label": "State the cost per day and cheaper choices",
+     "short": "the choices",
+     "after": [
+      "compare"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-BUILTIN-R090.2"
+     }
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "Cost per day, the estimate at the best offers, and what drives it.",
+    "statements": [
+     {
+      "text": "Dairy drives much of the daily cost.",
+      "from": [
+       "spent",
+       "compare"
+      ]
+     },
+     {
+      "text": "A cheaper protein source would keep the target.",
+      "from": [
+       "offers",
+       "choices"
+      ]
+     },
+     {
+      "text": "This is educational and is not financial advice.",
+      "from": [
+       "choices"
+      ]
+     }
+    ]
+   },
+   "run_note": "Nothing is written.",
+   "aliases": [],
+   "guards": [
+    "finance"
+   ]
+  }
+ ]
+}

@@ -201,11 +201,21 @@
       "from": [
        "plan"
       ]
+     },
+     {
+      "text": "This is educational and is not financial advice.",
+      "from": [
+       "link"
+      ]
      }
     ]
    },
-   "run_note": "The archive and ledger change only when you confirm each write.",
-   "aliases": []
+   "run_note": "The archive and ledger change only when you confirm each write. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "finance",
+    "private"
+   ]
   },
   {
    "id": "financial-strategy-review",
@@ -310,11 +320,21 @@
       "from": [
        "options"
       ]
+     },
+     {
+      "text": "This is educational and is not financial advice.",
+      "from": [
+       "options"
+      ]
      }
     ]
    },
-   "run_note": "Read only: nothing is booked, moved or traded.",
-   "aliases": []
+   "run_note": "Read only: nothing is booked, moved or traded. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "finance",
+    "private"
+   ]
   },
   {
    "id": "exchange-holdings-to-ledger",
@@ -457,11 +477,21 @@
       "from": [
        "diff"
       ]
+     },
+     {
+      "text": "This is educational and is not financial advice.",
+      "from": [
+       "book"
+      ]
      }
     ]
    },
-   "run_note": "The ledger changes when you confirm; the exchange is only read.",
-   "aliases": []
+   "run_note": "The ledger changes when you confirm; the exchange is only read. The example values are made up.",
+   "aliases": [],
+   "guards": [
+    "finance",
+    "private"
+   ]
   }
  ]
 }
