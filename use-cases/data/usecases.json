@@ -2922,7 +2922,7 @@
   {
    "id": "triage-issues-and-vulnerabilities",
    "title": "Triage the open issues and vulnerabilities",
-   "question": "Before Monday's planning, which open issues and vulnerabilities in our GitLab group need attention first, and what should I do about each?",
+   "question": "Before Monday's planning, which open issues and vulnerabilities in our GitLab project need attention first, and what should I do about each?",
    "asked_by": "Engineering lead of a platform team",
    "who": [
     "dev"
@@ -2932,7 +2932,7 @@
     "plan"
    ],
    "summary": "Issues and vulnerabilities are read, ranked, and updating an issue is a separate step. The vulnerability read needs GitLab Ultimate.",
-   "situation": "An engineering lead prepares Monday's planning for a platform team whose backlog has grown. They ask their assistant to rank what matters. Arbora reads the open issues, finds the group and reads the group's vulnerabilities from GitLab, and the agent ranks them by impact and age. Labelling and assigning the top items is a separate step that asks first. The vulnerability read needs GitLab Ultimate.",
+   "situation": "An engineering lead prepares Monday's planning for a platform team whose backlog has grown. They ask their assistant to rank what matters. Arbora reads the open issues, finds the project and reads the project's vulnerabilities from GitLab, and the agent ranks them by impact and age. Labelling and assigning the top items is a separate step that asks first. The vulnerability read needs GitLab Ultimate.",
    "steps": [
     {
      "connector": "gitlab-api",
@@ -2946,23 +2946,23 @@
     },
     {
      "connector": "gitlab-api",
-     "tool": "gitlab_get_groups",
-     "id": "group",
+     "tool": "gitlab_get_projects",
+     "id": "project",
      "kind": "read",
-     "label": "Find the group",
-     "short": "the group",
+     "label": "Find the project",
+     "short": "the project",
      "after": []
     },
     {
      "connector": "gitlab-api",
-     "tool": "gitlab_get_group_vulnerabilities",
+     "tool": "gitlab_get_project_vulnerabilities",
      "agent": "gitlab-api/prompts/gitlab-mcp-triage-lead",
      "after": [
-      "group"
+      "project"
      ],
      "id": "vulns",
      "kind": "read",
-     "label": "Read the group's vulnerabilities (GitLab Ultimate)",
+     "label": "Read the project's vulnerabilities (GitLab Ultimate)",
      "short": "the vulnerabilities"
     },
     {

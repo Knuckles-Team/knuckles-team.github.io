@@ -172,7 +172,7 @@
      "kind": "read",
      "connector": "listmonk-api",
      "tool": "listmonk_get_lists",
-     "agent": "listmonk-api/prompts/listmonk-campaign-manager",
+     "agent": "listmonk-api/prompts/listmonk-mcp-operator",
      "label": "List the mailing lists",
      "short": "the lists",
      "after": []
@@ -182,7 +182,7 @@
      "kind": "read",
      "connector": "listmonk-api",
      "tool": "listmonk_get_templates",
-     "agent": "listmonk-api/prompts/listmonk-campaign-manager",
+     "agent": "listmonk-api/prompts/listmonk-mcp-operator",
      "label": "List the layouts",
      "short": "the layouts",
      "after": []
@@ -192,7 +192,7 @@
      "kind": "read",
      "connector": "listmonk-api",
      "tool": "listmonk_get_campaigns",
-     "agent": "listmonk-api/prompts/listmonk-campaign-manager",
+     "agent": "listmonk-api/prompts/listmonk-mcp-operator",
      "label": "List earlier campaigns to spot a duplicate",
      "short": "the earlier campaigns",
      "after": []
@@ -202,7 +202,7 @@
      "kind": "read",
      "connector": "listmonk-api",
      "tool": "listmonk_get_list",
-     "agent": "listmonk-api/prompts/listmonk-campaign-manager",
+     "agent": "listmonk-api/prompts/listmonk-mcp-operator",
      "label": "Read the list named in the request",
      "short": "the audience",
      "after": [
@@ -214,7 +214,7 @@
      "kind": "act",
      "connector": "listmonk-api",
      "tool": "listmonk_create_campaign",
-     "agent": "listmonk-api/prompts/listmonk-campaign-manager",
+     "agent": "listmonk-api/prompts/listmonk-mcp-operator",
      "label": "Create the draft from the subject, sender, body and time in the question, with the list and layout found",
      "short": "the draft",
      "after": [
@@ -228,7 +228,7 @@
      "kind": "read",
      "connector": "listmonk-api",
      "tool": "listmonk_get_campaign",
-     "agent": "listmonk-api/prompts/listmonk-campaign-manager",
+     "agent": "listmonk-api/prompts/listmonk-mcp-operator",
      "label": "Read the draft back",
      "short": "the draft read back",
      "after": [
@@ -239,9 +239,9 @@
      "id": "go",
      "kind": "act",
      "connector": "listmonk-api",
-     "tool": "listmonk_set_campaign_status",
-     "agent": "listmonk-api/prompts/listmonk-campaign-manager",
-     "label": "Set the campaign status to scheduled",
+     "tool": "listmonk_start_campaign",
+     "agent": "listmonk-api/prompts/listmonk-mcp-operator",
+     "label": "Schedule the campaign for the time you approved",
      "short": "the schedule",
      "after": [
       "draft"
@@ -255,7 +255,7 @@
      "kind": "read",
      "connector": "listmonk-api",
      "tool": "listmonk_get_campaign",
-     "agent": "listmonk-api/prompts/listmonk-campaign-manager",
+     "agent": "listmonk-api/prompts/listmonk-mcp-operator",
      "label": "Read the campaign again",
      "short": "the campaign afterwards",
      "after": [
@@ -292,14 +292,14 @@
       },
       {
        "repo": "listmonk-api",
-       "path": "listmonk_api/prompts/listmonk-campaign-manager.json",
-       "quote": "Never call listmonk_set_campaign_status with scheduled, running or cancelled without the person's approval of that exact campaign id, audience and time."
+       "path": "listmonk_api/prompts/listmonk-mcp-operator.json",
+       "quote": "call listmonk_start_campaign"
       }
      ]
     }
    ],
    "agents": [
-    "listmonk-api/prompts/listmonk-campaign-manager"
+    "listmonk-api/prompts/listmonk-mcp-operator"
    ],
    "answer": {
     "intro": "A draft exists and nothing has been sent.",
@@ -339,7 +339,7 @@
      }
     ]
    },
-   "run_note": "Creating the draft sends nothing. The same status tool can also start a send at once or cancel a scheduled send. The only guards are the agent's instructions, which ask for your approval of the exact campaign, audience and time, and arbora showing each call first.",
+   "run_note": "Creating the draft sends nothing. The tool that schedules can also start a send at once, unless it is told to use the time of the draft. The guards are a confirmation that the tool itself demands, the agent's list of calls that need approval, and arbora showing each call first.",
    "aliases": [
     "uc-q108"
    ]
