@@ -1,0 +1,2655 @@
+{
+  "schema": 2,
+  "who": [],
+  "wants": [],
+  "systems": {
+    "agfields-mcp": {
+      "name": "Fields and weather alerts",
+      "what": "farm statistics, soils, radar and weather alerts"
+    },
+    "air-quality-connector": {
+      "name": "Air quality",
+      "what": "readings of public air stations"
+    },
+    "ansible-tower-mcp": {
+      "name": "Ansible Tower",
+      "what": "automation jobs, hosts and templates"
+    },
+    "archimate-mcp": {
+      "name": "ArchiMate models",
+      "what": "the architecture model"
+    },
+    "aris-mcp": {
+      "name": "ARIS",
+      "what": "process models"
+    },
+    "atlassian-agent": {
+      "name": "Jira and Confluence",
+      "what": "tickets and team pages"
+    },
+    "audio-transcriber": {
+      "name": "Audio Transcriber",
+      "what": "recordings turned into text"
+    },
+    "audiobookshelf-mcp": {
+      "name": "Audiobookshelf",
+      "what": "audiobooks and podcasts"
+    },
+    "bellwether-mcp": {
+      "name": "Market calendars",
+      "what": "rate decisions, economic series and market totals"
+    },
+    "caddy-mcp": {
+      "name": "Caddy",
+      "what": "the web proxy and its routes"
+    },
+    "clarity-api": {
+      "name": "Microsoft Clarity",
+      "what": "behaviour of website visitors"
+    },
+    "data-science-mcp": {
+      "name": "Data science",
+      "what": "datasets, training runs and models"
+    },
+    "dockerhub-api": {
+      "name": "Docker Hub",
+      "what": "image repositories, tags and known flaws"
+    },
+    "documentdb-mcp": {
+      "name": "DocumentDB",
+      "what": "a document database"
+    },
+    "earth-observation-mcp": {
+      "name": "Satellite scenes",
+      "what": "recent pictures of the earth"
+    },
+    "egeria-mcp": {
+      "name": "Egeria",
+      "what": "data catalogue, lineage and glossary"
+    },
+    "fan-manager": {
+      "name": "Fan Manager",
+      "what": "server temperatures and fans"
+    },
+    "flight-sources-mcp": {
+      "name": "Aircraft positions",
+      "what": "aircraft in the air now"
+    },
+    "frigate-mcp": {
+      "name": "Frigate",
+      "what": "camera events and recordings"
+    },
+    "geo-news-mcp": {
+      "name": "News events",
+      "what": "news coded by place and kind"
+    },
+    "hdhomerun-mcp": {
+      "name": "HDHomeRun",
+      "what": "television channels and recordings"
+    },
+    "home-assistant-agent": {
+      "name": "Home Assistant",
+      "what": "devices, states and automations at home"
+    },
+    "immich-api": {
+      "name": "Immich",
+      "what": "photos and albums"
+    },
+    "jena-mcp": {
+      "name": "Apache Jena",
+      "what": "a graph store asked in SPARQL"
+    },
+    "kafka-mcp": {
+      "name": "Kafka",
+      "what": "queues and their readers"
+    },
+    "lakekeeper-mcp": {
+      "name": "Lakekeeper",
+      "what": "tables of the data lake and their versions"
+    },
+    "launches-mcp": {
+      "name": "Launch calendar",
+      "what": "rocket launches"
+    },
+    "legal-peripherals-mcp": {
+      "name": "Legal reference",
+      "what": "regulations, sectors and data classes"
+    },
+    "lucerna-mcp": {
+      "name": "Log and text index",
+      "what": "search in logs and documents"
+    },
+    "maritime-ais-mcp": {
+      "name": "Ships and tides",
+      "what": "ship positions, tides and currents"
+    },
+    "media-downloader": {
+      "name": "Media Downloader",
+      "what": "saved videos and channels"
+    },
+    "objectstore-mcp": {
+      "name": "Object storage",
+      "what": "buckets and files"
+    },
+    "orbital-catalog-mcp": {
+      "name": "Satellite catalogue",
+      "what": "orbits of satellites"
+    },
+    "owncast-agent": {
+      "name": "Owncast",
+      "what": "own live streams and their chat"
+    },
+    "portainer-agent": {
+      "name": "Portainer",
+      "what": "container environments and stacks"
+    },
+    "postiz-agent": {
+      "name": "Postiz",
+      "what": "social media posts and their reach"
+    },
+    "public-cameras-mcp": {
+      "name": "Public cameras",
+      "what": "cameras that their owners publish"
+    },
+    "pulselink-mcp": {
+      "name": "Pulselink",
+      "what": "posts and pages from many sources"
+    },
+    "qbittorrent-agent": {
+      "name": "qBittorrent",
+      "what": "the download client"
+    },
+    "rom-manager": {
+      "name": "Game library",
+      "what": "games, consoles and collections"
+    },
+    "seismic-events-mcp": {
+      "name": "Earthquake feed",
+      "what": "public earthquake reports"
+    },
+    "spark-mcp": {
+      "name": "Spark",
+      "what": "data jobs"
+    },
+    "technitium-dns-mcp": {
+      "name": "Technitium DNS",
+      "what": "names, block lists and address leases"
+    },
+    "transit-mobility-mcp": {
+      "name": "Shared bikes and traffic",
+      "what": "stations, bikes and traffic counts"
+    },
+    "vector-mcp": {
+      "name": "Vector store",
+      "what": "search by meaning in own collections"
+    },
+    "weather-observations-mcp": {
+      "name": "Weather observations",
+      "what": "storms and point observations"
+    },
+    "wildfire-firms-mcp": {
+      "name": "Wildfire data",
+      "what": "fire detections and incidents"
+    },
+    "world-reference-mcp": {
+      "name": "World reference data",
+      "what": "places, species, foods and climate records"
+    }
+  },
+  "use_cases": [
+    {
+      "id": "natural-hazards-near-a-place",
+      "title": "Is anything in nature a danger near this place now?",
+      "question": "Are there earthquakes, storms, wildfires or bad air near a place I name, and what does the forecast say?",
+      "asked_by": "Someone with family or property in that place",
+      "who": [
+        "home"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "Public sources for earthquakes, storms, fires, air and weather are read for the place and put into a short picture.",
+      "situation": "Public sources for earthquakes, storms, fires, air and weather are read for the place and put into a short picture. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "place",
+          "kind": "read",
+          "connector": "world-reference-mcp",
+          "tool": "geocode_place_search",
+          "label": "Find the position of the place",
+          "short": "the place",
+          "after": [],
+          "agent": "world-reference-mcp/prompts/world-reference-geographer"
+        },
+        {
+          "id": "quakes",
+          "kind": "read",
+          "connector": "seismic-events-mcp",
+          "tool": "seismic_events_get_summary_feed",
+          "label": "Read the latest earthquakes",
+          "short": "the earthquakes",
+          "after": [
+            "place"
+          ],
+          "agent": "seismic-events-mcp/prompts/seismic-events-steward"
+        },
+        {
+          "id": "storms",
+          "kind": "read",
+          "connector": "weather-observations-mcp",
+          "tool": "weather_observations_get_current_storms",
+          "label": "Read the active storms",
+          "short": "the storms",
+          "after": [
+            "place"
+          ],
+          "agent": "weather-observations-mcp/prompts/weather-observations-steward"
+        },
+        {
+          "id": "fires",
+          "kind": "read",
+          "connector": "wildfire-firms-mcp",
+          "tool": "wildfire_firms_get_hotspots",
+          "label": "Read the fire detections",
+          "short": "the fires",
+          "after": [
+            "place"
+          ],
+          "agent": "wildfire-firms-mcp/prompts/wildfire-firms-steward"
+        },
+        {
+          "id": "air",
+          "kind": "read",
+          "connector": "air-quality-connector",
+          "tool": "air_quality_connector_get_station_observations",
+          "label": "Read the air stations nearby",
+          "short": "the air",
+          "after": [
+            "place"
+          ],
+          "agent": "air-quality-connector/prompts/air-quality-steward"
+        },
+        {
+          "id": "alerts",
+          "kind": "read",
+          "connector": "agfields-mcp",
+          "tool": "nws_alerts_active",
+          "label": "Read the weather alerts in force",
+          "short": "the alerts",
+          "after": [
+            "place"
+          ],
+          "agent": "agfields-mcp/prompts/agfields-mcp-field-operator"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Keep what lies near the place and order it by danger",
+          "short": "the picture",
+          "after": [
+            "quakes",
+            "storms",
+            "fires",
+            "air",
+            "alerts"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "agfields-mcp/prompts/agfields-mcp-field-operator",
+        "air-quality-connector/prompts/air-quality-steward",
+        "seismic-events-mcp/prompts/seismic-events-steward",
+        "weather-observations-mcp/prompts/weather-observations-steward",
+        "wildfire-firms-mcp/prompts/wildfire-firms-steward",
+        "world-reference-mcp/prompts/world-reference-geographer"
+      ],
+      "answer": {
+        "intro": "Is anything in nature a danger near this place now?",
+        "statements": [
+          {
+            "text": "Each event is given with its distance, its time and its source.",
+            "from": [
+              "quakes",
+              "storms",
+              "fires"
+            ]
+          },
+          {
+            "text": "The air reading names its station and its age.",
+            "from": [
+              "air"
+            ]
+          },
+          {
+            "text": "Alerts in force are quoted with their end time.",
+            "from": [
+              "alerts"
+            ]
+          }
+        ]
+      },
+      "run_note": "The answer names the time of each reading. A source that gives no answer is named and never filled in.",
+      "aliases": []
+    },
+    {
+      "id": "coast-and-tide-today",
+      "title": "Is it a good day to go out on the water?",
+      "question": "When are high and low tide at my harbour today, which ships are near, and is a storm on its way?",
+      "asked_by": "Someone with a small boat",
+      "who": [
+        "home"
+      ],
+      "wants": [
+        "plan"
+      ],
+      "summary": "Tides, ships and storms for the harbour are read and turned into a time window for the day.",
+      "situation": "Tides, ships and storms for the harbour are read and turned into a time window for the day. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "tide",
+          "kind": "read",
+          "connector": "maritime-ais-mcp",
+          "tool": "maritime_ais_get_tide_extremes",
+          "label": "Read the high and low tides of today",
+          "short": "the tides",
+          "after": [],
+          "agent": "maritime-ais-mcp/prompts/maritime-ais-steward"
+        },
+        {
+          "id": "ships",
+          "kind": "read",
+          "connector": "maritime-ais-mcp",
+          "tool": "maritime_ais_find_vessels",
+          "label": "Find the ships near the harbour",
+          "short": "the ships",
+          "after": [],
+          "agent": "maritime-ais-mcp/prompts/maritime-ais-steward"
+        },
+        {
+          "id": "storms",
+          "kind": "read",
+          "connector": "weather-observations-mcp",
+          "tool": "weather_observations_get_current_storms",
+          "label": "Read the active storms",
+          "short": "the storms",
+          "after": [],
+          "agent": "weather-observations-mcp/prompts/weather-observations-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the time window that fits and what speaks against it",
+          "short": "the window",
+          "after": [
+            "tide",
+            "ships",
+            "storms"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "maritime-ais-mcp/prompts/maritime-ais-steward",
+        "weather-observations-mcp/prompts/weather-observations-steward"
+      ],
+      "answer": {
+        "intro": "Is it a good day to go out on the water?",
+        "statements": [
+          {
+            "text": "The tide times name their station.",
+            "from": [
+              "tide"
+            ]
+          },
+          {
+            "text": "Ships are listed with the time of their last position.",
+            "from": [
+              "ships"
+            ]
+          },
+          {
+            "text": "A storm that could reach the harbour is named.",
+            "from": [
+              "storms"
+            ]
+          }
+        ]
+      },
+      "run_note": "The answer names the time of each reading. A source that gives no answer is named and never filled in.",
+      "aliases": []
+    },
+    {
+      "id": "what-is-above-me",
+      "title": "What is flying above me?",
+      "question": "Which aircraft and satellites are above my place now, and which rocket launches come next?",
+      "asked_by": "Someone who likes to watch the sky",
+      "who": [
+        "home",
+        "research"
+      ],
+      "wants": [
+        "learn"
+      ],
+      "summary": "Aircraft positions, the satellite catalogue and the launch calendar are read for the place.",
+      "situation": "Aircraft positions, the satellite catalogue and the launch calendar are read for the place. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "place",
+          "kind": "read",
+          "connector": "world-reference-mcp",
+          "tool": "geocode_place_search",
+          "label": "Find the position of the place",
+          "short": "the place",
+          "after": [],
+          "agent": "world-reference-mcp/prompts/world-reference-geographer"
+        },
+        {
+          "id": "aircraft",
+          "kind": "read",
+          "connector": "flight-sources-mcp",
+          "tool": "flight_sources_get_states",
+          "label": "Read the aircraft near the place",
+          "short": "the aircraft",
+          "after": [
+            "place"
+          ],
+          "agent": "flight-sources-mcp/prompts/flight-sources-steward"
+        },
+        {
+          "id": "satellites",
+          "kind": "read",
+          "connector": "orbital-catalog-mcp",
+          "tool": "orbital_catalog_get_gp_catalog",
+          "label": "Read the orbits of the satellites",
+          "short": "the satellites",
+          "after": [
+            "place"
+          ],
+          "agent": "orbital-catalog-mcp/prompts/orbital-catalog-steward"
+        },
+        {
+          "id": "launches",
+          "kind": "read",
+          "connector": "launches-mcp",
+          "tool": "launches_get_upcoming_launches",
+          "label": "Read the next launches",
+          "short": "the launches",
+          "after": [],
+          "agent": "launches-mcp/prompts/launches-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "List what is above the place now and what comes next",
+          "short": "the sky",
+          "after": [
+            "aircraft",
+            "satellites",
+            "launches"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "flight-sources-mcp/prompts/flight-sources-steward",
+        "launches-mcp/prompts/launches-steward",
+        "orbital-catalog-mcp/prompts/orbital-catalog-steward",
+        "world-reference-mcp/prompts/world-reference-geographer"
+      ],
+      "answer": {
+        "intro": "What is flying above me?",
+        "statements": [
+          {
+            "text": "Aircraft are listed with height and time of the position.",
+            "from": [
+              "aircraft"
+            ]
+          },
+          {
+            "text": "Launches are listed with their planned time and state.",
+            "from": [
+              "launches"
+            ]
+          }
+        ]
+      },
+      "run_note": "The answer names the time of each reading. A source that gives no answer is named and never filled in.",
+      "aliases": []
+    },
+    {
+      "id": "look-at-a-place-from-afar",
+      "title": "What does this place look like today?",
+      "question": "Is there a public camera or a recent satellite picture of a place I name?",
+      "asked_by": "Someone who plans a trip",
+      "who": [
+        "home",
+        "research"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "Public cameras and satellite scenes are searched for the place, and the newest picture of each is named.",
+      "situation": "Public cameras and satellite scenes are searched for the place, and the newest picture of each is named. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "place",
+          "kind": "read",
+          "connector": "world-reference-mcp",
+          "tool": "geocode_place_search",
+          "label": "Find the position of the place",
+          "short": "the place",
+          "after": [],
+          "agent": "world-reference-mcp/prompts/world-reference-geographer"
+        },
+        {
+          "id": "cameras",
+          "kind": "read",
+          "connector": "public-cameras-mcp",
+          "tool": "public_cameras_get_camera_catalog",
+          "label": "Find public cameras nearby",
+          "short": "the cameras",
+          "after": [
+            "place"
+          ],
+          "agent": "public-cameras-mcp/prompts/public-cameras-steward"
+        },
+        {
+          "id": "scenes",
+          "kind": "read",
+          "connector": "earth-observation-mcp",
+          "tool": "earth_observation_search_scenes",
+          "label": "Find recent satellite scenes",
+          "short": "the scenes",
+          "after": [
+            "place"
+          ],
+          "agent": "earth-observation-mcp/prompts/earth-observation-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the nearest camera and the newest clear scene",
+          "short": "the pictures",
+          "after": [
+            "cameras",
+            "scenes"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "earth-observation-mcp/prompts/earth-observation-steward",
+        "public-cameras-mcp/prompts/public-cameras-steward",
+        "world-reference-mcp/prompts/world-reference-geographer"
+      ],
+      "answer": {
+        "intro": "What does this place look like today?",
+        "statements": [
+          {
+            "text": "The camera is named with its distance and owner.",
+            "from": [
+              "cameras"
+            ]
+          },
+          {
+            "text": "The scene is named with its date and cloud cover.",
+            "from": [
+              "scenes"
+            ]
+          }
+        ]
+      },
+      "run_note": "Only cameras that their owner publishes are searched.",
+      "aliases": []
+    },
+    {
+      "id": "bike-at-the-station",
+      "title": "Is there a bike at the station when I arrive?",
+      "question": "How many shared bikes and free docks are at the stations near a place I name?",
+      "asked_by": "A commuter",
+      "who": [
+        "home"
+      ],
+      "wants": [
+        "plan"
+      ],
+      "summary": "The stations near the place are read with their bikes and free docks.",
+      "situation": "The stations near the place are read with their bikes and free docks. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "place",
+          "kind": "read",
+          "connector": "world-reference-mcp",
+          "tool": "geocode_place_search",
+          "label": "Find the position of the place",
+          "short": "the place",
+          "after": [],
+          "agent": "world-reference-mcp/prompts/world-reference-geographer"
+        },
+        {
+          "id": "stations",
+          "kind": "read",
+          "connector": "transit-mobility-mcp",
+          "tool": "transit_mobility_get_station_information",
+          "label": "Read the stations and their positions",
+          "short": "the stations",
+          "after": [
+            "place"
+          ],
+          "agent": "transit-mobility-mcp/prompts/transit-mobility-steward"
+        },
+        {
+          "id": "bikes",
+          "kind": "read",
+          "connector": "transit-mobility-mcp",
+          "tool": "transit_mobility_get_station_status",
+          "label": "Read the bikes and docks at each station",
+          "short": "the bikes",
+          "after": [
+            "stations"
+          ],
+          "agent": "transit-mobility-mcp/prompts/transit-mobility-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the nearest station with a bike and the next one after it",
+          "short": "the station",
+          "after": [
+            "bikes"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "transit-mobility-mcp/prompts/transit-mobility-steward",
+        "world-reference-mcp/prompts/world-reference-geographer"
+      ],
+      "answer": {
+        "intro": "Is there a bike at the station when I arrive?",
+        "statements": [
+          {
+            "text": "Each station is given with its bikes, its free docks and the time of the count.",
+            "from": [
+              "stations",
+              "bikes"
+            ]
+          }
+        ]
+      },
+      "run_note": "The answer names the time of each reading. A source that gives no answer is named and never filled in.",
+      "aliases": []
+    },
+    {
+      "id": "news-behind-a-topic",
+      "title": "What is being said about this topic, and since when?",
+      "question": "Which news and posts report on a topic I name, where did it begin, and what do they agree on?",
+      "asked_by": "Someone who follows a topic",
+      "who": [
+        "research",
+        "business"
+      ],
+      "wants": [
+        "learn"
+      ],
+      "summary": "News events and posts are read side by side, and the answer separates what several sources say from what no other source confirms.",
+      "situation": "News events and posts are read side by side, and the answer separates what several sources say from what no other source confirms. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "events",
+          "kind": "read",
+          "connector": "geo-news-mcp",
+          "tool": "geo_news_get_coded_events",
+          "label": "Read the news events on the topic",
+          "short": "the events",
+          "after": [],
+          "agent": "geo-news-mcp/prompts/geo-news-steward"
+        },
+        {
+          "id": "posts",
+          "kind": "read",
+          "connector": "pulselink-mcp",
+          "tool": "pulse_search",
+          "label": "Search posts and pages on the topic",
+          "short": "the posts",
+          "after": [],
+          "agent": "pulselink-mcp/prompts/pulselink-media-analyst"
+        },
+        {
+          "id": "known",
+          "kind": "read",
+          "connector": "vector-mcp",
+          "tool": "vector_search",
+          "label": "Search what my own collection holds on it",
+          "short": "my notes",
+          "after": [],
+          "agent": "vector-mcp/prompts/vector-mcp-research-analyst"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Put the reports in order of time and mark what no other source confirms",
+          "short": "the story",
+          "after": [
+            "events",
+            "posts",
+            "known"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "geo-news-mcp/prompts/geo-news-steward",
+        "pulselink-mcp/prompts/pulselink-media-analyst",
+        "vector-mcp/prompts/vector-mcp-research-analyst"
+      ],
+      "answer": {
+        "intro": "What is being said about this topic, and since when?",
+        "statements": [
+          {
+            "text": "The earliest report is named with its source and time.",
+            "from": [
+              "events",
+              "posts"
+            ]
+          },
+          {
+            "text": "My own notes on the topic are named apart from the news.",
+            "from": [
+              "known"
+            ]
+          }
+        ]
+      },
+      "run_note": "Each statement keeps the link to its source.",
+      "aliases": []
+    },
+    {
+      "id": "rates-prices-and-the-next-meeting",
+      "title": "What moves the markets this week?",
+      "question": "When is the next interest rate decision, how did inflation go, and how do the large crypto markets stand?",
+      "asked_by": "A private investor",
+      "who": [
+        "home",
+        "research"
+      ],
+      "wants": [
+        "learn"
+      ],
+      "summary": "The rate calendar, an economic series and the market totals are read and put side by side. The answer gives no advice.",
+      "situation": "The rate calendar, an economic series and the market totals are read and put side by side. The answer gives no advice. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "calendar",
+          "kind": "read",
+          "connector": "bellwether-mcp",
+          "tool": "fomc_calendar_list",
+          "label": "Read the calendar of rate decisions",
+          "short": "the calendar",
+          "after": [],
+          "agent": "bellwether-mcp/prompts/bellwether-macro-analyst"
+        },
+        {
+          "id": "series",
+          "kind": "read",
+          "connector": "bellwether-mcp",
+          "tool": "fred_series_observations",
+          "label": "Read the inflation series",
+          "short": "the series",
+          "after": [],
+          "agent": "bellwether-mcp/prompts/bellwether-macro-analyst"
+        },
+        {
+          "id": "market",
+          "kind": "read",
+          "connector": "bellwether-mcp",
+          "tool": "cmc_global_metrics",
+          "label": "Read the totals of the crypto market",
+          "short": "the market",
+          "after": [],
+          "agent": "bellwether-mcp/prompts/bellwether-crypto-analyst"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Put date, trend and market side by side",
+          "short": "the overview",
+          "after": [
+            "calendar",
+            "series",
+            "market"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "bellwether-mcp/prompts/bellwether-crypto-analyst",
+        "bellwether-mcp/prompts/bellwether-macro-analyst"
+      ],
+      "answer": {
+        "intro": "What moves the markets this week?",
+        "statements": [
+          {
+            "text": "The next decision is given with its date.",
+            "from": [
+              "calendar"
+            ]
+          },
+          {
+            "text": "The trend names the series and its last month.",
+            "from": [
+              "series"
+            ]
+          },
+          {
+            "text": "The market totals name their time.",
+            "from": [
+              "market"
+            ]
+          }
+        ]
+      },
+      "run_note": "This is information and no advice to buy or sell.",
+      "aliases": []
+    },
+    {
+      "id": "why-does-this-name-not-resolve",
+      "title": "Why does this address not open?",
+      "question": "A name in my network does not open. Is it blocked, missing or pointing to a server that is down?",
+      "asked_by": "Someone who runs a home network",
+      "who": [
+        "home",
+        "ops"
+      ],
+      "wants": [
+        "fix"
+      ],
+      "summary": "The name is followed from the block list to the record and the proxy, and the first broken place is named.",
+      "situation": "The name is followed from the block list to the record and the proxy, and the first broken place is named. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "blocked",
+          "kind": "read",
+          "connector": "technitium-dns-mcp",
+          "tool": "technitium_dns_list_blocked",
+          "label": "Look for the name in the block list",
+          "short": "the block list",
+          "after": [],
+          "agent": "technitium-dns-mcp/prompts/technitium-dns-mcp-network-operator"
+        },
+        {
+          "id": "record",
+          "kind": "read",
+          "connector": "technitium-dns-mcp",
+          "tool": "technitium_dns_get_records",
+          "label": "Read the record of the name",
+          "short": "the record",
+          "after": [],
+          "agent": "technitium-dns-mcp/prompts/technitium-dns-mcp-dns-administrator"
+        },
+        {
+          "id": "route",
+          "kind": "read",
+          "connector": "caddy-mcp",
+          "tool": "caddy_get_routes",
+          "label": "Read the route of the proxy",
+          "short": "the route",
+          "after": [],
+          "agent": "caddy-mcp/prompts/caddy-mcp-ingress-administrator"
+        },
+        {
+          "id": "server",
+          "kind": "read",
+          "connector": "caddy-mcp",
+          "tool": "caddy_get_reverse_proxy_upstreams",
+          "label": "Read whether the server behind it answers",
+          "short": "the server",
+          "after": [
+            "route"
+          ],
+          "agent": "caddy-mcp/prompts/caddy-mcp-platform-observer"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the first place where the way breaks",
+          "short": "the cause",
+          "after": [
+            "blocked",
+            "record",
+            "server"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "caddy-mcp/prompts/caddy-mcp-ingress-administrator",
+        "caddy-mcp/prompts/caddy-mcp-platform-observer",
+        "technitium-dns-mcp/prompts/technitium-dns-mcp-dns-administrator",
+        "technitium-dns-mcp/prompts/technitium-dns-mcp-network-operator"
+      ],
+      "answer": {
+        "intro": "Why does this address not open?",
+        "statements": [
+          {
+            "text": "The record is quoted, or it is said that none exists.",
+            "from": [
+              "record"
+            ]
+          },
+          {
+            "text": "The server behind the proxy is named with its state.",
+            "from": [
+              "route",
+              "server"
+            ]
+          }
+        ]
+      },
+      "run_note": "Every step here reads. A repair is a step of its own and asks first.",
+      "aliases": []
+    },
+    {
+      "id": "server-too-hot",
+      "title": "Why is this server so loud?",
+      "question": "Which sensor makes the fans run fast, and has the server reported a fault?",
+      "asked_by": "Someone with a server at home",
+      "who": [
+        "home",
+        "ops"
+      ],
+      "wants": [
+        "fix"
+      ],
+      "summary": "Temperatures, sensors and the event log of the server are read together.",
+      "situation": "Temperatures, sensors and the event log of the server are read together. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "temp",
+          "kind": "read",
+          "connector": "fan-manager",
+          "tool": "fan_manager_get_temp",
+          "label": "Read the temperatures",
+          "short": "the temperatures",
+          "after": [],
+          "agent": "fan-manager/prompts/fan-manager-thermal-engineer"
+        },
+        {
+          "id": "sensors",
+          "kind": "read",
+          "connector": "fan-manager",
+          "tool": "fan_manager_ipmi_sensors_list",
+          "label": "Read the fans and the other sensors",
+          "short": "the sensors",
+          "after": [],
+          "agent": "fan-manager/prompts/fan-manager-thermal-engineer"
+        },
+        {
+          "id": "log",
+          "kind": "read",
+          "connector": "fan-manager",
+          "tool": "fan_manager_ipmi_sel_list",
+          "label": "Read the event log of the server",
+          "short": "the log",
+          "after": [],
+          "agent": "fan-manager/prompts/fan-manager-bmc-administrator"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the sensor that drives the fans and any fault beside it",
+          "short": "the cause",
+          "after": [
+            "temp",
+            "sensors",
+            "log"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "fan-manager/prompts/fan-manager-bmc-administrator",
+        "fan-manager/prompts/fan-manager-thermal-engineer"
+      ],
+      "answer": {
+        "intro": "Why is this server so loud?",
+        "statements": [
+          {
+            "text": "The hottest sensor is named with its value and its limit.",
+            "from": [
+              "temp",
+              "sensors"
+            ]
+          },
+          {
+            "text": "Faults in the log are listed with their time.",
+            "from": [
+              "log"
+            ]
+          }
+        ]
+      },
+      "run_note": "The fan speed is not changed.",
+      "aliases": []
+    },
+    {
+      "id": "did-the-automation-run",
+      "title": "Did last night's jobs all succeed?",
+      "question": "Which automation jobs failed since yesterday, on which hosts, and what was the first error?",
+      "asked_by": "An operator",
+      "who": [
+        "ops"
+      ],
+      "wants": [
+        "fix"
+      ],
+      "summary": "The failed jobs are read with their events, and the first error of each is named.",
+      "situation": "The failed jobs are read with their events, and the first error of each is named. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "jobs",
+          "kind": "read",
+          "connector": "ansible-tower-mcp",
+          "tool": "ansible_tower_list_jobs",
+          "label": "Read the jobs since yesterday",
+          "short": "the jobs",
+          "after": [],
+          "agent": "ansible-tower-mcp/prompts/ansible-tower-mcp-automation-runner"
+        },
+        {
+          "id": "events",
+          "kind": "read",
+          "connector": "ansible-tower-mcp",
+          "tool": "ansible_tower_get_job_events",
+          "label": "Read the events of the failed jobs",
+          "short": "the events",
+          "after": [
+            "jobs"
+          ],
+          "agent": "ansible-tower-mcp/prompts/ansible-tower-mcp-automation-runner"
+        },
+        {
+          "id": "stacks",
+          "kind": "read",
+          "connector": "portainer-agent",
+          "tool": "portainer_get_stacks",
+          "label": "Read the state of the stacks they changed",
+          "short": "the stacks",
+          "after": [
+            "jobs"
+          ],
+          "agent": "portainer-agent/prompts/portainer-mcp-release-deployer"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the first error of each failed job and what it left behind",
+          "short": "the errors",
+          "after": [
+            "events",
+            "stacks"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "ansible-tower-mcp/prompts/ansible-tower-mcp-automation-runner",
+        "portainer-agent/prompts/portainer-mcp-release-deployer"
+      ],
+      "answer": {
+        "intro": "Did last night's jobs all succeed?",
+        "statements": [
+          {
+            "text": "Each failed job is listed with its host and its first error.",
+            "from": [
+              "jobs",
+              "events"
+            ]
+          },
+          {
+            "text": "A stack that is not running after the job is named.",
+            "from": [
+              "stacks"
+            ]
+          }
+        ]
+      },
+      "run_note": "A failed job is not started again without a question.",
+      "aliases": []
+    },
+    {
+      "id": "which-image-has-a-known-flaw",
+      "title": "Which of my images have a known flaw, and where do they run?",
+      "question": "Which container images that I run have serious known flaws, and is there a newer tag without them?",
+      "asked_by": "Someone who keeps services up to date",
+      "who": [
+        "security",
+        "ops"
+      ],
+      "wants": [
+        "find-out",
+        "fix"
+      ],
+      "summary": "The images in use are compared with their published flaws and newer tags.",
+      "situation": "The images in use are compared with their published flaws and newer tags. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "running",
+          "kind": "read",
+          "connector": "portainer-agent",
+          "tool": "portainer_get_docker_images",
+          "label": "Read the images on my hosts",
+          "short": "the images",
+          "after": [],
+          "agent": "portainer-agent/prompts/portainer-mcp-container-operator"
+        },
+        {
+          "id": "flaws",
+          "kind": "read",
+          "connector": "dockerhub-api",
+          "tool": "dockerhub_scout_list_vulnerabilities",
+          "label": "Read the known flaws of these images",
+          "short": "the flaws",
+          "after": [
+            "running"
+          ],
+          "agent": "dockerhub-api/prompts/dockerhub-mcp-security-analyst"
+        },
+        {
+          "id": "tags",
+          "kind": "read",
+          "connector": "dockerhub-api",
+          "tool": "dockerhub_get_repository_tags",
+          "label": "Read the newer tags",
+          "short": "the tags",
+          "after": [
+            "running"
+          ],
+          "agent": "dockerhub-api/prompts/dockerhub-mcp-release-engineer"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "List the images with a serious flaw and the tag that repairs it",
+          "short": "the list",
+          "after": [
+            "flaws",
+            "tags"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "dockerhub-api/prompts/dockerhub-mcp-release-engineer",
+        "dockerhub-api/prompts/dockerhub-mcp-security-analyst",
+        "portainer-agent/prompts/portainer-mcp-container-operator"
+      ],
+      "answer": {
+        "intro": "Which of my images have a known flaw, and where do they run?",
+        "statements": [
+          {
+            "text": "Each image is listed with its host and its serious flaws.",
+            "from": [
+              "running",
+              "flaws"
+            ]
+          },
+          {
+            "text": "A newer tag is named only when its flaws were read as well.",
+            "from": [
+              "tags",
+              "flaws"
+            ]
+          }
+        ]
+      },
+      "run_note": "Nothing is updated. An image without a reading is listed as not checked.",
+      "aliases": []
+    },
+    {
+      "id": "where-is-the-stream-stuck",
+      "title": "Where does the data get stuck?",
+      "question": "New orders arrive late in my reports. Is it the queue, the job or the table?",
+      "asked_by": "A data engineer",
+      "who": [
+        "platform",
+        "dev"
+      ],
+      "wants": [
+        "fix"
+      ],
+      "summary": "The way of the data is followed from the queue through the job to the table.",
+      "situation": "The way of the data is followed from the queue through the job to the table. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "lag",
+          "kind": "read",
+          "connector": "kafka-mcp",
+          "tool": "kafka_get_group_lag_summary",
+          "label": "Read how far each reader of the queue is behind",
+          "short": "the queue",
+          "after": [],
+          "agent": "kafka-mcp/prompts/kafka-mcp-streaming-administrator"
+        },
+        {
+          "id": "jobs",
+          "kind": "read",
+          "connector": "spark-mcp",
+          "tool": "spark_list_jobs",
+          "label": "Read the running and failed jobs",
+          "short": "the jobs",
+          "after": [],
+          "agent": "spark-mcp/prompts/spark-mcp-platform-reliability-engineer"
+        },
+        {
+          "id": "snapshots",
+          "kind": "read",
+          "connector": "lakekeeper-mcp",
+          "tool": "lakekeeper_list_snapshots",
+          "label": "Read when the table was last written",
+          "short": "the table",
+          "after": [],
+          "agent": "lakekeeper-mcp/prompts/lakekeeper-mcp-data-platform-engineer"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the first place where the time falls behind",
+          "short": "the place",
+          "after": [
+            "lag",
+            "jobs",
+            "snapshots"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "kafka-mcp/prompts/kafka-mcp-streaming-administrator",
+        "lakekeeper-mcp/prompts/lakekeeper-mcp-data-platform-engineer",
+        "spark-mcp/prompts/spark-mcp-platform-reliability-engineer"
+      ],
+      "answer": {
+        "intro": "Where does the data get stuck?",
+        "statements": [
+          {
+            "text": "The reader that is furthest behind is named.",
+            "from": [
+              "lag"
+            ]
+          },
+          {
+            "text": "The time of the last write to the table is given.",
+            "from": [
+              "snapshots"
+            ]
+          }
+        ]
+      },
+      "run_note": "Every step here reads.",
+      "aliases": []
+    },
+    {
+      "id": "where-does-this-number-come-from",
+      "title": "Where does this number in the report come from?",
+      "question": "From which tables does a figure in my report come, who is responsible for them, and what does the term mean?",
+      "asked_by": "Someone who has to answer for a report",
+      "who": [
+        "business",
+        "platform"
+      ],
+      "wants": [
+        "learn"
+      ],
+      "summary": "The figure is followed to its sources, with the agreed meaning of the term.",
+      "situation": "The figure is followed to its sources, with the agreed meaning of the term. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "term",
+          "kind": "read",
+          "connector": "egeria-mcp",
+          "tool": "egeria_glossary_lookup",
+          "label": "Read the agreed meaning of the term",
+          "short": "the meaning",
+          "after": [],
+          "agent": "egeria-mcp/prompts/governance_specialist"
+        },
+        {
+          "id": "lineage",
+          "kind": "read",
+          "connector": "egeria-mcp",
+          "tool": "egeria_lineage",
+          "label": "Follow the figure to its sources",
+          "short": "the sources",
+          "after": [
+            "term"
+          ],
+          "agent": "egeria-mcp/prompts/egeria-lineage-analyst"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Show the way from the source to the figure",
+          "short": "the way",
+          "after": [
+            "lineage"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "egeria-mcp/prompts/egeria-lineage-analyst",
+        "egeria-mcp/prompts/governance_specialist"
+      ],
+      "answer": {
+        "intro": "Where does this number in the report come from?",
+        "statements": [
+          {
+            "text": "Each station between source and figure is named.",
+            "from": [
+              "lineage"
+            ]
+          },
+          {
+            "text": "The meaning of the term is quoted.",
+            "from": [
+              "term"
+            ]
+          }
+        ]
+      },
+      "run_note": "A station without a named owner is listed as a gap.",
+      "aliases": []
+    },
+    {
+      "id": "which-process-uses-this-application",
+      "title": "What stops when we switch this application off?",
+      "question": "Which business processes and which other applications depend on an application I name?",
+      "asked_by": "An enterprise architect",
+      "who": [
+        "business"
+      ],
+      "wants": [
+        "plan"
+      ],
+      "summary": "The architecture model and the process models are read together for the application.",
+      "situation": "The architecture model and the process models are read together for the application. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "element",
+          "kind": "read",
+          "connector": "archimate-mcp",
+          "tool": "archimate_list_elements",
+          "label": "Find the application in the architecture",
+          "short": "the application",
+          "after": [],
+          "agent": "archimate-mcp/prompts/archimate-architecture-analyst"
+        },
+        {
+          "id": "relations",
+          "kind": "read",
+          "connector": "archimate-mcp",
+          "tool": "archimate_relationships_of",
+          "label": "Read what depends on it",
+          "short": "the relations",
+          "after": [
+            "element"
+          ],
+          "agent": "archimate-mcp/prompts/archimate-architecture-analyst"
+        },
+        {
+          "id": "processes",
+          "kind": "read",
+          "connector": "aris-mcp",
+          "tool": "aris_list_models",
+          "label": "Find the process models",
+          "short": "the processes",
+          "after": [],
+          "agent": "aris-mcp/prompts/aris-process-modeler"
+        },
+        {
+          "id": "objects",
+          "kind": "read",
+          "connector": "aris-mcp",
+          "tool": "aris_list_model_objects",
+          "label": "Find the application in the processes",
+          "short": "the steps",
+          "after": [
+            "processes"
+          ],
+          "agent": "aris-mcp/prompts/aris-process-modeler"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "List the processes and applications that depend on it",
+          "short": "the list",
+          "after": [
+            "relations",
+            "objects"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "archimate-mcp/prompts/archimate-architecture-analyst",
+        "aris-mcp/prompts/aris-process-modeler"
+      ],
+      "answer": {
+        "intro": "What stops when we switch this application off?",
+        "statements": [
+          {
+            "text": "Each dependent application is named with its relation.",
+            "from": [
+              "relations"
+            ]
+          },
+          {
+            "text": "Each process is named with the step that uses the application.",
+            "from": [
+              "processes",
+              "objects"
+            ]
+          }
+        ]
+      },
+      "run_note": "A process that is not modelled cannot be found; the answer says how many models were read.",
+      "aliases": []
+    },
+    {
+      "id": "which-rules-apply-to-this-data",
+      "title": "Which rules apply to this kind of data?",
+      "question": "We want to store a new kind of customer data. Which laws apply, and what do they demand?",
+      "asked_by": "Someone responsible for data protection",
+      "who": [
+        "business",
+        "security"
+      ],
+      "wants": [
+        "learn"
+      ],
+      "summary": "The kind of data is looked up and the regulations that name it are read with their demands.",
+      "situation": "The kind of data is looked up and the regulations that name it are read with their demands. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "data",
+          "kind": "read",
+          "connector": "legal-peripherals-mcp",
+          "tool": "legal_lookup_data_class",
+          "label": "Look up the kind of data",
+          "short": "the kind of data",
+          "after": [],
+          "agent": "legal-peripherals-mcp/prompts/legal-peripherals-commercial-counsel"
+        },
+        {
+          "id": "rules",
+          "kind": "read",
+          "connector": "legal-peripherals-mcp",
+          "tool": "legal_list_regulations",
+          "label": "Find the regulations for it",
+          "short": "the regulations",
+          "after": [
+            "data"
+          ],
+          "agent": "legal-peripherals-mcp/prompts/legal-peripherals-commercial-counsel"
+        },
+        {
+          "id": "text",
+          "kind": "read",
+          "connector": "legal-peripherals-mcp",
+          "tool": "legal_get_regulation",
+          "label": "Read the demands of each regulation",
+          "short": "the demands",
+          "after": [
+            "rules"
+          ],
+          "agent": "legal-peripherals-mcp/prompts/legal-peripherals-commercial-counsel"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "List the demands by regulation",
+          "short": "the demands",
+          "after": [
+            "text"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "legal-peripherals-mcp/prompts/legal-peripherals-commercial-counsel"
+      ],
+      "answer": {
+        "intro": "Which rules apply to this kind of data?",
+        "statements": [
+          {
+            "text": "Each regulation is named with its field and region.",
+            "from": [
+              "rules"
+            ]
+          },
+          {
+            "text": "Each demand is given with the place in the regulation.",
+            "from": [
+              "text"
+            ]
+          }
+        ]
+      },
+      "run_note": "This is a reading aid and no legal advice.",
+      "aliases": []
+    },
+    {
+      "id": "where-do-visitors-give-up",
+      "title": "Where do visitors give up on our site?",
+      "question": "On which pages do visitors leave, and what did our posts bring in the same week?",
+      "asked_by": "Someone who looks after a website",
+      "who": [
+        "business"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The behaviour on the site is read beside the reach of the posts of the same time.",
+      "situation": "The behaviour on the site is read beside the reach of the posts of the same time. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "site",
+          "kind": "read",
+          "connector": "clarity-api",
+          "tool": "clarity_get_data_export",
+          "label": "Read the behaviour on the site",
+          "short": "the behaviour",
+          "after": [],
+          "agent": "clarity-api/prompts/clarity-behavior-analyst"
+        },
+        {
+          "id": "clicks",
+          "kind": "read",
+          "connector": "clarity-api",
+          "tool": "clarity_get_url_click_metrics",
+          "label": "Read the clicks on the weakest pages",
+          "short": "the clicks",
+          "after": [
+            "site"
+          ],
+          "agent": "clarity-api/prompts/clarity-behavior-analyst"
+        },
+        {
+          "id": "posts",
+          "kind": "read",
+          "connector": "postiz-agent",
+          "tool": "postiz_get_analytics",
+          "label": "Read the reach of our posts",
+          "short": "the posts",
+          "after": [],
+          "agent": "postiz-agent/prompts/social_media_manager"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the pages with the most exits and what led there",
+          "short": "the pages",
+          "after": [
+            "clicks",
+            "posts"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "clarity-api/prompts/clarity-behavior-analyst",
+        "postiz-agent/prompts/social_media_manager"
+      ],
+      "answer": {
+        "intro": "Where do visitors give up on our site?",
+        "statements": [
+          {
+            "text": "Each page is given with its visits and its signs of trouble.",
+            "from": [
+              "site",
+              "clicks"
+            ]
+          },
+          {
+            "text": "The posts of the same days are named with their reach.",
+            "from": [
+              "posts"
+            ]
+          }
+        ]
+      },
+      "run_note": "Only sums are read, never the path of a person.",
+      "aliases": []
+    },
+    {
+      "id": "search-in-logs-and-documents",
+      "title": "Where was this error seen before?",
+      "question": "Has this error text appeared in our logs, records or documents before, and what helped then?",
+      "asked_by": "A developer on call",
+      "who": [
+        "dev",
+        "ops"
+      ],
+      "wants": [
+        "fix"
+      ],
+      "summary": "The same text is searched in the log index, the document database and the notes.",
+      "situation": "The same text is searched in the log index, the document database and the notes. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "logs",
+          "kind": "read",
+          "connector": "lucerna-mcp",
+          "tool": "lucerna_search",
+          "label": "Search the log index for the text",
+          "short": "the logs",
+          "after": [],
+          "agent": "lucerna-mcp/prompts/lucerna-mcp-search-analyst"
+        },
+        {
+          "id": "records",
+          "kind": "read",
+          "connector": "documentdb-mcp",
+          "tool": "documentdb_find",
+          "label": "Search the stored fault records",
+          "short": "the records",
+          "after": [],
+          "agent": "documentdb-mcp/prompts/documentdb-mcp-application-developer"
+        },
+        {
+          "id": "notes",
+          "kind": "read",
+          "connector": "vector-mcp",
+          "tool": "vector_semantic_search",
+          "label": "Search the notes for similar faults",
+          "short": "the notes",
+          "after": [],
+          "agent": "vector-mcp/prompts/vector-mcp-research-analyst"
+        },
+        {
+          "id": "tickets",
+          "kind": "read",
+          "connector": "atlassian-agent",
+          "tool": "jira_search_for_issues_using_jql",
+          "label": "Search the tickets",
+          "short": "the tickets",
+          "after": [],
+          "agent": "atlassian-agent/prompts/atlassian-data-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the earlier case that fits best and what solved it",
+          "short": "the earlier case",
+          "after": [
+            "logs",
+            "records",
+            "notes",
+            "tickets"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "atlassian-agent/prompts/atlassian-data-steward",
+        "documentdb-mcp/prompts/documentdb-mcp-application-developer",
+        "lucerna-mcp/prompts/lucerna-mcp-search-analyst",
+        "vector-mcp/prompts/vector-mcp-research-analyst"
+      ],
+      "answer": {
+        "intro": "Where was this error seen before?",
+        "statements": [
+          {
+            "text": "The first and the last time in the logs are given.",
+            "from": [
+              "logs"
+            ]
+          },
+          {
+            "text": "The earlier case is linked with its solution, or it is said that none was found.",
+            "from": [
+              "records",
+              "notes",
+              "tickets"
+            ]
+          }
+        ]
+      },
+      "run_note": "A source that could not be searched is named.",
+      "aliases": []
+    },
+    {
+      "id": "ask-an-older-graph",
+      "title": "What does our older knowledge graph say about this?",
+      "question": "We keep a dataset in another graph store. What does it hold about a thing I name, and do our own records agree?",
+      "asked_by": "Someone who looks after reference data",
+      "who": [
+        "platform",
+        "research"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The other store is asked in its own language and compared with the reference records.",
+      "situation": "The other store is asked in its own language and compared with the reference records. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "sets",
+          "kind": "read",
+          "connector": "jena-mcp",
+          "tool": "jena_list_datasets",
+          "label": "Read which datasets the store holds",
+          "short": "the datasets",
+          "after": [],
+          "agent": "jena-mcp/prompts/jena-mcp-data-integration-analyst"
+        },
+        {
+          "id": "facts",
+          "kind": "read",
+          "connector": "jena-mcp",
+          "tool": "jena_query",
+          "label": "Ask the store about the thing",
+          "short": "its facts",
+          "after": [
+            "sets"
+          ],
+          "agent": "jena-mcp/prompts/jena-mcp-data-integration-analyst"
+        },
+        {
+          "id": "reference",
+          "kind": "read",
+          "connector": "world-reference-mcp",
+          "tool": "wikidata_alignment_search",
+          "label": "Find the same thing in public reference data",
+          "short": "the reference",
+          "after": [],
+          "agent": "world-reference-mcp/prompts/world-reference-taxonomist"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Compare both and name each difference",
+          "short": "the comparison",
+          "after": [
+            "facts",
+            "reference"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "jena-mcp/prompts/jena-mcp-data-integration-analyst",
+        "world-reference-mcp/prompts/world-reference-taxonomist"
+      ],
+      "answer": {
+        "intro": "What does our older knowledge graph say about this?",
+        "statements": [
+          {
+            "text": "Each fact is given with its dataset.",
+            "from": [
+              "facts"
+            ]
+          },
+          {
+            "text": "Each difference is listed with both values.",
+            "from": [
+              "facts",
+              "reference"
+            ]
+          }
+        ]
+      },
+      "run_note": "Only reading questions are sent to the store.",
+      "aliases": []
+    },
+    {
+      "id": "which-model-was-best",
+      "title": "Which training run gave the best model?",
+      "question": "Which of my training runs was best on the same data, and what did it cost in accuracy to be faster?",
+      "asked_by": "A data scientist",
+      "who": [
+        "research",
+        "dev"
+      ],
+      "wants": [
+        "learn"
+      ],
+      "summary": "The runs are read with the data they used and compared on the same measure.",
+      "situation": "The runs are read with the data they used and compared on the same measure. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "data",
+          "kind": "read",
+          "connector": "data-science-mcp",
+          "tool": "describe_dataset",
+          "label": "Read the dataset",
+          "short": "the dataset",
+          "after": [],
+          "agent": "data-science-mcp/prompts/data-science-mcp-data-scientist"
+        },
+        {
+          "id": "runs",
+          "kind": "read",
+          "connector": "data-science-mcp",
+          "tool": "list_training_runs",
+          "label": "Read the training runs",
+          "short": "the runs",
+          "after": [],
+          "agent": "data-science-mcp/prompts/data-science-mcp-data-scientist"
+        },
+        {
+          "id": "front",
+          "kind": "read",
+          "connector": "data-science-mcp",
+          "tool": "get_pareto_frontier",
+          "label": "Read the best trade between accuracy and speed",
+          "short": "the trade",
+          "after": [
+            "runs"
+          ],
+          "agent": "data-science-mcp/prompts/data-science-mcp-data-scientist"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the best run and the best fast run",
+          "short": "the runs",
+          "after": [
+            "data",
+            "front"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "data-science-mcp/prompts/data-science-mcp-data-scientist"
+      ],
+      "answer": {
+        "intro": "Which training run gave the best model?",
+        "statements": [
+          {
+            "text": "Only runs on the same data are compared.",
+            "from": [
+              "data",
+              "runs"
+            ]
+          },
+          {
+            "text": "The trade between accuracy and speed is shown with numbers.",
+            "from": [
+              "front"
+            ]
+          }
+        ]
+      },
+      "run_note": "A run without a measured result is left out and named.",
+      "aliases": []
+    },
+    {
+      "id": "what-fills-the-storage",
+      "title": "What fills my storage?",
+      "question": "Which buckets are largest, which have no rule for old files, and what is in them?",
+      "asked_by": "Someone who pays for storage",
+      "who": [
+        "ops",
+        "platform"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The buckets are read with their rules and their oldest files.",
+      "situation": "The buckets are read with their rules and their oldest files. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "buckets",
+          "kind": "read",
+          "connector": "objectstore-mcp",
+          "tool": "objectstore_list_buckets",
+          "label": "Read the buckets",
+          "short": "the buckets",
+          "after": [],
+          "agent": "objectstore-mcp/prompts/objectstore-storage-administrator"
+        },
+        {
+          "id": "rules",
+          "kind": "read",
+          "connector": "objectstore-mcp",
+          "tool": "objectstore_get_bucket_lifecycle",
+          "label": "Read the rule for old files of each bucket",
+          "short": "the rules",
+          "after": [
+            "buckets"
+          ],
+          "agent": "objectstore-mcp/prompts/objectstore-storage-administrator"
+        },
+        {
+          "id": "objects",
+          "kind": "read",
+          "connector": "objectstore-mcp",
+          "tool": "objectstore_list_objects",
+          "label": "Read the files of the largest buckets",
+          "short": "the files",
+          "after": [
+            "buckets"
+          ],
+          "agent": "objectstore-mcp/prompts/objectstore-storage-administrator"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the buckets where a rule would help most",
+          "short": "the buckets",
+          "after": [
+            "rules",
+            "objects"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "objectstore-mcp/prompts/objectstore-storage-administrator"
+      ],
+      "answer": {
+        "intro": "What fills my storage?",
+        "statements": [
+          {
+            "text": "Each bucket is listed with its rule, or with the word none.",
+            "from": [
+              "buckets",
+              "rules"
+            ]
+          },
+          {
+            "text": "The oldest and largest files are named.",
+            "from": [
+              "objects"
+            ]
+          }
+        ]
+      },
+      "run_note": "Nothing is deleted.",
+      "aliases": []
+    },
+    {
+      "id": "who-was-at-the-door",
+      "title": "Was somebody at the door while I was away?",
+      "question": "What did the cameras and sensors at home see while I was away?",
+      "asked_by": "Someone who was not at home",
+      "who": [
+        "home",
+        "security"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "Camera events and the logbook of the home are put into a common line of time.",
+      "situation": "Camera events and the logbook of the home are put into a common line of time. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "events",
+          "kind": "read",
+          "connector": "frigate-mcp",
+          "tool": "frigate_get_events",
+          "label": "Read what the cameras detected",
+          "short": "the events",
+          "after": [],
+          "agent": "frigate-mcp/prompts/frigate-mcp-operator"
+        },
+        {
+          "id": "log",
+          "kind": "read",
+          "connector": "home-assistant-agent",
+          "tool": "home_assistant_get_logbook",
+          "label": "Read the logbook of the home",
+          "short": "the logbook",
+          "after": [],
+          "agent": "home-assistant-agent/prompts/home-assistant-home-insights-analyst"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Put both into a common line of time and mark what is unusual",
+          "short": "the day",
+          "after": [
+            "events",
+            "log"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "frigate-mcp/prompts/frigate-mcp-operator",
+        "home-assistant-agent/prompts/home-assistant-home-insights-analyst"
+      ],
+      "answer": {
+        "intro": "Was somebody at the door while I was away?",
+        "statements": [
+          {
+            "text": "Each event is given with its camera, its kind and its time.",
+            "from": [
+              "events"
+            ]
+          },
+          {
+            "text": "Doors, lights and people at home are given from the logbook.",
+            "from": [
+              "log"
+            ]
+          }
+        ]
+      },
+      "run_note": "The pictures stay in the home. The answer names events and no persons.",
+      "aliases": []
+    },
+    {
+      "id": "continue-my-book",
+      "title": "Where did I stop in my audiobooks and podcasts?",
+      "question": "Which audiobooks did I start and not finish, and what is new in my library?",
+      "asked_by": "Someone who listens on the way",
+      "who": [
+        "home"
+      ],
+      "wants": [
+        "plan"
+      ],
+      "summary": "The libraries and my last sessions are read, and the books I began are listed.",
+      "situation": "The libraries and my last sessions are read, and the books I began are listed. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "libraries",
+          "kind": "read",
+          "connector": "audiobookshelf-mcp",
+          "tool": "audiobookshelf_get_libraries",
+          "label": "Read my libraries",
+          "short": "the libraries",
+          "after": [],
+          "agent": "audiobookshelf-mcp/prompts/audiobookshelf-librarian"
+        },
+        {
+          "id": "sessions",
+          "kind": "read",
+          "connector": "audiobookshelf-mcp",
+          "tool": "audiobookshelf_get_sessions",
+          "label": "Read what I listened to last",
+          "short": "the sessions",
+          "after": [],
+          "agent": "audiobookshelf-mcp/prompts/audiobookshelf-listener-support"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "List what I began, newest first",
+          "short": "the list",
+          "after": [
+            "libraries",
+            "sessions"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "audiobookshelf-mcp/prompts/audiobookshelf-librarian",
+        "audiobookshelf-mcp/prompts/audiobookshelf-listener-support"
+      ],
+      "answer": {
+        "intro": "Where did I stop in my audiobooks and podcasts?",
+        "statements": [
+          {
+            "text": "Each book is given with the place where I stopped.",
+            "from": [
+              "sessions"
+            ]
+          },
+          {
+            "text": "The library of each book is named.",
+            "from": [
+              "libraries"
+            ]
+          }
+        ]
+      },
+      "run_note": "Only the listening of the person who asks is read.",
+      "aliases": []
+    },
+    {
+      "id": "what-was-recorded-this-week",
+      "title": "What was recorded this week, and is there room for more?",
+      "question": "Which broadcasts were recorded, which rules are active, and which downloads are still running?",
+      "asked_by": "Someone who records television at home",
+      "who": [
+        "home"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "Recordings, recording rules and running downloads are read together.",
+      "situation": "Recordings, recording rules and running downloads are read together. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "files",
+          "kind": "read",
+          "connector": "hdhomerun-mcp",
+          "tool": "hdhomerun_get_recorded_files",
+          "label": "Read the recordings",
+          "short": "the recordings",
+          "after": [],
+          "agent": "hdhomerun-mcp/prompts/hdhomerun-mcp-dvr-scheduler"
+        },
+        {
+          "id": "rules",
+          "kind": "read",
+          "connector": "hdhomerun-mcp",
+          "tool": "hdhomerun_list_recording_rules",
+          "label": "Read the recording rules",
+          "short": "the rules",
+          "after": [],
+          "agent": "hdhomerun-mcp/prompts/hdhomerun-mcp-dvr-scheduler"
+        },
+        {
+          "id": "downloads",
+          "kind": "read",
+          "connector": "qbittorrent-agent",
+          "tool": "qbittorrent_torrents_info",
+          "label": "Read the running downloads",
+          "short": "the downloads",
+          "after": [],
+          "agent": "qbittorrent-agent/prompts/seeding_manager"
+        },
+        {
+          "id": "videos",
+          "kind": "read",
+          "connector": "media-downloader",
+          "tool": "list_downloads",
+          "label": "Read the saved videos",
+          "short": "the videos",
+          "after": [],
+          "agent": "media-downloader/prompts/media-downloader-media-archivist"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "List what is new and what is still on its way",
+          "short": "the week",
+          "after": [
+            "files",
+            "rules",
+            "downloads",
+            "videos"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "hdhomerun-mcp/prompts/hdhomerun-mcp-dvr-scheduler",
+        "media-downloader/prompts/media-downloader-media-archivist",
+        "qbittorrent-agent/prompts/seeding_manager"
+      ],
+      "answer": {
+        "intro": "What was recorded this week, and is there room for more?",
+        "statements": [
+          {
+            "text": "Each recording is given with its rule.",
+            "from": [
+              "files",
+              "rules"
+            ]
+          },
+          {
+            "text": "Running downloads are given with their state.",
+            "from": [
+              "downloads",
+              "videos"
+            ]
+          }
+        ]
+      },
+      "run_note": "Nothing is recorded, started or deleted.",
+      "aliases": []
+    },
+    {
+      "id": "which-games-do-i-have",
+      "title": "Which games do I own for this console?",
+      "question": "Which games do I have for a console I name, and what is missing in my collections?",
+      "asked_by": "Someone who collects old games",
+      "who": [
+        "home"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The platforms, the collections and the size of the game library are read.",
+      "situation": "The platforms, the collections and the size of the game library are read. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "platforms",
+          "kind": "read",
+          "connector": "rom-manager",
+          "tool": "romm_list_platforms",
+          "label": "Read the consoles in the library",
+          "short": "the consoles",
+          "after": [],
+          "agent": "rom-manager/prompts/librarian_specialist"
+        },
+        {
+          "id": "collections",
+          "kind": "read",
+          "connector": "rom-manager",
+          "tool": "romm_list_collections",
+          "label": "Read my collections",
+          "short": "the collections",
+          "after": [],
+          "agent": "rom-manager/prompts/librarian_specialist"
+        },
+        {
+          "id": "stats",
+          "kind": "read",
+          "connector": "rom-manager",
+          "tool": "romm_stats",
+          "label": "Read the counts of the library",
+          "short": "the counts",
+          "after": [],
+          "agent": "rom-manager/prompts/librarian_specialist"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "List the console with its games and the gaps",
+          "short": "the games",
+          "after": [
+            "platforms",
+            "collections",
+            "stats"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "rom-manager/prompts/librarian_specialist"
+      ],
+      "answer": {
+        "intro": "Which games do I own for this console?",
+        "statements": [
+          {
+            "text": "The console is given with the number of its games.",
+            "from": [
+              "platforms",
+              "stats"
+            ]
+          },
+          {
+            "text": "Each collection is given with its games.",
+            "from": [
+              "collections"
+            ]
+          }
+        ]
+      },
+      "run_note": "Only the own library is read.",
+      "aliases": []
+    },
+    {
+      "id": "how-did-my-stream-go",
+      "title": "How did my live stream go?",
+      "question": "How many people watched my last stream, when did they leave, and what did they write?",
+      "asked_by": "Someone who streams",
+      "who": [
+        "home",
+        "business"
+      ],
+      "wants": [
+        "learn"
+      ],
+      "summary": "The number of viewers over time is put beside the chat of the same minutes.",
+      "situation": "The number of viewers over time is put beside the chat of the same minutes. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "viewers",
+          "kind": "read",
+          "connector": "owncast-agent",
+          "tool": "owncast_get_viewers_over_time",
+          "label": "Read the viewers over time",
+          "short": "the viewers",
+          "after": [],
+          "agent": "owncast-agent/prompts/streaming_specialist"
+        },
+        {
+          "id": "chat",
+          "kind": "read",
+          "connector": "owncast-agent",
+          "tool": "owncast_get_chat_messages",
+          "label": "Read the chat",
+          "short": "the chat",
+          "after": [],
+          "agent": "owncast-agent/prompts/owncast-chat-moderator"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the moments when people came and left",
+          "short": "the moments",
+          "after": [
+            "viewers",
+            "chat"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "owncast-agent/prompts/owncast-chat-moderator",
+        "owncast-agent/prompts/streaming_specialist"
+      ],
+      "answer": {
+        "intro": "How did my live stream go?",
+        "statements": [
+          {
+            "text": "The highest number of viewers is given with its time.",
+            "from": [
+              "viewers"
+            ]
+          },
+          {
+            "text": "What was written around a drop is summed up without names.",
+            "from": [
+              "chat",
+              "viewers"
+            ]
+          }
+        ]
+      },
+      "run_note": "No viewer is named in the answer.",
+      "aliases": []
+    },
+    {
+      "id": "what-was-decided-in-the-meeting",
+      "title": "What did we decide in the meeting?",
+      "question": "What was decided in a recorded meeting, who took which task, and is there a ticket for it?",
+      "asked_by": "Someone who missed the meeting",
+      "who": [
+        "business",
+        "dev"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The transcript is read, and each task in it is compared with the tickets.",
+      "situation": "The transcript is read, and each task in it is compared with the tickets. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "list",
+          "kind": "read",
+          "connector": "audio-transcriber",
+          "tool": "list_transcripts",
+          "label": "Find the transcript of the meeting",
+          "short": "the transcripts",
+          "after": [],
+          "agent": "audio-transcriber/prompts/transcription_specialist"
+        },
+        {
+          "id": "text",
+          "kind": "read",
+          "connector": "audio-transcriber",
+          "tool": "get_transcript",
+          "label": "Read the transcript",
+          "short": "the text",
+          "after": [
+            "list"
+          ],
+          "agent": "audio-transcriber/prompts/transcription_specialist"
+        },
+        {
+          "id": "tickets",
+          "kind": "read",
+          "connector": "atlassian-agent",
+          "tool": "jira_search_for_issues_using_jql",
+          "label": "Look for a ticket for each task",
+          "short": "the tickets",
+          "after": [
+            "text"
+          ],
+          "agent": "atlassian-agent/prompts/atlassian-data-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "List the decisions and the tasks without a ticket",
+          "short": "the decisions",
+          "after": [
+            "tickets"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "atlassian-agent/prompts/atlassian-data-steward",
+        "audio-transcriber/prompts/transcription_specialist"
+      ],
+      "answer": {
+        "intro": "What did we decide in the meeting?",
+        "statements": [
+          {
+            "text": "Each decision is given with its place in the transcript.",
+            "from": [
+              "text"
+            ]
+          },
+          {
+            "text": "Tasks without a ticket are listed.",
+            "from": [
+              "text",
+              "tickets"
+            ]
+          }
+        ]
+      },
+      "run_note": "No ticket is created without a question.",
+      "aliases": []
+    },
+    {
+      "id": "find-the-photos-of-a-day",
+      "title": "Where are the photos of that day?",
+      "question": "Which photos and albums do I have from a day or a trip I name?",
+      "asked_by": "Someone with many photos",
+      "who": [
+        "home"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The photo library is searched by time and place, and the albums that fit are named.",
+      "situation": "The photo library is searched by time and place, and the albums that fit are named. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "albums",
+          "kind": "read",
+          "connector": "immich-api",
+          "tool": "album_metadata_sample",
+          "label": "Read the albums",
+          "short": "the albums",
+          "after": [],
+          "agent": "immich-api/prompts/immich_album_review"
+        },
+        {
+          "id": "photos",
+          "kind": "read",
+          "connector": "immich-api",
+          "tool": "search_operations",
+          "label": "Search the photos of the day",
+          "short": "the photos",
+          "after": [],
+          "agent": "immich-api/prompts/immich_album_review"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the photos and the album they belong to",
+          "short": "the photos",
+          "after": [
+            "albums",
+            "photos"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "immich-api/prompts/immich_album_review"
+      ],
+      "answer": {
+        "intro": "Where are the photos of that day?",
+        "statements": [
+          {
+            "text": "The number of photos is given with the first and last time.",
+            "from": [
+              "photos"
+            ]
+          },
+          {
+            "text": "Photos without an album are named.",
+            "from": [
+              "albums",
+              "photos"
+            ]
+          }
+        ]
+      },
+      "run_note": "The pictures are not copied.",
+      "aliases": []
+    }
+  ]
+}
