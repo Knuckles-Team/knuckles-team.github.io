@@ -570,6 +570,116 @@ def test_case_walk_through_my_ecosystem(tmp_path):
     check_case_against_row("R041.4", tmp_path)
 
 
+# spec: ORG-CATALOGUE-R042
+def test_the_master_graph_cases_are_in_the_register(tmp_path):
+    check_group(tmp_path, "R042")
+
+
+# spec: ORG-CATALOGUE-R042.1
+def test_case_what_can_my_platform_do(tmp_path):
+    check_case_against_row("R042.1", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.2
+def test_case_which_tool_changes_an_invoice(tmp_path):
+    check_case_against_row("R042.2", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.3
+def test_case_which_systems_hold_people(tmp_path):
+    check_case_against_row("R042.3", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.4
+def test_case_who_can_restart_a_container(tmp_path):
+    check_case_against_row("R042.4", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.5
+def test_case_what_is_not_connected(tmp_path):
+    check_case_against_row("R042.5", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.6
+def test_case_from_an_album_to_its_files(tmp_path):
+    check_case_against_row("R042.6", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.7
+def test_case_which_tools_cost_or_delete(tmp_path):
+    check_case_against_row("R042.7", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.8
+def test_case_what_breaks_if_i_change_this(tmp_path):
+    check_case_against_row("R042.8", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.9
+def test_case_why_does_this_code_exist(tmp_path):
+    check_case_against_row("R042.9", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.10
+def test_case_what_did_agents_do_with_this_system(tmp_path):
+    check_case_against_row("R042.10", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.11
+def test_case_where_is_this_tool_written(tmp_path):
+    check_case_against_row("R042.11", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.12
+def test_case_issues_about_the_last_release(tmp_path):
+    check_case_against_row("R042.12", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.13
+def test_case_which_change_raised_this_alert(tmp_path):
+    check_case_against_row("R042.13", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.14
+def test_case_missing_from_my_library(tmp_path):
+    check_case_against_row("R042.14", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.15
+def test_case_everything_about_this_customer(tmp_path):
+    check_case_against_row("R042.15", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.16
+def test_case_everything_about_this_host(tmp_path):
+    check_case_against_row("R042.16", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.17
+def test_case_explain_this_part_of_the_code(tmp_path):
+    check_case_against_row("R042.17", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.18
+def test_case_how_are_these_two_parts_linked(tmp_path):
+    check_case_against_row("R042.18", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.19
+def test_case_join_my_databases_without_copying(tmp_path):
+    check_case_against_row("R042.19", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.20
+def test_case_what_can_i_ask_about(tmp_path):
+    check_case_against_row("R042.20", tmp_path)
+
+
+# spec: ORG-CATALOGUE-R042.21
+def test_case_same_answer_everywhere(tmp_path):
+    check_case_against_row("R042.21", tmp_path)
+
+
 def test_no_approval_rests_on_a_row_id_alone():
     """A quoted rule must say something; a row id does not state an approval."""
     bare = [

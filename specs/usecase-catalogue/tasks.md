@@ -105,3 +105,143 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Outcome: The two records must pass the verifier, and their steps, agents and approvals must equal this row.
   - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
   - Accept: `pytest use-cases/tests/test_register.py::test_the_joining_and_leaving_cases -q`.
+- [ ] T085 [US1] ORG-CATALOGUE-R042 Collect the cases that ask over every system.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The 21 records must be in the register.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest use-cases/tests/test_register.py::test_the_master_graph_cases_are_in_the_register -q`.
+- [ ] T086 [US1] ORG-CATALOGUE-R042.1 UC-M1: write and verify the case `what-can-my-platform-do`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_what_can_my_platform_do -q`.
+- [ ] T087 [US1] ORG-CATALOGUE-R042.2 UC-M2: write and verify the case `which-tool-changes-an-invoice`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_which_tool_changes_an_invoice -q`.
+- [ ] T088 [US1] ORG-CATALOGUE-R042.3 UC-M3: write and verify the case `which-systems-hold-people`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_which_systems_hold_people -q`.
+- [ ] T089 [US1] ORG-CATALOGUE-R042.4 UC-M4: write and verify the case `who-can-restart-a-container`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_who_can_restart_a_container -q`.
+- [ ] T090 [US1] ORG-CATALOGUE-R042.5 UC-M5: write and verify the case `what-is-not-connected`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_what_is_not_connected -q`.
+- [ ] T091 [US1] ORG-CATALOGUE-R042.6 UC-M6: write and verify the case `from-an-album-to-its-files`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_from_an_album_to_its_files -q`.
+- [ ] T092 [US1] ORG-CATALOGUE-R042.7 UC-M7: write and verify the case `which-tools-cost-or-delete`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_which_tools_cost_or_delete -q`.
+- [ ] T093 [US1] ORG-CATALOGUE-R042.8 UC-M8: write and verify the case `what-breaks-if-i-change-this`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_what_breaks_if_i_change_this -q`.
+- [ ] T094 [US1] ORG-CATALOGUE-R042.9 UC-M9: write and verify the case `why-does-this-code-exist`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_why_does_this_code_exist -q`.
+- [ ] T095 [US1] ORG-CATALOGUE-R042.10 UC-M10: write and verify the case `what-did-agents-do-with-this-system`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_what_did_agents_do_with_this_system -q`.
+- [ ] T096 [US1] ORG-CATALOGUE-R042.11 UC-M11: write and verify the case `where-is-this-tool-written`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_where_is_this_tool_written -q`.
+- [ ] T097 [US1] ORG-CATALOGUE-R042.12 UC-M12: write and verify the case `issues-about-the-last-release`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_issues_about_the_last_release -q`.
+- [ ] T098 [US1] ORG-CATALOGUE-R042.13 UC-M13: write and verify the case `which-change-raised-this-alert`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_which_change_raised_this_alert -q`.
+- [ ] T099 [US1] ORG-CATALOGUE-R042.14 UC-M14: write and verify the case `missing-from-my-library`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_missing_from_my_library -q`.
+- [ ] T100 [US1] ORG-CATALOGUE-R042.15 UC-M15: write and verify the case `everything-about-this-customer`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_everything_about_this_customer -q`.
+- [ ] T101 [US1] ORG-CATALOGUE-R042.16 UC-M16: write and verify the case `everything-about-this-host`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_everything_about_this_host -q`.
+- [ ] T102 [US1] ORG-CATALOGUE-R042.17 UC-M17: write and verify the case `explain-this-part-of-the-code`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_explain_this_part_of_the_code -q`.
+- [ ] T103 [US1] ORG-CATALOGUE-R042.18 UC-M18: write and verify the case `how-are-these-two-parts-linked`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_how_are_these_two_parts_linked -q`.
+- [ ] T104 [US1] ORG-CATALOGUE-R042.19 UC-M19: write and verify the case `join-my-databases-without-copying`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_join_my_databases_without_copying -q`.
+- [ ] T105 [US1] ORG-CATALOGUE-R042.20 UC-M20: write and verify the case `what-can-i-ask-about`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_what_can_i_ask_about -q`.
+- [ ] T106 [US1] ORG-CATALOGUE-R042.21 UC-M21: write and verify the case `same-answer-everywhere`.
+  - Files: new: `use-cases/data/usecases-master-graph.json`.
+  - Outcome: The record must pass the verifier, and its steps, agents and approvals must equal this row.
+  - Refusal triggers: PLANNED_ROW, TOOL_UNKNOWN, AGENT_LACKS_TOOL.
+  - Accept: `pytest use-cases/tests/test_register.py::test_case_same_answer_everywhere -q`.
+- [ ] T107 [US1] ORG-CATALOGUE-R043 Prove that a question becomes a verified case.
+  - Files: new: `use-cases/tests/test_proof.py`.
+  - Outcome: One question must go through the command, the suite and the page.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest use-cases/tests/test_proof.py::test_a_question_becomes_a_verified_case -q`.
+- [ ] T108 [US1] ORG-CATALOGUE-R043.1 A case carries what a test needs.
+  - Files: `use-cases/tools/verify.py`, `use-cases/tools/catalogue.py`, new: `use-cases/tests/test_proof.py`.
+  - Outcome: Each case is either testable from its own record or listed as not testable.
+  - Refusal triggers: PROOF_STEP_UNKNOWN, PROOF_FACT_WITHOUT_SOURCE.
+  - Accept: `pytest use-cases/tests/test_proof.py::test_a_case_carries_its_proof -q`.
+- [ ] T109 [US1] ORG-CATALOGUE-R043.2 A case becomes a test with no new code.
+  - Files: `use-cases/tools/catalogue.py`, new: `use-cases/tests/test_proof.py`.
+  - Outcome: A new or changed case must be tested by the next run with no change to the suite.
+  - Refusal triggers: CASE_INVALID.
+  - Accept: `pytest use-cases/tests/test_proof.py::test_the_document_holds_all_that_a_test_needs -q`.
+- [ ] T110 [US1] ORG-CATALOGUE-R043.3 An existing test can name the case that it proves.
+  - Files: `use-cases/tools/sources.py`, `use-cases/tools/build.py`, new: `use-cases/tests/test_proof.py`.
+  - Outcome: Each case page must list the tests that name it.
+  - Refusal triggers: USECASE_MARKER_UNKNOWN.
+  - Accept: `pytest use-cases/tests/test_proof.py::test_a_marked_test_is_listed_on_its_case -q`.
+- [ ] T111 [US1] ORG-CATALOGUE-R043.4 The page shows the result of the last run of each case.
+  - Files: `use-cases/tools/build.py`, `use-cases/site/app.js`, new: `use-cases/tests/test_proof.py`.
+  - Outcome: A reader must see for each case whether it was proven, when and with which versions.
+  - Refusal triggers: RESULT_CASE_UNKNOWN, RESULT_UNREADABLE.
+  - Accept: `pytest use-cases/tests/test_proof.py::test_the_page_shows_the_last_result -q`.
+- [ ] T112 [US1] ORG-CATALOGUE-R043.5 One command turns a question into a case.
+  - Files: new: `use-cases/tools/new_case.py`, new: `use-cases/tests/test_proof.py`.
+  - Outcome: A new question must become a tracked and verified case with one command.
+  - Refusal triggers: CASE_ID_IN_USE, PLANNED_ROW.
+  - Accept: `pytest use-cases/tests/test_proof.py::test_one_command_adds_a_case -q`.

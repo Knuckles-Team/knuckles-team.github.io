@@ -1,0 +1,1716 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {},
+ "use_cases": [
+  {
+   "id": "what-can-my-platform-do",
+   "title": "Everything my platform can do is counted per system",
+   "question": "How many tools, skills, prompts, agents, resources and kinds of data does each of my connected systems bring?",
+   "asked_by": "Someone who runs a platform with many connected systems",
+   "who": [
+    "platform",
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Each connected system is listed with what it brings, and a difference between what it declares and what the engine holds is named.",
+   "situation": "I connected many systems and want to see what each of them brought. The engine counts what each connector declares, compares that with what it holds, and names each system where the two differ. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "declared",
+     "kind": "read",
+     "label": "Read what each connector declares",
+     "short": "the declarations",
+     "after": [],
+     "planned": {
+      "repo": "scion-sdk",
+      "row": "SCION-CONNECTOR-CONTROL-R074"
+     }
+    },
+    {
+     "id": "held",
+     "kind": "read",
+     "label": "Count what the engine holds for each connector",
+     "short": "the counts",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-TYPED-PACKS-R106"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "Compare the counts and name each difference",
+     "short": "the comparison",
+     "after": [
+      "declared",
+      "held"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "Everything my platform can do is counted per system.",
+    "statements": [
+     {
+      "text": "Each connector is listed with its counts per kind.",
+      "from": [
+       "declared",
+       "held"
+      ]
+     },
+     {
+      "text": "A connector whose counts differ is named with what is missing.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "The counts come from the engine and from the connector's own declaration, so a loss while loading is seen.",
+   "aliases": []
+  },
+  {
+   "id": "which-tool-changes-an-invoice",
+   "title": "Every tool that changes an invoice is found, whichever system it belongs to",
+   "question": "Which tools can change an invoice, in which system, and which of them ask me first?",
+   "asked_by": "A business owner with several finance systems",
+   "who": [
+    "business",
+    "platform"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The tools that write an invoice are found through the class they handle, not through a word in their name.",
+   "situation": "Invoices live in an ERP, a ledger and a document archive. I want to know what could change them. The engine looks up the class invoice with everything below it, finds the tools that write it, and shows which of them ask a person. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "class",
+     "kind": "read",
+     "label": "Find the class invoice and every class below it",
+     "short": "the classes",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-TYPED-PACKS-R105"
+     }
+    },
+    {
+     "id": "tools",
+     "kind": "read",
+     "label": "Find the tools that write those classes",
+     "short": "the tools",
+     "after": [
+      "class"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R177"
+     }
+    },
+    {
+     "id": "asks",
+     "kind": "read",
+     "label": "Read which consequences each tool declares",
+     "short": "the consequences",
+     "after": [
+      "tools"
+     ],
+     "planned": {
+      "repo": "scion-sdk",
+      "row": "SCION-CONNECTOR-CONTROL-R943.1"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "List the tools per system and mark those that ask",
+     "short": "the list",
+     "after": [
+      "tools",
+      "asks"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "Every tool that changes an invoice is found, whichever system it belongs to.",
+    "statements": [
+     {
+      "text": "Each tool is named with its system and the class it writes.",
+      "from": [
+       "tools",
+       "asks"
+      ]
+     },
+     {
+      "text": "A tool that declares no consequences is marked as not declared.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "A tool that does not state which class it handles cannot be found this way, and the answer names such systems.",
+   "aliases": []
+  },
+  {
+   "id": "which-systems-hold-people",
+   "title": "Every system that holds data about people is named",
+   "question": "Which of my systems hold data about people, what kind of data, and where can I read it?",
+   "asked_by": "Someone responsible for personal data",
+   "who": [
+    "security",
+    "business"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Contacts, employees, users and customers are found together because their classes lead to the shared class person.",
+   "situation": "I have to list where personal data is kept. Each system names its people differently: contact, employee, user, customer. The engine follows the classes to the shared class person and lists the systems with the kind of record. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "classes",
+     "kind": "read",
+     "label": "Find every class that leads to the shared class person",
+     "short": "the classes",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-TYPED-PACKS-R105"
+     }
+    },
+    {
+     "id": "where",
+     "kind": "read",
+     "label": "Find the system and the source of each class",
+     "short": "the systems",
+     "after": [
+      "classes"
+     ],
+     "planned": {
+      "repo": "scion-sdk",
+      "row": "SCION-CONNECTOR-CONTROL-R074"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "List each system with its kind of record",
+     "short": "the list",
+     "after": [
+      "classes",
+      "where"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "Every system that holds data about people is named.",
+    "statements": [
+     {
+      "text": "Each system is listed with its own name for a person.",
+      "from": [
+       "classes",
+       "where"
+      ]
+     },
+     {
+      "text": "A class with no path to a shared class is listed apart.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "The answer lists kinds of data and systems. It holds no person's data.",
+   "aliases": []
+  },
+  {
+   "id": "who-can-restart-a-container",
+   "title": "The agent, the skill and the tool for a job are found",
+   "question": "Which agent can restart a container, with which tool and which skill, and what does it need for that?",
+   "asked_by": "An operator who wants to hand over a job",
+   "who": [
+    "ops",
+    "platform"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "The task leads to the agent, its skill, the steps with their tools and the settings they need.",
+   "situation": "A service hangs and I want an agent to restart its container. I ask who can do it. The engine finds the task, the agent that serves it, the steps with their tools, and what the agent needs before it starts. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "task",
+     "kind": "read",
+     "label": "Find the task and the agents that serve it",
+     "short": "the agents",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R177"
+     }
+    },
+    {
+     "id": "steps",
+     "kind": "read",
+     "label": "Read the steps, the tools and the skill",
+     "short": "the steps",
+     "after": [
+      "task"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R177"
+     }
+    },
+    {
+     "id": "needs",
+     "kind": "read",
+     "label": "Read the settings, the rights and the refusals",
+     "short": "what it needs",
+     "after": [
+      "steps"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R177"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "Name the agent and what is still missing",
+     "short": "the answer",
+     "after": [
+      "steps",
+      "needs"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "The agent, the skill and the tool for a job are found.",
+    "statements": [
+     {
+      "text": "The agent is named with its skill and the tools in their order.",
+      "from": [
+       "steps",
+       "needs"
+      ]
+     },
+     {
+      "text": "What the agent needs and does not have yet is named.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "This case only finds the agent. The restart is a case of its own and asks first.",
+   "aliases": []
+  },
+  {
+   "id": "what-is-not-connected",
+   "title": "Data that is not connected to the rest is listed",
+   "question": "Which kinds of data in my systems have no link to the shared model, so that a question across systems would miss them?",
+   "asked_by": "Someone who maintains connectors",
+   "who": [
+    "platform",
+    "dev"
+   ],
+   "wants": [
+    "find-out",
+    "keep-in-sync"
+   ],
+   "summary": "Each class without a path to the shared model is named with its connector.",
+   "situation": "A question across all systems misses what is not linked. I want that list to be empty. The engine reads every class of every connector and names those with no path to the shared model. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "all",
+     "kind": "read",
+     "label": "Read every class that a connector brings",
+     "short": "the classes",
+     "after": [],
+     "planned": {
+      "repo": "scion-sdk",
+      "row": "SCION-CONNECTOR-CONTROL-R074"
+     }
+    },
+    {
+     "id": "paths",
+     "kind": "read",
+     "label": "Look for a path from each class to the shared model",
+     "short": "the paths",
+     "after": [
+      "all"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-TYPED-PACKS-R105"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "List the classes without a path, by connector",
+     "short": "the list",
+     "after": [
+      "paths"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "Data that is not connected to the rest is listed.",
+    "statements": [
+     {
+      "text": "The number of classes that were read is stated for each connector.",
+      "from": [
+       "all",
+       "paths"
+      ]
+     },
+     {
+      "text": "Each class without a path is named; an empty list means that each class has a path.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "An empty answer is the wanted result.",
+   "aliases": []
+  },
+  {
+   "id": "from-an-album-to-its-files",
+   "title": "The way from an album to its files is shown",
+   "question": "How do I get from a music album to its files, and which tools do I use on the way?",
+   "asked_by": "Someone with a media library at home",
+   "who": [
+    "home",
+    "platform"
+   ],
+   "wants": [
+    "find-out",
+    "learn"
+   ],
+   "summary": "The kinds of data between an album and its files are shown with the relation and the tool for each step.",
+   "situation": "I want to find the files behind an album. The engine shows how the library is built: album, track, file, folder. For each step it names the relation and the tool that reads it. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "model",
+     "kind": "read",
+     "label": "Find the relations between album, track and file",
+     "short": "the relations",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R754"
+     }
+    },
+    {
+     "id": "access",
+     "kind": "read",
+     "label": "Find the tool or the live source for each kind of data",
+     "short": "the access",
+     "after": [
+      "model"
+     ],
+     "planned": {
+      "repo": "scion-sdk",
+      "row": "SCION-CONNECTOR-CONTROL-R074"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "Show the way with a tool for each step",
+     "short": "the way",
+     "after": [
+      "model",
+      "access"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "The way from an album to its files is shown.",
+    "statements": [
+     {
+      "text": "Each step from the album to the file is named with its relation.",
+      "from": [
+       "model",
+       "access"
+      ]
+     },
+     {
+      "text": "For each step the tool or the live source is named.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "The same question works for other kinds of data, such as an order and its delivery.",
+   "aliases": []
+  },
+  {
+   "id": "which-tools-cost-or-delete",
+   "title": "Every tool that spends money or deletes something is listed",
+   "question": "Which of my tools spend money, move funds or delete something, and which of my agents may use them?",
+   "asked_by": "Someone who decides what agents may do",
+   "who": [
+    "security",
+    "business",
+    "platform"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Tools are listed by the consequence that they declare, with the agents that may use them.",
+   "situation": "Before I give agents more freedom I want to know what could hurt. The engine lists the tools by the consequence that they declare, and the agents that may use them. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "declared",
+     "kind": "read",
+     "label": "Read the consequences that each tool declares",
+     "short": "the consequences",
+     "after": [],
+     "planned": {
+      "repo": "scion-sdk",
+      "row": "SCION-CONNECTOR-CONTROL-R943.1"
+     }
+    },
+    {
+     "id": "agents",
+     "kind": "read",
+     "label": "Find the agents that have these tools",
+     "short": "the agents",
+     "after": [
+      "declared"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-DECISION-ENGINE-R177"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "List the tools by consequence, and those without a declaration",
+     "short": "the list",
+     "after": [
+      "declared",
+      "agents"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "Every tool that spends money or deletes something is listed.",
+    "statements": [
+     {
+      "text": "Tools that spend money, move funds or delete are listed apart, each with its system.",
+      "from": [
+       "declared",
+       "agents"
+      ]
+     },
+     {
+      "text": "A tool without a declaration is listed as not declared, not as harmless.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "The list shows what a tool declares. Whether a call asks a person is decided for each call.",
+   "aliases": []
+  },
+  {
+   "id": "what-breaks-if-i-change-this",
+   "title": "The effect of a code change is known before it is made",
+   "question": "Who calls this function, and what could break if I change it?",
+   "asked_by": "A developer before a change",
+   "who": [
+    "dev"
+   ],
+   "wants": [
+    "find-out",
+    "build"
+   ],
+   "summary": "The callers are followed backwards through the code graph, across repositories, with the tests that cover them.",
+   "situation": "I want to change a function that looks harmless. The engine holds the code as a graph. It follows the calls backwards, also into other repositories, and names the tests that cover them. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "find",
+     "kind": "read",
+     "label": "Find the function in the indexed code",
+     "short": "the function",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R654.2"
+     }
+    },
+    {
+     "id": "callers",
+     "kind": "read",
+     "label": "Follow the calls backwards",
+     "short": "the callers",
+     "after": [
+      "find"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-REPO-INGEST-R600"
+     }
+    },
+    {
+     "id": "others",
+     "kind": "read",
+     "label": "Follow the calls into other repositories",
+     "short": "the other repositories",
+     "after": [
+      "callers"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-REPO-INGEST-R805.2"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "Name what could break and which tests cover it",
+     "short": "the effect",
+     "after": [
+      "callers",
+      "others"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "The effect of a code change is known before it is made.",
+    "statements": [
+     {
+      "text": "Each caller is named with its file and how sure the link is.",
+      "from": [
+       "callers",
+       "others"
+      ]
+     },
+     {
+      "text": "Callers without a test are listed apart.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "The repositories must be indexed. Calls that are made only at run time may be missing, and the answer says so.",
+   "aliases": []
+  },
+  {
+   "id": "why-does-this-code-exist",
+   "title": "A function leads to its requirement, its test and its last change",
+   "question": "Which requirement does this function serve, which test proves it, and which commit changed it last?",
+   "asked_by": "A developer or a reviewer",
+   "who": [
+    "dev"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The function is linked to its requirement, its test and its history.",
+   "situation": "I find a function that nobody can explain. The engine follows it to the requirement that asked for it, to the test that proves it and to the commit that changed it last. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "req",
+     "kind": "read",
+     "label": "Find the requirement that the code is bound to",
+     "short": "the requirement",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-REPO-INGEST-R009"
+     }
+    },
+    {
+     "id": "test",
+     "kind": "read",
+     "label": "Find the test that proves the requirement",
+     "short": "the test",
+     "after": [
+      "req"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SDLC-R012.2"
+     }
+    },
+    {
+     "id": "commit",
+     "kind": "read",
+     "label": "Find the commit that changed the function last",
+     "short": "the commit",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-REPO-INGEST-R601"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "Tell why the code exists",
+     "short": "the reason",
+     "after": [
+      "req",
+      "test",
+      "commit"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "A function leads to its requirement, its test and its last change.",
+    "statements": [
+     {
+      "text": "The requirement and its test are named.",
+      "from": [
+       "req",
+       "commit"
+      ]
+     },
+     {
+      "text": "The last commit is named; a function without a requirement is said to have none.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "The repository must be indexed with its requirements and its history.",
+   "aliases": []
+  },
+  {
+   "id": "what-did-agents-do-with-this-system",
+   "title": "Every agent run that used a system is listed with its approval",
+   "question": "Which agent runs used this system, what did they change, and who approved it?",
+   "asked_by": "Someone who checks the work of agents",
+   "who": [
+    "security",
+    "ops",
+    "platform"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The runs that used a system are listed with their changes and the person who approved each.",
+   "situation": "I see a change in a system that I did not make. The engine finds the agent runs that called this system, what each call changed, and the person who approved it. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "runs",
+     "kind": "read",
+     "label": "Find the runs that called this system",
+     "short": "the runs",
+     "after": [],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-CATALOG-PROJECTION-R007.3"
+     }
+    },
+    {
+     "id": "changes",
+     "kind": "read",
+     "label": "Read what each call changed and its approval",
+     "short": "the changes",
+     "after": [
+      "runs"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-OPS-R036"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "List the changes in their order",
+     "short": "the list",
+     "after": [
+      "runs",
+      "changes"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "Every agent run that used a system is listed with its approval.",
+    "statements": [
+     {
+      "text": "Each run is named with its agent and its calls.",
+      "from": [
+       "runs",
+       "changes"
+      ]
+     },
+     {
+      "text": "Each change names the person who approved it, or the rule that allowed it.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "A change that was made outside of the platform is not in this list, and the answer says so.",
+   "aliases": []
+  },
+  {
+   "id": "where-is-this-tool-written",
+   "title": "A tool leads to the code that runs behind it",
+   "question": "Where in the code is this tool written, and which call to the system does it make?",
+   "asked_by": "A developer who looks for a fault in a connector",
+   "who": [
+    "dev",
+    "platform"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "The tool is linked to its function in the connector's code and to the call that it makes.",
+   "situation": "A tool answers with an error. I want to see its code. The engine links the tool of the connector to the function in its repository and to the call that it makes. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "tool",
+     "kind": "read",
+     "label": "Find the tool and its connector",
+     "short": "the tool",
+     "after": [],
+     "planned": {
+      "repo": "scion-sdk",
+      "row": "SCION-CONNECTOR-CONTROL-R074"
+     }
+    },
+    {
+     "id": "code",
+     "kind": "read",
+     "label": "Find the function that serves the tool",
+     "short": "the function",
+     "after": [
+      "tool"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-REPO-INGEST-R600"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "Show the file, the line and the call",
+     "short": "the place",
+     "after": [
+      "tool",
+      "code"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "A tool leads to the code that runs behind it.",
+    "statements": [
+     {
+      "text": "The connector, the repository and the file are named.",
+      "from": [
+       "tool",
+       "code"
+      ]
+     },
+     {
+      "text": "The call that the function makes to the system is named.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "The connector's repository must be indexed at the release that runs.",
+   "aliases": []
+  },
+  {
+   "id": "issues-about-the-last-release",
+   "title": "Open issues are matched to the code of the last release",
+   "question": "Which open issues in GitLab and GitHub are about code that changed in the last release?",
+   "asked_by": "A maintainer after a release",
+   "who": [
+    "dev",
+    "ops"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "Open issues are read live and matched to the files that the release changed.",
+   "situation": "A release went out and new issues arrive. I want to know which of them belong to it. The engine reads the open issues live, reads the changed files of the release from the code graph, and matches them. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "gl",
+     "kind": "read",
+     "label": "Read the open issues in GitLab",
+     "short": "GitLab issues",
+     "after": [],
+     "connector": "gitlab-api",
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R073"
+     }
+    },
+    {
+     "id": "gh",
+     "kind": "read",
+     "label": "Read the open issues in GitHub",
+     "short": "GitHub issues",
+     "after": [],
+     "connector": "github-agent",
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R073"
+     }
+    },
+    {
+     "id": "rel",
+     "kind": "read",
+     "label": "Read what the last release changed",
+     "short": "the changes",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-REPO-INGEST-R601"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "Match the issues to the changes and say how sure each match is",
+     "short": "the matches",
+     "after": [
+      "gl",
+      "gh",
+      "rel"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "Open issues are matched to the code of the last release.",
+    "statements": [
+     {
+      "text": "Each issue is named with the changed file that it is about.",
+      "from": [
+       "gl",
+       "gh",
+       "rel"
+      ]
+     },
+     {
+      "text": "Issues without a match are counted and listed apart.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "The issues stay in their systems and are read when the question is asked.",
+   "aliases": []
+  },
+  {
+   "id": "which-change-raised-this-alert",
+   "title": "An alert leads to the change that came before it and to its host",
+   "question": "Which merge request last changed the service that raised this alert, and on which host does it run?",
+   "asked_by": "An operator with an open alert",
+   "who": [
+    "ops",
+    "dev"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "The alert leads to the service, its last change and its host.",
+   "situation": "An alert fires at night. I want to know what changed. The engine reads the alert, finds the service, the last merge request that changed it, and the host that it runs on. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "alert",
+     "kind": "read",
+     "label": "Read the alert and the service that it names",
+     "short": "the alert",
+     "after": [],
+     "connector": "lgtm-mcp",
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R073"
+     }
+    },
+    {
+     "id": "runs",
+     "kind": "read",
+     "label": "Find the host that the service runs on",
+     "short": "the host",
+     "after": [
+      "alert"
+     ],
+     "connector": "container-manager-mcp",
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R073"
+     }
+    },
+    {
+     "id": "code",
+     "kind": "read",
+     "label": "Link the service to its repository",
+     "short": "the repository",
+     "after": [
+      "alert"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-REPO-INGEST-R602"
+     }
+    },
+    {
+     "id": "change",
+     "kind": "read",
+     "label": "Read the last merge request of the repository",
+     "short": "the change",
+     "after": [
+      "code"
+     ],
+     "connector": "gitlab-api",
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R073"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "Put the alert, the change and the host in their order in time",
+     "short": "the order in time",
+     "after": [
+      "alert",
+      "runs",
+      "change"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "An alert leads to the change that came before it and to its host.",
+    "statements": [
+     {
+      "text": "The service, its host and its last merge request are named.",
+      "from": [
+       "alert",
+       "runs",
+       "change"
+      ]
+     },
+     {
+      "text": "A change before the alert is called a possible cause, not the cause.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "A change that came before an alert is not proof that it caused the alert.",
+   "aliases": []
+  },
+  {
+   "id": "missing-from-my-library",
+   "title": "The library is compared with the list of what should be there",
+   "question": "Which albums and films are in my library but not in my library manager, and the other way round?",
+   "asked_by": "Someone with a media library at home",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out",
+    "keep-in-sync"
+   ],
+   "summary": "The player and the library manager are read live and compared by shared keys.",
+   "situation": "My library manager says that an album is there, and the player does not show it. The engine reads the two systems live and compares them by their shared keys. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "player",
+     "kind": "read",
+     "label": "Read the albums and films of the player",
+     "short": "the player",
+     "after": [],
+     "connector": "jellyfin-mcp",
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R073"
+     }
+    },
+    {
+     "id": "manager",
+     "kind": "read",
+     "label": "Read the albums and films of the library manager",
+     "short": "the manager",
+     "after": [],
+     "connector": "arr-mcp",
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R073"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "Compare them by shared keys and list what is missing on each side",
+     "short": "the differences",
+     "after": [
+      "player",
+      "manager"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "The library is compared with the list of what should be there.",
+    "statements": [
+     {
+      "text": "Titles that are missing on a side are listed for that side.",
+      "from": [
+       "player",
+       "manager"
+      ]
+     },
+     {
+      "text": "Titles without a shared key are listed as not comparable and are not guessed.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "The comparison changes nothing in the library.",
+   "aliases": []
+  },
+  {
+   "id": "everything-about-this-customer",
+   "title": "A customer's orders, projects and documents are in one answer",
+   "question": "What do we have for this customer: orders, projects and documents?",
+   "asked_by": "A business owner before a meeting",
+   "who": [
+    "business"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Orders, projects and documents are read live and joined by shared keys.",
+   "situation": "I meet a customer in an hour. Their orders are in the ERP, the project is in the planner and the contract is in the archive. The engine reads the systems live and joins them by shared keys. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "erp",
+     "kind": "read",
+     "label": "Read the customer and their orders",
+     "short": "the orders",
+     "after": [],
+     "connector": "erpnext-agent",
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R073"
+     }
+    },
+    {
+     "id": "plan",
+     "kind": "read",
+     "label": "Read the projects of the customer",
+     "short": "the projects",
+     "after": [],
+     "connector": "plane-agent",
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R073"
+     }
+    },
+    {
+     "id": "docs",
+     "kind": "read",
+     "label": "Read the documents of the customer",
+     "short": "the documents",
+     "after": [],
+     "connector": "paperless-ngx-mcp",
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R073"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "Join them and name what could not be joined",
+     "short": "the overview",
+     "after": [
+      "erp",
+      "plan",
+      "docs"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "A customer's orders, projects and documents are in one answer.",
+    "statements": [
+     {
+      "text": "Orders, projects and documents are listed, each with its system.",
+      "from": [
+       "erp",
+       "plan",
+       "docs"
+      ]
+     },
+     {
+      "text": "Where the systems share no key, the answer says so and names no guess.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "The example values are made up. A person sees only what they may see in each system.",
+   "aliases": []
+  },
+  {
+   "id": "everything-about-this-host",
+   "title": "What runs on a host, what changed and what is wrong is in one answer",
+   "question": "What do we know about this host: containers, repositories, alerts and the last changes?",
+   "asked_by": "An operator before maintenance",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "find-out",
+    "plan"
+   ],
+   "summary": "The host, its containers and its alerts are read live, and the containers are linked to their code.",
+   "situation": "I want to restart a host and need to know what depends on it. The engine reads the host, its containers and its alerts live, and links the containers to their repositories. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "host",
+     "kind": "read",
+     "label": "Read the state of the host",
+     "short": "the host",
+     "after": [],
+     "connector": "systems-manager",
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R073"
+     }
+    },
+    {
+     "id": "cont",
+     "kind": "read",
+     "label": "Read the containers on the host",
+     "short": "the containers",
+     "after": [],
+     "connector": "container-manager-mcp",
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R073"
+     }
+    },
+    {
+     "id": "alerts",
+     "kind": "read",
+     "label": "Read the alerts of the host",
+     "short": "the alerts",
+     "after": [],
+     "connector": "lgtm-mcp",
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R073"
+     }
+    },
+    {
+     "id": "code",
+     "kind": "read",
+     "label": "Link the containers to their repositories and last changes",
+     "short": "the repositories",
+     "after": [
+      "cont"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-REPO-INGEST-R602"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "Tell what depends on this host",
+     "short": "the overview",
+     "after": [
+      "host",
+      "cont",
+      "alerts",
+      "code"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "What runs on a host, what changed and what is wrong is in one answer.",
+    "statements": [
+     {
+      "text": "Containers are listed with their repository and last change.",
+      "from": [
+       "host",
+       "cont",
+       "alerts",
+       "code"
+      ]
+     },
+     {
+      "text": "Open alerts are listed; a system that did not answer is named.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "The case reads the host and does not restart it.",
+   "aliases": []
+  },
+  {
+   "id": "explain-this-part-of-the-code",
+   "title": "A part of a codebase is explained from its code graph",
+   "question": "How does this part of the code work, and where should I start reading?",
+   "asked_by": "A developer who is new to a codebase",
+   "who": [
+    "dev",
+    "research"
+   ],
+   "wants": [
+    "learn"
+   ],
+   "summary": "The parts that belong together and the entry points are found in the code graph, and an order to read them in is given.",
+   "situation": "I join a project and do not know the code. The engine holds it as a graph, finds the parts that belong together and the places where a request enters, and gives me an order to read them in. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "ctx",
+     "kind": "read",
+     "label": "Collect the code around the question",
+     "short": "the code",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R654.2"
+     }
+    },
+    {
+     "id": "parts",
+     "kind": "read",
+     "label": "Find the parts that belong together and their entry points",
+     "short": "the parts",
+     "after": [
+      "ctx"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-REPO-INGEST-R600"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "Explain the part and give an order to read it in",
+     "short": "the explanation",
+     "after": [
+      "ctx",
+      "parts"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "A part of a codebase is explained from its code graph.",
+    "statements": [
+     {
+      "text": "The entry points are named with file and line.",
+      "from": [
+       "ctx",
+       "parts"
+      ]
+     },
+     {
+      "text": "Each statement about the code names the place that it comes from.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "The repository must be indexed at the revision that is asked about.",
+   "aliases": []
+  },
+  {
+   "id": "how-are-these-two-parts-linked",
+   "title": "The way between two parts of the code is shown",
+   "question": "How does this screen reach the database, step by step?",
+   "asked_by": "A developer who follows a fault through the code",
+   "who": [
+    "dev"
+   ],
+   "wants": [
+    "find-out",
+    "fix"
+   ],
+   "summary": "The path between the parts is shown with each step named.",
+   "situation": "A value on a screen is wrong. I want to see each step between the screen and the table. The engine looks for the shortest path in the code graph and names each step. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "ends",
+     "kind": "read",
+     "label": "Find the two parts in the indexed code",
+     "short": "the ends",
+     "after": [],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R654.2"
+     }
+    },
+    {
+     "id": "path",
+     "kind": "read",
+     "label": "Find the shortest path and name each step",
+     "short": "the path",
+     "after": [
+      "ends"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-FEDERATED-QUERY-R754"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "Show the path with file and line, or say that there is none",
+     "short": "the way",
+     "after": [
+      "path"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "The way between two parts of the code is shown.",
+    "statements": [
+     {
+      "text": "Each step names its file and the kind of link.",
+      "from": [
+       "ends",
+       "path"
+      ]
+     },
+     {
+      "text": "Without a path the answer says so.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "The repositories must be indexed.",
+   "aliases": []
+  },
+  {
+   "id": "join-my-databases-without-copying",
+   "title": "Databases of different kinds answer one question together",
+   "question": "Which products in the sales database are linked to a supplier in the supply graph that has an open complaint in the document store?",
+   "asked_by": "Someone with data in several databases",
+   "who": [
+    "platform",
+    "business"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "A relational database, a graph database and a document store are read where they live and joined through shared classes.",
+   "situation": "Sales are in a relational database, the supply chain is in a graph database and complaints are in a document store. I ask one question. The engine reads each where it lives and joins the rows through the shared classes. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "attach",
+     "kind": "read",
+     "label": "Check that each database is attached and may be read",
+     "short": "the sources",
+     "after": [],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-FLEET-R042"
+     }
+    },
+    {
+     "id": "read",
+     "kind": "read",
+     "label": "Read each database where it lives",
+     "short": "the rows",
+     "after": [
+      "attach"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-CQ-CONN-R090"
+     }
+    },
+    {
+     "id": "join",
+     "kind": "read",
+     "label": "Join the rows through the shared classes",
+     "short": "the join",
+     "after": [
+      "read"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-CQ-XSRC-R051"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "Answer and name the database behind each row",
+     "short": "the answer",
+     "after": [
+      "join"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "Databases of different kinds answer one question together.",
+    "statements": [
+     {
+      "text": "Each product is listed with its supplier and the complaint.",
+      "from": [
+       "read",
+       "join"
+      ]
+     },
+     {
+      "text": "Each row names the database that it comes from.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "A database that does not answer is named, and the answer is marked as incomplete.",
+   "aliases": []
+  },
+  {
+   "id": "what-can-i-ask-about",
+   "title": "The data that can be asked about live is listed",
+   "question": "What data can I ask about live in each of my systems, and what is not available yet?",
+   "asked_by": "Someone who starts with the platform",
+   "who": [
+    "platform",
+    "home",
+    "business"
+   ],
+   "wants": [
+    "find-out",
+    "learn"
+   ],
+   "summary": "The kinds of data that each system offers live are listed, together with what is not offered yet.",
+   "situation": "I connected my systems and do not know what I can ask. The engine lists the kinds of data that each system offers live, and names what a system holds but does not offer yet. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "offers",
+     "kind": "read",
+     "label": "Read the live sources that each connector declares",
+     "short": "the sources",
+     "after": [],
+     "planned": {
+      "repo": "scion-sdk",
+      "row": "SCION-CONNECTOR-CONTROL-R074"
+     }
+    },
+    {
+     "id": "approved",
+     "kind": "read",
+     "label": "Read which sources are approved for reading",
+     "short": "the approvals",
+     "after": [
+      "offers"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-FLEET-R042"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "List what can be asked, and what is missing with the reason",
+     "short": "the list",
+     "after": [
+      "offers",
+      "approved"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "The data that can be asked about live is listed.",
+    "statements": [
+     {
+      "text": "For each system the kinds of data are listed with an example question.",
+      "from": [
+       "offers",
+       "approved"
+      ]
+     },
+     {
+      "text": "Data that is held back is listed with the reason.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "The list follows the rights of the person who asks.",
+   "aliases": []
+  },
+  {
+   "id": "same-answer-everywhere",
+   "title": "The same question gets the same answer in each app",
+   "question": "Do I get the same answer in the browser, in the terminal, in a chat and in the city?",
+   "asked_by": "Someone who uses the platform on several devices",
+   "who": [
+    "platform",
+    "home"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "A fixed set of questions is asked through each app, and the answers and their sources are compared.",
+   "situation": "I ask a question at the desk and again from the phone. The answer must not depend on where I ask. A fixed set of questions is asked through each app, and the answers are compared. Not yet released: parts of this are specified and not proven.",
+   "steps": [
+    {
+     "id": "ask",
+     "kind": "read",
+     "label": "Ask the same questions through each app",
+     "short": "the answers",
+     "after": [],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-ACCEPTANCE-R006.8"
+     }
+    },
+    {
+     "id": "why",
+     "kind": "read",
+     "label": "Read the sources behind each answer",
+     "short": "the sources",
+     "after": [
+      "ask"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-OPS-R998"
+     }
+    },
+    {
+     "id": "answer",
+     "kind": "reason",
+     "label": "Compare the answers and name each difference",
+     "short": "the comparison",
+     "after": [
+      "ask",
+      "why"
+     ],
+     "assistant": true
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "The same question gets the same answer in each app.",
+    "statements": [
+     {
+      "text": "Each app returns the same rows and the same sources.",
+      "from": [
+       "ask",
+       "why"
+      ]
+     },
+     {
+      "text": "An app that gives another answer is named with the difference.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "The wording may differ between apps. The rows and their sources may not.",
+   "aliases": []
+  }
+ ]
+}

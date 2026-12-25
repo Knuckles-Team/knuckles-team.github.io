@@ -42,3 +42,19 @@ The provider rows own the types. The catalogue holds no copy; it checks the name
 ## Test vectors
 
 `use-cases/tests/test_register.py::test_a_case_with_a_planned_part_is_planned_until_the_part_is_on_main` (planned) and one test per case in the same file.
+Provider: scion-sdk SCION-CONNECTOR-CONTROL-R074
+Consumer: root-site ORG-CATALOGUE-R042.1
+Provider: scion-sdk SCION-CONNECTOR-CONTROL-R943.1
+Consumer: root-site ORG-CATALOGUE-R042.2
+Provider: scion-sdk SCION-CONNECTOR-CONTROL-R074
+Consumer: root-site ORG-CATALOGUE-R042.3
+Provider: scion-sdk SCION-CONNECTOR-CONTROL-R074
+Consumer: root-site ORG-CATALOGUE-R042.5
+Provider: scion-sdk SCION-CONNECTOR-CONTROL-R074
+Consumer: root-site ORG-CATALOGUE-R042.6
+Provider: scion-sdk SCION-CONNECTOR-CONTROL-R943.1
+Consumer: root-site ORG-CATALOGUE-R042.7
+Provider: scion-sdk SCION-CONNECTOR-CONTROL-R074
+Consumer: root-site ORG-CATALOGUE-R042.11
+Provider: scion-sdk SCION-CONNECTOR-CONTROL-R074
+Consumer: root-site ORG-CATALOGUE-R042.20
