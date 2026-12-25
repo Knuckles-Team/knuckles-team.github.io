@@ -129,6 +129,8 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R043.6`: `use-cases/tests/test_proof.py::test_a_case_without_a_passed_run_is_not_shown_as_working` (planned).
 - `ORG-CATALOGUE-R044`: `tests/test_site_build.py::test_a_connector_without_a_case_is_listed_and_a_used_one_names_its_cases`, `tests/test_site_build.py::test_the_cases_of_every_data_file_reach_the_connector_pages`.
 - `ORG-CATALOGUE-R044.1`: `tests/test_site_build.py::test_the_three_kinds_of_case_are_counted_for_each_connector` (planned).
+- `ORG-CATALOGUE-R045`: `use-cases/tests/test_derive.py::test_each_record_kind_agent_and_link_becomes_one_case`, `use-cases/tests/test_derive.py::test_a_case_id_given_twice_stops_the_build`.
+- `ORG-CATALOGUE-R045.1`: `use-cases/tests/test_derive.py::test_a_run_sets_the_proof_of_a_derived_case` (planned).
 
 ## Failure modes
 
@@ -248,3 +250,5 @@ Governing spec: [spec.md](spec.md).
 | `ORG-CATALOGUE-R043.6` | ORG-CATALOGUE-R043.6 (the missing part is named with the case or connector) | ORG-CATALOGUE-R043.6 (a source that cannot be read is named and nothing is assumed) | n/a: the build reads fixed trees once | n/a: the output is written after all checks | n/a: the same input gives the same output | n/a: a bounded list | n/a: no principal is served | n/a: no stored form changes |
 | `ORG-CATALOGUE-R044` | ORG-CATALOGUE-R044 (the missing part is named with the case or connector) | ORG-CATALOGUE-R044 (a source that cannot be read is named and nothing is assumed) | n/a: the build reads fixed trees once | n/a: the output is written after all checks | n/a: the same input gives the same output | n/a: a bounded list | n/a: no principal is served | n/a: no stored form changes |
 | `ORG-CATALOGUE-R044.1` | ORG-CATALOGUE-R044.1 (the missing part is named with the case or connector) | ORG-CATALOGUE-R044.1 (a source that cannot be read is named and nothing is assumed) | n/a: the build reads fixed trees once | n/a: the output is written after all checks | n/a: the same input gives the same output | n/a: a bounded list | n/a: no principal is served | n/a: no stored form changes |
+| `ORG-CATALOGUE-R045` | ORG-CATALOGUE-R045 (the missing part is named with the case or connector) | ORG-CATALOGUE-R045 (a source that cannot be read is named and nothing is assumed) | n/a: the build reads fixed trees once | n/a: the output is written after all checks | n/a: the same input gives the same output | n/a: a bounded list | n/a: no principal is served | n/a: no stored form changes |
+| `ORG-CATALOGUE-R045.1` | ORG-CATALOGUE-R045.1 (the missing part is named with the case or connector) | ORG-CATALOGUE-R045.1 (a source that cannot be read is named and nothing is assumed) | n/a: the build reads fixed trees once | n/a: the output is written after all checks | n/a: the same input gives the same output | n/a: a bounded list | n/a: no principal is served | n/a: no stored form changes |

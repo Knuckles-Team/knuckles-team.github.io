@@ -252,7 +252,13 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Accept: `pytest use-cases/tests/test_proof.py::test_a_case_without_a_passed_run_is_not_shown_as_working -q`.
 - [x] T114 [US1] ORG-CATALOGUE-R044 Each live connector is used by a written case.
 - [ ] T115 [US1] ORG-CATALOGUE-R044.1 Each live connector is asked in three ways.
-  - Files: `use-cases/tools/build.py`, new: `use-cases/tests/test_proof.py`.
-  - Outcome: A reader must see for each connector which case proves it, or that none does yet.
-  - Refusal triggers: CONNECTOR_WITHOUT_CASE.
-  - Accept: `pytest use-cases/tests/test_proof.py::test_a_connector_without_a_case_is_listed -q`.
+  - Files: `scripts/build_site.py`, `scripts/ecosystem_registry.py`, `tests/test_site_build.py`.
+  - Outcome: A reader must see for each connector which of the three kinds is missing.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/test_site_build.py::test_the_three_kinds_of_case_are_counted_for_each_connector -q`.
+- [x] T116 [US1] ORG-CATALOGUE-R045 What an agent can do and what a data source holds become use cases by themselves.
+- [ ] T117 [US1] ORG-CATALOGUE-R045.1 A run of the acceptance suite proves the derived cases.
+  - Files: `use-cases/tools/derive.py`, `use-cases/tests/test_derive.py`.
+  - Outcome: A reader must see which of the derived cases really worked.
+  - Refusal triggers: RESULT_CASE_UNKNOWN.
+  - Accept: `pytest use-cases/tests/test_derive.py::test_a_run_sets_the_proof_of_a_derived_case -q`.

@@ -22,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import catalogue
+import derive
 import verify
 from sources import Sources
 
@@ -793,6 +794,22 @@ def write_release_catalogue(
     return 0
 
 
+def write_derived(
+    sources: Sources, systems: dict, cases: list[dict], out: Path
+) -> None:
+    """The cases that follow from what each connector declares, as data and as a page by connector."""
+    document = derive.derive(sources, {k: v["name"] for k, v in systems.items()})
+    written: dict[str, list[tuple[str, str]]] = {}
+    for case in cases:
+        for repo in case["systems"]:
+            written.setdefault(repo, []).append((case["id"], case["title"]))
+    styles = {
+        "/*TOKENS*/": (ROOT / "site" / "tokens.css").read_text(encoding="utf-8"),
+        "/*CSS*/": (ROOT / "site" / "app.css").read_text(encoding="utf-8"),
+    }
+    derive.write(document, derive.page_body(document, written), styles, out)
+
+
 def static_list(page: dict) -> str:
     """The use cases as plain HTML, so the page reads without a script; the script replaces it."""
     status = page["status"]
@@ -803,6 +820,7 @@ def static_list(page: dict) -> str:
         (
             '<p>The same use cases as data: <a href="./catalogue/usecases.v2.json">catalogue/usecases.v2.json</a>. '
             "Turn on scripts to search and to see how each is answered.</p>"
+            '<p><a href="./by-connector/">What you can ask and do, by connector</a></p>'
         ),
     ]
     for want in page["wants"]:
@@ -966,6 +984,7 @@ def build(
     )
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(html, encoding="utf-8")
+    write_derived(sources, systems, cases, out)
     (out / "agents").mkdir(exist_ok=True)
     (out / "connector-facts.json").write_text(
         json.dumps(

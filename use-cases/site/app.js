@@ -239,6 +239,7 @@
     ]));
     root.appendChild(h("p", { class: "uc-note", text: D.foot }));
     root.appendChild(h("p", { class: "uc-agents-link" }, [link("Browse all " + agents.length + " agents that ship with arbora and the connectors", "#agents")]));
+    root.appendChild(h("p", { class: "uc-agents-link" }, [link("What you can ask and do, by connector", "by-connector/")]));
     root.appendChild(h("section", { class: "uc-filters", "aria-label": "Find a use case" }, [
       search,
       h("div", { class: "uc-frow" }, [h("span", { class: "uc-flabel", text: "I am" }), who]),
