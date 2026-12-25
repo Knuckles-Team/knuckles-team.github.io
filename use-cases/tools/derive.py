@@ -286,7 +286,8 @@ PAGE = """<!doctype html>
 /*TOKENS*/
 /*CSS*/
 .dc{max-width:60rem;margin:0 auto;padding:1.5rem 1rem 4rem}
-.dc section{border-top:1px solid currentColor;margin-top:2rem;padding-top:1rem}
+.dc section{border-top:1px solid currentColor;margin-top:2rem;padding-top:1rem;scroll-margin-top:4rem}
+.dc li[id]{scroll-margin-top:6rem}
 .dc small{font-weight:400;opacity:.7}
 .dc li{margin:.35rem 0;overflow-wrap:anywhere}
 </style>
