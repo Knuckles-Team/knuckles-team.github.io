@@ -179,6 +179,27 @@ def build_registry(
     }
 
 
+def name_use_cases(registry: dict, cases: list[dict]) -> None:
+    """Write into each connector the ids of the written use cases with a step that uses it."""
+    named: dict[str, list[str]] = {}
+    for case in cases:
+        for repo in sorted(
+            {s["connector"] for s in case["steps"] if s.get("connector")}
+        ):
+            named.setdefault(repo, []).append(case["id"])
+    for connector in registry["connectors"]:
+        connector["use_cases"] = named.get(connector["repo"], [])
+
+
+def connectors_without_case(registry: dict) -> list[str]:
+    """One problem for each live connector that no written use case uses (ORG-CATALOGUE-R044)."""
+    return [
+        f"CONNECTOR_WITHOUT_CASE: {c['id']} is used by no case in use-cases/data"
+        for c in registry["connectors"]
+        if not c["use_cases"]
+    ]
+
+
 def _answers(url: str, opener) -> int:
     """The HTTP status of a HEAD request; 0 when nothing answers."""
     request = urllib.request.Request(

@@ -655,6 +655,29 @@ def test_a_write_without_a_write_verb_is_still_a_write():
     assert verify.tool_kind_fault("read", "demo_get_thing", "demo") is None
 
 
+# spec: ORG-CATALOGUE-R002
+def test_a_stated_write_is_an_act_and_a_stated_read_frees_no_write():
+    fault = verify.tool_kind_fault
+    assert fault("act", "demo_export_files", "demo") is not None
+    assert fault("act", "demo_export_files", "demo", "approval_required") is None
+    assert fault("act", "demo_get_thing", "demo", "read") is not None
+    assert fault("read", "demo_delete_thing", "demo", "read") is not None
+    assert fault("read", "trino_run_query", "trino") is None
+    assert fault("act", "trino_run_query", "trino") is not None
+
+
+# spec: ORG-CATALOGUE-R002
+def test_a_tool_an_agent_lists_is_a_tool_and_an_unlisted_one_is_not(tmp_path, sources):
+    root = verify.Sources(sources).repo("demo-agent").main.root
+    prompt = next(root.glob("*/prompts/demo-steward.json"))
+    doc = json.loads(prompt.read_text(encoding="utf-8"))
+    doc.setdefault("agent", {})["tools"] = ["handshake", 7]
+    prompt.write_text(json.dumps(doc), encoding="utf-8")
+    tree = verify.Sources(sources).repo("demo-agent").main
+    assert "handshake" in tree.documented_tools()
+    assert "wave" not in tree.documented_tools()
+
+
 # spec: ORG-CATALOGUE-R001
 def test_a_question_that_arbora_does_not_accept_is_planned_or_refused(
     tmp_path, sources
@@ -674,3 +697,9 @@ def test_a_question_that_arbora_does_not_accept_is_planned_or_refused(
     assert "QUESTION_UNKNOWN" not in ask("next_unblocked_task")
     planned = {"planned": {"repo": "this", "row": "ORG-CATALOGUE-R001"}}
     assert "QUESTION_UNKNOWN" not in ask("release_order", **planned)
+
+
+def test_a_repository_is_read_once_for_a_build(sources):
+    known = verify.Sources(sources)
+    assert known.repo("demo-agent") is known.repo("demo-agent")
+    assert known.repo("demo-agent") is not verify.Sources(sources).repo("demo-agent")

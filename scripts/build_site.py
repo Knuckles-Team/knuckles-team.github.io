@@ -23,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-USE_CASES = ROOT / "use-cases/data/usecases.json"
+USE_CASES = ROOT / "use-cases/data"
 sys.path.insert(0, str(HERE))
 import canopy_pages
 import catalog_pages
@@ -86,6 +86,15 @@ def with_agents_nav(shell: dict) -> dict:
             )
     out["footer"] = footer
     return out
+
+
+def written_cases(directory: Path = USE_CASES) -> list[dict]:
+    """Every written use case, over all data files in file-name order (ORG-CATALOGUE-R044)."""
+    return [
+        case
+        for path in sorted(directory.glob("*.json"))
+        for case in json.loads(path.read_text(encoding="utf-8")).get("use_cases", [])
+    ]
 
 
 def load_agents(usecases: Path | None) -> list[dict]:
@@ -639,7 +648,10 @@ def build(
         videos=ecosystem_registry.load_json(videos) if videos else None,
         origin=base.rstrip("/"),
     )
+    cases = written_cases()
+    ecosystem_registry.name_use_cases(registry, cases)
     problems = ecosystem_registry.validate(registry)
+    problems += ecosystem_registry.connectors_without_case(registry)
     if probe:
         failures, dropped = ecosystem_registry.probe_links(registry)
         problems += failures
@@ -784,9 +796,7 @@ def build(
     catalog = catalog_pages.Catalog(
         registry,
         copy=ecosystem_registry.load_copy(),
-        usecases=json.loads(USE_CASES.read_text(encoding="utf-8"))
-        if USE_CASES.is_file()
-        else None,
+        usecases={"use_cases": cases},
         agents=load_agents(usecases),
         details=catalog_pages.load_details(usecases),
         facts=catalog_pages.load_facts(usecases),

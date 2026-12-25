@@ -318,10 +318,30 @@ def verb_of(tool: str, prefix: str) -> str:
 WRITE_TOOLS = frozenset({"rm_git_clone", "rm_git_commit"})
 
 
-def tool_kind_fault(kind: str, tool: str, prefix: str) -> str | None:
-    """Why a step of this kind cannot use the tool, judged from the tool's name."""
+# reads whose name holds a word that is a write elsewhere: a synchronous
+# astronomy query and a bounded read-only statement
+READ_TOOLS = frozenset(
+    {"exoplanet_tap_tap_sync", "gaia_tap_tap_sync", "trino_run_query"}
+)
+
+
+def tool_kind_fault(
+    kind: str, tool: str, prefix: str, declared: str | None = None
+) -> str | None:
+    """Why a step of this kind cannot use the tool, judged from the tool's name.
+
+    ``declared`` is the effect the connector states for the tool: a tool stated to
+    write or to ask is an act whatever its name says. A stated read frees nothing."""
     verb = verb_of(tool, prefix)
+    if tool in READ_TOOLS:
+        return (
+            f"{tool} does not look like a write but the step is an act"
+            if kind == "act"
+            else None
+        )
     writes = tool in WRITE_TOOLS or verb in ACT_VERBS
+    if kind == "act" and declared not in (None, "read"):
+        return None
     if kind == "read" and writes and (tool in WRITE_TOOLS or verb not in READ_VERBS):
         return f"{tool} writes but the step is a read"
     if kind == "act" and not writes:
@@ -1013,7 +1033,12 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                         repo, state, f'"{step["label"]}" ({sources_name(conn)})'
                     ),
                 )
-                fault = tool_kind_fault(step["kind"], tool, repo.main.tool_prefix())
+                fault = tool_kind_fault(
+                    step["kind"],
+                    tool,
+                    repo.main.tool_prefix(),
+                    declared_effect(step, sources),
+                )
                 if fault:
                     report.fail(cid, "TOOL_KIND", f"{sid}: {fault}")
         stores = step.get("stores")

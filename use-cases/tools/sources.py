@@ -81,11 +81,11 @@ def memo(method):
     """Cache a method's result on the instance it was called on, so the cache dies with it."""
 
     @functools.wraps(method)
-    def wrapper(self, *args):
+    def wrapper(self, *args, **kwargs):
         cache = self.__dict__.setdefault("_memo", {})
-        key = (method.__name__, *args)
+        key = (method.__name__, *args, *sorted(kwargs.items()))
         if key not in cache:
-            cache[key] = method(self, *args)
+            cache[key] = method(self, *args, **kwargs)
         return cache[key]
 
     return wrapper
@@ -181,6 +181,7 @@ class Tree:
             ]
         return tuple(sorted(found))
 
+    @memo
     def find(
         self, token: str, prefer: tuple[str, ...] = (), tests: bool = False
     ) -> tuple[str, int] | None:
@@ -197,13 +198,12 @@ class Tree:
             if ("tests" in rel.parts) != tests:
                 continue
             try:
-                for i, text in enumerate(
-                    path.read_text(encoding="utf-8", errors="replace").split("\n"), 1
-                ):
-                    if token in text:
-                        return str(rel), i
+                whole = path.read_text(encoding="utf-8", errors="replace")
             except OSError:
                 continue
+            at = whole.find(token)
+            if at >= 0:
+                return str(rel), whole.count("\n", 0, at) + 1
         return None
 
     def line_of(self, rel: str, token: str) -> int:
@@ -467,6 +467,21 @@ class Tree:
         return frozenset(listed)
 
     @memo
+    def agent_tools(self) -> frozenset[str]:
+        """The tools the connector's own agents list (``agent.tools`` of a prompt)."""
+        names: set[str] = set()
+        for pkg in self.packages():
+            for path in sorted((self.root / pkg).glob("prompts/*.json")):
+                try:
+                    doc = json.loads(path.read_text(encoding="utf-8"))
+                except ValueError:
+                    continue
+                agent = doc.get("agent") if isinstance(doc, dict) else None
+                listed = agent.get("tools") if isinstance(agent, dict) else None
+                names.update(t for t in listed or [] if isinstance(t, str))
+        return frozenset(names)
+
+    @memo
     def documented_tools(self) -> frozenset[str]:
         """Tools the connector itself documents: named in its contracts, its
         data sources, its skills or its prompts. A use case may only name a
@@ -486,7 +501,7 @@ class Tree:
                             path.read_text(encoding="utf-8", errors="replace")
                         )
                     )
-        return frozenset(words) & self.tools()
+        return (frozenset(words) & self.tools()) | self.agent_tools()
 
     def tool_prefix(self) -> str:
         names = sorted(self.tools())
@@ -683,6 +698,11 @@ class Sources:
 
     def __init__(self, root: Path):
         self.root = root
+        self._repos: dict[tuple[str, Path | None], Repo] = {}
 
     def repo(self, name: str) -> Repo:
-        return Repo(self.root / name)
+        """The repository, read once: what its trees say does not change during a build."""
+        key = (name, self.main_overrides.get(name))
+        if key not in self._repos:
+            self._repos[key] = Repo(self.root / name)
+        return self._repos[key]

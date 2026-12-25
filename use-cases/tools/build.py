@@ -734,7 +734,9 @@ def row_link(sources: Sources, repo: str, row: str) -> str:
     if repo == "this":
         return f"{base}/blob/main/specs/usecase-catalogue/requirements.md"
     tree = sources.repo(repo)
-    hit = tree.main.find(f"`{row}`") if tree.exists else None
+    # a row that main does not define has no line to link to
+    defined = tree.exists and row in tree.main.spec_rows()
+    hit = tree.main.find(f"`{row}`") if defined else None
     if hit:
         return (
             f"{base}/blob/main/{hit[0]}#L{hit[1]}"

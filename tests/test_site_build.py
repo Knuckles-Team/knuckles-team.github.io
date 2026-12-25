@@ -289,3 +289,29 @@ def test_a_connector_without_its_text_fails_the_build_instead_of_getting_a_gener
 ):
     with pytest.raises(reg.RegistryError, match="CONNECTOR_COPY_MISSING"):
         reg.build_registry(SHELL, REGISTRY, MODEL, copy={}, origin="https://o.test")
+
+
+@pytest.mark.spec("ORG-CATALOGUE-R044")
+def test_a_connector_without_a_case_is_listed_and_a_used_one_names_its_cases() -> None:
+    document = _doc()
+    reg.name_use_cases(document, [])
+    assert reg.connectors_without_case(document) == [
+        "CONNECTOR_WITHOUT_CASE: c-one is used by no case in use-cases/data"
+    ]
+    steps = [{"connector": "c-one"}, {"connector": "c-one"}, {"assistant": True}]
+    reg.name_use_cases(document, [{"id": "ask-one", "steps": steps}])
+    assert document["connectors"][0]["use_cases"] == ["ask-one"]
+    assert reg.connectors_without_case(document) == []
+
+
+@pytest.mark.spec("ORG-CATALOGUE-R044")
+def test_the_cases_of_every_data_file_reach_the_connector_pages(tmp_path: Path) -> None:
+    import build_site
+
+    for name in ("a", "b"):
+        (tmp_path / f"{name}.json").write_text(
+            json.dumps({"use_cases": [{"id": name, "steps": []}]}), encoding="utf-8"
+        )
+    assert [c["id"] for c in build_site.written_cases(tmp_path)] == ["a", "b"]
+    files = list(build_site.USE_CASES.glob("*.json"))
+    assert len(files) > 1 and len(build_site.written_cases()) > len(files)

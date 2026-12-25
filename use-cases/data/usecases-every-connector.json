@@ -1,0 +1,4757 @@
+{
+  "schema": 2,
+  "who": [],
+  "wants": [],
+  "systems": {
+    "adb-manager": {
+      "name": "Android devices",
+      "what": "phones and tablets on a cable or the network"
+    },
+    "adguard-home-agent": {
+      "name": "AdGuard Home",
+      "what": "name filter of the home network"
+    },
+    "archimate-mcp": {
+      "name": "ArchiMate models",
+      "what": "the architecture model"
+    },
+    "archivebox-api": {
+      "name": "ArchiveBox",
+      "what": "sealed copies of web pages"
+    },
+    "arr-mcp": {
+      "name": "The arr suite",
+      "what": "music, film and show managers and their download sources"
+    },
+    "astrolabe-connector": {
+      "name": "Sky and space weather",
+      "what": "planets, stars and the sun"
+    },
+    "audio-transcriber": {
+      "name": "Audio Transcriber",
+      "what": "recordings turned into text"
+    },
+    "blender-connector": {
+      "name": "Blender",
+      "what": "3D scenes"
+    },
+    "breakwater-connector": {
+      "name": "Floods and storms",
+      "what": "flood maps, storm tracks and gauges"
+    },
+    "cloudflare-mcp": {
+      "name": "Cloudflare",
+      "what": "edge access rules, tunnels and DNS"
+    },
+    "concordance-connector": {
+      "name": "Wikidata",
+      "what": "public numbers for things"
+    },
+    "craft-suite-api": {
+      "name": "Craft Suite",
+      "what": "creative programs and pictures"
+    },
+    "deedline-connector": {
+      "name": "Land records",
+      "what": "parcels, sales, permits and zoning"
+    },
+    "dockerhub-api": {
+      "name": "Docker Hub",
+      "what": "image repositories, tags and known flaws"
+    },
+    "egeria-mcp": {
+      "name": "Egeria",
+      "what": "data catalogue, lineage and glossary"
+    },
+    "fieldguide-connector": {
+      "name": "Nature sightings",
+      "what": "animals, plants and their protection"
+    },
+    "firmwright-connector": {
+      "name": "Firmware tools",
+      "what": "building and testing device programs"
+    },
+    "global-law-connector": {
+      "name": "Laws of many countries",
+      "what": "law texts and how they changed"
+    },
+    "grafana-mcp": {
+      "name": "Grafana",
+      "what": "dashboards and alerts"
+    },
+    "gramps-mcp": {
+      "name": "Gramps",
+      "what": "family tree and genealogy records"
+    },
+    "leanix-agent": {
+      "name": "LeanIX",
+      "what": "the catalogue of a company's applications"
+    },
+    "legal-peripherals-mcp": {
+      "name": "Legal reference",
+      "what": "regulations, sectors and data classes"
+    },
+    "lgtm-mcp": {
+      "name": "Grafana and Alertmanager",
+      "what": "dashboards, alerts and silences"
+    },
+    "lucerna-mcp": {
+      "name": "Log and text index",
+      "what": "search in logs and documents"
+    },
+    "okta-agent": {
+      "name": "Okta",
+      "what": "people, groups and applications"
+    },
+    "onetrust-api": {
+      "name": "OneTrust",
+      "what": "privacy assessments"
+    },
+    "partsbin-connector": {
+      "name": "Electronic parts",
+      "what": "stock and prices"
+    },
+    "periodica-connector": {
+      "name": "Chemistry records",
+      "what": "substances and what they act on"
+    },
+    "qbittorrent-agent": {
+      "name": "qBittorrent",
+      "what": "the download client"
+    },
+    "salesforce-agent": {
+      "name": "Salesforce",
+      "what": "customers and opportunities"
+    },
+    "searxng-mcp": {
+      "name": "SearXNG",
+      "what": "private web search"
+    },
+    "seismic-events-mcp": {
+      "name": "Earthquake feed",
+      "what": "public earthquake reports"
+    },
+    "sql-mcp": {
+      "name": "SQL databases",
+      "what": "tables, columns and queries"
+    },
+    "static-infra-content": {
+      "name": "Static infrastructure",
+      "what": "data centres, dams and undersea cables"
+    },
+    "stirlingpdf-agent": {
+      "name": "Stirling PDF",
+      "what": "work on PDF files"
+    },
+    "stratigraph-connector": {
+      "name": "Ground and soil",
+      "what": "height, rock, soil and wetland"
+    },
+    "theorema-connector": {
+      "name": "Mathematics collections",
+      "what": "number series and number fields"
+    },
+    "townsquare-connector": {
+      "name": "Neighbourhood records",
+      "what": "schools, internet and incidents"
+    },
+    "tracewright-connector": {
+      "name": "Circuit boards",
+      "what": "checks and files for boards"
+    },
+    "trino-connector": {
+      "name": "Trino",
+      "what": "queries over a data lake"
+    },
+    "tunnel-manager": {
+      "name": "Tunnel Manager",
+      "what": "remote hosts over SSH"
+    },
+    "utilityline-connector": {
+      "name": "Power and water records",
+      "what": "suppliers, sources and wells"
+    },
+    "weather-observations-mcp": {
+      "name": "Weather observations",
+      "what": "storms and point observations"
+    }
+  },
+  "use_cases": [
+    {
+      "id": "which-applications-lose-their-owner",
+      "title": "Which applications have no owner or a support end coming up?",
+      "question": "Which applications in our application catalogue have no owner, which reach their end of life soon, and which of them does a business process still need?",
+      "asked_by": "An enterprise architect",
+      "who": [
+        "business",
+        "platform"
+      ],
+      "wants": [
+        "find-out",
+        "plan"
+      ],
+      "summary": "The application catalogue is read with its own fields, and each application without an owner or with an end date is put beside the processes that use it.",
+      "situation": "The application catalogue is read with its own fields, and each application without an owner or with an end date is put beside the processes that use it. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "model",
+          "kind": "read",
+          "connector": "leanix-agent",
+          "tool": "leanix_discover_meta_model",
+          "label": "Read which kinds of fact sheets and fields this catalogue has",
+          "short": "the kinds of records",
+          "after": [],
+          "agent": "leanix-agent/prompts/leanix-agent-enterprise-architect"
+        },
+        {
+          "id": "apps",
+          "kind": "read",
+          "connector": "leanix-agent",
+          "tool": "leanix_get_factsheets",
+          "label": "Read the applications",
+          "short": "the applications",
+          "after": [
+            "model"
+          ],
+          "agent": "leanix-agent/prompts/leanix-agent-enterprise-architect"
+        },
+        {
+          "id": "processes",
+          "kind": "read",
+          "connector": "archimate-mcp",
+          "tool": "archimate_relationships_of",
+          "label": "Read which processes use the applications",
+          "short": "the processes",
+          "after": [
+            "apps"
+          ],
+          "agent": "archimate-mcp/prompts/archimate-architecture-analyst"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Put the applications that need a decision first",
+          "short": "the list",
+          "after": [
+            "processes"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "archimate-mcp/prompts/archimate-architecture-analyst",
+        "leanix-agent/prompts/leanix-agent-enterprise-architect"
+      ],
+      "answer": {
+        "intro": "Which applications have no owner or a support end coming up?",
+        "statements": [
+          {
+            "text": "Applications without an owner are listed.",
+            "from": [
+              "apps"
+            ]
+          },
+          {
+            "text": "Applications with an end date are listed with that date.",
+            "from": [
+              "apps",
+              "model"
+            ]
+          },
+          {
+            "text": "A process that still needs such an application is named.",
+            "from": [
+              "processes"
+            ]
+          }
+        ]
+      },
+      "run_note": "A field that this catalogue does not have is named and not guessed.",
+      "aliases": []
+    },
+    {
+      "id": "what-did-our-catalogue-define-itself",
+      "title": "What did we define ourselves in the application catalogue?",
+      "question": "Which kinds of records and fields did our company add to the application catalogue, and how can I ask about them?",
+      "asked_by": "Someone new to the catalogue",
+      "who": [
+        "business",
+        "dev"
+      ],
+      "wants": [
+        "learn"
+      ],
+      "summary": "The catalogue describes its own kinds of records and fields, and the answer says which question fits each of them.",
+      "situation": "The catalogue describes its own kinds of records and fields, and the answer says which question fits each of them. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "schema",
+          "kind": "read",
+          "connector": "leanix-agent",
+          "tool": "leanix_graphql_schema",
+          "label": "Read the shape of the catalogue",
+          "short": "the shape",
+          "after": [],
+          "agent": "leanix-agent/prompts/leanix-agent-enterprise-architect"
+        },
+        {
+          "id": "model",
+          "kind": "read",
+          "connector": "leanix-agent",
+          "tool": "leanix_discover_meta_model",
+          "label": "Read the fields the company added",
+          "short": "the added fields",
+          "after": [],
+          "agent": "leanix-agent/prompts/leanix-agent-enterprise-architect"
+        },
+        {
+          "id": "example",
+          "kind": "read",
+          "connector": "leanix-agent",
+          "tool": "leanix_get_factsheet",
+          "label": "Read an example record",
+          "short": "the example",
+          "after": [
+            "model"
+          ],
+          "agent": "leanix-agent/prompts/leanix-agent-enterprise-architect"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Explain each kind of record with a question that fits",
+          "short": "the explanation",
+          "after": [
+            "schema",
+            "example"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "leanix-agent/prompts/leanix-agent-enterprise-architect"
+      ],
+      "answer": {
+        "intro": "What did we define ourselves in the application catalogue?",
+        "statements": [
+          {
+            "text": "Each kind of record is named with its fields.",
+            "from": [
+              "schema",
+              "model"
+            ]
+          },
+          {
+            "text": "Fields the company added are told apart from the standard fields.",
+            "from": [
+              "model"
+            ]
+          },
+          {
+            "text": "The example shows how a field is filled.",
+            "from": [
+              "example"
+            ]
+          }
+        ]
+      },
+      "run_note": "The catalogue is only read.",
+      "aliases": []
+    },
+    {
+      "id": "how-are-these-people-related",
+      "title": "How are these two people related?",
+      "question": "How is my great-grandmother related to a person I found in the family tree, and which sources prove it?",
+      "asked_by": "Someone who researches their family",
+      "who": [
+        "home"
+      ],
+      "wants": [
+        "find-out",
+        "learn"
+      ],
+      "summary": "The family tree is searched for the people, the relationship between them is read, and the sources are listed.",
+      "situation": "The family tree is searched for the people, the relationship between them is read, and the sources are listed. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "people",
+          "kind": "read",
+          "connector": "gramps-mcp",
+          "tool": "gramps_get_search",
+          "label": "Find both people in the tree",
+          "short": "the people",
+          "after": [],
+          "agent": "gramps-mcp/prompts/genealogy_specialist"
+        },
+        {
+          "id": "relation",
+          "kind": "read",
+          "connector": "gramps-mcp",
+          "tool": "gramps_get_relation",
+          "label": "Read how they are related",
+          "short": "the relationship",
+          "after": [
+            "people"
+          ],
+          "agent": "gramps-mcp/prompts/genealogy_specialist"
+        },
+        {
+          "id": "life",
+          "kind": "read",
+          "connector": "gramps-mcp",
+          "tool": "gramps_get_person_timeline",
+          "label": "Read the events of their lives",
+          "short": "the events",
+          "after": [
+            "people"
+          ],
+          "agent": "gramps-mcp/prompts/genealogy_specialist"
+        },
+        {
+          "id": "sources",
+          "kind": "read",
+          "connector": "gramps-mcp",
+          "tool": "gramps_get_sources",
+          "label": "Read the sources in the tree",
+          "short": "the sources",
+          "after": [],
+          "agent": "gramps-mcp/prompts/genealogy_specialist"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Explain the relationship and name what is not proven",
+          "short": "the relationship",
+          "after": [
+            "relation",
+            "life",
+            "sources"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "gramps-mcp/prompts/genealogy_specialist"
+      ],
+      "answer": {
+        "intro": "How are these two people related?",
+        "statements": [
+          {
+            "text": "The relationship is given with the people between them.",
+            "from": [
+              "relation"
+            ]
+          },
+          {
+            "text": "Events are given with their date and place.",
+            "from": [
+              "life"
+            ]
+          },
+          {
+            "text": "What has no source is named as not proven.",
+            "from": [
+              "life",
+              "sources"
+            ]
+          }
+        ]
+      },
+      "run_note": "Living people are not described beyond their name.",
+      "aliases": []
+    },
+    {
+      "id": "add-a-found-ancestor",
+      "title": "Add the ancestor I found to the family tree",
+      "question": "I found the birth record of a great-uncle. Is he in the family tree already, and if not, can he be added with the source?",
+      "asked_by": "Someone who researches their family",
+      "who": [
+        "home"
+      ],
+      "wants": [
+        "build",
+        "keep-in-sync"
+      ],
+      "summary": "The tree is searched first, and the person, the event and the source are added after you agree.",
+      "situation": "The tree is searched first, and the person, the event and the source are added after you agree. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "search",
+          "kind": "read",
+          "connector": "gramps-mcp",
+          "tool": "gramps_get_search",
+          "label": "Look for the person in the tree",
+          "short": "the search",
+          "after": [],
+          "agent": "gramps-mcp/prompts/genealogy_specialist"
+        },
+        {
+          "id": "places",
+          "kind": "read",
+          "connector": "gramps-mcp",
+          "tool": "gramps_get_places",
+          "label": "Look for the place of birth",
+          "short": "the place",
+          "after": [],
+          "agent": "gramps-mcp/prompts/genealogy_specialist"
+        },
+        {
+          "id": "person",
+          "kind": "act",
+          "connector": "gramps-mcp",
+          "tool": "gramps_post_people",
+          "label": "Add the person",
+          "short": "the new person",
+          "after": [
+            "search",
+            "places"
+          ],
+          "agent": "gramps-mcp/prompts/genealogy_specialist"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Say what was added and what was there before",
+          "short": "the entry",
+          "after": [
+            "person"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [
+        {
+          "step": "person",
+          "label": "Add the person",
+          "who": "you, the person who asked",
+          "rules": [
+            {
+              "repo": "arbora",
+              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "label": "Arbora shows the call first",
+              "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+            }
+          ]
+        }
+      ],
+      "agents": [
+        "gramps-mcp/prompts/genealogy_specialist"
+      ],
+      "answer": {
+        "intro": "Add the ancestor I found to the family tree.",
+        "statements": [
+          {
+            "text": "A person who is in the tree already is not added again.",
+            "from": [
+              "search"
+            ]
+          },
+          {
+            "text": "The new person is shown before it is saved.",
+            "from": [
+              "person"
+            ]
+          }
+        ]
+      },
+      "run_note": "Only what the record says is written.",
+      "aliases": []
+    },
+    {
+      "id": "how-did-this-law-read-then",
+      "title": "How did this law read on that day?",
+      "question": "What did this provision say on the day my contract began, and what has changed since?",
+      "asked_by": "A lawyer or an engaged citizen",
+      "who": [
+        "business",
+        "research"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The text of the provision is read as it stood on a day you name, and each later change is shown with the law that made it.",
+      "situation": "The text of the provision is read as it stood on a day you name, and each later change is shown with the law that made it. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "find",
+          "kind": "read",
+          "connector": "global-law-connector",
+          "tool": "find_provision",
+          "label": "Find the provision by its number",
+          "short": "the provision",
+          "after": [],
+          "agent": "global-law-connector/prompts/global-law-connector-legal-researcher"
+        },
+        {
+          "id": "then",
+          "kind": "read",
+          "connector": "global-law-connector",
+          "tool": "read_law",
+          "label": "Read the text of that day",
+          "short": "the text of that day",
+          "after": [
+            "find"
+          ],
+          "agent": "global-law-connector/prompts/global-law-connector-legal-researcher"
+        },
+        {
+          "id": "diff",
+          "kind": "read",
+          "connector": "global-law-connector",
+          "tool": "compare_dates",
+          "label": "Compare the text of that day with the text of today",
+          "short": "the differences",
+          "after": [
+            "find"
+          ],
+          "agent": "global-law-connector/prompts/global-law-connector-corpus-steward"
+        },
+        {
+          "id": "history",
+          "kind": "read",
+          "connector": "global-law-connector",
+          "tool": "provision_history",
+          "label": "Read every law that changed it",
+          "short": "the history",
+          "after": [
+            "find"
+          ],
+          "agent": "global-law-connector/prompts/global-law-connector-legal-researcher"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Explain what changed and which law did it",
+          "short": "the change",
+          "after": [
+            "then",
+            "diff",
+            "history"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "global-law-connector/prompts/global-law-connector-corpus-steward",
+        "global-law-connector/prompts/global-law-connector-legal-researcher"
+      ],
+      "answer": {
+        "intro": "How did this law read on that day?",
+        "statements": [
+          {
+            "text": "The text of that day is quoted with its source.",
+            "from": [
+              "then"
+            ]
+          },
+          {
+            "text": "Each change names the law and the day it took effect.",
+            "from": [
+              "diff",
+              "history"
+            ]
+          },
+          {
+            "text": "How far the record reaches is stated.",
+            "from": [
+              "history"
+            ]
+          }
+        ]
+      },
+      "run_note": "This is information and no legal advice.",
+      "aliases": []
+    },
+    {
+      "id": "which-new-laws-touch-us",
+      "title": "Which coming laws touch our work?",
+      "question": "Which laws that are already published will take effect in the next months, and which of our obligations do they touch?",
+      "asked_by": "Someone responsible for compliance",
+      "who": [
+        "business",
+        "security"
+      ],
+      "wants": [
+        "find-out",
+        "plan"
+      ],
+      "summary": "Published laws with a later date are read and put beside the regulations that apply to the kind of business you name.",
+      "situation": "Published laws with a later date are read and put beside the regulations that apply to the kind of business you name. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "coming",
+          "kind": "read",
+          "connector": "global-law-connector",
+          "tool": "upcoming_changes",
+          "label": "Read the changes that take effect later",
+          "short": "the coming changes",
+          "after": [],
+          "agent": "global-law-connector/prompts/global-law-connector-corpus-steward"
+        },
+        {
+          "id": "sector",
+          "kind": "read",
+          "connector": "legal-peripherals-mcp",
+          "tool": "legal_lookup_sector",
+          "label": "Read which regulations apply to the kind of business",
+          "short": "the regulations",
+          "after": [],
+          "agent": "legal-peripherals-mcp/prompts/legal-peripherals-compliance-counsel"
+        },
+        {
+          "id": "linked",
+          "kind": "read",
+          "connector": "global-law-connector",
+          "tool": "what_else_changes",
+          "label": "Read which provisions rely on a changed text",
+          "short": "the linked provisions",
+          "after": [
+            "coming"
+          ],
+          "agent": "global-law-connector/prompts/global-law-connector-legal-researcher"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Sort the changes by date and name who should look at them",
+          "short": "the list",
+          "after": [
+            "sector",
+            "linked"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "global-law-connector/prompts/global-law-connector-corpus-steward",
+        "global-law-connector/prompts/global-law-connector-legal-researcher",
+        "legal-peripherals-mcp/prompts/legal-peripherals-compliance-counsel"
+      ],
+      "answer": {
+        "intro": "Which coming laws touch our work?",
+        "statements": [
+          {
+            "text": "Each change is given with the day it takes effect.",
+            "from": [
+              "coming"
+            ]
+          },
+          {
+            "text": "A change that touches a regulation of the business is marked.",
+            "from": [
+              "coming",
+              "sector"
+            ]
+          },
+          {
+            "text": "Provisions that rely on a changed text are named.",
+            "from": [
+              "linked"
+            ]
+          }
+        ]
+      },
+      "run_note": "This is information and no legal advice.",
+      "aliases": []
+    },
+    {
+      "id": "are-the-citations-right",
+      "title": "Are the laws cited in this letter right?",
+      "question": "Do the laws cited in this letter exist, and do they say what the letter claims?",
+      "asked_by": "Someone who received a legal letter",
+      "who": [
+        "home",
+        "business"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "Every citation in the letter is resolved, and the text in force is set beside the claim.",
+      "situation": "Every citation in the letter is resolved, and the text in force is set beside the claim. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "cites",
+          "kind": "read",
+          "connector": "global-law-connector",
+          "tool": "resolve_citations",
+          "label": "Resolve every citation in the letter",
+          "short": "the citations",
+          "after": [],
+          "agent": "global-law-connector/prompts/global-law-connector-legal-researcher"
+        },
+        {
+          "id": "text",
+          "kind": "read",
+          "connector": "global-law-connector",
+          "tool": "read_law",
+          "label": "Read the cited provisions",
+          "short": "the provisions",
+          "after": [
+            "cites"
+          ],
+          "agent": "global-law-connector/prompts/global-law-connector-legal-researcher"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Set each claim beside the text",
+          "short": "the comparison",
+          "after": [
+            "text"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "global-law-connector/prompts/global-law-connector-legal-researcher"
+      ],
+      "answer": {
+        "intro": "Are the laws cited in this letter right?",
+        "statements": [
+          {
+            "text": "Citations that lead nowhere are named.",
+            "from": [
+              "cites"
+            ]
+          },
+          {
+            "text": "A claim that differs from the text is quoted with the text.",
+            "from": [
+              "text"
+            ]
+          }
+        ]
+      },
+      "run_note": "This is information and no legal advice.",
+      "aliases": []
+    },
+    {
+      "id": "why-is-this-site-blocked-at-home",
+      "title": "Why does this site not open at home?",
+      "question": "Which list blocks this site in my home network, for which device, and since when?",
+      "asked_by": "The person who looks after the home network",
+      "who": [
+        "home"
+      ],
+      "wants": [
+        "fix",
+        "find-out"
+      ],
+      "summary": "The questions of the devices to the name filter are read with the rule that answered them.",
+      "situation": "The questions of the devices to the name filter are read with the rule that answered them. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "log",
+          "kind": "read",
+          "connector": "adguard-home-agent",
+          "tool": "adguard_home_get_query_log",
+          "label": "Read the last questions for the site",
+          "short": "the questions",
+          "after": [],
+          "agent": "adguard-home-agent/prompts/adguard-home-agent-adguard-home-administrator"
+        },
+        {
+          "id": "filters",
+          "kind": "read",
+          "connector": "adguard-home-agent",
+          "tool": "adguard_home_get_filtering_status",
+          "label": "Read the filter lists in use",
+          "short": "the lists",
+          "after": [],
+          "agent": "adguard-home-agent/prompts/adguard-home-agent-adguard-home-administrator"
+        },
+        {
+          "id": "clients",
+          "kind": "read",
+          "connector": "adguard-home-agent",
+          "tool": "adguard_home_list_clients",
+          "label": "Read which devices have rules of their own",
+          "short": "the devices",
+          "after": [],
+          "agent": "adguard-home-agent/prompts/adguard-home-agent-adguard-home-administrator"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the rule and the smallest change that helps",
+          "short": "the cause",
+          "after": [
+            "log",
+            "filters",
+            "clients"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "adguard-home-agent/prompts/adguard-home-agent-adguard-home-administrator"
+      ],
+      "answer": {
+        "intro": "Why does this site not open at home?",
+        "statements": [
+          {
+            "text": "The rule that blocked the site is named with its list.",
+            "from": [
+              "log",
+              "filters"
+            ]
+          },
+          {
+            "text": "The device is named by the name you gave it.",
+            "from": [
+              "log",
+              "clients"
+            ]
+          }
+        ]
+      },
+      "run_note": "No rule is changed without a question.",
+      "aliases": []
+    },
+    {
+      "id": "what-is-reachable-from-outside",
+      "title": "What can be reached from the internet?",
+      "question": "Which names of my domain lead to my own network, through which tunnel, and is there a sign-in in front of each?",
+      "asked_by": "Someone who runs services at home or in a small company",
+      "who": [
+        "security",
+        "ops"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The names of the domain, the tunnels and the sign-in rules are read and compared.",
+      "situation": "The names of the domain, the tunnels and the sign-in rules are read and compared. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "zones",
+          "kind": "read",
+          "connector": "cloudflare-mcp",
+          "tool": "edge_list_zones",
+          "label": "Read the domains",
+          "short": "the domains",
+          "after": [],
+          "agent": "cloudflare-mcp/prompts/cloudflare-zone-administrator"
+        },
+        {
+          "id": "names",
+          "kind": "read",
+          "connector": "cloudflare-mcp",
+          "tool": "edge_list_dns_records",
+          "label": "Read the names of the domain",
+          "short": "the names",
+          "after": [
+            "zones"
+          ],
+          "agent": "cloudflare-mcp/prompts/cloudflare-zone-administrator"
+        },
+        {
+          "id": "tunnels",
+          "kind": "read",
+          "connector": "cloudflare-mcp",
+          "tool": "edge_list_tunnels",
+          "label": "Read the tunnels",
+          "short": "the tunnels",
+          "after": [],
+          "agent": "cloudflare-mcp/prompts/cloudflare-zone-administrator"
+        },
+        {
+          "id": "gates",
+          "kind": "read",
+          "connector": "cloudflare-mcp",
+          "tool": "edge_list_access_applications",
+          "label": "Read which names have a sign-in in front",
+          "short": "the sign-in rules",
+          "after": [],
+          "agent": "cloudflare-mcp/prompts/cloudflare-zone-administrator"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "List the names that are open without a sign-in",
+          "short": "the open names",
+          "after": [
+            "names",
+            "tunnels",
+            "gates"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "cloudflare-mcp/prompts/cloudflare-zone-administrator"
+      ],
+      "answer": {
+        "intro": "What can be reached from the internet?",
+        "statements": [
+          {
+            "text": "Each name is given with where it leads.",
+            "from": [
+              "names",
+              "tunnels"
+            ]
+          },
+          {
+            "text": "Names without a sign-in in front are listed first.",
+            "from": [
+              "names",
+              "gates"
+            ]
+          },
+          {
+            "text": "Tunnels without a connection are named.",
+            "from": [
+              "tunnels"
+            ]
+          }
+        ]
+      },
+      "run_note": "An open name is reported and not closed by this case.",
+      "aliases": []
+    },
+    {
+      "id": "what-is-in-this-database",
+      "title": "What is in this database, and how do its tables belong together?",
+      "question": "Which tables does this database have, how are they linked, and where would I find the orders of a customer?",
+      "asked_by": "A developer or analyst who sees the database for the first time",
+      "who": [
+        "dev",
+        "business"
+      ],
+      "wants": [
+        "learn",
+        "find-out"
+      ],
+      "summary": "The tables, their columns and their links are read from the database, and the answer says how to ask it.",
+      "situation": "The tables, their columns and their links are read from the database, and the answer says how to ask it. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "conns",
+          "kind": "read",
+          "connector": "sql-mcp",
+          "tool": "sql_describe_connections",
+          "label": "Read which databases you may use",
+          "short": "the databases",
+          "after": [],
+          "agent": "sql-mcp/prompts/sql-mcp-database-administrator"
+        },
+        {
+          "id": "tables",
+          "kind": "read",
+          "connector": "sql-mcp",
+          "tool": "sql_list_tables",
+          "label": "Read the tables",
+          "short": "the tables",
+          "after": [
+            "conns"
+          ],
+          "agent": "sql-mcp/prompts/sql-mcp-data-analyst"
+        },
+        {
+          "id": "columns",
+          "kind": "read",
+          "connector": "sql-mcp",
+          "tool": "sql_list_columns",
+          "label": "Read the columns of the tables",
+          "short": "the columns",
+          "after": [
+            "tables"
+          ],
+          "agent": "sql-mcp/prompts/sql-mcp-data-analyst"
+        },
+        {
+          "id": "links",
+          "kind": "read",
+          "connector": "sql-mcp",
+          "tool": "sql_list_foreign_keys",
+          "label": "Read how the tables are linked",
+          "short": "the links",
+          "after": [
+            "tables"
+          ],
+          "agent": "sql-mcp/prompts/sql-mcp-data-analyst"
+        },
+        {
+          "id": "plan",
+          "kind": "read",
+          "connector": "sql-mcp",
+          "tool": "sql_explain",
+          "label": "Check the proposed query without running it",
+          "short": "the check",
+          "after": [
+            "columns",
+            "links"
+          ],
+          "agent": "sql-mcp/prompts/sql-mcp-data-analyst"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Explain the tables and propose a query",
+          "short": "the explanation",
+          "after": [
+            "plan"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "sql-mcp/prompts/sql-mcp-data-analyst",
+        "sql-mcp/prompts/sql-mcp-database-administrator"
+      ],
+      "answer": {
+        "intro": "What is in this database, and how do its tables belong together?",
+        "statements": [
+          {
+            "text": "Each table is given with what it holds.",
+            "from": [
+              "tables",
+              "columns"
+            ]
+          },
+          {
+            "text": "The path from a customer to their orders is given.",
+            "from": [
+              "links"
+            ]
+          },
+          {
+            "text": "The proposed query was checked and not run.",
+            "from": [
+              "plan"
+            ]
+          }
+        ]
+      },
+      "run_note": "Only databases you are allowed to use are listed.",
+      "aliases": []
+    },
+    {
+      "id": "who-still-has-this-app",
+      "title": "Who can use this application, and does each of them still need it?",
+      "question": "Which people and groups can sign in to an application I name, and when did each of them last use it?",
+      "asked_by": "Someone who reviews access",
+      "who": [
+        "security",
+        "ops"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The people and groups of the application are read, with the last sign-ins from the audit log.",
+      "situation": "The people and groups of the application are read, with the last sign-ins from the audit log. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "app",
+          "kind": "read",
+          "connector": "okta-agent",
+          "tool": "okta_list_apps",
+          "label": "Find the application",
+          "short": "the application",
+          "after": [],
+          "agent": "okta-agent/prompts/okta-access-manager"
+        },
+        {
+          "id": "people",
+          "kind": "read",
+          "connector": "okta-agent",
+          "tool": "okta_list_app_users",
+          "label": "Read the people of the application",
+          "short": "the people",
+          "after": [
+            "app"
+          ],
+          "agent": "okta-agent/prompts/okta-access-manager"
+        },
+        {
+          "id": "groups",
+          "kind": "read",
+          "connector": "okta-agent",
+          "tool": "okta_list_app_groups",
+          "label": "Read the groups of the application",
+          "short": "the groups",
+          "after": [
+            "app"
+          ],
+          "agent": "okta-agent/prompts/okta-access-manager"
+        },
+        {
+          "id": "log",
+          "kind": "read",
+          "connector": "okta-agent",
+          "tool": "okta_get_system_log",
+          "label": "Read the last sign-ins",
+          "short": "the sign-ins",
+          "after": [
+            "app"
+          ],
+          "agent": "okta-agent/prompts/okta-security-auditor"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "List who has not used it for a long time",
+          "short": "the review",
+          "after": [
+            "people",
+            "groups",
+            "log"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "okta-agent/prompts/okta-access-manager",
+        "okta-agent/prompts/okta-security-auditor"
+      ],
+      "answer": {
+        "intro": "Who can use this application, and does each of them still need it?",
+        "statements": [
+          {
+            "text": "Each person is given with the group that lets them in.",
+            "from": [
+              "people",
+              "groups"
+            ]
+          },
+          {
+            "text": "People without a sign-in in the log are listed, with the time the log covers.",
+            "from": [
+              "log"
+            ]
+          }
+        ]
+      },
+      "run_note": "No access is taken away. The review is a proposal.",
+      "aliases": []
+    },
+    {
+      "id": "which-assessments-are-late",
+      "title": "Which privacy assessments are open?",
+      "question": "Which privacy assessments are not finished, who has to act, and which rules do they concern?",
+      "asked_by": "Someone responsible for privacy",
+      "who": [
+        "security",
+        "business"
+      ],
+      "wants": [
+        "find-out",
+        "plan"
+      ],
+      "summary": "The assessments are read with their state and put beside the rules that apply to the kind of data.",
+      "situation": "The assessments are read with their state and put beside the rules that apply to the kind of data. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "list",
+          "kind": "read",
+          "connector": "onetrust-api",
+          "tool": "onetrust_get_assessment_results_using_get",
+          "label": "Read the assessments and their results",
+          "short": "the assessments",
+          "after": [],
+          "agent": "onetrust-api/prompts/onetrust-api-privacy-program-manager"
+        },
+        {
+          "id": "rules",
+          "kind": "read",
+          "connector": "legal-peripherals-mcp",
+          "tool": "legal_lookup_data_class",
+          "label": "Read which rules apply to the kind of data",
+          "short": "the rules",
+          "after": [],
+          "agent": "legal-peripherals-mcp/prompts/legal-peripherals-commercial-counsel"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Sort the open assessments by what they concern",
+          "short": "the list",
+          "after": [
+            "list",
+            "rules"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "legal-peripherals-mcp/prompts/legal-peripherals-commercial-counsel",
+        "onetrust-api/prompts/onetrust-api-privacy-program-manager"
+      ],
+      "answer": {
+        "intro": "Which privacy assessments are open?",
+        "statements": [
+          {
+            "text": "Open assessments are listed with their state.",
+            "from": [
+              "list"
+            ]
+          },
+          {
+            "text": "The rules that apply are named beside each.",
+            "from": [
+              "rules",
+              "list"
+            ]
+          }
+        ]
+      },
+      "run_note": "The answers inside an assessment are not repeated.",
+      "aliases": []
+    },
+    {
+      "id": "which-deals-need-me",
+      "title": "Which sales opportunities need me this week?",
+      "question": "Which opportunities close this week, what is still missing in them, and which had no contact for a long time?",
+      "asked_by": "A salesperson",
+      "who": [
+        "business"
+      ],
+      "wants": [
+        "plan",
+        "find-out"
+      ],
+      "summary": "The fields of the sales system are read first, then the opportunities with their dates and last contact.",
+      "situation": "The fields of the sales system are read first, then the opportunities with their dates and last contact. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "fields",
+          "kind": "read",
+          "connector": "salesforce-agent",
+          "tool": "salesforce_describe_sobject",
+          "label": "Read which fields an opportunity has here",
+          "short": "the fields",
+          "after": [],
+          "agent": "salesforce-agent/prompts/salesforce-crm-data-steward"
+        },
+        {
+          "id": "deals",
+          "kind": "read",
+          "connector": "salesforce-agent",
+          "tool": "salesforce_soql_query",
+          "label": "Read the open opportunities",
+          "short": "the opportunities",
+          "after": [
+            "fields"
+          ],
+          "agent": "salesforce-agent/prompts/salesforce-sales-analyst"
+        },
+        {
+          "id": "limits",
+          "kind": "read",
+          "connector": "salesforce-agent",
+          "tool": "salesforce_describe_limits",
+          "label": "Read how many requests are left today",
+          "short": "the limits",
+          "after": [],
+          "agent": "salesforce-agent/prompts/salesforce-crm-data-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Order the opportunities by what they need",
+          "short": "the list",
+          "after": [
+            "deals",
+            "limits"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "salesforce-agent/prompts/salesforce-crm-data-steward",
+        "salesforce-agent/prompts/salesforce-sales-analyst"
+      ],
+      "answer": {
+        "intro": "Which sales opportunities need me this week?",
+        "statements": [
+          {
+            "text": "Opportunities that close this week are listed.",
+            "from": [
+              "deals"
+            ]
+          },
+          {
+            "text": "Empty fields that matter are named.",
+            "from": [
+              "fields",
+              "deals"
+            ]
+          },
+          {
+            "text": "Opportunities without a contact for a long time are marked.",
+            "from": [
+              "deals"
+            ]
+          }
+        ]
+      },
+      "run_note": "No record is changed.",
+      "aliases": []
+    },
+    {
+      "id": "clean-a-pdf-before-sending",
+      "title": "Remove hidden data from a PDF before it goes out",
+      "question": "Can hidden data, scripts and links be removed from this PDF before I send it to a customer?",
+      "asked_by": "Someone who sends documents to customers",
+      "who": [
+        "business",
+        "security"
+      ],
+      "wants": [
+        "fix"
+      ],
+      "summary": "The state of the PDF service is read, and the cleaned copy is made after you agree.",
+      "situation": "The state of the PDF service is read, and the cleaned copy is made after you agree. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "status",
+          "kind": "read",
+          "connector": "stirlingpdf-agent",
+          "tool": "stirlingpdf_get_status",
+          "label": "Read whether the PDF service is ready",
+          "short": "the state",
+          "after": [],
+          "agent": "stirlingpdf-agent/prompts/stirlingpdf-document-processor"
+        },
+        {
+          "id": "clean",
+          "kind": "act",
+          "connector": "stirlingpdf-agent",
+          "tool": "stirlingpdf_sanitize_pdf",
+          "label": "Make a cleaned copy",
+          "short": "the cleaned copy",
+          "after": [
+            "status"
+          ],
+          "agent": "stirlingpdf-agent/prompts/stirlingpdf-security-officer"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Say what was removed",
+          "short": "the result",
+          "after": [
+            "clean"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [
+        {
+          "step": "clean",
+          "label": "Make a cleaned copy",
+          "who": "you, the person who asked",
+          "rules": [
+            {
+              "repo": "arbora",
+              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "label": "Arbora shows the call first",
+              "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+            }
+          ]
+        }
+      ],
+      "agents": [
+        "stirlingpdf-agent/prompts/stirlingpdf-document-processor",
+        "stirlingpdf-agent/prompts/stirlingpdf-security-officer"
+      ],
+      "answer": {
+        "intro": "Remove hidden data from a PDF before it goes out.",
+        "statements": [
+          {
+            "text": "The service is given with its version and state.",
+            "from": [
+              "status"
+            ]
+          },
+          {
+            "text": "The copy is made after your yes, and the original stays.",
+            "from": [
+              "clean"
+            ]
+          }
+        ]
+      },
+      "run_note": "The original file is not changed.",
+      "aliases": []
+    },
+    {
+      "id": "why-is-the-download-stuck",
+      "title": "Why does this film or series not arrive?",
+      "question": "Why are my requested films and episodes not arriving, and what would get them moving?",
+      "asked_by": "The person who looks after the media at home",
+      "who": [
+        "home"
+      ],
+      "wants": [
+        "fix",
+        "find-out"
+      ],
+      "summary": "The queues and the state of the media tools are read together with the downloads that run.",
+      "situation": "The queues and the state of the media tools are read together with the downloads that run. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "films",
+          "kind": "read",
+          "connector": "arr-mcp",
+          "tool": "radarr_get_queue",
+          "label": "Read the queue of the films",
+          "short": "the film queue",
+          "after": [],
+          "agent": "arr-mcp/prompts/download_monitor"
+        },
+        {
+          "id": "series",
+          "kind": "read",
+          "connector": "arr-mcp",
+          "tool": "sonarr_get_queue",
+          "label": "Read the queue of the series",
+          "short": "the series queue",
+          "after": [],
+          "agent": "arr-mcp/prompts/download_monitor"
+        },
+        {
+          "id": "health",
+          "kind": "read",
+          "connector": "arr-mcp",
+          "tool": "radarr_get_health",
+          "label": "Read what the film tool complains about",
+          "short": "the complaints",
+          "after": [],
+          "agent": "arr-mcp/prompts/download_monitor"
+        },
+        {
+          "id": "sources",
+          "kind": "read",
+          "connector": "arr-mcp",
+          "tool": "prowlarr_get_health",
+          "label": "Read whether the search sources answer",
+          "short": "the sources",
+          "after": [],
+          "agent": "arr-mcp/prompts/download_monitor"
+        },
+        {
+          "id": "downloads",
+          "kind": "read",
+          "connector": "qbittorrent-agent",
+          "tool": "qbittorrent_torrents_info",
+          "label": "Read the running downloads",
+          "short": "the downloads",
+          "after": [],
+          "agent": "qbittorrent-agent/prompts/seeding_manager"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the cause for each stuck title",
+          "short": "the causes",
+          "after": [
+            "films",
+            "series",
+            "health",
+            "sources",
+            "downloads"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "arr-mcp/prompts/download_monitor",
+        "qbittorrent-agent/prompts/seeding_manager"
+      ],
+      "answer": {
+        "intro": "Why does this film or series not arrive?",
+        "statements": [
+          {
+            "text": "Each stuck title is given with its reason.",
+            "from": [
+              "films",
+              "series"
+            ]
+          },
+          {
+            "text": "A source that does not answer is named.",
+            "from": [
+              "sources"
+            ]
+          },
+          {
+            "text": "A download without progress is named.",
+            "from": [
+              "downloads"
+            ]
+          }
+        ]
+      },
+      "run_note": "Nothing is deleted or searched again without a question.",
+      "aliases": []
+    },
+    {
+      "id": "is-my-music-and-book-queue-fine",
+      "title": "What is missing in my music and book collection?",
+      "question": "Which albums and books that I asked for are still missing, and which tool reports a fault?",
+      "asked_by": "Someone with a collection of music and books",
+      "who": [
+        "home"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The artists, the queues and the state of the music and book tools are read.",
+      "situation": "The artists, the queues and the state of the music and book tools are read. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "artists",
+          "kind": "read",
+          "connector": "arr-mcp",
+          "tool": "lidarr_get_artist",
+          "label": "Read the artists",
+          "short": "the artists",
+          "after": [],
+          "agent": "arr-mcp/prompts/media_librarian"
+        },
+        {
+          "id": "music",
+          "kind": "read",
+          "connector": "arr-mcp",
+          "tool": "lidarr_get_queue",
+          "label": "Read the music queue",
+          "short": "the music queue",
+          "after": [],
+          "agent": "arr-mcp/prompts/download_monitor"
+        },
+        {
+          "id": "books",
+          "kind": "read",
+          "connector": "arr-mcp",
+          "tool": "chaptarr_get_queue",
+          "label": "Read the book queue",
+          "short": "the book queue",
+          "after": [],
+          "agent": "arr-mcp/prompts/download_monitor"
+        },
+        {
+          "id": "state",
+          "kind": "read",
+          "connector": "arr-mcp",
+          "tool": "lidarr_get_health",
+          "label": "Read what the music tool complains about",
+          "short": "the complaints",
+          "after": [],
+          "agent": "arr-mcp/prompts/download_monitor"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "List what is missing and why",
+          "short": "the list",
+          "after": [
+            "artists",
+            "music",
+            "books",
+            "state"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "arr-mcp/prompts/download_monitor",
+        "arr-mcp/prompts/media_librarian"
+      ],
+      "answer": {
+        "intro": "What is missing in my music and book collection?",
+        "statements": [
+          {
+            "text": "Artists with missing albums are listed.",
+            "from": [
+              "artists"
+            ]
+          },
+          {
+            "text": "What waits in a queue is given with its state.",
+            "from": [
+              "music",
+              "books"
+            ]
+          },
+          {
+            "text": "A fault is quoted as the tool reports it.",
+            "from": [
+              "state"
+            ]
+          }
+        ]
+      },
+      "run_note": "Nothing is ordered or deleted.",
+      "aliases": []
+    },
+    {
+      "id": "did-the-archive-keep-this-page",
+      "title": "Did the archive really keep this page?",
+      "question": "Is this page in my web archive, which copies worked, and can it be fetched again if a copy failed?",
+      "asked_by": "Someone who keeps web pages as evidence",
+      "who": [
+        "home",
+        "research"
+      ],
+      "wants": [
+        "find-out",
+        "fix"
+      ],
+      "summary": "The archive is searched for the page, each copy is checked, and a new copy is made after you agree.",
+      "situation": "The archive is searched for the page, each copy is checked, and a new copy is made after you agree. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "search",
+          "kind": "read",
+          "connector": "archivebox-api",
+          "tool": "archivebox_cli_search",
+          "label": "Look for the page in the archive",
+          "short": "the search",
+          "after": [],
+          "agent": "archivebox-api/prompts/archivebox_archive_administrator"
+        },
+        {
+          "id": "copies",
+          "kind": "read",
+          "connector": "archivebox-api",
+          "tool": "archivebox_get_archiveresults",
+          "label": "Read which copies worked",
+          "short": "the copies",
+          "after": [
+            "search"
+          ],
+          "agent": "archivebox-api/prompts/archivebox_research_archivist"
+        },
+        {
+          "id": "again",
+          "kind": "act",
+          "connector": "archivebox-api",
+          "tool": "archivebox_cli_update",
+          "label": "Fetch the page again",
+          "short": "the new copy",
+          "after": [
+            "copies"
+          ],
+          "agent": "archivebox-api/prompts/archivebox_research_archivist"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Say what is kept and what failed",
+          "short": "the state",
+          "after": [
+            "again"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [
+        {
+          "step": "again",
+          "label": "Fetch the page again",
+          "who": "you, the person who asked",
+          "rules": [
+            {
+              "repo": "arbora",
+              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "label": "Arbora shows the call first",
+              "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+            }
+          ]
+        }
+      ],
+      "agents": [
+        "archivebox-api/prompts/archivebox_archive_administrator",
+        "archivebox-api/prompts/archivebox_research_archivist"
+      ],
+      "answer": {
+        "intro": "Did the archive really keep this page?",
+        "statements": [
+          {
+            "text": "The page is given with the time of its copies.",
+            "from": [
+              "search",
+              "copies"
+            ]
+          },
+          {
+            "text": "Copies that failed are named with their kind.",
+            "from": [
+              "copies"
+            ]
+          },
+          {
+            "text": "A new copy is made after your yes.",
+            "from": [
+              "again"
+            ]
+          }
+        ]
+      },
+      "run_note": "No older copy is deleted.",
+      "aliases": []
+    },
+    {
+      "id": "what-was-said-in-this-recording",
+      "title": "What was said in this recording?",
+      "question": "What was said in this recording, and which parts are unclear?",
+      "asked_by": "Someone with a voice memo or an interview",
+      "who": [
+        "home",
+        "research"
+      ],
+      "wants": [
+        "learn"
+      ],
+      "summary": "The state of the speech tool is read, the recording is turned into text, and unclear parts are marked.",
+      "situation": "The state of the speech tool is read, the recording is turned into text, and unclear parts are marked. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "ready",
+          "kind": "read",
+          "connector": "audio-transcriber",
+          "tool": "health_check",
+          "label": "Read whether the speech tool is ready",
+          "short": "the state",
+          "after": [],
+          "agent": "audio-transcriber/prompts/transcription_specialist"
+        },
+        {
+          "id": "known",
+          "kind": "read",
+          "connector": "audio-transcriber",
+          "tool": "list_transcripts",
+          "label": "Look whether a transcript exists already",
+          "short": "the transcripts",
+          "after": [],
+          "agent": "audio-transcriber/prompts/transcription_specialist"
+        },
+        {
+          "id": "text",
+          "kind": "read",
+          "connector": "audio-transcriber",
+          "tool": "get_transcript",
+          "label": "Read the transcript with its times",
+          "short": "the text",
+          "after": [
+            "known"
+          ],
+          "agent": "audio-transcriber/prompts/transcription_specialist"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Sum up the recording with times",
+          "short": "the summary",
+          "after": [
+            "ready",
+            "text"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "audio-transcriber/prompts/transcription_specialist"
+      ],
+      "answer": {
+        "intro": "What was said in this recording?",
+        "statements": [
+          {
+            "text": "Each point is given with its time in the recording.",
+            "from": [
+              "text"
+            ]
+          },
+          {
+            "text": "Unclear parts are named and not filled in.",
+            "from": [
+              "text"
+            ]
+          },
+          {
+            "text": "When there is no transcript yet, the answer says so.",
+            "from": [
+              "known",
+              "ready"
+            ]
+          }
+        ]
+      },
+      "run_note": "The recording stays where it is.",
+      "aliases": []
+    },
+    {
+      "id": "who-can-push-our-images",
+      "title": "Who can publish our container images?",
+      "question": "Who can publish images in our name, which access tokens exist, and what changed in the last weeks?",
+      "asked_by": "Someone responsible for software releases",
+      "who": [
+        "security",
+        "dev"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The members, the tokens and the audit log of the image registry are read together.",
+      "situation": "The members, the tokens and the audit log of the image registry are read together. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "members",
+          "kind": "read",
+          "connector": "dockerhub-api",
+          "tool": "dockerhub_get_org_members",
+          "label": "Read the members",
+          "short": "the members",
+          "after": [],
+          "agent": "dockerhub-api/prompts/dockerhub-mcp-organization-administrator"
+        },
+        {
+          "id": "tokens",
+          "kind": "read",
+          "connector": "dockerhub-api",
+          "tool": "dockerhub_get_org_access_tokens",
+          "label": "Read the names and dates of the access tokens",
+          "short": "the tokens",
+          "after": [],
+          "agent": "dockerhub-api/prompts/dockerhub-mcp-organization-administrator"
+        },
+        {
+          "id": "log",
+          "kind": "read",
+          "connector": "dockerhub-api",
+          "tool": "dockerhub_get_audit_logs",
+          "label": "Read the last events",
+          "short": "the events",
+          "after": [],
+          "agent": "dockerhub-api/prompts/dockerhub-mcp-security-analyst"
+        },
+        {
+          "id": "repos",
+          "kind": "read",
+          "connector": "dockerhub-api",
+          "tool": "dockerhub_get_repositories",
+          "label": "Read the image repositories",
+          "short": "the repositories",
+          "after": [],
+          "agent": "dockerhub-api/prompts/dockerhub-mcp-release-engineer"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the access that nobody seems to need",
+          "short": "the review",
+          "after": [
+            "members",
+            "tokens",
+            "log",
+            "repos"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "dockerhub-api/prompts/dockerhub-mcp-organization-administrator",
+        "dockerhub-api/prompts/dockerhub-mcp-release-engineer",
+        "dockerhub-api/prompts/dockerhub-mcp-security-analyst"
+      ],
+      "answer": {
+        "intro": "Who can publish our container images?",
+        "statements": [
+          {
+            "text": "Each member is given with their role.",
+            "from": [
+              "members"
+            ]
+          },
+          {
+            "text": "Tokens without a recent use are listed by name.",
+            "from": [
+              "tokens"
+            ]
+          },
+          {
+            "text": "Changes of access are listed with their time.",
+            "from": [
+              "log"
+            ]
+          }
+        ]
+      },
+      "run_note": "The value of a token is never shown.",
+      "aliases": []
+    },
+    {
+      "id": "are-my-hosts-reachable-and-in-order",
+      "title": "Are my computers reachable and set up safely?",
+      "question": "Which of my computers answer, what hardware do they have, and which safety settings are missing?",
+      "asked_by": "Someone who looks after several computers",
+      "who": [
+        "ops",
+        "home"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The list of computers is read, each is asked whether it answers, and its hardware and safety settings are read.",
+      "situation": "The list of computers is read, each is asked whether it answers, and its hardware and safety settings are read. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "hosts",
+          "kind": "read",
+          "connector": "tunnel-manager",
+          "tool": "tunnel_manager_list_hosts",
+          "label": "Read the computers you may use",
+          "short": "the computers",
+          "after": [],
+          "agent": "tunnel-manager/prompts/tunnel-manager-inventory-administrator"
+        },
+        {
+          "id": "ssh",
+          "kind": "read",
+          "connector": "tunnel-manager",
+          "tool": "tm_remote_check_ssh",
+          "label": "Ask each whether it answers",
+          "short": "the answers",
+          "after": [
+            "hosts"
+          ],
+          "agent": "tunnel-manager/prompts/tunnel-manager-operator"
+        },
+        {
+          "id": "hardware",
+          "kind": "read",
+          "connector": "tunnel-manager",
+          "tool": "tm_system_get_hardware",
+          "label": "Read the hardware",
+          "short": "the hardware",
+          "after": [
+            "ssh"
+          ],
+          "agent": "tunnel-manager/prompts/tunnel-manager-ssh-security-administrator"
+        },
+        {
+          "id": "safety",
+          "kind": "read",
+          "connector": "tunnel-manager",
+          "tool": "tm_security_compliance_check",
+          "label": "Check the safety settings",
+          "short": "the safety check",
+          "after": [
+            "ssh"
+          ],
+          "agent": "tunnel-manager/prompts/tunnel-manager-ssh-security-administrator"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name what needs a hand first",
+          "short": "the list",
+          "after": [
+            "hardware",
+            "safety"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "tunnel-manager/prompts/tunnel-manager-inventory-administrator",
+        "tunnel-manager/prompts/tunnel-manager-operator",
+        "tunnel-manager/prompts/tunnel-manager-ssh-security-administrator"
+      ],
+      "answer": {
+        "intro": "Are my computers reachable and set up safely?",
+        "statements": [
+          {
+            "text": "Computers that do not answer are named.",
+            "from": [
+              "ssh"
+            ]
+          },
+          {
+            "text": "Each computer is given with its hardware.",
+            "from": [
+              "hardware"
+            ]
+          },
+          {
+            "text": "Missing safety settings are listed by computer.",
+            "from": [
+              "safety"
+            ]
+          }
+        ]
+      },
+      "run_note": "Nothing on the computers is changed.",
+      "aliases": []
+    },
+    {
+      "id": "is-the-search-cluster-healthy",
+      "title": "Is our search index healthy and up to date?",
+      "question": "Is the search cluster healthy, which index does the search use, and who sees which documents?",
+      "asked_by": "Someone who runs a search service",
+      "who": [
+        "ops",
+        "platform"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The state of the cluster, the names of the indexes and the rules on who sees what are read.",
+      "situation": "The state of the cluster, the names of the indexes and the rules on who sees what are read. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "health",
+          "kind": "read",
+          "connector": "lucerna-mcp",
+          "tool": "lucerna_cluster_health",
+          "label": "Read the state of the cluster",
+          "short": "the state",
+          "after": [],
+          "agent": "lucerna-mcp/prompts/lucerna-mcp-search-administrator"
+        },
+        {
+          "id": "names",
+          "kind": "read",
+          "connector": "lucerna-mcp",
+          "tool": "opensearch_get_aliases",
+          "label": "Read which index each name leads to",
+          "short": "the names",
+          "after": [],
+          "agent": "lucerna-mcp/prompts/lucerna-mcp-search-administrator"
+        },
+        {
+          "id": "rules",
+          "kind": "read",
+          "connector": "lucerna-mcp",
+          "tool": "opensearch_read_dls_rules",
+          "label": "Read who sees which documents",
+          "short": "the rules",
+          "after": [],
+          "agent": "lucerna-mcp/prompts/lucerna-mcp-search-administrator"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name what needs attention",
+          "short": "the state",
+          "after": [
+            "health",
+            "names",
+            "rules"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "lucerna-mcp/prompts/lucerna-mcp-search-administrator"
+      ],
+      "answer": {
+        "intro": "Is our search index healthy and up to date?",
+        "statements": [
+          {
+            "text": "The state is given with the parts that are missing.",
+            "from": [
+              "health"
+            ]
+          },
+          {
+            "text": "Each name is given with the index behind it.",
+            "from": [
+              "names"
+            ]
+          },
+          {
+            "text": "The rule for a role you name is explained.",
+            "from": [
+              "rules"
+            ]
+          }
+        ]
+      },
+      "run_note": "No index is changed.",
+      "aliases": []
+    },
+    {
+      "id": "which-data-do-we-have-on-this",
+      "title": "Which data do we have on this subject, and who looks after it?",
+      "question": "Which data sets does our data catalogue hold on a subject, who looks after them, and what do the terms mean?",
+      "asked_by": "An analyst who needs data",
+      "who": [
+        "business",
+        "research"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The data catalogue is searched, and each data set is given with the people responsible and the meaning of its terms.",
+      "situation": "The data catalogue is searched, and each data set is given with the people responsible and the meaning of its terms. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "data",
+          "kind": "read",
+          "connector": "egeria-mcp",
+          "tool": "egeria_find_data_assets",
+          "label": "Find the data sets",
+          "short": "the data sets",
+          "after": [],
+          "agent": "egeria-mcp/prompts/egeria-lineage-analyst"
+        },
+        {
+          "id": "people",
+          "kind": "read",
+          "connector": "egeria-mcp",
+          "tool": "egeria_find_actor_roles",
+          "label": "Read who is responsible",
+          "short": "the people",
+          "after": [
+            "data"
+          ],
+          "agent": "egeria-mcp/prompts/governance_specialist"
+        },
+        {
+          "id": "terms",
+          "kind": "read",
+          "connector": "egeria-mcp",
+          "tool": "egeria_glossary_lookup",
+          "label": "Read what the terms mean",
+          "short": "the terms",
+          "after": [],
+          "agent": "egeria-mcp/prompts/governance_specialist"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "List the data sets that fit and whom to ask",
+          "short": "the data",
+          "after": [
+            "people",
+            "terms"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "egeria-mcp/prompts/egeria-lineage-analyst",
+        "egeria-mcp/prompts/governance_specialist"
+      ],
+      "answer": {
+        "intro": "Which data do we have on this subject, and who looks after it?",
+        "statements": [
+          {
+            "text": "Each data set is given with its description.",
+            "from": [
+              "data"
+            ]
+          },
+          {
+            "text": "The role responsible is named.",
+            "from": [
+              "people"
+            ]
+          },
+          {
+            "text": "Terms are explained in the words of the catalogue.",
+            "from": [
+              "terms"
+            ]
+          }
+        ]
+      },
+      "run_note": "The data itself is not read.",
+      "aliases": []
+    },
+    {
+      "id": "does-this-company-exist",
+      "title": "Does this company exist, and is it active?",
+      "question": "Is the company on this invoice registered, in which state, and is its registration active?",
+      "asked_by": "Someone who pays invoices",
+      "who": [
+        "business",
+        "home"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The company is looked up in the public registers that can be searched, and the answer names the registers it could not ask.",
+      "situation": "The company is looked up in the public registers that can be searched, and the answer names the registers it could not ask. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "lookup",
+          "kind": "read",
+          "connector": "legal-peripherals-mcp",
+          "tool": "sos_entity_lookup",
+          "label": "Look the company up in the registers",
+          "short": "the entry",
+          "after": [],
+          "agent": "legal-peripherals-mcp/prompts/legal-peripherals-formation-specialist"
+        },
+        {
+          "id": "rules",
+          "kind": "read",
+          "connector": "legal-peripherals-mcp",
+          "tool": "legal_list_statute_coverage",
+          "label": "Read which states and topics are covered",
+          "short": "the coverage",
+          "after": [],
+          "agent": "legal-peripherals-mcp/prompts/legal-peripherals-formation-specialist"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Say what the register shows and what is unknown",
+          "short": "the answer",
+          "after": [
+            "lookup",
+            "rules"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "legal-peripherals-mcp/prompts/legal-peripherals-formation-specialist"
+      ],
+      "answer": {
+        "intro": "Does this company exist, and is it active?",
+        "statements": [
+          {
+            "text": "The entry is given with its state and source.",
+            "from": [
+              "lookup"
+            ]
+          },
+          {
+            "text": "Registers that could not be asked are named.",
+            "from": [
+              "lookup",
+              "rules"
+            ]
+          }
+        ]
+      },
+      "run_note": "An entry is no proof that the invoice is right.",
+      "aliases": []
+    },
+    {
+      "id": "will-the-sky-show-an-aurora",
+      "title": "Can I see the northern lights tonight?",
+      "question": "How strong is the solar wind now, is an aurora likely tonight, and what does the forecast say for the next weeks?",
+      "asked_by": "Someone who likes to watch the sky",
+      "who": [
+        "home",
+        "research"
+      ],
+      "wants": [
+        "learn",
+        "plan"
+      ],
+      "summary": "The latest readings of the sun and the aurora are read with the forecast.",
+      "situation": "The latest readings of the sun and the aurora are read with the forecast. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "aurora",
+          "kind": "read",
+          "connector": "astrolabe-connector",
+          "tool": "swpc_aurora_latest",
+          "label": "Read where an aurora is likely",
+          "short": "the aurora",
+          "after": [],
+          "agent": "astrolabe-connector/prompts/astrolabe-steward"
+        },
+        {
+          "id": "kp",
+          "kind": "read",
+          "connector": "astrolabe-connector",
+          "tool": "swpc_planetary_k_index",
+          "label": "Read how disturbed the magnetic field is",
+          "short": "the disturbance",
+          "after": [],
+          "agent": "astrolabe-connector/prompts/astrolabe-steward"
+        },
+        {
+          "id": "sun",
+          "kind": "read",
+          "connector": "astrolabe-connector",
+          "tool": "swpc_solar_regions",
+          "label": "Read the active regions of the sun",
+          "short": "the regions",
+          "after": [],
+          "agent": "astrolabe-connector/prompts/astrolabe-steward"
+        },
+        {
+          "id": "next",
+          "kind": "read",
+          "connector": "astrolabe-connector",
+          "tool": "swpc_forecast_45day",
+          "label": "Read the forecast",
+          "short": "the forecast",
+          "after": [],
+          "agent": "astrolabe-connector/prompts/astrolabe-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Say how likely it is at the place you name",
+          "short": "the chance",
+          "after": [
+            "aurora",
+            "kp",
+            "sun",
+            "next"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "astrolabe-connector/prompts/astrolabe-steward"
+      ],
+      "answer": {
+        "intro": "Can I see the northern lights tonight?",
+        "statements": [
+          {
+            "text": "The disturbance is given with its time.",
+            "from": [
+              "kp"
+            ]
+          },
+          {
+            "text": "The forecast is told apart from the readings.",
+            "from": [
+              "next",
+              "aurora"
+            ]
+          }
+        ]
+      },
+      "run_note": "Clouds are not part of these readings.",
+      "aliases": []
+    },
+    {
+      "id": "which-planets-are-like-ours",
+      "title": "Which known planets are like ours?",
+      "question": "Which planets of other stars have about the size and warmth of the Earth, and how well is that known?",
+      "asked_by": "A student or a curious person",
+      "who": [
+        "research"
+      ],
+      "wants": [
+        "learn"
+      ],
+      "summary": "The archive of known planets is asked, and the star of each is looked up in the star catalogue.",
+      "situation": "The archive of known planets is asked, and the star of each is looked up in the star catalogue. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "planets",
+          "kind": "read",
+          "connector": "astrolabe-connector",
+          "tool": "exoplanet_tap_tap_sync",
+          "label": "Ask the archive for planets that fit",
+          "short": "the planets",
+          "after": [],
+          "agent": "astrolabe-connector/prompts/astrolabe-steward"
+        },
+        {
+          "id": "stars",
+          "kind": "read",
+          "connector": "astrolabe-connector",
+          "tool": "gaia_tap_tap_sync",
+          "label": "Look up their stars",
+          "short": "the stars",
+          "after": [
+            "planets"
+          ],
+          "agent": "astrolabe-connector/prompts/astrolabe-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Explain what makes them alike and what is not known",
+          "short": "the comparison",
+          "after": [
+            "stars"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "astrolabe-connector/prompts/astrolabe-steward"
+      ],
+      "answer": {
+        "intro": "Which known planets are like ours?",
+        "statements": [
+          {
+            "text": "Each planet is given with its values and their error.",
+            "from": [
+              "planets"
+            ]
+          },
+          {
+            "text": "The distance comes from the star catalogue.",
+            "from": [
+              "stars"
+            ]
+          }
+        ]
+      },
+      "run_note": "A value that is missing is named as missing.",
+      "aliases": []
+    },
+    {
+      "id": "could-this-address-flood",
+      "title": "Could this address be flooded?",
+      "question": "How high is the flood risk at an address I name, what did past storms do there, and how high does the water stand now?",
+      "asked_by": "Someone who buys or insures a house",
+      "who": [
+        "home",
+        "business"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "Flood maps, the tracks of past storms and the nearest water gauges are read for the place.",
+      "situation": "Flood maps, the tracks of past storms and the nearest water gauges are read for the place. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "map",
+          "kind": "read",
+          "connector": "breakwater-connector",
+          "tool": "fema_nfhl_flood_boundary_query",
+          "label": "Read the flood map of the place",
+          "short": "the flood map",
+          "after": [],
+          "agent": "breakwater-connector/prompts/breakwater-steward"
+        },
+        {
+          "id": "surge",
+          "kind": "read",
+          "connector": "breakwater-connector",
+          "tool": "surge_hazard_query",
+          "label": "Read how high a storm could push the sea",
+          "short": "the surge",
+          "after": [],
+          "agent": "breakwater-connector/prompts/breakwater-steward"
+        },
+        {
+          "id": "past",
+          "kind": "read",
+          "connector": "breakwater-connector",
+          "tool": "ibtracs_storm_track_history",
+          "label": "Read the tracks of past storms",
+          "short": "the past storms",
+          "after": [],
+          "agent": "breakwater-connector/prompts/breakwater-steward"
+        },
+        {
+          "id": "water",
+          "kind": "read",
+          "connector": "breakwater-connector",
+          "tool": "usgs_water_instantaneous_values",
+          "label": "Read the water gauges nearby",
+          "short": "the gauges",
+          "after": [],
+          "agent": "breakwater-connector/prompts/breakwater-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Explain the risk with its sources",
+          "short": "the risk",
+          "after": [
+            "map",
+            "surge",
+            "past",
+            "water"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "breakwater-connector/prompts/breakwater-steward"
+      ],
+      "answer": {
+        "intro": "Could this address be flooded?",
+        "statements": [
+          {
+            "text": "The flood zone is named as the map names it.",
+            "from": [
+              "map"
+            ]
+          },
+          {
+            "text": "Storms that passed near are listed.",
+            "from": [
+              "past"
+            ]
+          },
+          {
+            "text": "The gauge reading is given with its time.",
+            "from": [
+              "water"
+            ]
+          }
+        ]
+      },
+      "run_note": "This is no replacement for an official flood report.",
+      "aliases": []
+    },
+    {
+      "id": "same-thing-in-two-systems",
+      "title": "Do these two names mean the same thing?",
+      "question": "My systems use different names for something. Do they mean the same thing, and which public number identifies it?",
+      "asked_by": "Someone who joins data from several systems",
+      "who": [
+        "platform",
+        "research"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The names are looked up in the public knowledge base, and the entries are compared.",
+      "situation": "The names are looked up in the public knowledge base, and the entries are compared. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "ask",
+          "kind": "read",
+          "connector": "concordance-connector",
+          "tool": "wikidata_sparql_sparql_query",
+          "label": "Look both names up",
+          "short": "the candidates",
+          "after": [],
+          "agent": "concordance-connector/prompts/concordance-steward"
+        },
+        {
+          "id": "entity",
+          "kind": "read",
+          "connector": "concordance-connector",
+          "tool": "wikidata_api_entity_json",
+          "label": "Read the entries",
+          "short": "the entries",
+          "after": [
+            "ask"
+          ],
+          "agent": "concordance-connector/prompts/concordance-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Say whether the entries match and why",
+          "short": "the comparison",
+          "after": [
+            "entity"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "concordance-connector/prompts/concordance-steward"
+      ],
+      "answer": {
+        "intro": "Do these two names mean the same thing?",
+        "statements": [
+          {
+            "text": "Each candidate is given with its public number.",
+            "from": [
+              "ask"
+            ]
+          },
+          {
+            "text": "What speaks for and against a match is named.",
+            "from": [
+              "entity"
+            ]
+          }
+        ]
+      },
+      "run_note": "A match is a proposal until a person confirms it.",
+      "aliases": []
+    },
+    {
+      "id": "what-may-be-built-here",
+      "title": "What may be built on this land?",
+      "question": "What is this piece of land assessed at, what was it sold for, and what do the zoning rules allow?",
+      "asked_by": "Someone who buys land or a house",
+      "who": [
+        "home",
+        "business"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "Parcel, sales, permit and zoning records of the counties that publish them are read.",
+      "situation": "Parcel, sales, permit and zoning records of the counties that publish them are read. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "parcel",
+          "kind": "read",
+          "connector": "deedline-connector",
+          "tool": "parcels_cook_list_parcels",
+          "label": "Find the parcel",
+          "short": "the parcel",
+          "after": [],
+          "agent": "deedline-connector/prompts/deedline-steward"
+        },
+        {
+          "id": "value",
+          "kind": "read",
+          "connector": "deedline-connector",
+          "tool": "parcels_cook_list_assessed_values",
+          "label": "Read the assessed value",
+          "short": "the value",
+          "after": [
+            "parcel"
+          ],
+          "agent": "deedline-connector/prompts/deedline-steward"
+        },
+        {
+          "id": "sales",
+          "kind": "read",
+          "connector": "deedline-connector",
+          "tool": "parcels_cook_list_sales",
+          "label": "Read the past sales",
+          "short": "the sales",
+          "after": [
+            "parcel"
+          ],
+          "agent": "deedline-connector/prompts/deedline-steward"
+        },
+        {
+          "id": "permits",
+          "kind": "read",
+          "connector": "deedline-connector",
+          "tool": "permits_chicago_list_permits",
+          "label": "Read the building permits nearby",
+          "short": "the permits",
+          "after": [
+            "parcel"
+          ],
+          "agent": "deedline-connector/prompts/deedline-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Sum up what the records say",
+          "short": "the summary",
+          "after": [
+            "value",
+            "sales",
+            "permits"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "deedline-connector/prompts/deedline-steward"
+      ],
+      "answer": {
+        "intro": "What may be built on this land?",
+        "statements": [
+          {
+            "text": "The value is given with its year.",
+            "from": [
+              "value"
+            ]
+          },
+          {
+            "text": "Sales are given with date and price.",
+            "from": [
+              "sales"
+            ]
+          },
+          {
+            "text": "What the county does not publish is named.",
+            "from": [
+              "parcel",
+              "permits"
+            ]
+          }
+        ]
+      },
+      "run_note": "Names of owners are not repeated.",
+      "aliases": []
+    },
+    {
+      "id": "what-lives-in-this-garden",
+      "title": "What lives in this area, and is any of it protected?",
+      "question": "Which animals and plants were seen near this place, and which of them are protected?",
+      "asked_by": "A gardener, a planner or a hiker",
+      "who": [
+        "home",
+        "research"
+      ],
+      "wants": [
+        "learn",
+        "find-out"
+      ],
+      "summary": "Sightings near the place are read, and the protection of each kind is looked up.",
+      "situation": "Sightings near the place are read, and the protection of each kind is looked up. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "place",
+          "kind": "read",
+          "connector": "fieldguide-connector",
+          "tool": "inaturalist_places_nearby",
+          "label": "Find the place",
+          "short": "the place",
+          "after": [],
+          "agent": "fieldguide-connector/prompts/fieldguide-steward"
+        },
+        {
+          "id": "seen",
+          "kind": "read",
+          "connector": "fieldguide-connector",
+          "tool": "inaturalist_observation_species_counts",
+          "label": "Read what was seen there",
+          "short": "the sightings",
+          "after": [
+            "place"
+          ],
+          "agent": "fieldguide-connector/prompts/fieldguide-steward"
+        },
+        {
+          "id": "kind",
+          "kind": "read",
+          "connector": "fieldguide-connector",
+          "tool": "gbif_species_species_match",
+          "label": "Find the scientific name of a kind",
+          "short": "the name",
+          "after": [
+            "seen"
+          ],
+          "agent": "fieldguide-connector/prompts/fieldguide-steward"
+        },
+        {
+          "id": "threat",
+          "kind": "read",
+          "connector": "fieldguide-connector",
+          "tool": "gbif_protected_species_threat_status",
+          "label": "Read how threatened it is",
+          "short": "the protection",
+          "after": [
+            "kind"
+          ],
+          "agent": "fieldguide-connector/prompts/fieldguide-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "List the kinds with those that are protected first",
+          "short": "the list",
+          "after": [
+            "threat"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "fieldguide-connector/prompts/fieldguide-steward"
+      ],
+      "answer": {
+        "intro": "What lives in this area, and is any of it protected?",
+        "statements": [
+          {
+            "text": "Each kind is given with the number of its sightings.",
+            "from": [
+              "seen"
+            ]
+          },
+          {
+            "text": "Protected kinds are marked with their category.",
+            "from": [
+              "threat"
+            ]
+          }
+        ]
+      },
+      "run_note": "The exact place of a protected kind is not given.",
+      "aliases": []
+    },
+    {
+      "id": "will-this-firmware-run-on-my-board",
+      "title": "Will this program run on my board?",
+      "question": "Which board is connected, does my program fit on it, and do its tests pass?",
+      "asked_by": "Someone who builds devices",
+      "who": [
+        "dev",
+        "home"
+      ],
+      "wants": [
+        "build",
+        "find-out"
+      ],
+      "summary": "The connected boards are read, the program is built and tested, and it is put on the board after you agree.",
+      "situation": "The connected boards are read, the program is built and tested, and it is put on the board after you agree. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "boards",
+          "kind": "read",
+          "connector": "firmwright-connector",
+          "tool": "firmwright_board_list",
+          "label": "Read the connected boards",
+          "short": "the boards",
+          "after": [],
+          "agent": "firmwright-connector/prompts/firmwright-steward"
+        },
+        {
+          "id": "build",
+          "kind": "act",
+          "connector": "firmwright-connector",
+          "tool": "firmwright_compile_sketch",
+          "label": "Build the program and read its size",
+          "short": "the build",
+          "after": [
+            "boards"
+          ],
+          "agent": "firmwright-connector/prompts/firmwright-steward"
+        },
+        {
+          "id": "tests",
+          "kind": "act",
+          "connector": "firmwright-connector",
+          "tool": "firmwright_test_firmware",
+          "label": "Run its tests",
+          "short": "the tests",
+          "after": [
+            "build"
+          ],
+          "agent": "firmwright-connector/prompts/firmwright-steward"
+        },
+        {
+          "id": "load",
+          "kind": "act",
+          "connector": "firmwright-connector",
+          "tool": "firmwright_upload_sketch",
+          "label": "Put the program on the board",
+          "short": "the upload",
+          "after": [
+            "build",
+            "tests"
+          ],
+          "agent": "firmwright-connector/prompts/firmwright-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Say what fits and what failed",
+          "short": "the result",
+          "after": [
+            "load"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [
+        {
+          "step": "build",
+          "label": "Build the program and read its size",
+          "who": "you, the person who asked",
+          "rules": [
+            {
+              "repo": "arbora",
+              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "label": "Arbora shows the call first",
+              "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+            }
+          ]
+        },
+        {
+          "step": "tests",
+          "label": "Run its tests",
+          "who": "you, the person who asked",
+          "rules": [
+            {
+              "repo": "arbora",
+              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "label": "Arbora shows the call first",
+              "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+            }
+          ]
+        },
+        {
+          "step": "load",
+          "label": "Put the program on the board",
+          "who": "you, the person who asked",
+          "rules": [
+            {
+              "repo": "arbora",
+              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "label": "Arbora shows the call first",
+              "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+            }
+          ]
+        }
+      ],
+      "agents": [
+        "firmwright-connector/prompts/firmwright-steward"
+      ],
+      "answer": {
+        "intro": "Will this program run on my board?",
+        "statements": [
+          {
+            "text": "The size is given beside what the board can hold.",
+            "from": [
+              "boards",
+              "build"
+            ]
+          },
+          {
+            "text": "Each test is given with its result.",
+            "from": [
+              "tests"
+            ]
+          },
+          {
+            "text": "The board is written only after your yes.",
+            "from": [
+              "load"
+            ]
+          }
+        ]
+      },
+      "run_note": "The program that was on the board before is lost.",
+      "aliases": []
+    },
+    {
+      "id": "where-do-i-buy-this-part",
+      "title": "Where can I buy this part?",
+      "question": "Who has this electronic part in stock, at which price, and is there one that can replace it?",
+      "asked_by": "Someone who builds or repairs devices",
+      "who": [
+        "home",
+        "dev",
+        "business"
+      ],
+      "wants": [
+        "find-out"
+      ],
+      "summary": "The part is searched at the distributors, and stock and price are compared.",
+      "situation": "The part is searched at the distributors, and stock and price are compared. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "read",
+          "connector": "partsbin-connector",
+          "tool": "digikey_product_search",
+          "label": "Search the first distributor",
+          "short": "the first offer",
+          "after": [],
+          "agent": "partsbin-connector/prompts/partsbin-steward"
+        },
+        {
+          "id": "b",
+          "kind": "read",
+          "connector": "partsbin-connector",
+          "tool": "mouser_keyword_search",
+          "label": "Search the second distributor",
+          "short": "the second offer",
+          "after": [],
+          "agent": "partsbin-connector/prompts/partsbin-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Compare the offers for the amount you need",
+          "short": "the comparison",
+          "after": [
+            "a",
+            "b"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "partsbin-connector/prompts/partsbin-steward"
+      ],
+      "answer": {
+        "intro": "Where can I buy this part?",
+        "statements": [
+          {
+            "text": "Each offer is given with stock, price and time.",
+            "from": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "text": "A replacement is named only when its data fit.",
+            "from": [
+              "a",
+              "b"
+            ]
+          }
+        ]
+      },
+      "run_note": "Nothing is ordered.",
+      "aliases": []
+    },
+    {
+      "id": "what-is-this-substance",
+      "title": "What is this substance, and what does it act on?",
+      "question": "What is the substance on this label, which other names does it have, and what is it known to act on?",
+      "asked_by": "A student, a cook or a carer",
+      "who": [
+        "home",
+        "research"
+      ],
+      "wants": [
+        "learn"
+      ],
+      "summary": "The name is looked up in public chemistry records with its properties and other names.",
+      "situation": "The name is looked up in public chemistry records with its properties and other names. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "find",
+          "kind": "read",
+          "connector": "periodica-connector",
+          "tool": "pubchem_compound_name_cids",
+          "label": "Find the substance",
+          "short": "the substance",
+          "after": [],
+          "agent": "periodica-connector/prompts/periodica-steward"
+        },
+        {
+          "id": "names",
+          "kind": "read",
+          "connector": "periodica-connector",
+          "tool": "pubchem_compound_name_synonyms",
+          "label": "Read its other names",
+          "short": "the other names",
+          "after": [
+            "find"
+          ],
+          "agent": "periodica-connector/prompts/periodica-steward"
+        },
+        {
+          "id": "props",
+          "kind": "read",
+          "connector": "periodica-connector",
+          "tool": "pubchem_compound_cid_properties",
+          "label": "Read its properties",
+          "short": "the properties",
+          "after": [
+            "find"
+          ],
+          "agent": "periodica-connector/prompts/periodica-steward"
+        },
+        {
+          "id": "acts",
+          "kind": "read",
+          "connector": "periodica-connector",
+          "tool": "chembl_molecules_molecule_search",
+          "label": "Read what research knows of it",
+          "short": "the research",
+          "after": [
+            "find"
+          ],
+          "agent": "periodica-connector/prompts/periodica-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Explain it in plain words",
+          "short": "the explanation",
+          "after": [
+            "names",
+            "props",
+            "acts"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "periodica-connector/prompts/periodica-steward"
+      ],
+      "answer": {
+        "intro": "What is this substance, and what does it act on?",
+        "statements": [
+          {
+            "text": "The substance is given with its public number.",
+            "from": [
+              "find"
+            ]
+          },
+          {
+            "text": "Other names are listed.",
+            "from": [
+              "names"
+            ]
+          },
+          {
+            "text": "Research results are told apart from proven use.",
+            "from": [
+              "acts"
+            ]
+          }
+        ]
+      },
+      "run_note": "This is no medical advice.",
+      "aliases": []
+    },
+    {
+      "id": "what-is-under-this-ground",
+      "title": "What is under this ground?",
+      "question": "What rock and soil are under this place, how high does it lie, and is part of it wetland?",
+      "asked_by": "Someone who builds, digs a well or plants",
+      "who": [
+        "home",
+        "business",
+        "research"
+      ],
+      "wants": [
+        "learn",
+        "find-out"
+      ],
+      "summary": "Height, rock layers, soil and wetland are read for the place.",
+      "situation": "Height, rock layers, soil and wetland are read for the place. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "height",
+          "kind": "read",
+          "connector": "stratigraph-connector",
+          "tool": "epqs_elevation_point",
+          "label": "Read the height",
+          "short": "the height",
+          "after": [],
+          "agent": "stratigraph-connector/prompts/stratigraph-steward"
+        },
+        {
+          "id": "rock",
+          "kind": "read",
+          "connector": "stratigraph-connector",
+          "tool": "macrostrat_unit_search",
+          "label": "Read the rock layers",
+          "short": "the layers",
+          "after": [],
+          "agent": "stratigraph-connector/prompts/stratigraph-steward"
+        },
+        {
+          "id": "soil",
+          "kind": "read",
+          "connector": "stratigraph-connector",
+          "tool": "sda_soil_map_units",
+          "label": "Read the soil",
+          "short": "the soil",
+          "after": [],
+          "agent": "stratigraph-connector/prompts/stratigraph-steward"
+        },
+        {
+          "id": "wet",
+          "kind": "read",
+          "connector": "stratigraph-connector",
+          "tool": "nwi_wetland_features",
+          "label": "Look for wetland",
+          "short": "the wetland",
+          "after": [],
+          "agent": "stratigraph-connector/prompts/stratigraph-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Explain what that means for your plan",
+          "short": "the ground",
+          "after": [
+            "height",
+            "rock",
+            "soil",
+            "wet"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "stratigraph-connector/prompts/stratigraph-steward"
+      ],
+      "answer": {
+        "intro": "What is under this ground?",
+        "statements": [
+          {
+            "text": "Each layer is given with its age and kind.",
+            "from": [
+              "rock"
+            ]
+          },
+          {
+            "text": "The soil is given with its name.",
+            "from": [
+              "soil"
+            ]
+          },
+          {
+            "text": "Mapped wetland is named.",
+            "from": [
+              "wet"
+            ]
+          }
+        ]
+      },
+      "run_note": "A map is no replacement for a test on the spot.",
+      "aliases": []
+    },
+    {
+      "id": "does-this-number-series-have-a-name",
+      "title": "Is this series of numbers known?",
+      "question": "I keep getting these numbers in my work. Is the series known, and what is it used for?",
+      "asked_by": "A student or a researcher",
+      "who": [
+        "research",
+        "dev"
+      ],
+      "wants": [
+        "learn"
+      ],
+      "summary": "The series is searched in the public collection, and related objects are looked up.",
+      "situation": "The series is searched in the public collection, and related objects are looked up. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "find",
+          "kind": "read",
+          "connector": "theorema-connector",
+          "tool": "oeis_sequence_search",
+          "label": "Search the series",
+          "short": "the series",
+          "after": [],
+          "agent": "theorema-connector/prompts/theorema-steward"
+        },
+        {
+          "id": "fields",
+          "kind": "read",
+          "connector": "theorema-connector",
+          "tool": "lmfdb_nf_fields",
+          "label": "Look up related number fields",
+          "short": "the related objects",
+          "after": [
+            "find"
+          ],
+          "agent": "theorema-connector/prompts/theorema-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Explain what the series is and where it appears",
+          "short": "the explanation",
+          "after": [
+            "fields"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "theorema-connector/prompts/theorema-steward"
+      ],
+      "answer": {
+        "intro": "Is this series of numbers known?",
+        "statements": [
+          {
+            "text": "The series is given with its public number.",
+            "from": [
+              "find"
+            ]
+          },
+          {
+            "text": "Whether it fits all of your numbers is stated.",
+            "from": [
+              "find"
+            ]
+          }
+        ]
+      },
+      "run_note": "A series that fits the first numbers can differ later.",
+      "aliases": []
+    },
+    {
+      "id": "is-this-a-good-place-to-live",
+      "title": "Is this a good place to live?",
+      "question": "How are the schools, the internet and the safety in the area I want to move to?",
+      "asked_by": "A family that wants to move",
+      "who": [
+        "home"
+      ],
+      "wants": [
+        "find-out",
+        "plan"
+      ],
+      "summary": "Public records on people, schools, internet and recorded incidents are read for the area.",
+      "situation": "Public records on people, schools, internet and recorded incidents are read for the area. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "schools",
+          "kind": "read",
+          "connector": "townsquare-connector",
+          "tool": "school_urban_school_district_performance",
+          "label": "Read the results of the schools",
+          "short": "the schools",
+          "after": [],
+          "agent": "townsquare-connector/prompts/townsquare-steward"
+        },
+        {
+          "id": "net",
+          "kind": "read",
+          "connector": "townsquare-connector",
+          "tool": "broadband_fcc_broadband_availability",
+          "label": "Read which internet is offered",
+          "short": "the internet",
+          "after": [],
+          "agent": "townsquare-connector/prompts/townsquare-steward"
+        },
+        {
+          "id": "safe",
+          "kind": "read",
+          "connector": "townsquare-connector",
+          "tool": "crime_chicago_crime_incidents",
+          "label": "Read recorded incidents where the city publishes them",
+          "short": "the incidents",
+          "after": [],
+          "agent": "townsquare-connector/prompts/townsquare-steward"
+        },
+        {
+          "id": "people",
+          "kind": "read",
+          "connector": "townsquare-connector",
+          "tool": "census_acs5_data",
+          "label": "Read the figures on the people of the area",
+          "short": "the figures",
+          "after": [],
+          "agent": "townsquare-connector/prompts/townsquare-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Set the area beside the one you live in now",
+          "short": "the comparison",
+          "after": [
+            "schools",
+            "net",
+            "safe",
+            "people"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "townsquare-connector/prompts/townsquare-steward"
+      ],
+      "answer": {
+        "intro": "Is this a good place to live?",
+        "statements": [
+          {
+            "text": "School results are given with their year.",
+            "from": [
+              "schools"
+            ]
+          },
+          {
+            "text": "Internet offers are listed as they were reported.",
+            "from": [
+              "net"
+            ]
+          },
+          {
+            "text": "What the city does not publish is named.",
+            "from": [
+              "safe"
+            ]
+          }
+        ]
+      },
+      "run_note": "Recorded incidents say nothing on what was not reported.",
+      "aliases": []
+    },
+    {
+      "id": "can-this-board-be-made",
+      "title": "Can this circuit board be made?",
+      "question": "Does my circuit board pass the checks of the manufacturer, and are the files for the order ready?",
+      "asked_by": "Someone who designs circuit boards",
+      "who": [
+        "dev",
+        "home"
+      ],
+      "wants": [
+        "build",
+        "find-out"
+      ],
+      "summary": "The circuit and the board are checked, and the files for the order are written after you agree.",
+      "situation": "The circuit and the board are checked, and the files for the order are written after you agree. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "circuit",
+          "kind": "act",
+          "connector": "tracewright-connector",
+          "tool": "tracewright_run_erc",
+          "label": "Check the circuit",
+          "short": "the circuit check",
+          "after": [],
+          "agent": "tracewright-connector/prompts/tracewright-steward"
+        },
+        {
+          "id": "board",
+          "kind": "act",
+          "connector": "tracewright-connector",
+          "tool": "tracewright_run_drc",
+          "label": "Check the board",
+          "short": "the board check",
+          "after": [],
+          "agent": "tracewright-connector/prompts/tracewright-steward"
+        },
+        {
+          "id": "fab",
+          "kind": "act",
+          "connector": "tracewright-connector",
+          "tool": "tracewright_fab_check",
+          "label": "Compare it with what the manufacturer can make",
+          "short": "the comparison",
+          "after": [
+            "board"
+          ],
+          "agent": "tracewright-connector/prompts/tracewright-steward"
+        },
+        {
+          "id": "files",
+          "kind": "act",
+          "connector": "tracewright-connector",
+          "tool": "tracewright_export_gerbers",
+          "label": "Write the files for the order",
+          "short": "the files",
+          "after": [
+            "circuit",
+            "board",
+            "fab"
+          ],
+          "agent": "tracewright-connector/prompts/tracewright-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Say what must change before the order",
+          "short": "the result",
+          "after": [
+            "files"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [
+        {
+          "step": "circuit",
+          "label": "Check the circuit",
+          "who": "you, the person who asked",
+          "rules": [
+            {
+              "repo": "arbora",
+              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "label": "Arbora shows the call first",
+              "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+            }
+          ]
+        },
+        {
+          "step": "board",
+          "label": "Check the board",
+          "who": "you, the person who asked",
+          "rules": [
+            {
+              "repo": "arbora",
+              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "label": "Arbora shows the call first",
+              "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+            }
+          ]
+        },
+        {
+          "step": "fab",
+          "label": "Compare it with what the manufacturer can make",
+          "who": "you, the person who asked",
+          "rules": [
+            {
+              "repo": "arbora",
+              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "label": "Arbora shows the call first",
+              "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+            }
+          ]
+        },
+        {
+          "step": "files",
+          "label": "Write the files for the order",
+          "who": "you, the person who asked",
+          "rules": [
+            {
+              "repo": "arbora",
+              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "label": "Arbora shows the call first",
+              "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+            }
+          ]
+        }
+      ],
+      "agents": [
+        "tracewright-connector/prompts/tracewright-steward"
+      ],
+      "answer": {
+        "intro": "Can this circuit board be made?",
+        "statements": [
+          {
+            "text": "Each fault is given with its place.",
+            "from": [
+              "circuit",
+              "board"
+            ]
+          },
+          {
+            "text": "What the manufacturer can not make is named.",
+            "from": [
+              "fab"
+            ]
+          },
+          {
+            "text": "The files are written after your yes.",
+            "from": [
+              "files"
+            ]
+          }
+        ]
+      },
+      "run_note": "Nothing is ordered.",
+      "aliases": []
+    },
+    {
+      "id": "which-tables-answer-this-question",
+      "title": "Which tables in our data lake answer this question?",
+      "question": "Which tables of our data lake hold the sales by region, how big are they, and what does the first look show?",
+      "asked_by": "A data analyst",
+      "who": [
+        "business",
+        "dev"
+      ],
+      "wants": [
+        "find-out",
+        "learn"
+      ],
+      "summary": "The catalogues and tables are read, and a bounded query shows a first result.",
+      "situation": "The catalogues and tables are read, and a bounded query shows a first result. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "cats",
+          "kind": "read",
+          "connector": "trino-connector",
+          "tool": "trino_list_catalogs",
+          "label": "Read the catalogues",
+          "short": "the catalogues",
+          "after": [],
+          "agent": "trino-connector/prompts/trino-connector-data-analyst",
+          "planned": {
+            "repo": "trino-connector",
+            "row": "CONN-TRINO-CONNECTOR-R006"
+          }
+        },
+        {
+          "id": "tables",
+          "kind": "read",
+          "connector": "trino-connector",
+          "tool": "trino_list_tables",
+          "label": "Read the tables",
+          "short": "the tables",
+          "after": [
+            "cats"
+          ],
+          "agent": "trino-connector/prompts/trino-connector-data-analyst",
+          "planned": {
+            "repo": "trino-connector",
+            "row": "CONN-TRINO-CONNECTOR-R006"
+          }
+        },
+        {
+          "id": "cols",
+          "kind": "read",
+          "connector": "trino-connector",
+          "tool": "trino_describe_table",
+          "label": "Read the columns",
+          "short": "the columns",
+          "after": [
+            "tables"
+          ],
+          "agent": "trino-connector/prompts/trino-connector-data-analyst",
+          "planned": {
+            "repo": "trino-connector",
+            "row": "CONN-TRINO-CONNECTOR-R006"
+          }
+        },
+        {
+          "id": "stats",
+          "kind": "read",
+          "connector": "trino-connector",
+          "tool": "trino_show_stats",
+          "label": "Read how big the tables are",
+          "short": "the sizes",
+          "after": [
+            "tables"
+          ],
+          "agent": "trino-connector/prompts/trino-connector-data-analyst",
+          "planned": {
+            "repo": "trino-connector",
+            "row": "CONN-TRINO-CONNECTOR-R006"
+          }
+        },
+        {
+          "id": "look",
+          "kind": "read",
+          "connector": "trino-connector",
+          "tool": "trino_run_query",
+          "label": "Run a bounded query",
+          "short": "the first look",
+          "after": [
+            "cols",
+            "stats"
+          ],
+          "agent": "trino-connector/prompts/trino-connector-data-analyst",
+          "planned": {
+            "repo": "trino-connector",
+            "row": "CONN-TRINO-CONNECTOR-R007"
+          }
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Explain which table to use and why",
+          "short": "the answer",
+          "after": [
+            "look"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "trino-connector/prompts/trino-connector-data-analyst"
+      ],
+      "answer": {
+        "intro": "Which tables in our data lake answer this question?",
+        "statements": [
+          {
+            "text": "Each table is given with its columns.",
+            "from": [
+              "cols"
+            ]
+          },
+          {
+            "text": "The query is shown with its result and its limit.",
+            "from": [
+              "look"
+            ]
+          }
+        ]
+      },
+      "run_note": "Only reading queries are run.",
+      "aliases": []
+    },
+    {
+      "id": "where-does-our-power-come-from",
+      "title": "Where do our power and water come from?",
+      "question": "Who supplies power at this address, what is it made from, and how is the groundwater there?",
+      "asked_by": "A homeowner or a small business",
+      "who": [
+        "home",
+        "business"
+      ],
+      "wants": [
+        "learn",
+        "find-out"
+      ],
+      "summary": "The supplier, the sources of the power and the wells nearby are read from public records.",
+      "situation": "The supplier, the sources of the power and the wells nearby are read from public records. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "who",
+          "kind": "read",
+          "connector": "utilityline-connector",
+          "tool": "service_areas_hifld_utility_service_areas",
+          "label": "Find the supplier",
+          "short": "the supplier",
+          "after": [],
+          "agent": "utilityline-connector/prompts/utilityline-steward"
+        },
+        {
+          "id": "mix",
+          "kind": "read",
+          "connector": "utilityline-connector",
+          "tool": "eia_rto_fuel_fossil_generation",
+          "label": "Read what the power is made from",
+          "short": "the sources",
+          "after": [],
+          "agent": "utilityline-connector/prompts/utilityline-steward"
+        },
+        {
+          "id": "price",
+          "kind": "read",
+          "connector": "utilityline-connector",
+          "tool": "eia_electricity_retail_sales",
+          "label": "Read what others pay",
+          "short": "the prices",
+          "after": [],
+          "agent": "utilityline-connector/prompts/utilityline-steward"
+        },
+        {
+          "id": "wells",
+          "kind": "read",
+          "connector": "utilityline-connector",
+          "tool": "usgs_gw_latest_groundwater",
+          "label": "Read the groundwater nearby",
+          "short": "the groundwater",
+          "after": [],
+          "agent": "utilityline-connector/prompts/utilityline-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Explain the supply at your address",
+          "short": "the supply",
+          "after": [
+            "who",
+            "mix",
+            "price",
+            "wells"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "utilityline-connector/prompts/utilityline-steward"
+      ],
+      "answer": {
+        "intro": "Where do our power and water come from?",
+        "statements": [
+          {
+            "text": "The supplier is named with the source of the record.",
+            "from": [
+              "who"
+            ]
+          },
+          {
+            "text": "Prices are given with their month.",
+            "from": [
+              "price"
+            ]
+          },
+          {
+            "text": "The groundwater is given with its well and time.",
+            "from": [
+              "wells"
+            ]
+          }
+        ]
+      },
+      "run_note": "Only public records are read.",
+      "aliases": []
+    },
+    {
+      "id": "put-a-chair-into-my-3d-room",
+      "title": "Put a finished object into my 3D room",
+      "question": "Which objects are in my 3D scene, and can a chair that fits be found and placed in it?",
+      "asked_by": "Someone who builds 3D scenes",
+      "who": [
+        "home",
+        "dev"
+      ],
+      "wants": [
+        "build",
+        "find-out"
+      ],
+      "summary": "The open scene is read, a fitting object is searched in the connected libraries, and it is placed after you agree.",
+      "situation": "The open scene is read, a fitting object is searched in the connected libraries, and it is placed after you agree. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "state",
+          "kind": "read",
+          "connector": "blender-connector",
+          "tool": "blender_get_addon_status",
+          "label": "Read which object libraries are switched on",
+          "short": "the libraries",
+          "after": [],
+          "agent": "blender-connector/prompts/blender-assets"
+        },
+        {
+          "id": "scene",
+          "kind": "read",
+          "connector": "blender-connector",
+          "tool": "blender_get_scene_info",
+          "label": "Read what is in the open scene",
+          "short": "the scene",
+          "after": [],
+          "agent": "blender-connector/prompts/blender-build_scene"
+        },
+        {
+          "id": "search",
+          "kind": "read",
+          "connector": "blender-connector",
+          "tool": "blender_search_assets",
+          "label": "Search for a chair that fits",
+          "short": "the found objects",
+          "after": [
+            "state",
+            "scene"
+          ],
+          "agent": "blender-connector/prompts/blender-assets"
+        },
+        {
+          "id": "place",
+          "kind": "act",
+          "connector": "blender-connector",
+          "tool": "blender_import_asset",
+          "label": "Place the chosen object in the scene",
+          "short": "the new object",
+          "after": [
+            "search"
+          ],
+          "agent": "blender-connector/prompts/blender-assets"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Say what was placed, where it comes from and under which licence",
+          "short": "the result",
+          "after": [
+            "place"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [
+        {
+          "step": "place",
+          "label": "Place the chosen object in the scene",
+          "who": "you, the person who asked",
+          "rules": [
+            {
+              "repo": "arbora",
+              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "label": "Arbora shows the call first",
+              "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+            }
+          ]
+        }
+      ],
+      "agents": [
+        "blender-connector/prompts/blender-assets",
+        "blender-connector/prompts/blender-build_scene"
+      ],
+      "answer": {
+        "intro": "Put a finished object into my 3D room.",
+        "statements": [
+          {
+            "text": "The objects of the scene are listed with their size.",
+            "from": [
+              "scene"
+            ]
+          },
+          {
+            "text": "Each found object is given with its library.",
+            "from": [
+              "search"
+            ]
+          },
+          {
+            "text": "The object is placed after your yes.",
+            "from": [
+              "place"
+            ]
+          }
+        ]
+      },
+      "run_note": "The scene is saved by you and not by the agent.",
+      "aliases": []
+    },
+    {
+      "id": "which-dashboard-shows-this-problem",
+      "title": "Which dashboard shows this problem?",
+      "question": "Which of our dashboards shows a slow service I name, what do its measurements say now, and is there an alert for it?",
+      "asked_by": "An on-call engineer",
+      "who": [
+        "ops"
+      ],
+      "wants": [
+        "find-out",
+        "fix"
+      ],
+      "summary": "The dashboards are searched for the service, the questions behind their panels are asked again, and the alert rules are read.",
+      "situation": "The dashboards are searched for the service, the questions behind their panels are asked again, and the alert rules are read. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "find",
+          "kind": "read",
+          "connector": "grafana-mcp",
+          "tool": "grafana_search_dashboards",
+          "label": "Find the dashboards of the service",
+          "short": "the dashboards",
+          "after": [],
+          "agent": "grafana-mcp/prompts/grafana-dashboards_work"
+        },
+        {
+          "id": "panels",
+          "kind": "read",
+          "connector": "grafana-mcp",
+          "tool": "grafana_get_dashboard_panel_queries",
+          "label": "Read the questions behind the panels",
+          "short": "the questions",
+          "after": [
+            "find"
+          ],
+          "agent": "grafana-mcp/prompts/grafana-dashboards_work"
+        },
+        {
+          "id": "now",
+          "kind": "read",
+          "connector": "grafana-mcp",
+          "tool": "grafana_query_prometheus",
+          "label": "Ask for the measurements of now",
+          "short": "the measurements",
+          "after": [
+            "panels"
+          ],
+          "agent": "grafana-mcp/prompts/grafana-metrics_query"
+        },
+        {
+          "id": "rules",
+          "kind": "read",
+          "connector": "grafana-mcp",
+          "tool": "grafana_alerting_rules_read",
+          "label": "Read the alert rules of the service",
+          "short": "the alert rules",
+          "after": [],
+          "agent": "grafana-mcp/prompts/grafana-alerting_response"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the panel that shows the problem and any missing alert",
+          "short": "the answer",
+          "after": [
+            "now",
+            "rules"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "grafana-mcp/prompts/grafana-alerting_response",
+        "grafana-mcp/prompts/grafana-dashboards_work",
+        "grafana-mcp/prompts/grafana-metrics_query"
+      ],
+      "answer": {
+        "intro": "Which dashboard shows this problem?",
+        "statements": [
+          {
+            "text": "The dashboard and its panel are named.",
+            "from": [
+              "find",
+              "panels"
+            ]
+          },
+          {
+            "text": "The measurements are given with their time.",
+            "from": [
+              "now"
+            ]
+          },
+          {
+            "text": "A problem without an alert rule is named.",
+            "from": [
+              "rules",
+              "now"
+            ]
+          }
+        ]
+      },
+      "run_note": "A missing alert rule is proposed and not created.",
+      "aliases": []
+    },
+    {
+      "id": "black-out-names-in-a-contract",
+      "title": "Black out names before a document leaves the house",
+      "question": "Can the names and account numbers in this contract be blacked out so that nobody can get them back?",
+      "asked_by": "Someone who passes documents on",
+      "who": [
+        "business",
+        "security"
+      ],
+      "wants": [
+        "fix"
+      ],
+      "summary": "The places to black out are marked first, removed after you agree, and the finished file is checked for what is left.",
+      "situation": "The places to black out are marked first, removed after you agree, and the finished file is checked for what is left. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "mark",
+          "kind": "act",
+          "connector": "craft-suite-api",
+          "tool": "pdfcraft_redact_mark",
+          "label": "Mark the places to black out",
+          "short": "the marks",
+          "after": [],
+          "agent": "craft-suite-api/prompts/pdfcraft-redact_document"
+        },
+        {
+          "id": "apply",
+          "kind": "act",
+          "connector": "craft-suite-api",
+          "tool": "pdfcraft_redact_apply",
+          "label": "Remove the marked text from the file",
+          "short": "the blacked-out file",
+          "after": [
+            "mark"
+          ],
+          "agent": "craft-suite-api/prompts/pdfcraft-redact_document"
+        },
+        {
+          "id": "check",
+          "kind": "read",
+          "connector": "craft-suite-api",
+          "tool": "pdfcraft_doc_audit_redactions",
+          "label": "Check that no marked text can be read any more",
+          "short": "the check",
+          "after": [
+            "apply"
+          ],
+          "agent": "craft-suite-api/prompts/pdfcraft-redact_document"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Say what was removed and what the check found",
+          "short": "the result",
+          "after": [
+            "check"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [
+        {
+          "step": "mark",
+          "label": "Mark the places to black out",
+          "who": "you, the person who asked",
+          "rules": [
+            {
+              "repo": "arbora",
+              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "label": "Arbora shows the call first",
+              "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+            }
+          ]
+        },
+        {
+          "step": "apply",
+          "label": "Remove the marked text from the file",
+          "who": "you, the person who asked",
+          "rules": [
+            {
+              "repo": "arbora",
+              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "label": "Arbora shows the call first",
+              "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+            }
+          ]
+        }
+      ],
+      "agents": [
+        "craft-suite-api/prompts/pdfcraft-redact_document"
+      ],
+      "answer": {
+        "intro": "Black out names before a document leaves the house.",
+        "statements": [
+          {
+            "text": "Each marked place is shown before anything is removed.",
+            "from": [
+              "mark"
+            ]
+          },
+          {
+            "text": "The removed text is gone from the file, not only covered.",
+            "from": [
+              "apply",
+              "check"
+            ]
+          },
+          {
+            "text": "Anything the check still finds is named.",
+            "from": [
+              "check"
+            ]
+          }
+        ]
+      },
+      "run_note": "A copy is changed and the first file is kept.",
+      "aliases": []
+    },
+    {
+      "id": "how-did-the-year-go-in-this-sheet",
+      "title": "What does this spreadsheet say about the year?",
+      "question": "Which months in this spreadsheet were the best, what is the sum of the year, and can a clean table be added?",
+      "asked_by": "Someone who runs a small business",
+      "who": [
+        "business"
+      ],
+      "wants": [
+        "find-out",
+        "build"
+      ],
+      "summary": "The cells are read, the sums are worked out by the spreadsheet program, and a table is added after you agree.",
+      "situation": "The cells are read, the sums are worked out by the spreadsheet program, and a table is added after you agree. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "cells",
+          "kind": "read",
+          "connector": "craft-suite-api",
+          "tool": "gridcraft_read_range",
+          "label": "Read the cells",
+          "short": "the cells",
+          "after": [],
+          "agent": "craft-suite-api/prompts/gridcraft-analyse_data"
+        },
+        {
+          "id": "sums",
+          "kind": "read",
+          "connector": "craft-suite-api",
+          "tool": "gridcraft_evaluate_formula",
+          "label": "Let the program work out the sums",
+          "short": "the sums",
+          "after": [
+            "cells"
+          ],
+          "agent": "craft-suite-api/prompts/gridcraft-analyse_data"
+        },
+        {
+          "id": "table",
+          "kind": "act",
+          "connector": "craft-suite-api",
+          "tool": "gridcraft_create_table",
+          "label": "Add a clean table",
+          "short": "the table",
+          "after": [
+            "sums"
+          ],
+          "agent": "craft-suite-api/prompts/gridcraft-analyse_data"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Explain the year with its sums",
+          "short": "the year",
+          "after": [
+            "table"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [
+        {
+          "step": "table",
+          "label": "Add a clean table",
+          "who": "you, the person who asked",
+          "rules": [
+            {
+              "repo": "arbora",
+              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "label": "Arbora shows the call first",
+              "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+            }
+          ]
+        }
+      ],
+      "agents": [
+        "craft-suite-api/prompts/gridcraft-analyse_data"
+      ],
+      "answer": {
+        "intro": "What does this spreadsheet say about the year?",
+        "statements": [
+          {
+            "text": "Each sum is worked out by the program and not by the assistant.",
+            "from": [
+              "sums"
+            ]
+          },
+          {
+            "text": "Cells without a number are named.",
+            "from": [
+              "cells"
+            ]
+          },
+          {
+            "text": "The table is added after your yes.",
+            "from": [
+              "table"
+            ]
+          }
+        ]
+      },
+      "run_note": "The cells you wrote are not changed.",
+      "aliases": []
+    },
+    {
+      "id": "which-data-centres-lie-in-the-path-of-a-storm",
+      "title": "Which data centres lie in the path of a storm?",
+      "question": "Which data centres, dams and undersea cables lie near the storm that is forecast, and were there earthquakes near them this week?",
+      "asked_by": "Someone who plans for outages",
+      "who": [
+        "ops",
+        "business"
+      ],
+      "wants": [
+        "find-out",
+        "plan"
+      ],
+      "summary": "The storm forecast and the latest earthquakes are read and put on the same map as the known sites.",
+      "situation": "The storm forecast and the latest earthquakes are read and put on the same map as the known sites. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "sites",
+          "kind": "read",
+          "connector": "static-infra-content",
+          "tool": "static_infra_content_get_datacenters",
+          "label": "Read where the data centres are",
+          "short": "the data centres",
+          "after": [],
+          "agent": "static-infra-content/prompts/static-infra-content-steward"
+        },
+        {
+          "id": "dams",
+          "kind": "read",
+          "connector": "static-infra-content",
+          "tool": "static_infra_content_get_dams",
+          "label": "Read where the dams are",
+          "short": "the dams",
+          "after": [],
+          "agent": "static-infra-content/prompts/static-infra-content-steward"
+        },
+        {
+          "id": "cables",
+          "kind": "read",
+          "connector": "static-infra-content",
+          "tool": "static_infra_content_get_submarine_cables",
+          "label": "Read where the undersea cables land",
+          "short": "the cables",
+          "after": [],
+          "agent": "static-infra-content/prompts/static-infra-content-steward"
+        },
+        {
+          "id": "storm",
+          "kind": "read",
+          "connector": "weather-observations-mcp",
+          "tool": "weather_observations_get_advisory_forecasts",
+          "label": "Read the storms and their forecast",
+          "short": "the storms",
+          "after": [],
+          "agent": "weather-observations-mcp/prompts/weather-observations-steward"
+        },
+        {
+          "id": "quakes",
+          "kind": "read",
+          "connector": "seismic-events-mcp",
+          "tool": "seismic_events_get_summary_feed",
+          "label": "Read the latest earthquakes",
+          "short": "the earthquakes",
+          "after": [],
+          "agent": "seismic-events-mcp/prompts/seismic-events-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Name the sites that lie near a storm or an earthquake",
+          "short": "the sites at risk",
+          "after": [
+            "sites",
+            "dams",
+            "cables",
+            "storm",
+            "quakes"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [],
+      "agents": [
+        "seismic-events-mcp/prompts/seismic-events-steward",
+        "static-infra-content/prompts/static-infra-content-steward",
+        "weather-observations-mcp/prompts/weather-observations-steward"
+      ],
+      "answer": {
+        "intro": "Which data centres lie in the path of a storm?",
+        "statements": [
+          {
+            "text": "Each site is given with its place and the credit of its source.",
+            "from": [
+              "sites",
+              "dams",
+              "cables"
+            ]
+          },
+          {
+            "text": "The storm is given with the time of its forecast.",
+            "from": [
+              "storm"
+            ]
+          },
+          {
+            "text": "An earthquake near a site is given with its strength.",
+            "from": [
+              "quakes"
+            ]
+          }
+        ]
+      },
+      "run_note": "The list of sites is a snapshot and can miss new ones.",
+      "aliases": []
+    },
+    {
+      "id": "why-is-my-phone-full-and-empty",
+      "title": "Why is my phone full, and why does its battery drain?",
+      "question": "Which programs fill my phone, how is its battery, and can a program I do not need be switched off?",
+      "asked_by": "Someone who looks after a phone or a tablet",
+      "who": [
+        "home"
+      ],
+      "wants": [
+        "fix",
+        "find-out"
+      ],
+      "summary": "The connected device is read for space, battery and programs, and a program is switched off after you agree.",
+      "situation": "The connected device is read for space, battery and programs, and a program is switched off after you agree. Not yet released: this case has not had a passed run of its own.",
+      "steps": [
+        {
+          "id": "devices",
+          "kind": "read",
+          "connector": "adb-manager",
+          "tool": "adb_manager_list_devices",
+          "label": "Read which devices are connected",
+          "short": "the devices",
+          "after": [],
+          "agent": "adb-manager/prompts/adb-manager-steward"
+        },
+        {
+          "id": "space",
+          "kind": "read",
+          "connector": "adb-manager",
+          "tool": "adb_manager_disk_usage",
+          "label": "Read what fills the device",
+          "short": "the space",
+          "after": [
+            "devices"
+          ],
+          "agent": "adb-manager/prompts/adb-manager-steward"
+        },
+        {
+          "id": "battery",
+          "kind": "read",
+          "connector": "adb-manager",
+          "tool": "adb_manager_battery_state",
+          "label": "Read the battery",
+          "short": "the battery",
+          "after": [
+            "devices"
+          ],
+          "agent": "adb-manager/prompts/adb-manager-steward"
+        },
+        {
+          "id": "apps",
+          "kind": "read",
+          "connector": "adb-manager",
+          "tool": "adb_manager_list_packages",
+          "label": "Read the installed programs",
+          "short": "the programs",
+          "after": [
+            "devices"
+          ],
+          "agent": "adb-manager/prompts/adb-manager-steward"
+        },
+        {
+          "id": "off",
+          "kind": "act",
+          "connector": "adb-manager",
+          "tool": "adb_manager_pm_disable",
+          "label": "Switch off a program you name",
+          "short": "the switched-off program",
+          "after": [
+            "space",
+            "battery",
+            "apps"
+          ],
+          "agent": "adb-manager/prompts/adb-manager-steward"
+        },
+        {
+          "id": "answer",
+          "kind": "reason",
+          "label": "Say what fills the phone and what was switched off",
+          "short": "the result",
+          "after": [
+            "off"
+          ],
+          "assistant": true,
+          "planned": {
+            "repo": "this",
+            "row": "ORG-CATALOGUE-R043.4"
+          }
+        }
+      ],
+      "approvals": [
+        {
+          "step": "off",
+          "label": "Switch off a program you name",
+          "who": "you, the person who asked",
+          "rules": [
+            {
+              "repo": "arbora",
+              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "label": "Arbora shows the call first",
+              "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+            }
+          ]
+        }
+      ],
+      "agents": [
+        "adb-manager/prompts/adb-manager-steward"
+      ],
+      "answer": {
+        "intro": "Why is my phone full, and why does its battery drain?",
+        "statements": [
+          {
+            "text": "What takes the most space is listed.",
+            "from": [
+              "space"
+            ]
+          },
+          {
+            "text": "The battery is given with its health.",
+            "from": [
+              "battery"
+            ]
+          },
+          {
+            "text": "A program is switched off after your yes and can be switched on again.",
+            "from": [
+              "off"
+            ]
+          }
+        ]
+      },
+      "run_note": "Programs are switched off and not deleted.",
+      "aliases": []
+    }
+  ]
+}

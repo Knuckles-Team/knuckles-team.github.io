@@ -250,7 +250,8 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Outcome: No case must be shown as working because its parts are proven one by one.
   - Refusal triggers: n/a: the row states no refusal.
   - Accept: `pytest use-cases/tests/test_proof.py::test_a_case_without_a_passed_run_is_not_shown_as_working -q`.
-- [ ] T114 [US1] ORG-CATALOGUE-R044 Each released connector has a case that reads its system.
+- [x] T114 [US1] ORG-CATALOGUE-R044 Each live connector is used by a written case.
+- [ ] T115 [US1] ORG-CATALOGUE-R044.1 Each live connector is asked in three ways.
   - Files: `use-cases/tools/build.py`, new: `use-cases/tests/test_proof.py`.
   - Outcome: A reader must see for each connector which case proves it, or that none does yet.
   - Refusal triggers: CONNECTOR_WITHOUT_CASE.
