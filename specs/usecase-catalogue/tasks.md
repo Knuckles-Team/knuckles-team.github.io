@@ -245,3 +245,13 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Outcome: A new question must become a tracked and verified case with one command.
   - Refusal triggers: CASE_ID_IN_USE, PLANNED_ROW.
   - Accept: `pytest use-cases/tests/test_proof.py::test_one_command_adds_a_case -q`.
+- [ ] T113 [US1] ORG-CATALOGUE-R043.6 A case works today only when its own run passed.
+  - Files: `use-cases/tools/verify.py`, new: `use-cases/tests/test_proof.py`.
+  - Outcome: No case must be shown as working because its parts are proven one by one.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest use-cases/tests/test_proof.py::test_a_case_without_a_passed_run_is_not_shown_as_working -q`.
+- [ ] T114 [US1] ORG-CATALOGUE-R044 Each released connector has a case that reads its system.
+  - Files: `use-cases/tools/build.py`, new: `use-cases/tests/test_proof.py`.
+  - Outcome: A reader must see for each connector which case proves it, or that none does yet.
+  - Refusal triggers: CONNECTOR_WITHOUT_CASE.
+  - Accept: `pytest use-cases/tests/test_proof.py::test_a_connector_without_a_case_is_listed -q`.

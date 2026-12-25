@@ -126,6 +126,8 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R043.3`: `use-cases/tests/test_proof.py::test_a_marked_test_is_listed_on_its_case` (planned).
 - `ORG-CATALOGUE-R043.4`: `use-cases/tests/test_proof.py::test_the_page_shows_the_last_result` (planned).
 - `ORG-CATALOGUE-R043.5`: `use-cases/tests/test_proof.py::test_one_command_adds_a_case` (planned).
+- `ORG-CATALOGUE-R043.6`: `use-cases/tests/test_proof.py::test_a_case_without_a_passed_run_is_not_shown_as_working` (planned).
+- `ORG-CATALOGUE-R044`: `use-cases/tests/test_proof.py::test_a_connector_without_a_case_is_listed` (planned).
 
 ## Failure modes
 
@@ -242,3 +244,5 @@ Governing spec: [spec.md](spec.md).
 | `ORG-CATALOGUE-R043.3` | ORG-CATALOGUE-R043.3 (USECASE_MARKER_UNKNOWN is reported with the case) | ORG-CATALOGUE-R043.3 (a source that cannot be read is named and nothing is assumed) | n/a: the build reads fixed trees once | n/a: the output is written after all checks | n/a: the same input gives the same output | n/a: a bounded list of cases | n/a: no principal is served | n/a: a new optional part; no stored form changes |
 | `ORG-CATALOGUE-R043.4` | ORG-CATALOGUE-R043.4 (RESULT_CASE_UNKNOWN is reported with the case) | ORG-CATALOGUE-R043.4 (a source that cannot be read is named and nothing is assumed) | n/a: the build reads fixed trees once | n/a: the output is written after all checks | n/a: the same input gives the same output | n/a: a bounded list of cases | n/a: no principal is served | n/a: a new optional part; no stored form changes |
 | `ORG-CATALOGUE-R043.5` | ORG-CATALOGUE-R043.5 (CASE_ID_IN_USE is reported with the case) | ORG-CATALOGUE-R043.5 (a source that cannot be read is named and nothing is assumed) | n/a: the build reads fixed trees once | n/a: the output is written after all checks | n/a: the same input gives the same output | n/a: a bounded list of cases | n/a: no principal is served | n/a: a new optional part; no stored form changes |
+| `ORG-CATALOGUE-R043.6` | ORG-CATALOGUE-R043.6 (the missing part is named with the case or connector) | ORG-CATALOGUE-R043.6 (a source that cannot be read is named and nothing is assumed) | n/a: the build reads fixed trees once | n/a: the output is written after all checks | n/a: the same input gives the same output | n/a: a bounded list | n/a: no principal is served | n/a: no stored form changes |
+| `ORG-CATALOGUE-R044` | ORG-CATALOGUE-R044 (the missing part is named with the case or connector) | ORG-CATALOGUE-R044 (a source that cannot be read is named and nothing is assumed) | n/a: the build reads fixed trees once | n/a: the output is written after all checks | n/a: the same input gives the same output | n/a: a bounded list | n/a: no principal is served | n/a: no stored form changes |
