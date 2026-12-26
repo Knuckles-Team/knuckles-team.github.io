@@ -120,12 +120,12 @@ def test_every_old_address_opens_one_case_and_none_is_left_over(doc):
             table[alias] = case["id"]
     assert set(table) == {f"uc-q{n}" for n in range(1, OLD_QUESTIONS + 1)}
     assert set(table.values()) <= ids
-    # the addresses that were mapped by hand before the full table keep their case
-    assert table["uc-q2"] == "incident-to-projects"
-    assert table["uc-q14"] == "home-infra-triage"
-    assert table["uc-q15"] == "notice-against-the-law"
-    assert table["uc-q19"] == "where-processes-stall"
-    assert table["uc-q17"] == "shopping-list-from-meal-plan"
-    assert table["uc-q21"] == "offboard-a-person"
+    # the addresses that were mapped by hand; a long question opens its own case (ORG-CATALOGUE-R049)
+    assert table["uc-q2"] == "customer-promises-behind-a-change"
+    assert table["uc-q14"] == "what-disturbs-the-home-network"
+    assert table["uc-q15"] == "what-do-the-new-rules-oblige-us-to"
+    assert table["uc-q19"] == "where-the-work-really-goes"
+    assert table["uc-q17"] == "run-the-household-week"
+    assert table["uc-q21"] == "leader-leaves-today"
     assert table["uc-q50"] == "plan-the-week-of-meals"
-    assert table["uc-q1"] == "secrets-behind-a-repository"
+    assert table["uc-q1"] == "leaked-token-what-can-it-reach"

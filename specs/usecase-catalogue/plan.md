@@ -79,6 +79,7 @@ The Pages workflow calls the three tools above, then the site build copies the o
 ## Cross-repo seams
 
 - `ORG-CATALOGUE-R014` reads the operations that arbora serves, through a dump of its registry. Contract: [contracts/operations-dump.md](contracts/operations-dump.md).
+- `ORG-CATALOGUE-R051` and `ORG-CATALOGUE-R052` read the workflows that arbora registers for the use cases. Contract: [contracts/registered-workflows.md](contracts/registered-workflows.md).
 - `ORG-CATALOGUE-R015` publishes the catalogue document that arbora pins by digest. Contract: [contracts/published-catalogue.md](contracts/published-catalogue.md).
 - `CONN-FIREFLY-III-MCP-CONNECTOR-CONTENT-R006` and 4 more rows of `firefly-iii-mcp` serve the register cases. Contract: [contracts/register-firefly-iii-mcp.md](contracts/register-firefly-iii-mcp.md).
 - `SCION-COMPUTER-USE-R001` and 10 more rows of `scion-sdk` serve the register cases. Contract: [contracts/register-scion-sdk.md](contracts/register-scion-sdk.md).

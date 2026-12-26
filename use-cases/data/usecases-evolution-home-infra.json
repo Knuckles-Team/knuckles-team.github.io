@@ -227,7 +227,6 @@
   {
    "id": "home-infra-triage",
    "aliases": [
-    "uc-q14",
     "uc-q144"
    ],
    "title": "Is my self-hosted infrastructure healthy, and what would fix it?",

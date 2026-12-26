@@ -1,0 +1,538 @@
+{
+ "schema": "long-questions/1",
+ "questions": [
+  {
+   "address": "uc-q1",
+   "case": "leaked-token-what-can-it-reach",
+   "connectors": [
+    "caddy-mcp",
+    "ciso-assistant-api",
+    "cloudflare-mcp",
+    "container-manager-mcp",
+    "dockerhub-api",
+    "github-agent",
+    "keycloak-agent",
+    "lgtm-mcp",
+    "mattermost-mcp",
+    "okta-agent",
+    "onetrust-api",
+    "openbao-mcp",
+    "portainer-agent",
+    "servicenow-api",
+    "technitium-dns-mcp",
+    "uptime-kuma-agent",
+    "vaultwarden-mcp"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q2",
+   "case": "customer-promises-behind-a-change",
+   "connectors": [
+    "atlassian-agent",
+    "documentdb-mcp",
+    "github-agent",
+    "gitlab-api",
+    "kafka-mcp",
+    "langfuse-agent",
+    "lgtm-mcp",
+    "mattermost-mcp",
+    "plane-agent",
+    "salesforce-agent",
+    "servicenow-api",
+    "sql-mcp",
+    "twenty-mcp",
+    "uptime-kuma-agent"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q3",
+   "case": "why-did-the-margin-drop",
+   "connectors": [
+    "clarity-api",
+    "data-science-mcp",
+    "emerald-exchange",
+    "erpnext-agent",
+    "microsoft-agent",
+    "nextcloud-agent",
+    "paperless-ngx-mcp",
+    "plane-agent",
+    "salesforce-agent",
+    "stirlingpdf-agent",
+    "twenty-mcp"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q4",
+   "case": "retire-an-application",
+   "connectors": [
+    "archimate-mcp",
+    "aris-mcp",
+    "camunda-mcp",
+    "ciso-assistant-api",
+    "egeria-mcp",
+    "leanix-agent",
+    "microsoft-agent",
+    "okta-agent",
+    "onetrust-api",
+    "plane-agent",
+    "salesforce-agent",
+    "servicenow-api",
+    "sql-mcp"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q5",
+   "case": "wildfire-near-our-sites",
+   "connectors": [
+    "air-quality-connector",
+    "earth-observation-mcp",
+    "flight-sources-mcp",
+    "geo-news-mcp",
+    "home-assistant-agent",
+    "mattermost-mcp",
+    "orbital-catalog-mcp",
+    "plane-agent",
+    "public-cameras-mcp",
+    "seismic-events-mcp",
+    "systems-manager",
+    "transit-mobility-mcp",
+    "weather-observations-mcp",
+    "wildfire-firms-mcp"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q6",
+   "case": "paper-against-our-code",
+   "connectors": [
+    "archivebox-api",
+    "data-science-mcp",
+    "freshrss-agent",
+    "gitlab-api",
+    "jena-mcp",
+    "lean-mcp",
+    "plane-agent",
+    "repository-manager",
+    "scholarx",
+    "searxng-mcp",
+    "vector-mcp",
+    "webarchiver",
+    "world-reference-mcp"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q7",
+   "case": "plan-the-family-reunion",
+   "connectors": [
+    "flight-sources-mcp",
+    "gramps-mcp",
+    "home-assistant-agent",
+    "immich-api",
+    "jellyfin-mcp",
+    "listmonk-api",
+    "mealie-mcp",
+    "microsoft-agent",
+    "nextcloud-agent",
+    "transit-mobility-mcp",
+    "weather-observations-mcp",
+    "wger-agent"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q9",
+   "case": "land-portfolio-over-decades",
+   "connectors": [
+    "agfields-mcp",
+    "air-quality-connector",
+    "craft-suite-api",
+    "earth-observation-mcp",
+    "emerald-exchange",
+    "erpnext-agent",
+    "flight-sources-mcp",
+    "geo-news-mcp",
+    "listmonk-api",
+    "nextcloud-agent",
+    "orbital-catalog-mcp",
+    "paperless-ngx-mcp",
+    "plane-agent",
+    "postiz-agent",
+    "public-cameras-mcp",
+    "salesforce-agent",
+    "seismic-events-mcp",
+    "stirlingpdf-agent",
+    "transit-mobility-mcp",
+    "twenty-mcp",
+    "weather-observations-mcp",
+    "wildfire-firms-mcp"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q10",
+   "case": "data-platform-down-overnight",
+   "connectors": [
+    "ansible-tower-mcp",
+    "data-science-mcp",
+    "documentdb-mcp",
+    "grafana-mcp",
+    "kafka-mcp",
+    "lakekeeper-mcp",
+    "objectstore-mcp",
+    "portainer-agent",
+    "spark-mcp",
+    "sql-mcp",
+    "trino-connector",
+    "tunnel-manager",
+    "uptime-kuma-agent"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q11",
+   "case": "cable-repair-and-busy-port",
+   "connectors": [
+    "flight-sources-mcp",
+    "geo-news-mcp",
+    "maritime-ais-mcp",
+    "mattermost-mcp",
+    "public-cameras-mcp",
+    "static-infra-content",
+    "transit-mobility-mcp",
+    "weather-observations-mcp"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q12",
+   "case": "launch-week-in-space",
+   "connectors": [
+    "earth-observation-mcp",
+    "flight-sources-mcp",
+    "launches-mcp",
+    "orbital-catalog-mcp",
+    "scholarx"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q13",
+   "case": "tidy-and-search-the-media-library",
+   "connectors": [
+    "arr-mcp",
+    "audio-transcriber",
+    "audiobookshelf-mcp",
+    "hdhomerun-mcp",
+    "immich-api",
+    "jellyfin-mcp",
+    "media-downloader",
+    "nextcloud-agent",
+    "owncast-agent",
+    "qbittorrent-agent",
+    "rom-manager"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q14",
+   "case": "what-disturbs-the-home-network",
+   "connectors": [
+    "adguard-home-agent",
+    "caddy-mcp",
+    "cloudflare-mcp",
+    "fan-manager",
+    "frigate-mcp",
+    "grafana-mcp",
+    "home-assistant-agent",
+    "systems-manager",
+    "technitium-dns-mcp",
+    "tunnel-manager",
+    "uptime-kuma-agent"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q15",
+   "case": "what-do-the-new-rules-oblige-us-to",
+   "connectors": [
+    "ciso-assistant-api",
+    "global-law-connector",
+    "legal-peripherals-mcp",
+    "microsoft-agent",
+    "nextcloud-agent",
+    "onetrust-api",
+    "paperless-ngx-mcp",
+    "stirlingpdf-agent"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q16",
+   "case": "write-the-family-history",
+   "connectors": [
+    "archivebox-api",
+    "freshrss-agent",
+    "gramps-mcp",
+    "immich-api",
+    "lucerna-mcp",
+    "pulselink-mcp",
+    "scholarx",
+    "searxng-mcp",
+    "webarchiver",
+    "world-reference-mcp"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q17",
+   "case": "run-the-household-week",
+   "connectors": [
+    "home-assistant-agent",
+    "listmonk-api",
+    "mealie-mcp",
+    "microsoft-agent",
+    "nextcloud-agent",
+    "postiz-agent",
+    "transit-mobility-mcp",
+    "weather-observations-mcp",
+    "wger-agent"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q18",
+   "case": "where-should-the-money-go",
+   "connectors": [
+    "bellwether-mcp",
+    "clarity-api",
+    "emerald-exchange",
+    "erpnext-agent",
+    "paperless-ngx-mcp",
+    "salesforce-agent",
+    "twenty-mcp"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q19",
+   "case": "where-the-work-really-goes",
+   "connectors": [
+    "atlassian-agent",
+    "camunda-mcp",
+    "data-science-mcp",
+    "erpnext-agent",
+    "grafana-mcp",
+    "kafka-mcp",
+    "langfuse-agent",
+    "mattermost-mcp",
+    "plane-agent",
+    "servicenow-api",
+    "sql-mcp",
+    "uptime-kuma-agent"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q20",
+   "case": "one-change-every-consequence",
+   "connectors": [
+    "aris-mcp",
+    "atlassian-agent",
+    "dockerhub-api",
+    "egeria-mcp",
+    "github-agent",
+    "gitlab-api",
+    "grafana-mcp",
+    "langfuse-agent",
+    "lean-mcp",
+    "leanix-agent",
+    "lgtm-mcp",
+    "mattermost-mcp",
+    "plane-agent",
+    "repository-manager",
+    "salesforce-agent",
+    "servicenow-api",
+    "uptime-kuma-agent"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q21",
+   "case": "leader-leaves-today",
+   "connectors": [
+    "ciso-assistant-api",
+    "container-manager-mcp",
+    "dockerhub-api",
+    "github-agent",
+    "keycloak-agent",
+    "legal-peripherals-mcp",
+    "mattermost-mcp",
+    "microsoft-agent",
+    "nextcloud-agent",
+    "okta-agent",
+    "onetrust-api",
+    "openbao-mcp",
+    "portainer-agent",
+    "servicenow-api",
+    "tunnel-manager",
+    "vaultwarden-mcp"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q22",
+   "case": "the-seedling-bench",
+   "connectors": [
+    "craft-suite-api",
+    "frigate-mcp",
+    "home-assistant-agent",
+    "scholarx",
+    "world-reference-mcp"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q23",
+   "case": "a-home-robot-did-not-finish",
+   "connectors": [
+    "frigate-mcp",
+    "grafana-mcp",
+    "home-assistant-agent",
+    "mattermost-mcp",
+    "systems-manager",
+    "tunnel-manager",
+    "uptime-kuma-agent"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q24",
+   "case": "a-lab-sample-failed",
+   "connectors": [
+    "craft-suite-api",
+    "frigate-mcp",
+    "home-assistant-agent",
+    "paperless-ngx-mcp",
+    "scholarx",
+    "stirlingpdf-agent",
+    "world-reference-mcp"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q25",
+   "case": "protect-the-books-when-rates-move",
+   "connectors": [
+    "bellwether-mcp",
+    "emerald-exchange",
+    "erpnext-agent",
+    "salesforce-agent"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q26",
+   "case": "deliveries-before-the-storm",
+   "connectors": [
+    "flight-sources-mcp",
+    "geo-news-mcp",
+    "maritime-ais-mcp",
+    "public-cameras-mcp",
+    "transit-mobility-mcp",
+    "weather-observations-mcp"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q27",
+   "case": "rescue-the-home-videos",
+   "connectors": [
+    "archivebox-api",
+    "audio-transcriber",
+    "gramps-mcp",
+    "hdhomerun-mcp",
+    "immich-api",
+    "jellyfin-mcp",
+    "media-downloader",
+    "paperless-ngx-mcp",
+    "webarchiver"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q28",
+   "case": "small-series-from-quote-to-parcel",
+   "connectors": [
+    "craft-suite-api",
+    "emerald-exchange",
+    "erpnext-agent",
+    "nextcloud-agent",
+    "paperless-ngx-mcp",
+    "salesforce-agent",
+    "stirlingpdf-agent"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q29",
+   "case": "data-platform-move-without-loss",
+   "connectors": [
+    "ansible-tower-mcp",
+    "container-manager-mcp",
+    "data-science-mcp",
+    "documentdb-mcp",
+    "github-agent",
+    "grafana-mcp",
+    "kafka-mcp",
+    "lakekeeper-mcp",
+    "langfuse-agent",
+    "mattermost-mcp",
+    "objectstore-mcp",
+    "plane-agent",
+    "portainer-agent",
+    "servicenow-api",
+    "spark-mcp",
+    "sql-mcp",
+    "trino-connector",
+    "tunnel-manager",
+    "uptime-kuma-agent"
+   ],
+   "left_out": {}
+  },
+  {
+   "address": "uc-q30",
+   "case": "vendor-breach-contain-and-notify",
+   "connectors": [
+    "caddy-mcp",
+    "ciso-assistant-api",
+    "cloudflare-mcp",
+    "dockerhub-api",
+    "emerald-exchange",
+    "frigate-mcp",
+    "github-agent",
+    "keycloak-agent",
+    "legal-peripherals-mcp",
+    "lgtm-mcp",
+    "listmonk-api",
+    "mattermost-mcp",
+    "microsoft-agent",
+    "okta-agent",
+    "onetrust-api",
+    "openbao-mcp",
+    "postiz-agent",
+    "salesforce-agent",
+    "servicenow-api",
+    "technitium-dns-mcp",
+    "tunnel-manager",
+    "twenty-mcp",
+    "vaultwarden-mcp"
+   ],
+   "left_out": {}
+  }
+ ]
+}

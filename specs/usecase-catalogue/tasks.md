@@ -410,5 +410,38 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [x] T259 [US1] ORG-CATALOGUE-R048.138 The case `find-and-queue-papers` is written and equals its row.
 - [x] T260 [US1] ORG-CATALOGUE-R048.139 The case `seal-competitor-pages` is written and equals its row.
 - [x] T261 [US1] ORG-CATALOGUE-R048.140 The case `virtual-graph-across-systems` is written and equals its row.
-- [ ] T262 [US1] ORG-CATALOGUE-R049 The long questions over many systems are use cases again.
-- [ ] T263 [US1] ORG-CATALOGUE-R050 Each use case is tracked to the specs of the parts it uses.
+- [x] T262 [US1] ORG-CATALOGUE-R049 The long questions over many systems are use cases again.
+- [x] T263 [US1] ORG-CATALOGUE-R050 Each use case is tracked to the specs of the parts it uses.
+- [x] T264 [US1] ORG-CATALOGUE-R049.1 The case `leaked-token-what-can-it-reach` is written and equals its row.
+- [x] T265 [US1] ORG-CATALOGUE-R049.2 The case `data-platform-down-overnight` is written and equals its row.
+- [x] T266 [US1] ORG-CATALOGUE-R049.3 The case `cable-repair-and-busy-port` is written and equals its row.
+- [x] T267 [US1] ORG-CATALOGUE-R049.4 The case `launch-week-in-space` is written and equals its row.
+- [x] T268 [US1] ORG-CATALOGUE-R049.5 The case `tidy-and-search-the-media-library` is written and equals its row.
+- [x] T269 [US1] ORG-CATALOGUE-R049.6 The case `what-disturbs-the-home-network` is written and equals its row.
+- [x] T270 [US1] ORG-CATALOGUE-R049.7 The case `what-do-the-new-rules-oblige-us-to` is written and equals its row.
+- [x] T271 [US1] ORG-CATALOGUE-R049.8 The case `write-the-family-history` is written and equals its row.
+- [x] T272 [US1] ORG-CATALOGUE-R049.9 The case `run-the-household-week` is written and equals its row.
+- [x] T273 [US1] ORG-CATALOGUE-R049.10 The case `where-should-the-money-go` is written and equals its row.
+- [x] T274 [US1] ORG-CATALOGUE-R049.11 The case `where-the-work-really-goes` is written and equals its row.
+- [x] T275 [US1] ORG-CATALOGUE-R049.12 The case `customer-promises-behind-a-change` is written and equals its row.
+- [x] T276 [US1] ORG-CATALOGUE-R049.13 The case `one-change-every-consequence` is written and equals its row.
+- [x] T277 [US1] ORG-CATALOGUE-R049.14 The case `leader-leaves-today` is written and equals its row.
+- [x] T278 [US1] ORG-CATALOGUE-R049.15 The case `the-seedling-bench` is written and equals its row.
+- [x] T279 [US1] ORG-CATALOGUE-R049.16 The case `a-home-robot-did-not-finish` is written and equals its row.
+- [x] T280 [US1] ORG-CATALOGUE-R049.17 The case `a-lab-sample-failed` is written and equals its row.
+- [x] T281 [US1] ORG-CATALOGUE-R049.18 The case `protect-the-books-when-rates-move` is written and equals its row.
+- [x] T282 [US1] ORG-CATALOGUE-R049.19 The case `deliveries-before-the-storm` is written and equals its row.
+- [x] T283 [US1] ORG-CATALOGUE-R049.20 The case `rescue-the-home-videos` is written and equals its row.
+- [x] T284 [US1] ORG-CATALOGUE-R049.21 The case `small-series-from-quote-to-parcel` is written and equals its row.
+- [x] T285 [US1] ORG-CATALOGUE-R049.22 The case `data-platform-move-without-loss` is written and equals its row.
+- [x] T286 [US1] ORG-CATALOGUE-R049.23 The case `why-did-the-margin-drop` is written and equals its row.
+- [x] T287 [US1] ORG-CATALOGUE-R049.24 The case `vendor-breach-contain-and-notify` is written and equals its row.
+- [x] T288 [US1] ORG-CATALOGUE-R049.25 The case `retire-an-application` is written and equals its row.
+- [x] T289 [US1] ORG-CATALOGUE-R049.26 The case `wildfire-near-our-sites` is written and equals its row.
+- [x] T290 [US1] ORG-CATALOGUE-R049.27 The case `paper-against-our-code` is written and equals its row.
+- [x] T291 [US1] ORG-CATALOGUE-R049.28 The case `plan-the-family-reunion` is written and equals its row.
+- [x] T292 [US1] ORG-CATALOGUE-R049.29 The case `land-portfolio-over-decades` is written and equals its row.
+- [x] T293 [US1] ORG-CATALOGUE-R049.30 The picture of a case shows which agents work at the same time.
+- [ ] T294 [US1] ORG-CATALOGUE-R051 Each use case links its prompt and its saved workflow.
+- [x] T295 [US1] ORG-CATALOGUE-R049.31 The picture changes with the number of agents that may work at once.
+- [ ] T296 [US1] ORG-CATALOGUE-R052 The picture is the graph of the real workflow.

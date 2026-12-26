@@ -166,9 +166,7 @@
  "use_cases": [
   {
    "id": "incident-to-projects",
-   "aliases": [
-    "uc-q2"
-   ],
+   "aliases": [],
    "owner": true,
    "featured": 1,
    "title": "Which code projects relate to this incident?",
@@ -309,7 +307,6 @@
   {
    "id": "shopping-list-from-meal-plan",
    "aliases": [
-    "uc-q17",
     "uc-q339",
     "uc-q398"
    ],
@@ -646,8 +643,6 @@
    "run_note": "The check read is on the GitHub connector's main branch and not yet in its newest release.",
    "aliases": [
     "uc-q8",
-    "uc-q23",
-    "uc-q24",
     "uc-q89",
     "uc-q204",
     "uc-q326"
@@ -790,7 +785,6 @@
    },
    "run_note": "Reading the feeds also stores a copy of the items in the engine's knowledge graph, unless that is switched off.",
    "aliases": [
-    "uc-q16",
     "uc-q55",
     "uc-q93",
     "uc-q103",
@@ -900,8 +894,6 @@
    },
    "run_note": "The news read works only with the Alpaca data backend, not the default paper backend. Placing an order is a separate step outside this flow: live orders ask a person by default, paper orders do not.",
    "aliases": [
-    "uc-q18",
-    "uc-q25",
     "uc-q82",
     "uc-q154",
     "uc-q170",
@@ -1294,7 +1286,6 @@
    },
    "run_note": "The Lean project must be on the connector's host. Keeping the receipt in the engine is specified and not built.",
    "aliases": [
-    "uc-q6",
     "uc-q104"
    ],
    "featured": 0,
@@ -1464,7 +1455,6 @@
    },
    "run_note": "The health check covers the host the connector runs on. The ranking is written by your assistant, not by an agent.",
    "aliases": [
-    "uc-q10",
     "uc-q76",
     "uc-q84",
     "uc-q164",
@@ -1629,8 +1619,6 @@
    },
    "run_note": "Needs an ERPNext site that the connector can reach.",
    "aliases": [
-    "uc-q3",
-    "uc-q28",
     "uc-q56",
     "uc-q69",
     "uc-q83",
@@ -1973,9 +1961,7 @@
     ]
    },
    "run_note": "Reading a repository into the engine, querying it and writing back are specified and not built.",
-   "aliases": [
-    "uc-q20"
-   ],
+   "aliases": [],
    "featured": 0,
    "joins": [],
    "core": 3,
@@ -2167,7 +2153,6 @@
   {
    "id": "plan-the-week-of-meals",
    "aliases": [
-    "uc-q7",
     "uc-q50",
     "uc-q87",
     "uc-q95",
@@ -2439,8 +2424,6 @@
   {
    "id": "secrets-behind-a-repository",
    "aliases": [
-    "uc-q1",
-    "uc-q30",
     "uc-q58",
     "uc-q119",
     "uc-q325",
@@ -2607,7 +2590,6 @@
   {
    "id": "offboard-a-person",
    "aliases": [
-    "uc-q21",
     "uc-q100",
     "uc-q117",
     "uc-q192",
@@ -2894,7 +2876,6 @@
    },
    "run_note": "The vulnerability read needs GitLab Ultimate.",
    "aliases": [
-    "uc-q12",
     "uc-q61",
     "uc-q66",
     "uc-q70",
@@ -3577,13 +3558,6 @@
    },
    "run_note": "Which databases you can attach depends on your deployment and its build; you supply the mapping.",
    "aliases": [
-    "uc-q4",
-    "uc-q5",
-    "uc-q9",
-    "uc-q11",
-    "uc-q22",
-    "uc-q26",
-    "uc-q29",
     "uc-q73",
     "uc-q77",
     "uc-q79",

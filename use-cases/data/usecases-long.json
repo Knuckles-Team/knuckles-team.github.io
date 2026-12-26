@@ -1,0 +1,6168 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {},
+ "use_cases": [
+  {
+   "id": "leaked-token-what-can-it-reach",
+   "title": "A deploy token leaked: what can it reach?",
+   "question": "A deploy token was pushed to a public repository. What can it reach, who and what is exposed, which of our safeguards failed, and in what order should we close it?",
+   "asked_by": "Someone who is responsible for security",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Code, secret stores, identity systems, the cluster, hostnames, the registry, alerts and the compliance register are read side by side. The answer shows the way from the token to each service and the order to close it.",
+   "steps": [
+    {
+     "id": "leak",
+     "kind": "read",
+     "connector": "github-agent",
+     "tool": "github_get_pull_request",
+     "label": "Read where and when the token was published",
+     "short": "the leak",
+     "after": []
+    },
+    {
+     "id": "sec",
+     "kind": "read",
+     "connector": "openbao-mcp",
+     "tool": "openbao_kv2_list_metadata",
+     "label": "Find which stored secret it is, by name only",
+     "short": "the stored secret",
+     "after": [
+      "leak"
+     ]
+    },
+    {
+     "id": "vault",
+     "kind": "read",
+     "connector": "vaultwarden-mcp",
+     "tool": "vaultwarden_ciphers_list_items",
+     "label": "Find copies in the password vault, by name only",
+     "short": "the copies",
+     "after": [
+      "leak"
+     ]
+    },
+    {
+     "id": "usr",
+     "kind": "read",
+     "connector": "keycloak-agent",
+     "tool": "keycloak_list_users",
+     "label": "Find the account behind the token",
+     "short": "the account",
+     "after": [
+      "leak"
+     ]
+    },
+    {
+     "id": "grp",
+     "kind": "read",
+     "connector": "okta-agent",
+     "tool": "okta_list_group_members",
+     "label": "Read which groups the account is in",
+     "short": "the groups",
+     "after": [
+      "usr"
+     ]
+    },
+    {
+     "id": "dep",
+     "kind": "read",
+     "connector": "container-manager-mcp",
+     "tool": "cm_multi_context_list_deployments",
+     "label": "List the services the token may deploy",
+     "short": "the services",
+     "after": []
+    },
+    {
+     "id": "ctr",
+     "kind": "read",
+     "connector": "portainer-agent",
+     "tool": "portainer_list_containers",
+     "label": "List the running containers",
+     "short": "the containers",
+     "after": []
+    },
+    {
+     "id": "route",
+     "kind": "read",
+     "connector": "caddy-mcp",
+     "tool": "caddy_get_routes",
+     "label": "Read which services are open to the outside",
+     "short": "the hostnames",
+     "after": []
+    },
+    {
+     "id": "edge",
+     "kind": "read",
+     "connector": "cloudflare-mcp",
+     "tool": "edge_get_firewall_rule",
+     "label": "Read the rules at the public edge",
+     "short": "the edge rules",
+     "after": [
+      "route"
+     ]
+    },
+    {
+     "id": "dns",
+     "kind": "read",
+     "connector": "technitium-dns-mcp",
+     "tool": "technitium_dns_get_records",
+     "label": "Read the internal names of the same services",
+     "short": "the internal names",
+     "after": [
+      "route"
+     ]
+    },
+    {
+     "id": "reg",
+     "kind": "read",
+     "connector": "dockerhub-api",
+     "tool": "dockerhub_get_access_tokens",
+     "label": "Read which images the token could have changed",
+     "short": "the registry tokens",
+     "after": []
+    },
+    {
+     "id": "alert",
+     "kind": "read",
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_get_alerts",
+     "label": "Read the alerts since the leak",
+     "short": "the alerts",
+     "after": [
+      "leak"
+     ]
+    },
+    {
+     "id": "up",
+     "kind": "read",
+     "connector": "uptime-kuma-agent",
+     "tool": "uptime_kuma_get_monitors",
+     "label": "Read whether the exposed services are watched",
+     "short": "the monitors",
+     "after": []
+    },
+    {
+     "id": "ctl",
+     "kind": "read",
+     "connector": "ciso-assistant-api",
+     "tool": "ciso_assistant_api_compliance_assessments_list",
+     "label": "Read which safeguards should have stopped this",
+     "short": "the safeguards",
+     "after": []
+    },
+    {
+     "id": "priv",
+     "kind": "read",
+     "connector": "onetrust-api",
+     "tool": "onetrust_get_data_subject_profiles_unordered_v4",
+     "label": "Check whether personal data is within reach",
+     "short": "the personal data",
+     "after": []
+    },
+    {
+     "id": "inc",
+     "kind": "read",
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_incidents",
+     "label": "Find whether an incident is already open",
+     "short": "the incidents",
+     "after": []
+    },
+    {
+     "id": "chat",
+     "kind": "read",
+     "connector": "mattermost-mcp",
+     "tool": "mattermost_get_all_channels",
+     "label": "Find the channel of the response team",
+     "short": "the channel",
+     "after": []
+    },
+    {
+     "id": "way",
+     "kind": "reason",
+     "label": "Follow the token from its account to each service and hostname",
+     "short": "the reach",
+     "after": [
+      "sec",
+      "vault",
+      "usr",
+      "grp",
+      "dep",
+      "ctr",
+      "route",
+      "edge",
+      "dns",
+      "reg"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "use",
+     "kind": "reason",
+     "label": "Look for signs that it was already used",
+     "short": "the signs of use",
+     "after": [
+      "alert",
+      "up",
+      "reg",
+      "leak"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "close",
+     "kind": "reason",
+     "label": "Order the steps to close it so that no running service loses its login",
+     "short": "the order",
+     "after": [
+      "way",
+      "use",
+      "ctl",
+      "priv",
+      "inc",
+      "chat"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer shows how far the token reaches and what to close first.",
+    "statements": [
+     {
+      "text": "Each service the token can reach is listed with the way that leads to it.",
+      "from": [
+       "way"
+      ]
+     },
+     {
+      "text": "Signs of use since the leak are listed with their time; when no source could show it, the answer says so.",
+      "from": [
+       "use"
+      ]
+     },
+     {
+      "text": "The safeguards that should have stopped the leak are named.",
+      "from": [
+       "close"
+      ]
+     },
+     {
+      "text": "The steps are in order, and a new login is in place before an old one is removed.",
+      "from": [
+       "close"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval. Values of secrets are not shown.",
+   "aliases": [
+    "uc-q1"
+   ]
+  },
+  {
+   "id": "data-platform-down-overnight",
+   "title": "The data platform got slow overnight: what do we repair first?",
+   "question": "Our data platform got slow overnight. Which dashboards, jobs and feeds are affected, where does their data really live, and what should we repair first?",
+   "asked_by": "Someone on call for a data platform",
+   "who": [
+    "platform",
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Dashboards, monitors, databases, feeds, query engines, jobs, storage and hosts are read side by side. The answer follows each broken dashboard back to its cause and ranks the repairs.",
+   "steps": [
+    {
+     "id": "dash",
+     "kind": "read",
+     "connector": "grafana-mcp",
+     "tool": "grafana_get_dashboard_panel_queries",
+     "label": "Read what the slow dashboards ask for",
+     "short": "the dashboards",
+     "after": []
+    },
+    {
+     "id": "up",
+     "kind": "read",
+     "connector": "uptime-kuma-agent",
+     "tool": "uptime_kuma_get_monitor_beats",
+     "label": "Read which services stopped answering and when",
+     "short": "the outages",
+     "after": []
+    },
+    {
+     "id": "db",
+     "kind": "read",
+     "connector": "sql-mcp",
+     "tool": "sql_list_schemas",
+     "label": "Find the schemas behind the dashboards",
+     "short": "the schemas",
+     "after": [
+      "dash"
+     ]
+    },
+    {
+     "id": "feed",
+     "kind": "read",
+     "connector": "kafka-mcp",
+     "tool": "kafka_get_consumer_group",
+     "label": "Read which readers of the feeds fell behind",
+     "short": "the feeds",
+     "after": []
+    },
+    {
+     "id": "qry",
+     "kind": "read",
+     "connector": "trino-connector",
+     "tool": "trino_cluster_summary",
+     "label": "Read how busy the query engine is",
+     "short": "the query engine",
+     "after": [],
+     "planned": {
+      "repo": "trino-connector",
+      "row": "CONN-TRINO-CONNECTOR-R006"
+     }
+    },
+    {
+     "id": "job",
+     "kind": "read",
+     "connector": "spark-mcp",
+     "tool": "spark_application_status",
+     "label": "Read which jobs failed or still run",
+     "short": "the jobs",
+     "after": []
+    },
+    {
+     "id": "lake",
+     "kind": "read",
+     "connector": "lakekeeper-mcp",
+     "tool": "lakekeeper_get_table",
+     "label": "Read when the tables were last written",
+     "short": "the tables",
+     "after": [
+      "dash"
+     ]
+    },
+    {
+     "id": "obj",
+     "kind": "read",
+     "connector": "objectstore-mcp",
+     "tool": "objectstore_get_object_metadata",
+     "label": "Check whether the newest files arrived",
+     "short": "the files",
+     "after": [
+      "lake"
+     ]
+    },
+    {
+     "id": "doc",
+     "kind": "read",
+     "connector": "documentdb-mcp",
+     "tool": "documentdb_list_databases",
+     "label": "Read whether the document store answers",
+     "short": "the document store",
+     "after": []
+    },
+    {
+     "id": "ml",
+     "kind": "read",
+     "connector": "data-science-mcp",
+     "tool": "list_training_runs",
+     "label": "Read which training runs used old data",
+     "short": "the training runs",
+     "after": []
+    },
+    {
+     "id": "auto",
+     "kind": "read",
+     "connector": "ansible-tower-mcp",
+     "tool": "ansible_tower_list_jobs",
+     "label": "Read which automation ran in the night",
+     "short": "the automation",
+     "after": []
+    },
+    {
+     "id": "tun",
+     "kind": "read",
+     "connector": "tunnel-manager",
+     "tool": "tunnel_manager_list_hosts",
+     "label": "Check which hosts can be reached",
+     "short": "the hosts",
+     "after": []
+    },
+    {
+     "id": "stk",
+     "kind": "read",
+     "connector": "portainer-agent",
+     "tool": "portainer_get_endpoints",
+     "label": "Read which places run the services",
+     "short": "the places",
+     "after": []
+    },
+    {
+     "id": "back",
+     "kind": "reason",
+     "label": "Follow each slow dashboard back to its table, job, feed and host",
+     "short": "the chain per dashboard",
+     "after": [
+      "dash",
+      "db",
+      "feed",
+      "qry",
+      "job",
+      "lake",
+      "obj",
+      "doc",
+      "tun",
+      "stk"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "cause",
+     "kind": "reason",
+     "label": "Compare the times to find what broke first",
+     "short": "the first fault",
+     "after": [
+      "back",
+      "up",
+      "auto"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "fix",
+     "kind": "reason",
+     "label": "Rank the repairs by how much each one brings back",
+     "short": "the repairs",
+     "after": [
+      "cause",
+      "ml"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer names the first fault it could prove and what depends on it.",
+    "statements": [
+     {
+      "text": "Each affected dashboard is shown with the chain that leads to its data.",
+      "from": [
+       "back"
+      ]
+     },
+     {
+      "text": "The first fault is named with the times that point to it; when the times do not settle it, the candidates are listed.",
+      "from": [
+       "cause"
+      ]
+     },
+     {
+      "text": "The repairs are ranked by how many dashboards and jobs come back.",
+      "from": [
+       "fix"
+      ]
+     },
+     {
+      "text": "Results computed from old data during the night are listed, so that they can be run again.",
+      "from": [
+       "fix"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q10"
+   ]
+  },
+  {
+   "id": "cable-repair-and-busy-port",
+   "title": "A sea cable is repaired while the port is full",
+   "question": "A sea cable is being repaired in the same week in which our port is full. Which ships, routes and buildings on shore are affected, and what should we tell the operators?",
+   "asked_by": "Someone who plans operations around a port",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Ships, cables, flights, transport, weather, cameras and local news are read side by side. The answer shows the affected ships and routes and drafts a message to each operator.",
+   "steps": [
+    {
+     "id": "ship",
+     "kind": "read",
+     "connector": "maritime-ais-mcp",
+     "tool": "maritime_ais_find_vessels",
+     "label": "Find the ships near the port and the cable",
+     "short": "the ships",
+     "after": []
+    },
+    {
+     "id": "way",
+     "kind": "read",
+     "connector": "maritime-ais-mcp",
+     "tool": "maritime_ais_get_vessel_track",
+     "label": "Read where those ships have been",
+     "short": "the tracks",
+     "after": [
+      "ship"
+     ]
+    },
+    {
+     "id": "line",
+     "kind": "read",
+     "connector": "static-infra-content",
+     "tool": "static_infra_content_get_submarine_cables",
+     "label": "Read where the cable runs and lands",
+     "short": "the cable",
+     "after": []
+    },
+    {
+     "id": "site",
+     "kind": "read",
+     "connector": "static-infra-content",
+     "tool": "static_infra_content_get_datacenters",
+     "label": "Find the data centers that hang on the cable",
+     "short": "the data centers",
+     "after": [
+      "line"
+     ]
+    },
+    {
+     "id": "fly",
+     "kind": "read",
+     "connector": "flight-sources-mcp",
+     "tool": "flight_sources_get_states",
+     "label": "Read the flights in the area",
+     "short": "the flights",
+     "after": []
+    },
+    {
+     "id": "bus",
+     "kind": "read",
+     "connector": "transit-mobility-mcp",
+     "tool": "transit_mobility_get_station_status",
+     "label": "Read the transport on shore",
+     "short": "the stations",
+     "after": []
+    },
+    {
+     "id": "sky",
+     "kind": "read",
+     "connector": "weather-observations-mcp",
+     "tool": "weather_observations_get_current_storms",
+     "label": "Read whether a storm is near",
+     "short": "the storms",
+     "after": []
+    },
+    {
+     "id": "cam",
+     "kind": "read",
+     "connector": "public-cameras-mcp",
+     "tool": "public_cameras_get_camera_frame",
+     "label": "Look at the port",
+     "short": "the port camera",
+     "after": []
+    },
+    {
+     "id": "news",
+     "kind": "read",
+     "connector": "geo-news-mcp",
+     "tool": "geo_news_get_coded_events",
+     "label": "Read reports on the repair and the port",
+     "short": "the reports",
+     "after": []
+    },
+    {
+     "id": "chat",
+     "kind": "read",
+     "connector": "mattermost-mcp",
+     "tool": "mattermost_get_all_channels",
+     "label": "Find the channel of each operator",
+     "short": "the channels",
+     "after": []
+    },
+    {
+     "id": "hit",
+     "kind": "reason",
+     "label": "List the ships that must wait or go around",
+     "short": "the affected ships",
+     "after": [
+      "ship",
+      "way",
+      "line",
+      "sky"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "land",
+     "kind": "reason",
+     "label": "List what is affected on shore",
+     "short": "the effects on shore",
+     "after": [
+      "site",
+      "bus",
+      "fly",
+      "cam",
+      "news"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "time",
+     "kind": "reason",
+     "label": "Find the days on which the repair disturbs least",
+     "short": "the best days",
+     "after": [
+      "hit",
+      "land",
+      "sky"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "tell",
+     "kind": "reason",
+     "label": "Draft a message to each operator",
+     "short": "the messages",
+     "after": [
+      "time",
+      "chat"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer lists who is affected and the best days for the repair. No message has been sent.",
+    "statements": [
+     {
+      "text": "Each affected ship is named with the reason and its present place.",
+      "from": [
+       "hit"
+      ]
+     },
+     {
+      "text": "Each building on shore that relies on the cable is listed.",
+      "from": [
+       "land"
+      ]
+     },
+     {
+      "text": "The best days are given with the weather that could still change them.",
+      "from": [
+       "time"
+      ]
+     },
+     {
+      "text": "Each operator has a draft that names only what concerns them.",
+      "from": [
+       "tell"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q11"
+   ]
+  },
+  {
+   "id": "launch-week-in-space",
+   "title": "Launch week: what goes up, and who will study it?",
+   "question": "Which rockets start this week, what do they carry and into which orbit, when can someone on the ground see it, and which research follows from it?",
+   "asked_by": "Someone who follows space flight",
+   "who": [
+    "research"
+   ],
+   "wants": [
+    "find-out",
+    "learn"
+   ],
+   "summary": "Launch plans, the catalog of objects, satellite scenes, flights and papers are read side by side. The answer is a calendar of the week with what each launch is for.",
+   "steps": [
+    {
+     "id": "go",
+     "kind": "read",
+     "connector": "launches-mcp",
+     "tool": "launches_get_upcoming_launches",
+     "label": "Read the launches of the week",
+     "short": "the launches",
+     "after": []
+    },
+    {
+     "id": "old",
+     "kind": "read",
+     "connector": "launches-mcp",
+     "tool": "launches_get_latest_launches",
+     "label": "Read how the last launches went",
+     "short": "the last launches",
+     "after": []
+    },
+    {
+     "id": "obj",
+     "kind": "read",
+     "connector": "orbital-catalog-mcp",
+     "tool": "orbital_catalog_get_satcat_records",
+     "label": "Read the objects that are already in those orbits",
+     "short": "the objects",
+     "after": [
+      "go"
+     ]
+    },
+    {
+     "id": "eye",
+     "kind": "read",
+     "connector": "earth-observation-mcp",
+     "tool": "earth_observation_search_scenes",
+     "label": "Find satellite scenes of the launch sites",
+     "short": "the scenes",
+     "after": [
+      "go"
+     ]
+    },
+    {
+     "id": "fly",
+     "kind": "read",
+     "connector": "flight-sources-mcp",
+     "tool": "flight_sources_get_states",
+     "label": "Read whether flights avoid the area",
+     "short": "the flights",
+     "after": [
+      "go"
+     ]
+    },
+    {
+     "id": "pap",
+     "kind": "read",
+     "connector": "scholarx",
+     "tool": "paper_search",
+     "label": "Search the research behind each mission",
+     "short": "the papers",
+     "after": [
+      "go"
+     ]
+    },
+    {
+     "id": "see",
+     "kind": "reason",
+     "label": "Work out when and where each launch can be seen",
+     "short": "the viewing times",
+     "after": [
+      "go",
+      "obj",
+      "eye",
+      "fly"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "why",
+     "kind": "reason",
+     "label": "Explain what each mission is for and what follows",
+     "short": "the missions",
+     "after": [
+      "go",
+      "pap",
+      "old"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "week",
+     "kind": "reason",
+     "label": "Put both into a calendar of the week",
+     "short": "the calendar",
+     "after": [
+      "see",
+      "why"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer is a calendar of the week, with the state of each launch when it was read.",
+    "statements": [
+     {
+      "text": "Each launch shows its time, its place, its load and its orbit.",
+      "from": [
+       "week"
+      ]
+     },
+     {
+      "text": "Viewing times are estimates and say on what they depend.",
+      "from": [
+       "see"
+      ]
+     },
+     {
+      "text": "The research behind a mission is linked to its papers.",
+      "from": [
+       "why"
+      ]
+     },
+     {
+      "text": "Launches that were moved are marked, with the last known time.",
+      "from": [
+       "week"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q12"
+   ]
+  },
+  {
+   "id": "tidy-and-search-the-media-library",
+   "title": "Tidy the media library and make it searchable",
+   "question": "Our media library is full of duplicates, wrong names and files that do not play. What do we really have, what can go, and how can I search what is said in it?",
+   "asked_by": "Someone who looks after a home media library",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Films, music, audiobooks, recordings, streams, games, photos and shared files are read side by side. The answer lists what is double, wrong or broken, and what a search by spoken words would need.",
+   "steps": [
+    {
+     "id": "lib",
+     "kind": "read",
+     "connector": "jellyfin-mcp",
+     "tool": "jellyfin_get_media_folders",
+     "label": "Read the media library",
+     "short": "the library",
+     "after": []
+    },
+    {
+     "id": "sub",
+     "kind": "read",
+     "connector": "arr-mcp",
+     "tool": "bazarr_get_episodes",
+     "label": "Read which episodes have subtitles",
+     "short": "the subtitles",
+     "after": []
+    },
+    {
+     "id": "dl",
+     "kind": "read",
+     "connector": "qbittorrent-agent",
+     "tool": "qbittorrent_app_get_directory_content",
+     "label": "Read what still lies in the download folder",
+     "short": "the downloads",
+     "after": []
+    },
+    {
+     "id": "que",
+     "kind": "read",
+     "connector": "media-downloader",
+     "tool": "list_downloads",
+     "label": "Read what was fetched from the web",
+     "short": "the fetched files",
+     "after": []
+    },
+    {
+     "id": "book",
+     "kind": "read",
+     "connector": "audiobookshelf-mcp",
+     "tool": "audiobookshelf_get_library_filter_data",
+     "label": "Read the audiobooks",
+     "short": "the audiobooks",
+     "after": []
+    },
+    {
+     "id": "tv",
+     "kind": "read",
+     "connector": "hdhomerun-mcp",
+     "tool": "hdhomerun_get_item",
+     "label": "Read the television recordings",
+     "short": "the recordings",
+     "after": []
+    },
+    {
+     "id": "live",
+     "kind": "read",
+     "connector": "owncast-agent",
+     "tool": "owncast_external_get_status",
+     "label": "Read whether streams are kept",
+     "short": "the streams",
+     "after": []
+    },
+    {
+     "id": "rom",
+     "kind": "read",
+     "connector": "rom-manager",
+     "tool": "rom_manager_list_files",
+     "label": "Read the game collection",
+     "short": "the games",
+     "after": []
+    },
+    {
+     "id": "txt",
+     "kind": "read",
+     "connector": "audio-transcriber",
+     "tool": "list_transcripts",
+     "label": "Read what was already written down",
+     "short": "the transcripts",
+     "after": []
+    },
+    {
+     "id": "pic",
+     "kind": "read",
+     "connector": "immich-api",
+     "tool": "immich_asset_tags",
+     "label": "Read the home videos among the photos",
+     "short": "the home videos",
+     "after": []
+    },
+    {
+     "id": "file",
+     "kind": "read",
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_search_files",
+     "label": "Find media among the shared files",
+     "short": "the shared files",
+     "after": []
+    },
+    {
+     "id": "dup",
+     "kind": "reason",
+     "label": "Match titles, lengths and sizes to find duplicates",
+     "short": "the duplicates",
+     "after": [
+      "lib",
+      "dl",
+      "que",
+      "book",
+      "tv",
+      "rom",
+      "pic",
+      "file"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "bad",
+     "kind": "reason",
+     "label": "List files with a wrong name or without a playable form",
+     "short": "the faults",
+     "after": [
+      "lib",
+      "sub",
+      "live",
+      "dl"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "say_t",
+     "kind": "reason",
+     "label": "List what has no transcript yet and what comes first",
+     "short": "the open transcripts",
+     "after": [
+      "lib",
+      "book",
+      "tv",
+      "txt",
+      "pic"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "plan",
+     "kind": "reason",
+     "label": "Order the clean-up so that the best copy always stays",
+     "short": "the clean-up plan",
+     "after": [
+      "dup",
+      "bad",
+      "say_t"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer is a clean-up plan. No file has been moved or deleted.",
+    "statements": [
+     {
+      "text": "Each set of duplicates shows which copy is best and why.",
+      "from": [
+       "dup"
+      ]
+     },
+     {
+      "text": "Files with a wrong name or no playable form are listed with the repair.",
+      "from": [
+       "bad"
+      ]
+     },
+     {
+      "text": "The recordings without a transcript are ordered by how useful a search in them would be.",
+      "from": [
+       "say_t"
+      ]
+     },
+     {
+      "text": "Nothing is proposed for deletion while it is the only copy.",
+      "from": [
+       "plan"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q13"
+   ]
+  },
+  {
+   "id": "what-disturbs-the-home-network",
+   "title": "The home network is slow and something wakes the machines",
+   "question": "Our home network is slow and something keeps waking the machines. Which devices, name rules and services are involved, what is safe to change, and how does it stay fixed?",
+   "asked_by": "Someone who runs servers and smart devices at home",
+   "who": [
+    "home",
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Cameras, smart devices, name servers, proxies, fans, services, tunnels and measurements are read side by side. The answer lines up what happened by time and names the most likely cause.",
+   "steps": [
+    {
+     "id": "cam",
+     "kind": "read",
+     "connector": "frigate-mcp",
+     "tool": "frigate_get_events",
+     "label": "Read when the cameras saw movement",
+     "short": "the movements",
+     "after": []
+    },
+    {
+     "id": "dev",
+     "kind": "read",
+     "connector": "home-assistant-agent",
+     "tool": "home_assistant_list_devices",
+     "label": "Read the smart devices and their state",
+     "short": "the devices",
+     "after": []
+    },
+    {
+     "id": "flt",
+     "kind": "read",
+     "connector": "adguard-home-agent",
+     "tool": "adguard_home_list_rewrites",
+     "label": "Read the name rules of the filter",
+     "short": "the filter rules",
+     "after": []
+    },
+    {
+     "id": "dns",
+     "kind": "read",
+     "connector": "technitium-dns-mcp",
+     "tool": "technitium_dns_list_zones",
+     "label": "Read the internal name zones",
+     "short": "the name zones",
+     "after": []
+    },
+    {
+     "id": "prx",
+     "kind": "read",
+     "connector": "caddy-mcp",
+     "tool": "caddy_get_reverse_proxy_upstreams",
+     "label": "Read which services stand behind the proxy",
+     "short": "the services behind the proxy",
+     "after": []
+    },
+    {
+     "id": "edge",
+     "kind": "read",
+     "connector": "cloudflare-mcp",
+     "tool": "edge_get_dns_record",
+     "label": "Read which names are public",
+     "short": "the public names",
+     "after": []
+    },
+    {
+     "id": "fan",
+     "kind": "read",
+     "connector": "fan-manager",
+     "tool": "fan_manager_ipmi_sel_list",
+     "label": "Read the hardware log of the servers",
+     "short": "the hardware log",
+     "after": []
+    },
+    {
+     "id": "svc",
+     "kind": "read",
+     "connector": "systems-manager",
+     "tool": "query_system_logs",
+     "label": "Read what ran at the time of each wake-up",
+     "short": "the system logs",
+     "after": []
+    },
+    {
+     "id": "tun",
+     "kind": "read",
+     "connector": "tunnel-manager",
+     "tool": "tunnel_manager_list_hosts",
+     "label": "Read which hosts can be reached from outside",
+     "short": "the hosts",
+     "after": []
+    },
+    {
+     "id": "net",
+     "kind": "read",
+     "connector": "grafana-mcp",
+     "tool": "grafana_get_dashboard_panel_queries",
+     "label": "Read the traffic over time",
+     "short": "the traffic",
+     "after": []
+    },
+    {
+     "id": "up",
+     "kind": "read",
+     "connector": "uptime-kuma-agent",
+     "tool": "uptime_kuma_get_monitor_beats",
+     "label": "Read which services came and went",
+     "short": "the outages",
+     "after": []
+    },
+    {
+     "id": "wake",
+     "kind": "reason",
+     "label": "Line up the wake-ups with movements, jobs and requests",
+     "short": "the cause of the wake-ups",
+     "after": [
+      "cam",
+      "dev",
+      "svc",
+      "fan",
+      "up"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "slow",
+     "kind": "reason",
+     "label": "Follow a slow request through names, proxy and network",
+     "short": "the cause of the slowness",
+     "after": [
+      "flt",
+      "dns",
+      "prx",
+      "edge",
+      "tun",
+      "net"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "fix",
+     "kind": "reason",
+     "label": "Separate the safe changes from those that need a test",
+     "short": "the repairs",
+     "after": [
+      "wake",
+      "slow"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "keep",
+     "kind": "reason",
+     "label": "Propose what to watch so that it stays fixed",
+     "short": "the watch list",
+     "after": [
+      "fix"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer names the likely cause for both troubles and how sure it is.",
+    "statements": [
+     {
+      "text": "Each wake-up stands beside what happened just before it.",
+      "from": [
+       "wake"
+      ]
+     },
+     {
+      "text": "The slow part of the way is named: names, proxy, network or service.",
+      "from": [
+       "slow"
+      ]
+     },
+     {
+      "text": "Safe changes come first, each with the way back.",
+      "from": [
+       "fix"
+      ]
+     },
+     {
+      "text": "A few measurements to watch are proposed, so that a relapse is seen early.",
+      "from": [
+       "keep"
+      ]
+     }
+    ]
+   },
+   "run_note": "It is not a security audit. Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q14"
+   ]
+  },
+  {
+   "id": "what-do-the-new-rules-oblige-us-to",
+   "title": "New rules arrived: what do we owe, by when, and who owns it?",
+   "question": "A new rule applies to us and several of our contracts changed. What do the law and the contracts oblige us to, by when, and who in the company owns each duty?",
+   "asked_by": "Someone who watches over contracts and rules",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The law, official guidance, contracts, privacy and compliance records, drafts and calendars are read side by side. The answer lists each duty with its deadline, its owner and what already meets it.",
+   "steps": [
+    {
+     "id": "law",
+     "kind": "read",
+     "connector": "global-law-connector",
+     "tool": "find_provision",
+     "label": "Find the parts of the law that apply",
+     "short": "the law",
+     "after": []
+    },
+    {
+     "id": "gui",
+     "kind": "read",
+     "connector": "legal-peripherals-mcp",
+     "tool": "legal_get_regulation",
+     "label": "Read the official guidance",
+     "short": "the guidance",
+     "after": []
+    },
+    {
+     "id": "con",
+     "kind": "read",
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_list_documents",
+     "label": "Find the signed contracts",
+     "short": "the contracts",
+     "after": []
+    },
+    {
+     "id": "pdf",
+     "kind": "read",
+     "connector": "stirlingpdf-agent",
+     "tool": "stirlingpdf_get_status",
+     "label": "Check that scanned contracts can be turned into text",
+     "short": "the scan service",
+     "after": []
+    },
+    {
+     "id": "priv",
+     "kind": "read",
+     "connector": "onetrust-api",
+     "tool": "onetrust_find_all_issues_by_filter_using_post",
+     "label": "Read the open privacy issues",
+     "short": "the privacy issues",
+     "after": []
+    },
+    {
+     "id": "ctl",
+     "kind": "read",
+     "connector": "ciso-assistant-api",
+     "tool": "ciso_assistant_api_risk_scenarios_list",
+     "label": "Read the safeguards we already have",
+     "short": "the safeguards",
+     "after": []
+    },
+    {
+     "id": "dra",
+     "kind": "read",
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_search_files",
+     "label": "Find the drafts and older versions",
+     "short": "the drafts",
+     "after": []
+    },
+    {
+     "id": "cal",
+     "kind": "read",
+     "connector": "microsoft-agent",
+     "tool": "microsoft_get_calendar_view",
+     "label": "Read the deadlines already in the calendar",
+     "short": "the calendar",
+     "after": []
+    },
+    {
+     "id": "duty",
+     "kind": "reason",
+     "label": "List each duty with the sentence it comes from",
+     "short": "the duties",
+     "after": [
+      "law",
+      "gui",
+      "con",
+      "pdf",
+      "dra"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "met",
+     "kind": "reason",
+     "label": "Mark which duties are already met",
+     "short": "the open duties",
+     "after": [
+      "duty",
+      "priv",
+      "ctl"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "when",
+     "kind": "reason",
+     "label": "Give each open duty a deadline and an owner",
+     "short": "the plan",
+     "after": [
+      "met",
+      "cal"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer is a list of duties, each with the sentence that creates it.",
+    "statements": [
+     {
+      "text": "Each duty quotes the law or the contract it comes from.",
+      "from": [
+       "duty"
+      ]
+     },
+     {
+      "text": "A duty counts as met only when a safeguard or a record shows it.",
+      "from": [
+       "met"
+      ]
+     },
+     {
+      "text": "Each open duty has a deadline and a proposed owner.",
+      "from": [
+       "when"
+      ]
+     },
+     {
+      "text": "Where the law and a contract say different things, both are shown.",
+      "from": [
+       "duty"
+      ]
+     }
+    ]
+   },
+   "run_note": "This is not legal advice. Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q15"
+   ]
+  },
+  {
+   "id": "write-the-family-history",
+   "title": "Write our family history from what survives",
+   "question": "Write our family history from what survives: the tree, the photos, the published books, the web pages and the letters. Which statements have a source, and what is still missing?",
+   "asked_by": "Someone who collects the history of a family",
+   "who": [
+    "home",
+    "research"
+   ],
+   "wants": [
+    "find-out",
+    "learn"
+   ],
+   "summary": "The tree, photos, places, books, web searches and kept pages are read side by side. The answer is a draft history in which every statement names its source, and a list of gaps.",
+   "steps": [
+    {
+     "id": "tree",
+     "kind": "read",
+     "connector": "gramps-mcp",
+     "tool": "gramps_get_person_timeline",
+     "label": "Read the people and their dates",
+     "short": "the tree",
+     "after": []
+    },
+    {
+     "id": "pic",
+     "kind": "read",
+     "connector": "immich-api",
+     "tool": "immich_asset_tags",
+     "label": "Find the photos of these people",
+     "short": "the photos",
+     "after": [
+      "tree"
+     ]
+    },
+    {
+     "id": "geo",
+     "kind": "read",
+     "connector": "world-reference-mcp",
+     "tool": "geocode_place_search",
+     "label": "Find the places under their old and new names",
+     "short": "the places",
+     "after": [
+      "tree"
+     ]
+    },
+    {
+     "id": "pap",
+     "kind": "read",
+     "connector": "scholarx",
+     "tool": "paper_search",
+     "label": "Search published local histories",
+     "short": "the published histories",
+     "after": [
+      "tree"
+     ]
+    },
+    {
+     "id": "web",
+     "kind": "read",
+     "connector": "searxng-mcp",
+     "tool": "web_search",
+     "label": "Search the open web for the names and places",
+     "short": "the web results",
+     "after": [
+      "tree"
+     ]
+    },
+    {
+     "id": "sec",
+     "kind": "read",
+     "connector": "lucerna-mcp",
+     "tool": "lucerna_search",
+     "label": "Search our own collected documents",
+     "short": "the collected documents",
+     "after": [
+      "tree"
+     ]
+    },
+    {
+     "id": "soc",
+     "kind": "read",
+     "connector": "pulselink-mcp",
+     "tool": "pulse_search",
+     "label": "Search public posts about the places",
+     "short": "the public posts",
+     "after": [
+      "tree"
+     ]
+    },
+    {
+     "id": "page",
+     "kind": "read",
+     "connector": "webarchiver",
+     "tool": "web_extract",
+     "label": "Read the pages that name the family",
+     "short": "the pages",
+     "after": [
+      "web"
+     ]
+    },
+    {
+     "id": "snap",
+     "kind": "read",
+     "connector": "archivebox-api",
+     "tool": "archivebox_get_snapshots",
+     "label": "Find kept copies of pages that are gone",
+     "short": "the kept copies",
+     "after": []
+    },
+    {
+     "id": "feed",
+     "kind": "read",
+     "connector": "freshrss-agent",
+     "tool": "freshrss_subscription_list",
+     "label": "Check the feeds on local history",
+     "short": "the feeds",
+     "after": []
+    },
+    {
+     "id": "match",
+     "kind": "reason",
+     "label": "Match people, places and dates over all sources",
+     "short": "the matched facts",
+     "after": [
+      "tree",
+      "pic",
+      "geo",
+      "pap",
+      "web",
+      "sec",
+      "soc",
+      "page",
+      "snap",
+      "feed"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "doubt",
+     "kind": "reason",
+     "label": "List statements that contradict each other or have no source",
+     "short": "the doubts",
+     "after": [
+      "match"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "text",
+     "kind": "reason",
+     "label": "Write the history with the source of each statement",
+     "short": "the history",
+     "after": [
+      "match",
+      "doubt"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer is a draft history, and every statement in it names its source.",
+    "statements": [
+     {
+      "text": "Each person has a short life with dates, places and photos, as far as sources exist.",
+      "from": [
+       "text"
+      ]
+     },
+     {
+      "text": "Statements that contradict each other are shown side by side.",
+      "from": [
+       "doubt"
+      ]
+     },
+     {
+      "text": "People who only share a name are kept apart until something proves that they are the same.",
+      "from": [
+       "match"
+      ]
+     },
+     {
+      "text": "The gaps are listed with the place where an answer might be found.",
+      "from": [
+       "doubt"
+      ]
+     }
+    ]
+   },
+   "run_note": "People who are alive are left out unless you ask for them by name. Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q16"
+   ]
+  },
+  {
+   "id": "run-the-household-week",
+   "title": "Plan the household's week: meals, money and trips",
+   "question": "Plan our week: meals for everyone's diet within the food budget, the school runs, the family calendar and the weather. What will it cost, and where can we save?",
+   "asked_by": "Someone who runs a household",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Recipes, training, family and work calendars, the house, weather, transport and group orders are read side by side. The answer is a week plan with its cost.",
+   "steps": [
+    {
+     "id": "meal",
+     "kind": "read",
+     "connector": "mealie-mcp",
+     "tool": "mealie_get_households_mealplans",
+     "label": "Read the meal plan and the recipes",
+     "short": "the meal plan",
+     "after": []
+    },
+    {
+     "id": "body",
+     "kind": "read",
+     "connector": "wger-agent",
+     "tool": "wger_get_days",
+     "label": "Read the training days that change what people need",
+     "short": "the training days",
+     "after": []
+    },
+    {
+     "id": "fam",
+     "kind": "read",
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_list_events",
+     "label": "Read the family calendar",
+     "short": "the family calendar",
+     "after": []
+    },
+    {
+     "id": "work",
+     "kind": "read",
+     "connector": "microsoft-agent",
+     "tool": "microsoft_get_calendar_view",
+     "label": "Read the work appointments",
+     "short": "the work calendar",
+     "after": []
+    },
+    {
+     "id": "home",
+     "kind": "read",
+     "connector": "home-assistant-agent",
+     "tool": "home_assistant_get_calendar_events",
+     "label": "Read what the house needs this week",
+     "short": "the house tasks",
+     "after": []
+    },
+    {
+     "id": "sky",
+     "kind": "read",
+     "connector": "weather-observations-mcp",
+     "tool": "weather_observations_get_point_observation",
+     "label": "Read the weather",
+     "short": "the weather",
+     "after": []
+    },
+    {
+     "id": "bus",
+     "kind": "read",
+     "connector": "transit-mobility-mcp",
+     "tool": "transit_mobility_get_station_status",
+     "label": "Check the ways to school",
+     "short": "the stations",
+     "after": []
+    },
+    {
+     "id": "grp",
+     "kind": "read",
+     "connector": "listmonk-api",
+     "tool": "listmonk_get_campaigns",
+     "label": "Read the open group orders",
+     "short": "the group orders",
+     "after": []
+    },
+    {
+     "id": "post",
+     "kind": "read",
+     "connector": "postiz-agent",
+     "tool": "postiz_find_slot",
+     "label": "Find a time to announce the next group order",
+     "short": "the free time",
+     "after": [
+      "grp"
+     ]
+    },
+    {
+     "id": "eat",
+     "kind": "reason",
+     "label": "Choose the meals for each day and write the shopping list",
+     "short": "the meals",
+     "after": [
+      "meal",
+      "body",
+      "fam"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "run",
+     "kind": "reason",
+     "label": "Match the school runs with appointments and weather",
+     "short": "the trips",
+     "after": [
+      "fam",
+      "work",
+      "sky",
+      "bus"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "sum",
+     "kind": "reason",
+     "label": "Add up the cost and find what can be saved",
+     "short": "the cost",
+     "after": [
+      "eat",
+      "grp"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "week",
+     "kind": "reason",
+     "label": "Put meals, trips and tasks into one week",
+     "short": "the week",
+     "after": [
+      "eat",
+      "run",
+      "sum",
+      "home",
+      "post"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer is a plan for the week with its cost. Nothing has been ordered.",
+    "statements": [
+     {
+      "text": "Each day has its meals, trips and tasks, and clashes are marked.",
+      "from": [
+       "week"
+      ]
+     },
+     {
+      "text": "The shopping list says what each item is for.",
+      "from": [
+       "eat"
+      ]
+     },
+     {
+      "text": "The cost is an estimate, with the biggest savings named.",
+      "from": [
+       "sum"
+      ]
+     },
+     {
+      "text": "Each school run has a second way in case the weather or a meeting gets in between.",
+      "from": [
+       "run"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q17"
+   ]
+  },
+  {
+   "id": "where-should-the-money-go",
+   "title": "Where should the money of the next quarter go?",
+   "question": "Where should our money go next quarter: into investments, into projects or into paying off debt? Rank the choices when rates, prices and demand are uncertain.",
+   "asked_by": "Someone who decides on a company's money",
+   "who": [
+    "business"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Holdings, interest rates, budgets, sales, customers, product use and signed mandates are read side by side. The answer ranks the choices and shows what would change the order.",
+   "steps": [
+    {
+     "id": "pos",
+     "kind": "read",
+     "connector": "emerald-exchange",
+     "tool": "emerald_exchange_get_positions",
+     "label": "Read what we hold today",
+     "short": "the holdings",
+     "after": []
+    },
+    {
+     "id": "rate",
+     "kind": "read",
+     "connector": "bellwether-mcp",
+     "tool": "fred_series_observations",
+     "label": "Read rates and prices over time",
+     "short": "the rates",
+     "after": []
+    },
+    {
+     "id": "fomc",
+     "kind": "read",
+     "connector": "bellwether-mcp",
+     "tool": "fomc_calendar_list",
+     "label": "Read when the next rate decisions fall",
+     "short": "the decision dates",
+     "after": []
+    },
+    {
+     "id": "bud",
+     "kind": "read",
+     "connector": "erpnext-agent",
+     "tool": "erpnext_list_documents",
+     "label": "Read the budgets and the debts",
+     "short": "the budgets",
+     "after": []
+    },
+    {
+     "id": "deal",
+     "kind": "read",
+     "connector": "salesforce-agent",
+     "tool": "salesforce_admin_list_reports",
+     "label": "Read the reports on expected sales",
+     "short": "the expected sales",
+     "after": []
+    },
+    {
+     "id": "co",
+     "kind": "read",
+     "connector": "twenty-mcp",
+     "tool": "twenty_find_records",
+     "label": "Read the open deals in the second customer system",
+     "short": "the open deals",
+     "after": []
+    },
+    {
+     "id": "use",
+     "kind": "read",
+     "connector": "clarity-api",
+     "tool": "clarity_get_data_export",
+     "label": "Read whether customers use the product more or less",
+     "short": "the product use",
+     "after": []
+    },
+    {
+     "id": "man",
+     "kind": "read",
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_list_documents",
+     "label": "Find the mandates that limit the choice",
+     "short": "the mandates",
+     "after": []
+    },
+    {
+     "id": "loss",
+     "kind": "read",
+     "connector": "emerald-exchange",
+     "tool": "emerald_banking_expected_loss",
+     "label": "Work out the expected loss of each choice",
+     "short": "the expected loss",
+     "after": [
+      "pos",
+      "bud"
+     ]
+    },
+    {
+     "id": "dem",
+     "kind": "reason",
+     "label": "Estimate the demand from sales and use",
+     "short": "the demand",
+     "after": [
+      "deal",
+      "co",
+      "use"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "path",
+     "kind": "reason",
+     "label": "Describe a calm, a middle and a hard course of rates",
+     "short": "the courses",
+     "after": [
+      "rate",
+      "fomc"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "rank",
+     "kind": "reason",
+     "label": "Rank the choices for each course within the mandates",
+     "short": "the ranking",
+     "after": [
+      "dem",
+      "path",
+      "loss",
+      "man"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer ranks the choices for each course of the economy.",
+    "statements": [
+     {
+      "text": "Each choice shows what it could bring and what it could lose in each course.",
+      "from": [
+       "rank"
+      ]
+     },
+     {
+      "text": "The fact that would change the order most is named.",
+      "from": [
+       "rank"
+      ]
+     },
+     {
+      "text": "A choice that a mandate forbids is left out, with the sentence that forbids it.",
+      "from": [
+       "rank"
+      ]
+     },
+     {
+      "text": "Where the two customer systems disagree about demand, both figures are shown.",
+      "from": [
+       "dem"
+      ]
+     }
+    ]
+   },
+   "run_note": "This is not financial advice. Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q18"
+   ]
+  },
+  {
+   "id": "where-the-work-really-goes",
+   "title": "Our processes keep missing their targets: where does the work really go?",
+   "question": "Our service and change processes keep missing their targets. Follow the real events: where does the work wait, which steps are skipped or repeated, and what should we change first?",
+   "asked_by": "Someone who is responsible for how work flows",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Process models, tickets, plans, events, audit tables, agent runs and business documents are read side by side. The answer shows the real path of the work next to the plan and ranks the changes.",
+   "steps": [
+    {
+     "id": "model",
+     "kind": "read",
+     "connector": "camunda-mcp",
+     "tool": "camunda7_get_process_definition_bpmn20_xml_by_key",
+     "label": "Read the process as it was planned",
+     "short": "the planned process",
+     "after": []
+    },
+    {
+     "id": "inc",
+     "kind": "read",
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_incidents",
+     "label": "Read the tickets with their times",
+     "short": "the tickets",
+     "after": []
+    },
+    {
+     "id": "jira",
+     "kind": "read",
+     "connector": "atlassian-agent",
+     "tool": "jira_bulk_fetch_issues",
+     "label": "Read the handovers of the delivery work",
+     "short": "the handovers",
+     "after": []
+    },
+    {
+     "id": "cyc",
+     "kind": "read",
+     "connector": "plane-agent",
+     "tool": "plane_list_cycles",
+     "label": "Read planned against finished work",
+     "short": "the work cycles",
+     "after": []
+    },
+    {
+     "id": "ev",
+     "kind": "read",
+     "connector": "kafka-mcp",
+     "tool": "kafka_list_topics",
+     "label": "Find the event feeds of the tools",
+     "short": "the event feeds",
+     "after": []
+    },
+    {
+     "id": "aud",
+     "kind": "read",
+     "connector": "sql-mcp",
+     "tool": "sql_list_tables",
+     "label": "Find the audit tables of the tools",
+     "short": "the audit tables",
+     "after": []
+    },
+    {
+     "id": "llm",
+     "kind": "read",
+     "connector": "langfuse-agent",
+     "tool": "langfuse_observations_get_many",
+     "label": "Read the steps that agents did",
+     "short": "the agents' steps",
+     "after": []
+    },
+    {
+     "id": "set",
+     "kind": "read",
+     "connector": "data-science-mcp",
+     "tool": "describe_dataset",
+     "label": "Read the collected event log",
+     "short": "the event log",
+     "after": []
+    },
+    {
+     "id": "kpi",
+     "kind": "read",
+     "connector": "grafana-mcp",
+     "tool": "grafana_get_dashboard_panel_queries",
+     "label": "Read how the targets are measured",
+     "short": "the targets",
+     "after": []
+    },
+    {
+     "id": "erp",
+     "kind": "read",
+     "connector": "erpnext-agent",
+     "tool": "erpnext_list_documents",
+     "label": "Read the states of the business documents",
+     "short": "the documents",
+     "after": []
+    },
+    {
+     "id": "chat",
+     "kind": "read",
+     "connector": "mattermost-mcp",
+     "tool": "mattermost_get_all_channels",
+     "label": "Find the channels of the process owners",
+     "short": "the channels",
+     "after": []
+    },
+    {
+     "id": "up",
+     "kind": "read",
+     "connector": "uptime-kuma-agent",
+     "tool": "uptime_kuma_get_monitor_beats",
+     "label": "Read when the tools themselves were down",
+     "short": "the outages",
+     "after": []
+    },
+    {
+     "id": "real",
+     "kind": "reason",
+     "label": "Rebuild the real path of the work from the events",
+     "short": "the real path",
+     "after": [
+      "inc",
+      "jira",
+      "cyc",
+      "ev",
+      "aud",
+      "llm",
+      "set",
+      "erp"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "diff",
+     "kind": "reason",
+     "label": "Compare the real path with the planned one",
+     "short": "the deviations",
+     "after": [
+      "real",
+      "model"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "wait",
+     "kind": "reason",
+     "label": "Measure where the work waits and take out the outages",
+     "short": "the waiting times",
+     "after": [
+      "real",
+      "up",
+      "kpi"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "do",
+     "kind": "reason",
+     "label": "Rank the changes by the time each one saves and draft a note to each owner",
+     "short": "the changes",
+     "after": [
+      "diff",
+      "wait",
+      "chat"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer shows the real path of the work, and where it differs from the plan.",
+    "statements": [
+     {
+      "text": "The longest waits are named with the step before and after them.",
+      "from": [
+       "wait"
+      ]
+     },
+     {
+      "text": "Skipped and repeated steps are listed with examples that you can open.",
+      "from": [
+       "diff"
+      ]
+     },
+     {
+      "text": "Time lost because a tool was down is counted apart.",
+      "from": [
+       "wait"
+      ]
+     },
+     {
+      "text": "The changes are ranked by the time they could save, with the doubt written beside it.",
+      "from": [
+       "do"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q19"
+   ]
+  },
+  {
+   "id": "customer-promises-behind-a-change",
+   "title": "Which promises to customers does this change put at risk?",
+   "question": "Before this change goes live: which services does it touch, which customers rely on them, what did we promise those customers, and who should know?",
+   "asked_by": "Someone who releases software that customers depend on",
+   "who": [
+    "platform",
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The change, the tables and feeds it touches, the running service, the customers, their contracts and the open work are read side by side. The answer lists each promise at risk with the reason.",
+   "steps": [
+    {
+     "id": "mr",
+     "kind": "read",
+     "connector": "gitlab-api",
+     "tool": "gitlab_get_merge_requests",
+     "label": "Read the change and what it touches",
+     "short": "the change",
+     "after": []
+    },
+    {
+     "id": "pr",
+     "kind": "read",
+     "connector": "github-agent",
+     "tool": "github_get_pull_requests",
+     "label": "Read the mirrored change and its checks",
+     "short": "the mirrored change",
+     "after": []
+    },
+    {
+     "id": "tab",
+     "kind": "read",
+     "connector": "sql-mcp",
+     "tool": "sql_list_tables",
+     "label": "Find the tables the changed code reads and writes",
+     "short": "the tables",
+     "after": [
+      "mr"
+     ]
+    },
+    {
+     "id": "top",
+     "kind": "read",
+     "connector": "kafka-mcp",
+     "tool": "kafka_list_topics",
+     "label": "Find the feeds the changed code writes to",
+     "short": "the feeds",
+     "after": [
+      "mr"
+     ]
+    },
+    {
+     "id": "doc",
+     "kind": "read",
+     "connector": "documentdb-mcp",
+     "tool": "documentdb_list_collections",
+     "label": "Find the document collections it touches",
+     "short": "the collections",
+     "after": [
+      "mr"
+     ]
+    },
+    {
+     "id": "alert",
+     "kind": "read",
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_get_alerts",
+     "label": "Read the alerts of the touched services",
+     "short": "the alerts",
+     "after": []
+    },
+    {
+     "id": "llm",
+     "kind": "read",
+     "connector": "langfuse-agent",
+     "tool": "langfuse_annotation_queues_list_queues",
+     "label": "Read the reviewed agent runs of these services",
+     "short": "the agent runs",
+     "after": []
+    },
+    {
+     "id": "up",
+     "kind": "read",
+     "connector": "uptime-kuma-agent",
+     "tool": "uptime_kuma_get_monitors",
+     "label": "Read how reliable each service was",
+     "short": "the uptime",
+     "after": []
+    },
+    {
+     "id": "deal",
+     "kind": "read",
+     "connector": "salesforce-agent",
+     "tool": "salesforce_admin_list_reports",
+     "label": "Read which contracts promise a service level",
+     "short": "the contracts",
+     "after": []
+    },
+    {
+     "id": "opp",
+     "kind": "read",
+     "connector": "twenty-mcp",
+     "tool": "twenty_get_opportunity",
+     "label": "Read the open deals with the same customers",
+     "short": "the open deals",
+     "after": [
+      "deal"
+     ]
+    },
+    {
+     "id": "chg",
+     "kind": "read",
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_change_request",
+     "label": "Read the open changes and complaints of these services",
+     "short": "the change records",
+     "after": []
+    },
+    {
+     "id": "page",
+     "kind": "read",
+     "connector": "atlassian-agent",
+     "tool": "confluence_get_page_by_id",
+     "label": "Read the page that states our promises",
+     "short": "the promises",
+     "after": []
+    },
+    {
+     "id": "task",
+     "kind": "read",
+     "connector": "plane-agent",
+     "tool": "plane_advanced_search_work_items",
+     "label": "Read the tasks of this release",
+     "short": "the release tasks",
+     "after": []
+    },
+    {
+     "id": "chat",
+     "kind": "read",
+     "connector": "mattermost-mcp",
+     "tool": "mattermost_get_all_channels",
+     "label": "Find the channel of each account owner",
+     "short": "the channels",
+     "after": []
+    },
+    {
+     "id": "touch",
+     "kind": "reason",
+     "label": "List the services that the change touches",
+     "short": "the touched services",
+     "after": [
+      "mr",
+      "pr",
+      "tab",
+      "top",
+      "doc"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "cust",
+     "kind": "reason",
+     "label": "Match those services to customers and to what was promised",
+     "short": "the promises at risk",
+     "after": [
+      "touch",
+      "deal",
+      "opp",
+      "page"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "tell",
+     "kind": "reason",
+     "label": "Rate each risk and draft what each account owner should know",
+     "short": "the notice",
+     "after": [
+      "cust",
+      "alert",
+      "llm",
+      "up",
+      "chg",
+      "task",
+      "chat"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer lists the promises at risk, each with the way from the change to the customer.",
+    "statements": [
+     {
+      "text": "Each promise at risk names the customer, the service and the part of the change that causes it.",
+      "from": [
+       "cust"
+      ]
+     },
+     {
+      "text": "Services that were already unstable are marked, because they leave less room.",
+      "from": [
+       "tell"
+      ]
+     },
+     {
+      "text": "A draft for each account owner is ready; nothing has been sent.",
+      "from": [
+       "tell"
+      ]
+     },
+     {
+      "text": "A touched part that leads to no known customer is listed as well.",
+      "from": [
+       "touch"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q2"
+   ]
+  },
+  {
+   "id": "one-change-every-consequence",
+   "title": "One change, every consequence: ship it, stage it or take it back",
+   "question": "This change touches the build, the way we deploy and one of our written rules. Follow it from the commit to the running service: what does it affect, do the checks agree, and should we ship it, stage it or take it back?",
+   "asked_by": "Someone who decides whether a change goes live",
+   "who": [
+    "platform",
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The code change, its image, its rules, the architecture, the change record, the running service and the customer contracts are read side by side. The answer is a recommendation with every reason.",
+   "steps": [
+    {
+     "id": "pr",
+     "kind": "read",
+     "connector": "github-agent",
+     "tool": "github_get_pull_request",
+     "label": "Read the change and its commits",
+     "short": "the change",
+     "after": []
+    },
+    {
+     "id": "mr",
+     "kind": "read",
+     "connector": "gitlab-api",
+     "tool": "gitlab_get_merge_request_pipelines",
+     "label": "Read the checks of the mirrored change",
+     "short": "the checks",
+     "after": [
+      "pr"
+     ]
+    },
+    {
+     "id": "repo",
+     "kind": "read",
+     "connector": "repository-manager",
+     "tool": "repository_manager_list_branches",
+     "label": "Read where the change stands in the repositories",
+     "short": "the branches",
+     "after": []
+    },
+    {
+     "id": "img",
+     "kind": "read",
+     "connector": "dockerhub-api",
+     "tool": "dockerhub_scout_get_image_summary",
+     "label": "Read the known weaknesses of the built image",
+     "short": "the image",
+     "after": []
+    },
+    {
+     "id": "alert",
+     "kind": "read",
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_get_alerts",
+     "label": "Read the alerts since the change",
+     "short": "the alerts",
+     "after": []
+    },
+    {
+     "id": "proof",
+     "kind": "read",
+     "connector": "lean-mcp",
+     "tool": "lean_check_statement",
+     "label": "Check the proof that belongs to the rule",
+     "short": "the proof",
+     "after": [
+      "pr"
+     ]
+    },
+    {
+     "id": "proc",
+     "kind": "read",
+     "connector": "aris-mcp",
+     "tool": "aris_get_model",
+     "label": "Read the business process that the change touches",
+     "short": "the process",
+     "after": []
+    },
+    {
+     "id": "app",
+     "kind": "read",
+     "connector": "leanix-agent",
+     "tool": "leanix_get_factsheets",
+     "label": "Read what depends on the application",
+     "short": "the dependent applications",
+     "after": []
+    },
+    {
+     "id": "gov",
+     "kind": "read",
+     "connector": "egeria-mcp",
+     "tool": "egeria_list_governance_definitions",
+     "label": "Read the governance rules for this data",
+     "short": "the governance rules",
+     "after": []
+    },
+    {
+     "id": "task",
+     "kind": "read",
+     "connector": "plane-agent",
+     "tool": "plane_advanced_search_work_items",
+     "label": "Read the tasks behind the change",
+     "short": "the tasks",
+     "after": []
+    },
+    {
+     "id": "page",
+     "kind": "read",
+     "connector": "atlassian-agent",
+     "tool": "confluence_get_page_by_id",
+     "label": "Read the runbook and the decision",
+     "short": "the runbook",
+     "after": []
+    },
+    {
+     "id": "chg",
+     "kind": "read",
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_change_request",
+     "label": "Read the change record",
+     "short": "the change record",
+     "after": []
+    },
+    {
+     "id": "chat",
+     "kind": "read",
+     "connector": "mattermost-mcp",
+     "tool": "mattermost_get_all_channels",
+     "label": "Find the channel that must hear about it",
+     "short": "the channel",
+     "after": []
+    },
+    {
+     "id": "up",
+     "kind": "read",
+     "connector": "uptime-kuma-agent",
+     "tool": "uptime_kuma_get_monitor_beats",
+     "label": "Read whether the service stayed up",
+     "short": "the uptime",
+     "after": []
+    },
+    {
+     "id": "panel",
+     "kind": "read",
+     "connector": "grafana-mcp",
+     "tool": "grafana_get_dashboard_panel_queries",
+     "label": "Read what the dashboards measure for this service",
+     "short": "the measurements",
+     "after": []
+    },
+    {
+     "id": "llm",
+     "kind": "read",
+     "connector": "langfuse-agent",
+     "tool": "langfuse_annotation_queues_list_queue_items",
+     "label": "Read the reviewed agent runs on the new version",
+     "short": "the agent runs",
+     "after": []
+    },
+    {
+     "id": "deal",
+     "kind": "read",
+     "connector": "salesforce-agent",
+     "tool": "salesforce_admin_list_reports",
+     "label": "Read the reports on the contracts this service carries",
+     "short": "the contracts",
+     "after": []
+    },
+    {
+     "id": "reach",
+     "kind": "reason",
+     "label": "List everything the change reaches, from code to customer",
+     "short": "the reach",
+     "after": [
+      "pr",
+      "repo",
+      "img",
+      "proc",
+      "app",
+      "gov",
+      "deal"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "agree",
+     "kind": "reason",
+     "label": "Compare the rule, the proof, the checks and the running service",
+     "short": "the comparison",
+     "after": [
+      "mr",
+      "proof",
+      "page",
+      "alert",
+      "up",
+      "panel",
+      "llm",
+      "gov"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "say_it",
+     "kind": "reason",
+     "label": "Recommend to ship, stage or take back, with the reasons",
+     "short": "the recommendation",
+     "after": [
+      "reach",
+      "agree",
+      "task",
+      "chg",
+      "chat"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer is one recommendation, and the change itself has not been touched.",
+    "statements": [
+     {
+      "text": "The recommendation is to ship, to stage or to take back, and each reason names its source.",
+      "from": [
+       "say_it"
+      ]
+     },
+     {
+      "text": "Everything the change reaches is listed, from the image to the customer contracts.",
+      "from": [
+       "reach"
+      ]
+     },
+     {
+      "text": "Where the written rule, the proof and the running service disagree, both sides are shown.",
+      "from": [
+       "agree"
+      ]
+     },
+     {
+      "text": "A check that did not run is reported as missing, never as passed.",
+      "from": [
+       "agree"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q20"
+   ]
+  },
+  {
+   "id": "leader-leaves-today",
+   "title": "A leader leaves today: what still hangs on that person?",
+   "question": "A member of our leadership leaves today. Which accounts, tokens, vault entries, files, running services and duties still depend on that person, what do our rules require, and how do we close it without breaking a service?",
+   "asked_by": "Someone who runs identity and access for a company",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Directory, identity systems, secret stores, code, registry, cluster, files, privacy and compliance records are read side by side. The answer lists what depends on the person and a safe order to hand it over.",
+   "steps": [
+    {
+     "id": "dir",
+     "kind": "read",
+     "connector": "microsoft-agent",
+     "tool": "microsoft_list_risky_users",
+     "label": "Read the directory's warnings about the account",
+     "short": "the directory warnings",
+     "after": []
+    },
+    {
+     "id": "idp",
+     "kind": "read",
+     "connector": "keycloak-agent",
+     "tool": "keycloak_find_user_by_email",
+     "label": "Find the person's account in the sign-in system",
+     "short": "the account",
+     "after": []
+    },
+    {
+     "id": "okta",
+     "kind": "read",
+     "connector": "okta-agent",
+     "tool": "okta_list_user_apps",
+     "label": "List the applications the person can open",
+     "short": "the applications",
+     "after": []
+    },
+    {
+     "id": "vault",
+     "kind": "read",
+     "connector": "vaultwarden-mcp",
+     "tool": "vaultwarden_ciphers_list_items",
+     "label": "List the shared vault entries, by name only",
+     "short": "the vault entries",
+     "after": []
+    },
+    {
+     "id": "sec",
+     "kind": "read",
+     "connector": "openbao-mcp",
+     "tool": "openbao_kv2_list_metadata",
+     "label": "List the stored service secrets the person looked after, by name only",
+     "short": "the service secrets",
+     "after": []
+    },
+    {
+     "id": "code",
+     "kind": "read",
+     "connector": "github-agent",
+     "tool": "github_get_collaborators",
+     "label": "Read which repositories the person can write to",
+     "short": "the repositories",
+     "after": []
+    },
+    {
+     "id": "reg",
+     "kind": "read",
+     "connector": "dockerhub-api",
+     "tool": "dockerhub_get_access_tokens",
+     "label": "List the registry tokens and their last use",
+     "short": "the registry tokens",
+     "after": []
+    },
+    {
+     "id": "dep",
+     "kind": "read",
+     "connector": "container-manager-mcp",
+     "tool": "cm_multi_context_list_deployments",
+     "label": "List the running services that use those tokens",
+     "short": "the services",
+     "after": [
+      "reg",
+      "sec"
+     ]
+    },
+    {
+     "id": "ctr",
+     "kind": "read",
+     "connector": "portainer-agent",
+     "tool": "portainer_list_containers",
+     "label": "List the containers outside the cluster",
+     "short": "the containers",
+     "after": []
+    },
+    {
+     "id": "ssh",
+     "kind": "read",
+     "connector": "tunnel-manager",
+     "tool": "tm_remote_test_key_auth",
+     "label": "Check on which hosts the person's key still works",
+     "short": "the host access",
+     "after": []
+    },
+    {
+     "id": "file",
+     "kind": "read",
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_search_files",
+     "label": "Find the files the person owns or shares",
+     "short": "the files",
+     "after": []
+    },
+    {
+     "id": "priv",
+     "kind": "read",
+     "connector": "onetrust-api",
+     "tool": "onetrust_get_data_subject_details_v4",
+     "label": "Read the requests and consents that name the person",
+     "short": "the privacy records",
+     "after": []
+    },
+    {
+     "id": "ctl",
+     "kind": "read",
+     "connector": "ciso-assistant-api",
+     "tool": "ciso_assistant_api_compliance_assessments_list",
+     "label": "Read what the rules require when someone leaves",
+     "short": "the rules",
+     "after": []
+    },
+    {
+     "id": "duty",
+     "kind": "read",
+     "connector": "legal-peripherals-mcp",
+     "tool": "legal_list_regulations",
+     "label": "Look up the duties that go on after leaving",
+     "short": "the duties",
+     "after": []
+    },
+    {
+     "id": "know",
+     "kind": "read",
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_knowledge_articles",
+     "label": "Find the handover articles the person wrote",
+     "short": "the handover articles",
+     "after": []
+    },
+    {
+     "id": "chat",
+     "kind": "read",
+     "connector": "mattermost-mcp",
+     "tool": "mattermost_get_all_channels",
+     "label": "Find the channels that need a new owner",
+     "short": "the channels",
+     "after": []
+    },
+    {
+     "id": "hang",
+     "kind": "reason",
+     "label": "Match the person to every login, secret, file and service",
+     "short": "what depends on the person",
+     "after": [
+      "dir",
+      "idp",
+      "okta",
+      "vault",
+      "sec",
+      "code",
+      "reg",
+      "dep",
+      "ctr",
+      "ssh",
+      "file",
+      "chat"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "must",
+     "kind": "reason",
+     "label": "Compare that with what the rules and duties require",
+     "short": "the requirements",
+     "after": [
+      "ctl",
+      "duty",
+      "priv",
+      "know"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "order",
+     "kind": "reason",
+     "label": "Order the handover so that each service keeps a working login",
+     "short": "the handover plan",
+     "after": [
+      "hang",
+      "must"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer is a handover plan. No account has been closed.",
+    "statements": [
+     {
+      "text": "Each login, secret, file and service that depends on the person has a proposed new owner.",
+      "from": [
+       "hang",
+       "order"
+      ]
+     },
+     {
+      "text": "A service that would stop when an account closes is marked, with what must be replaced first.",
+      "from": [
+       "order"
+      ]
+     },
+     {
+      "text": "Each rule that applies is shown with what already meets it and what is open.",
+      "from": [
+       "must"
+      ]
+     },
+     {
+      "text": "Whatever could not be checked is on the list as open.",
+      "from": [
+       "order"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q21"
+   ]
+  },
+  {
+   "id": "the-seedling-bench",
+   "title": "Raise seedlings on a bench that looks after itself",
+   "question": "I want a seedling bench with light, mist, heat and a camera. Does my design work, how are the seedlings doing, and which tray is ready to be planted out?",
+   "asked_by": "Someone who raises plants at home",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out",
+    "learn"
+   ],
+   "summary": "The bench drawing, the devices, the camera, the plant names and published studies are read side by side. The answer checks the bench and judges each tray.",
+   "steps": [
+    {
+     "id": "cad",
+     "kind": "read",
+     "connector": "craft-suite-api",
+     "tool": "cadcraft_query_entities",
+     "label": "Read the sizes of the bench and the trays",
+     "short": "the sizes",
+     "after": []
+    },
+    {
+     "id": "dev",
+     "kind": "read",
+     "connector": "home-assistant-agent",
+     "tool": "home_assistant_list_devices",
+     "label": "Read light, mist and heat",
+     "short": "the devices",
+     "after": []
+    },
+    {
+     "id": "cam",
+     "kind": "read",
+     "connector": "frigate-mcp",
+     "tool": "frigate_get_events",
+     "label": "Read what the camera saw over the trays",
+     "short": "the tray pictures",
+     "after": []
+    },
+    {
+     "id": "tax",
+     "kind": "read",
+     "connector": "world-reference-mcp",
+     "tool": "taxonomy_gbif_search",
+     "label": "Look up the exact plant",
+     "short": "the plant",
+     "after": []
+    },
+    {
+     "id": "pap",
+     "kind": "read",
+     "connector": "scholarx",
+     "tool": "paper_search",
+     "label": "Search studies on light and germination",
+     "short": "the studies",
+     "after": [
+      "tax"
+     ]
+    },
+    {
+     "id": "fit",
+     "kind": "reason",
+     "label": "Check whether light and mist reach each tray",
+     "short": "the bench check",
+     "after": [
+      "cad",
+      "dev"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "grow",
+     "kind": "reason",
+     "label": "Compare the trays with what the studies expect",
+     "short": "the growth",
+     "after": [
+      "cam",
+      "pap",
+      "dev"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "when",
+     "kind": "reason",
+     "label": "Say which tray can be planted out and what the others need",
+     "short": "the next steps",
+     "after": [
+      "fit",
+      "grow"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer judges each tray and says what to change on the bench.",
+    "statements": [
+     {
+      "text": "Trays that get too little light or mist are named.",
+      "from": [
+       "fit"
+      ]
+     },
+     {
+      "text": "Each tray is compared with what is normal for this plant at its age.",
+      "from": [
+       "grow"
+      ]
+     },
+     {
+      "text": "The next step for each tray is given with the sign to wait for.",
+      "from": [
+       "when"
+      ]
+     },
+     {
+      "text": "Advice that rests on a study names it; the rest is marked as experience.",
+      "from": [
+       "grow"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q22"
+   ]
+  },
+  {
+   "id": "a-home-robot-did-not-finish",
+   "title": "A home robot did not finish its round last night",
+   "question": "A home robot did not finish its round last night. Which robot and which room, what did the sensors and cameras record, and what should we change?",
+   "asked_by": "Someone with several robots and smart devices at home",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Devices, cameras, logs, remote access, monitors and measurements are read side by side. The answer shows what stopped the robot and what to change.",
+   "steps": [
+    {
+     "id": "dev",
+     "kind": "read",
+     "connector": "home-assistant-agent",
+     "tool": "home_assistant_list_devices",
+     "label": "Read the robots, their docks and their rooms",
+     "short": "the robots",
+     "after": []
+    },
+    {
+     "id": "ev",
+     "kind": "read",
+     "connector": "home-assistant-agent",
+     "tool": "home_assistant_list_events",
+     "label": "Read what the devices reported last night",
+     "short": "the device events",
+     "after": []
+    },
+    {
+     "id": "cam",
+     "kind": "read",
+     "connector": "frigate-mcp",
+     "tool": "frigate_get_events",
+     "label": "Read what the cameras saw at that time",
+     "short": "the camera events",
+     "after": []
+    },
+    {
+     "id": "svc",
+     "kind": "read",
+     "connector": "systems-manager",
+     "tool": "query_system_logs",
+     "label": "Read the log of the machine that plans the rounds",
+     "short": "the planning log",
+     "after": []
+    },
+    {
+     "id": "tun",
+     "kind": "read",
+     "connector": "tunnel-manager",
+     "tool": "tunnel_manager_list_hosts",
+     "label": "Check whether that machine could be reached",
+     "short": "the hosts",
+     "after": []
+    },
+    {
+     "id": "up",
+     "kind": "read",
+     "connector": "uptime-kuma-agent",
+     "tool": "uptime_kuma_get_monitor_beats",
+     "label": "Read when its signal was missing",
+     "short": "the missing signals",
+     "after": []
+    },
+    {
+     "id": "net",
+     "kind": "read",
+     "connector": "grafana-mcp",
+     "tool": "grafana_get_dashboard_panel_queries",
+     "label": "Read the measurements of the night",
+     "short": "the measurements",
+     "after": []
+    },
+    {
+     "id": "chat",
+     "kind": "read",
+     "connector": "mattermost-mcp",
+     "tool": "mattermost_get_all_channels",
+     "label": "Find the family channel",
+     "short": "the channel",
+     "after": []
+    },
+    {
+     "id": "time",
+     "kind": "reason",
+     "label": "Line up everything that happened that night",
+     "short": "the course of the night",
+     "after": [
+      "dev",
+      "ev",
+      "cam",
+      "svc",
+      "tun",
+      "up",
+      "net"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "why",
+     "kind": "reason",
+     "label": "Name what stopped the robot",
+     "short": "the cause",
+     "after": [
+      "time"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "do",
+     "kind": "reason",
+     "label": "Propose a change and draft a note to the family",
+     "short": "the change",
+     "after": [
+      "why",
+      "chat"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer shows the course of the night and what most likely stopped the robot.",
+    "statements": [
+     {
+      "text": "The robot, the room and the time are named.",
+      "from": [
+       "time"
+      ]
+     },
+     {
+      "text": "The cause is given with the events that support it; other possible causes are listed.",
+      "from": [
+       "why"
+      ]
+     },
+     {
+      "text": "The proposed change is small and can be undone.",
+      "from": [
+       "do"
+      ]
+     },
+     {
+      "text": "Camera pictures are only pointed to, not copied.",
+      "from": [
+       "time"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q23"
+   ]
+  },
+  {
+   "id": "a-lab-sample-failed",
+   "title": "A sample failed the check overnight: repeat it or discard it?",
+   "question": "Our lab bench ran a batch overnight and a sample failed the check. Which samples are affected, what did the devices record, and should we repeat the batch or discard it?",
+   "asked_by": "Someone who runs a small laboratory",
+   "who": [
+    "research"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The bench drawing, cameras, devices, batch papers, published methods and reference data are read side by side. The answer names the affected samples and the likely cause.",
+   "steps": [
+    {
+     "id": "cad",
+     "kind": "read",
+     "connector": "craft-suite-api",
+     "tool": "cadcraft_query_entities",
+     "label": "Read the layout of the bench",
+     "short": "the layout",
+     "after": []
+    },
+    {
+     "id": "cam",
+     "kind": "read",
+     "connector": "frigate-mcp",
+     "tool": "frigate_get_events",
+     "label": "Read what the camera saw during the run",
+     "short": "the camera events",
+     "after": []
+    },
+    {
+     "id": "dev",
+     "kind": "read",
+     "connector": "home-assistant-agent",
+     "tool": "home_assistant_list_events",
+     "label": "Read temperature and movement of the devices",
+     "short": "the device events",
+     "after": []
+    },
+    {
+     "id": "doc",
+     "kind": "read",
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_list_documents",
+     "label": "Find the batch papers and the certificates",
+     "short": "the batch papers",
+     "after": []
+    },
+    {
+     "id": "pdf",
+     "kind": "read",
+     "connector": "stirlingpdf-agent",
+     "tool": "stirlingpdf_get_status",
+     "label": "Check that the papers can be turned into text",
+     "short": "the scan service",
+     "after": []
+    },
+    {
+     "id": "pap",
+     "kind": "read",
+     "connector": "scholarx",
+     "tool": "paper_search",
+     "label": "Search the published method and its limits",
+     "short": "the method",
+     "after": []
+    },
+    {
+     "id": "ref",
+     "kind": "read",
+     "connector": "world-reference-mcp",
+     "tool": "gbif_occurrence_search",
+     "label": "Look up the reference organism",
+     "short": "the reference organism",
+     "after": []
+    },
+    {
+     "id": "time",
+     "kind": "reason",
+     "label": "Line up the camera, the devices and the batch papers by time",
+     "short": "the course of the night",
+     "after": [
+      "cam",
+      "dev",
+      "doc",
+      "cad",
+      "pdf"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "norm",
+     "kind": "reason",
+     "label": "Compare the readings with the limits of the method",
+     "short": "the deviations",
+     "after": [
+      "time",
+      "pap",
+      "ref"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "who",
+     "kind": "reason",
+     "label": "List the samples that shared the fault",
+     "short": "the affected samples",
+     "after": [
+      "time",
+      "norm"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "do",
+     "kind": "reason",
+     "label": "Recommend to repeat or to discard, with the reasons",
+     "short": "the recommendation",
+     "after": [
+      "who",
+      "norm"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer shows what happened during the night and which samples it touched.",
+    "statements": [
+     {
+      "text": "The first reading outside its limits is named with its time.",
+      "from": [
+       "norm"
+      ]
+     },
+     {
+      "text": "Each affected sample is listed with the reason; the others are cleared by name.",
+      "from": [
+       "who"
+      ]
+     },
+     {
+      "text": "The recommendation says what would have to be true for a repeat to be useful.",
+      "from": [
+       "do"
+      ]
+     },
+     {
+      "text": "A device that recorded nothing for a while is named, because that time cannot be judged.",
+      "from": [
+       "time"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q24"
+   ]
+  },
+  {
+   "id": "protect-the-books-when-rates-move",
+   "title": "Interest rates move: how do we protect what we hold?",
+   "question": "Interest rates are moving. Which of our holdings, contracts and limits are touched, which ways to protect them exist, and do independent calculations agree?",
+   "asked_by": "Someone who watches over a company's financial risk",
+   "who": [
+    "business"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Holdings, rates, contracts and open bills are read side by side. Several ways of protection are calculated separately and compared.",
+   "steps": [
+    {
+     "id": "pos",
+     "kind": "read",
+     "connector": "emerald-exchange",
+     "tool": "emerald_exchange_get_account_positions",
+     "label": "Read the holdings",
+     "short": "the holdings",
+     "after": []
+    },
+    {
+     "id": "cap",
+     "kind": "read",
+     "connector": "emerald-exchange",
+     "tool": "emerald_banking_capital_ratios",
+     "label": "Read how much room the limits leave",
+     "short": "the limits",
+     "after": []
+    },
+    {
+     "id": "rate",
+     "kind": "read",
+     "connector": "bellwether-mcp",
+     "tool": "fred_series_observations_asof",
+     "label": "Read the rates as they were known on each day",
+     "short": "the rates",
+     "after": []
+    },
+    {
+     "id": "fomc",
+     "kind": "read",
+     "connector": "bellwether-mcp",
+     "tool": "fomc_calendar_list",
+     "label": "Read the next rate decisions",
+     "short": "the decision dates",
+     "after": []
+    },
+    {
+     "id": "deal",
+     "kind": "read",
+     "connector": "salesforce-agent",
+     "tool": "salesforce_admin_list_reports",
+     "label": "Read the reports on contracts that depend on rates",
+     "short": "the contracts",
+     "after": []
+    },
+    {
+     "id": "bill",
+     "kind": "read",
+     "connector": "erpnext-agent",
+     "tool": "erpnext_list_documents",
+     "label": "Read the open bills and loans",
+     "short": "the bills",
+     "after": []
+    },
+    {
+     "id": "hit",
+     "kind": "reason",
+     "label": "Work out what a change of rates does to each holding and contract",
+     "short": "the effect",
+     "after": [
+      "pos",
+      "rate",
+      "fomc",
+      "deal",
+      "bill"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "way",
+     "kind": "reason",
+     "label": "Work out several ways of protection within the limits",
+     "short": "the ways of protection",
+     "after": [
+      "hit",
+      "cap"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "chk",
+     "kind": "reason",
+     "label": "Work out the same again in a second, independent way",
+     "short": "the second calculation",
+     "after": [
+      "hit",
+      "cap"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "say_so",
+     "kind": "reason",
+     "label": "Compare both and recommend a way, or none",
+     "short": "the recommendation",
+     "after": [
+      "way",
+      "chk"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer compares the ways of protection, each calculated twice.",
+    "statements": [
+     {
+      "text": "Each holding and contract shows what a change of rates would do to it.",
+      "from": [
+       "hit"
+      ]
+     },
+     {
+      "text": "Each way of protection shows its cost and what it still leaves open.",
+      "from": [
+       "way"
+      ]
+     },
+     {
+      "text": "Where the two calculations differ, no recommendation is made and the difference is shown.",
+      "from": [
+       "chk",
+       "say_so"
+      ]
+     },
+     {
+      "text": "Doing nothing is always among the choices.",
+      "from": [
+       "say_so"
+      ]
+     }
+    ]
+   },
+   "run_note": "This is not financial advice, and no trade is placed. Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q25"
+   ]
+  },
+  {
+   "id": "deliveries-before-the-storm",
+   "title": "A winter storm is coming: which deliveries still get through?",
+   "question": "A winter storm is coming. Which of our depots, roads and time windows are affected, which routes still work, and which deliveries should go out early?",
+   "asked_by": "Someone who plans deliveries in a city",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Storm warnings, stations, harbor, flights, road reports and cameras are read side by side. The answer compares the routes and lists what should go early.",
+   "steps": [
+    {
+     "id": "sky",
+     "kind": "read",
+     "connector": "weather-observations-mcp",
+     "tool": "weather_observations_get_current_storms",
+     "label": "Read the storm and its course",
+     "short": "the storm",
+     "after": []
+    },
+    {
+     "id": "warn",
+     "kind": "read",
+     "connector": "weather-observations-mcp",
+     "tool": "weather_observations_get_advisory_forecasts",
+     "label": "Read the official warnings",
+     "short": "the warnings",
+     "after": []
+    },
+    {
+     "id": "bus",
+     "kind": "read",
+     "connector": "transit-mobility-mcp",
+     "tool": "transit_mobility_get_station_status",
+     "label": "Read which stations still work",
+     "short": "the stations",
+     "after": []
+    },
+    {
+     "id": "sea",
+     "kind": "read",
+     "connector": "maritime-ais-mcp",
+     "tool": "maritime_ais_find_tide_stations",
+     "label": "Read the water level at the harbor depots",
+     "short": "the water level",
+     "after": []
+    },
+    {
+     "id": "fly",
+     "kind": "read",
+     "connector": "flight-sources-mcp",
+     "tool": "flight_sources_get_states",
+     "label": "Read whether air freight still moves",
+     "short": "the flights",
+     "after": []
+    },
+    {
+     "id": "news",
+     "kind": "read",
+     "connector": "geo-news-mcp",
+     "tool": "geo_news_get_coded_events",
+     "label": "Read reports on closed roads",
+     "short": "the closed roads",
+     "after": []
+    },
+    {
+     "id": "cam",
+     "kind": "read",
+     "connector": "public-cameras-mcp",
+     "tool": "public_cameras_get_camera_frame",
+     "label": "Look at the roads near the depots",
+     "short": "the road cameras",
+     "after": []
+    },
+    {
+     "id": "risk",
+     "kind": "reason",
+     "label": "Rate each depot and road by hour",
+     "short": "the risk per hour",
+     "after": [
+      "sky",
+      "warn",
+      "sea",
+      "news",
+      "cam"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "way",
+     "kind": "reason",
+     "label": "Work out the routes that stay open",
+     "short": "the routes",
+     "after": [
+      "risk",
+      "bus",
+      "fly"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "plan",
+     "kind": "reason",
+     "label": "List what goes early, what waits and who must hear it",
+     "short": "the delivery plan",
+     "after": [
+      "way",
+      "risk"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer is a delivery plan by hour. No order has been changed.",
+    "statements": [
+     {
+      "text": "Each depot shows from when to when it can be reached.",
+      "from": [
+       "risk"
+      ]
+     },
+     {
+      "text": "Each route has a second way, or it is marked as without one.",
+      "from": [
+       "way"
+      ]
+     },
+     {
+      "text": "Deliveries that cannot wait, such as medicine, come first.",
+      "from": [
+       "plan"
+      ]
+     },
+     {
+      "text": "The plan says which new reading would change it.",
+      "from": [
+       "plan"
+      ]
+     }
+    ]
+   },
+   "run_note": "The route is worked out by an ordinary solver; a quantum solver may only propose. Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q26"
+   ]
+  },
+  {
+   "id": "rescue-the-home-videos",
+   "title": "Rescue and index the family's home videos",
+   "question": "Our home videos are spread over tapes, phones, a recorder and web pages. What do we have, what is in danger of being lost, and how do we make all of it searchable?",
+   "asked_by": "Someone who looks after a family's memories",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Recorder, downloads, transcripts, photos, the media library, the family tree, kept pages and paper notes are read side by side. The answer is an inventory with what to save first.",
+   "steps": [
+    {
+     "id": "rec",
+     "kind": "read",
+     "connector": "hdhomerun-mcp",
+     "tool": "hdhomerun_list_recording_rules",
+     "label": "Read which recordings are planned and which were missed",
+     "short": "the recordings",
+     "after": []
+    },
+    {
+     "id": "dl",
+     "kind": "read",
+     "connector": "media-downloader",
+     "tool": "list_downloads",
+     "label": "Read which clips were already fetched",
+     "short": "the clips",
+     "after": []
+    },
+    {
+     "id": "txt",
+     "kind": "read",
+     "connector": "audio-transcriber",
+     "tool": "list_transcripts",
+     "label": "Read which videos already have a transcript",
+     "short": "the transcripts",
+     "after": []
+    },
+    {
+     "id": "pic",
+     "kind": "read",
+     "connector": "immich-api",
+     "tool": "album_metadata_sample",
+     "label": "Read the albums that hold home videos",
+     "short": "the albums",
+     "after": []
+    },
+    {
+     "id": "lib",
+     "kind": "read",
+     "connector": "jellyfin-mcp",
+     "tool": "jellyfin_get_media_folders",
+     "label": "Read which home videos can already be watched",
+     "short": "the library",
+     "after": []
+    },
+    {
+     "id": "tree",
+     "kind": "read",
+     "connector": "gramps-mcp",
+     "tool": "gramps_get_media_objects",
+     "label": "Read which videos belong to which person",
+     "short": "the family media",
+     "after": []
+    },
+    {
+     "id": "snap",
+     "kind": "read",
+     "connector": "archivebox-api",
+     "tool": "archivebox_get_snapshots",
+     "label": "Find the kept copies of family web pages",
+     "short": "the kept pages",
+     "after": []
+    },
+    {
+     "id": "page",
+     "kind": "read",
+     "connector": "webarchiver",
+     "tool": "web_links",
+     "label": "Find videos on pages that are still online",
+     "short": "the online videos",
+     "after": []
+    },
+    {
+     "id": "log",
+     "kind": "read",
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_list_documents",
+     "label": "Find the notes that say what is on each tape",
+     "short": "the tape notes",
+     "after": []
+    },
+    {
+     "id": "all",
+     "kind": "reason",
+     "label": "Make one inventory and match copies of the same event",
+     "short": "the inventory",
+     "after": [
+      "rec",
+      "dl",
+      "pic",
+      "lib",
+      "tree",
+      "snap",
+      "page",
+      "log"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "risk",
+     "kind": "reason",
+     "label": "Mark what exists only once or only on old media",
+     "short": "what is in danger",
+     "after": [
+      "all"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "word",
+     "kind": "reason",
+     "label": "List which videos still need a transcript",
+     "short": "the open transcripts",
+     "after": [
+      "all",
+      "txt"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "plan",
+     "kind": "reason",
+     "label": "Order the rescue and draft the names, dates and people for each video",
+     "short": "the rescue plan",
+     "after": [
+      "risk",
+      "word"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer is an inventory of the videos and an order for the rescue.",
+    "statements": [
+     {
+      "text": "Each video is listed with where it lies and how many copies exist.",
+      "from": [
+       "all"
+      ]
+     },
+     {
+      "text": "What exists only once comes first.",
+      "from": [
+       "risk"
+      ]
+     },
+     {
+      "text": "Each video gets a proposed date and people, with the note or photo that supports it.",
+      "from": [
+       "plan"
+      ]
+     },
+     {
+      "text": "Videos without a transcript are listed, so that they can be made searchable next.",
+      "from": [
+       "word"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q27"
+   ]
+  },
+  {
+   "id": "small-series-from-quote-to-parcel",
+   "title": "A small series of printed cases: from the quote to the parcel",
+   "question": "A customer wants a small series of printed cases with our circuit board inside. Does the design fit, what does it cost, when can we deliver, and are the papers ready?",
+   "asked_by": "Someone who makes small series of products",
+   "who": [
+    "business"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The drawing, prices, the customer's order, papers and shared build files are read side by side. The answer is a checked design, a draft quote and a plan up to the parcel.",
+   "steps": [
+    {
+     "id": "cad",
+     "kind": "read",
+     "connector": "craft-suite-api",
+     "tool": "cadcraft_query_entities",
+     "label": "Read the sizes of the case and the board",
+     "short": "the sizes",
+     "after": []
+    },
+    {
+     "id": "quo",
+     "kind": "read",
+     "connector": "erpnext-agent",
+     "tool": "erpnext_list_documents",
+     "label": "Read earlier quotes and the stock of material",
+     "short": "the stock",
+     "after": []
+    },
+    {
+     "id": "ord",
+     "kind": "read",
+     "connector": "salesforce-agent",
+     "tool": "salesforce_describe_record_counts",
+     "label": "Check that the customer and the order are recorded",
+     "short": "the order",
+     "after": []
+    },
+    {
+     "id": "doc",
+     "kind": "read",
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_list_documents",
+     "label": "Find the order and the shipping papers",
+     "short": "the papers",
+     "after": []
+    },
+    {
+     "id": "pdf",
+     "kind": "read",
+     "connector": "stirlingpdf-agent",
+     "tool": "stirlingpdf_get_status",
+     "label": "Check that labels and lists can be produced",
+     "short": "the label service",
+     "after": []
+    },
+    {
+     "id": "file",
+     "kind": "read",
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_list_files",
+     "label": "Find the build files",
+     "short": "the build files",
+     "after": []
+    },
+    {
+     "id": "val",
+     "kind": "read",
+     "connector": "emerald-exchange",
+     "tool": "emerald_exchange_get_account",
+     "label": "Read the account the material is paid from",
+     "short": "the account",
+     "after": []
+    },
+    {
+     "id": "fit",
+     "kind": "reason",
+     "label": "Check whether the board fits and the walls can be printed",
+     "short": "the design check",
+     "after": [
+      "cad",
+      "file"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "cost",
+     "kind": "reason",
+     "label": "Work out material, time and price",
+     "short": "the price",
+     "after": [
+      "quo",
+      "val",
+      "fit"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "plan",
+     "kind": "reason",
+     "label": "Order printing, finishing, packing and shipping",
+     "short": "the plan",
+     "after": [
+      "fit",
+      "cost",
+      "ord",
+      "doc",
+      "pdf"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer is a checked design with a draft quote. Nothing has been ordered or sent.",
+    "statements": [
+     {
+      "text": "Each size that is too tight or too thin is named.",
+      "from": [
+       "fit"
+      ]
+     },
+     {
+      "text": "The price shows material, time and a reserve for failed prints.",
+      "from": [
+       "cost"
+      ]
+     },
+     {
+      "text": "The plan has a date for each step and names the paper it needs.",
+      "from": [
+       "plan"
+      ]
+     },
+     {
+      "text": "Missing papers are listed before the parcel can leave.",
+      "from": [
+       "plan"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q28"
+   ]
+  },
+  {
+   "id": "data-platform-move-without-loss",
+   "title": "Move the data platform without losing a row",
+   "question": "We are moving our data platform to a new catalog and new compute. Which tables, change feeds, jobs and dashboards still point at the old one, how do we prove that no row is lost, and in which order should we switch over?",
+   "asked_by": "Someone who runs a data platform",
+   "who": [
+    "platform",
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The catalog, query engines, change feeds, source databases, storage, jobs, dashboards and planned changes are read side by side. The answer lists what still uses the old platform, the proof for each table, and the order of the switch.",
+   "steps": [
+    {
+     "id": "cat",
+     "kind": "read",
+     "connector": "lakekeeper-mcp",
+     "tool": "lakekeeper_get_namespace",
+     "label": "Read the tables of the new catalog",
+     "short": "the new catalog",
+     "after": []
+    },
+    {
+     "id": "qry",
+     "kind": "read",
+     "connector": "trino-connector",
+     "tool": "trino_list_catalogs",
+     "label": "Read which catalogs the query engine uses",
+     "short": "the query engine",
+     "after": [],
+     "planned": {
+      "repo": "trino-connector",
+      "row": "CONN-TRINO-CONNECTOR-R006"
+     }
+    },
+    {
+     "id": "job",
+     "kind": "read",
+     "connector": "spark-mcp",
+     "tool": "spark_list_applications",
+     "label": "List the running transform jobs",
+     "short": "the transform jobs",
+     "after": []
+    },
+    {
+     "id": "rows",
+     "kind": "read",
+     "connector": "spark-mcp",
+     "tool": "spark_count_rows",
+     "label": "Count the rows of each new table",
+     "short": "the new row counts",
+     "after": [
+      "cat"
+     ]
+    },
+    {
+     "id": "cdc",
+     "kind": "read",
+     "connector": "kafka-mcp",
+     "tool": "kafka_cdc_topic_map",
+     "label": "Read which change feed belongs to which table",
+     "short": "the change feeds",
+     "after": []
+    },
+    {
+     "id": "src",
+     "kind": "read",
+     "connector": "sql-mcp",
+     "tool": "sql_list_tables",
+     "label": "List the source tables",
+     "short": "the source tables",
+     "after": []
+    },
+    {
+     "id": "obj",
+     "kind": "read",
+     "connector": "objectstore-mcp",
+     "tool": "objectstore_list_buckets",
+     "label": "List the storage buckets of both platforms",
+     "short": "the buckets",
+     "after": []
+    },
+    {
+     "id": "doc",
+     "kind": "read",
+     "connector": "documentdb-mcp",
+     "tool": "documentdb_count_documents",
+     "label": "Count the documents that move with the platform",
+     "short": "the document counts",
+     "after": []
+    },
+    {
+     "id": "data",
+     "kind": "read",
+     "connector": "data-science-mcp",
+     "tool": "describe_dataset",
+     "label": "Read which tables the training data uses",
+     "short": "the training data",
+     "after": []
+    },
+    {
+     "id": "dash",
+     "kind": "read",
+     "connector": "grafana-mcp",
+     "tool": "grafana_search_dashboards",
+     "label": "Find the dashboards that read the old tables",
+     "short": "the dashboards",
+     "after": []
+    },
+    {
+     "id": "stat",
+     "kind": "read",
+     "connector": "uptime-kuma-agent",
+     "tool": "uptime_kuma_get_status_pages",
+     "label": "Read the status pages that must name the new platform",
+     "short": "the status pages",
+     "after": []
+    },
+    {
+     "id": "auto",
+     "kind": "read",
+     "connector": "ansible-tower-mcp",
+     "tool": "ansible_tower_list_job_templates",
+     "label": "Find the automation jobs of the runbook",
+     "short": "the automation jobs",
+     "after": []
+    },
+    {
+     "id": "k8s",
+     "kind": "read",
+     "connector": "container-manager-mcp",
+     "tool": "k8s_get_cluster_resource_summary",
+     "label": "Read the free room of the new cluster",
+     "short": "the free room",
+     "after": []
+    },
+    {
+     "id": "stk",
+     "kind": "read",
+     "connector": "portainer-agent",
+     "tool": "portainer_get_edge_stacks",
+     "label": "List the stacks that run at the edge",
+     "short": "the edge stacks",
+     "after": []
+    },
+    {
+     "id": "tun",
+     "kind": "read",
+     "connector": "tunnel-manager",
+     "tool": "tunnel_manager_list_hosts",
+     "label": "List the hosts that reach the old platform",
+     "short": "the hosts",
+     "after": []
+    },
+    {
+     "id": "pr",
+     "kind": "read",
+     "connector": "github-agent",
+     "tool": "github_get_pull_requests",
+     "label": "Read the open code changes for the move",
+     "short": "the code changes",
+     "after": []
+    },
+    {
+     "id": "task",
+     "kind": "read",
+     "connector": "plane-agent",
+     "tool": "plane_advanced_search_work_items",
+     "label": "Read the open tasks of the move",
+     "short": "the open tasks",
+     "after": []
+    },
+    {
+     "id": "win",
+     "kind": "read",
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_change_request",
+     "label": "Read the approved change windows",
+     "short": "the change windows",
+     "after": []
+    },
+    {
+     "id": "chat",
+     "kind": "read",
+     "connector": "mattermost-mcp",
+     "tool": "mattermost_get_all_channels",
+     "label": "Find the channel for the switch",
+     "short": "the channel",
+     "after": []
+    },
+    {
+     "id": "run",
+     "kind": "read",
+     "connector": "langfuse-agent",
+     "tool": "langfuse_annotation_queues_list_queues",
+     "label": "Read which checks of the agents' work wait for a person",
+     "short": "the open checks",
+     "after": []
+    },
+    {
+     "id": "use",
+     "kind": "reason",
+     "label": "List everything that still points at the old platform",
+     "short": "what still uses the old one",
+     "after": [
+      "cat",
+      "qry",
+      "job",
+      "cdc",
+      "src",
+      "obj",
+      "data",
+      "dash",
+      "stat",
+      "auto",
+      "stk",
+      "tun",
+      "pr"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "proof",
+     "kind": "reason",
+     "label": "Compare the row counts of both sides table by table",
+     "short": "the proof per table",
+     "after": [
+      "rows",
+      "doc",
+      "src"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "wave",
+     "kind": "reason",
+     "label": "Put the tables in groups and order them by risk and by change window",
+     "short": "the order of the switch",
+     "after": [
+      "use",
+      "proof",
+      "k8s",
+      "task",
+      "win",
+      "chat",
+      "run"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer is a list per table and an order for the switch. Nothing has been moved.",
+    "statements": [
+     {
+      "text": "Each table shows its feed, its jobs and its dashboards, and whether they already use the new platform.",
+      "from": [
+       "use"
+      ]
+     },
+     {
+      "text": "A table counts as proven only when both sides were counted at the same point of its change feed; otherwise it says what is missing.",
+      "from": [
+       "proof"
+      ]
+     },
+     {
+      "text": "The order starts with tables that few things depend on, and names the change window of each group.",
+      "from": [
+       "wave"
+      ]
+     },
+     {
+      "text": "For each group the way back is written down before the switch.",
+      "from": [
+       "wave"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q29"
+   ]
+  },
+  {
+   "id": "why-did-the-margin-drop",
+   "title": "Why did our margin drop last quarter?",
+   "question": "Why did our margin drop last quarter? Follow it to invoices, contracts, supplier prices and projects that ran over, and tell me what to correct.",
+   "asked_by": "Someone who is responsible for a company's finances",
+   "who": [
+    "business"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Invoices, contracts, customer notes, scanned bills, use of the product, project work and budgets are read side by side. The answer splits the drop into its causes and lists what can be corrected.",
+   "steps": [
+    {
+     "id": "inv",
+     "kind": "read",
+     "connector": "erpnext-agent",
+     "tool": "erpnext_list_documents",
+     "label": "List the invoices and bills of the quarter",
+     "short": "the invoices",
+     "after": []
+    },
+    {
+     "id": "mkt",
+     "kind": "read",
+     "connector": "emerald-exchange",
+     "tool": "emerald_exchange_get_account_valuation",
+     "label": "Read the value of what the company holds",
+     "short": "the holdings",
+     "after": []
+    },
+    {
+     "id": "deal",
+     "kind": "read",
+     "connector": "salesforce-agent",
+     "tool": "salesforce_admin_list_reports",
+     "label": "Read the reports on contracts and discounts",
+     "short": "the contracts",
+     "after": []
+    },
+    {
+     "id": "note",
+     "kind": "read",
+     "connector": "twenty-mcp",
+     "tool": "twenty_find_records",
+     "label": "Read the notes from the price talks",
+     "short": "the notes",
+     "after": []
+    },
+    {
+     "id": "scan",
+     "kind": "read",
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_list_documents",
+     "label": "Find the scanned supplier bills",
+     "short": "the supplier bills",
+     "after": []
+    },
+    {
+     "id": "pdf",
+     "kind": "read",
+     "connector": "stirlingpdf-agent",
+     "tool": "stirlingpdf_get_status",
+     "label": "Check that scanned bills can be turned into text",
+     "short": "the scan service",
+     "after": []
+    },
+    {
+     "id": "use",
+     "kind": "read",
+     "connector": "clarity-api",
+     "tool": "clarity_get_data_export",
+     "label": "Read how customers used the product",
+     "short": "the product use",
+     "after": []
+    },
+    {
+     "id": "proj",
+     "kind": "read",
+     "connector": "plane-agent",
+     "tool": "plane_get_project_worklog_summary",
+     "label": "Read the hours of each project",
+     "short": "the project hours",
+     "after": []
+    },
+    {
+     "id": "cal",
+     "kind": "read",
+     "connector": "microsoft-agent",
+     "tool": "microsoft_get_calendar_view",
+     "label": "Read when prices and projects were approved",
+     "short": "the approvals",
+     "after": []
+    },
+    {
+     "id": "bud",
+     "kind": "read",
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_search_files",
+     "label": "Find the budget files",
+     "short": "the budgets",
+     "after": []
+    },
+    {
+     "id": "run",
+     "kind": "read",
+     "connector": "data-science-mcp",
+     "tool": "list_training_runs",
+     "label": "Read earlier calculations of the margin",
+     "short": "the earlier calculations",
+     "after": []
+    },
+    {
+     "id": "rev",
+     "kind": "reason",
+     "label": "Compare what was billed with what the contracts allow",
+     "short": "the missing income",
+     "after": [
+      "inv",
+      "deal",
+      "note"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "cost",
+     "kind": "reason",
+     "label": "Compare supplier prices and project hours with the budget",
+     "short": "the added cost",
+     "after": [
+      "scan",
+      "pdf",
+      "proj",
+      "bud"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "dem",
+     "kind": "reason",
+     "label": "Check whether customers used or bought less",
+     "short": "the demand",
+     "after": [
+      "use",
+      "deal"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "why",
+     "kind": "reason",
+     "label": "Split the drop into its causes",
+     "short": "the causes",
+     "after": [
+      "rev",
+      "cost",
+      "dem",
+      "mkt",
+      "cal",
+      "run"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "fix",
+     "kind": "reason",
+     "label": "List what can be corrected and draft each correction",
+     "short": "the corrections",
+     "after": [
+      "why"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer splits the drop into its causes, and the parts add up to the whole.",
+    "statements": [
+     {
+      "text": "Each cause shows its share of the drop and the documents behind it.",
+      "from": [
+       "why"
+      ]
+     },
+     {
+      "text": "Invoices that differ from their contract are listed for correction.",
+      "from": [
+       "rev"
+      ]
+     },
+     {
+      "text": "Projects that ran over and suppliers that raised prices are named.",
+      "from": [
+       "cost"
+      ]
+     },
+     {
+      "text": "What the documents cannot explain stays visible as a remainder.",
+      "from": [
+       "why"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q3"
+   ]
+  },
+  {
+   "id": "vendor-breach-contain-and-notify",
+   "title": "A vendor that holds our customers' data was breached",
+   "question": "A vendor that holds our customers' data was breached. What did they hold, who is affected, which of our own logins and tokens could be exposed, which duties to notify apply and by when, and what should we do first?",
+   "asked_by": "Someone who runs security or privacy for a company",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Customer systems, the privacy register, identity systems, secret stores, the public edge and the incident tools are read side by side. The answer names the affected people, the exposed logins, the duties to notify and an ordered plan.",
+   "steps": [
+    {
+     "id": "rec",
+     "kind": "read",
+     "connector": "salesforce-agent",
+     "tool": "salesforce_describe_record_counts",
+     "label": "Count the customer records the vendor could reach",
+     "short": "the customer records",
+     "after": []
+    },
+    {
+     "id": "crm",
+     "kind": "read",
+     "connector": "twenty-mcp",
+     "tool": "twenty_find_records",
+     "label": "Find the contacts and notes that name the vendor",
+     "short": "the notes",
+     "after": []
+    },
+    {
+     "id": "kyc",
+     "kind": "read",
+     "connector": "emerald-exchange",
+     "tool": "emerald_exchange_get_company_records",
+     "label": "Read the company records the vendor checked for us",
+     "short": "the company checks",
+     "after": [
+      "crm"
+     ]
+    },
+    {
+     "id": "subj",
+     "kind": "read",
+     "connector": "onetrust-api",
+     "tool": "onetrust_get_data_subject_profiles_unordered_v4",
+     "label": "Read the people whose data the vendor processed",
+     "short": "the people",
+     "after": []
+    },
+    {
+     "id": "priv",
+     "kind": "read",
+     "connector": "onetrust-api",
+     "tool": "onetrust_search_incidents_using_post",
+     "label": "Find the breach in the privacy register",
+     "short": "the privacy incident",
+     "after": [
+      "subj"
+     ]
+    },
+    {
+     "id": "risk",
+     "kind": "read",
+     "connector": "ciso-assistant-api",
+     "tool": "ciso_assistant_api_risk_scenarios_list",
+     "label": "Read the risks and controls written for this vendor",
+     "short": "the controls",
+     "after": []
+    },
+    {
+     "id": "duty",
+     "kind": "read",
+     "connector": "legal-peripherals-mcp",
+     "tool": "lookup_statute_rules",
+     "label": "Look up which notification duties apply",
+     "short": "the duties",
+     "after": [
+      "priv"
+     ]
+    },
+    {
+     "id": "term",
+     "kind": "read",
+     "connector": "legal-peripherals-mcp",
+     "tool": "legal_lookup_data_class",
+     "label": "Look up how the law treats each kind of data",
+     "short": "the kinds of data",
+     "after": [
+      "subj"
+     ]
+    },
+    {
+     "id": "sec",
+     "kind": "read",
+     "connector": "openbao-mcp",
+     "tool": "openbao_kv2_list_metadata",
+     "label": "List the secrets we shared with the vendor, names only",
+     "short": "the shared secrets",
+     "after": []
+    },
+    {
+     "id": "vault",
+     "kind": "read",
+     "connector": "vaultwarden-mcp",
+     "tool": "vaultwarden_ciphers_list_items",
+     "label": "List the vault entries that belong to the vendor, names only",
+     "short": "the vault entries",
+     "after": []
+    },
+    {
+     "id": "leak",
+     "kind": "read",
+     "connector": "github-agent",
+     "tool": "github_get_pull_requests",
+     "label": "Look for the vendor's changes to our repositories",
+     "short": "the code changes",
+     "after": []
+    },
+    {
+     "id": "reg",
+     "kind": "read",
+     "connector": "dockerhub-api",
+     "tool": "dockerhub_get_access_tokens",
+     "label": "List the registry tokens and when each was last used",
+     "short": "the registry tokens",
+     "after": []
+    },
+    {
+     "id": "alert",
+     "kind": "read",
+     "connector": "lgtm-mcp",
+     "tool": "lgtm_get_alert_groups",
+     "label": "Read the alerts around the time of the breach",
+     "short": "the alerts",
+     "after": []
+    },
+    {
+     "id": "idp",
+     "kind": "read",
+     "connector": "keycloak-agent",
+     "tool": "keycloak_list_users",
+     "label": "Find the accounts the vendor's staff have with us",
+     "short": "the accounts",
+     "after": []
+    },
+    {
+     "id": "grp",
+     "kind": "read",
+     "connector": "okta-agent",
+     "tool": "okta_list_group_rules",
+     "label": "Read the group rules that give outsiders access",
+     "short": "the group rules",
+     "after": []
+    },
+    {
+     "id": "sig",
+     "kind": "read",
+     "connector": "microsoft-agent",
+     "tool": "microsoft_list_security_incidents",
+     "label": "Read the security incidents about unusual sign-ins",
+     "short": "the sign-in incidents",
+     "after": []
+    },
+    {
+     "id": "inc",
+     "kind": "read",
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_incidents",
+     "label": "Find open incidents about this vendor",
+     "short": "the open incidents",
+     "after": []
+    },
+    {
+     "id": "chat",
+     "kind": "read",
+     "connector": "mattermost-mcp",
+     "tool": "mattermost_get_all_channels",
+     "label": "Find the channel the response team uses",
+     "short": "the channel",
+     "after": []
+    },
+    {
+     "id": "list",
+     "kind": "read",
+     "connector": "listmonk-api",
+     "tool": "listmonk_get_lists",
+     "label": "Find the mailing lists that reach the affected customers",
+     "short": "the mailing lists",
+     "after": [
+      "crm"
+     ]
+    },
+    {
+     "id": "soc",
+     "kind": "read",
+     "connector": "postiz-agent",
+     "tool": "postiz_get_account_overview",
+     "label": "Check which public accounts could carry a statement",
+     "short": "the public accounts",
+     "after": []
+    },
+    {
+     "id": "route",
+     "kind": "read",
+     "connector": "caddy-mcp",
+     "tool": "caddy_get_routes",
+     "label": "Read which hostnames lead to services the vendor used",
+     "short": "the hostnames",
+     "after": []
+    },
+    {
+     "id": "edge",
+     "kind": "read",
+     "connector": "cloudflare-mcp",
+     "tool": "edge_get_dns_record",
+     "label": "Read the public records of those hostnames",
+     "short": "the public records",
+     "after": [
+      "route"
+     ]
+    },
+    {
+     "id": "dns",
+     "kind": "read",
+     "connector": "technitium-dns-mcp",
+     "tool": "technitium_dns_list_admin_sessions",
+     "label": "List who is signed in to the internal name server",
+     "short": "the open sessions",
+     "after": []
+    },
+    {
+     "id": "tun",
+     "kind": "read",
+     "connector": "tunnel-manager",
+     "tool": "tm_security_access_control_audit",
+     "label": "Check who can reach our hosts remotely",
+     "short": "the remote access",
+     "after": []
+    },
+    {
+     "id": "cam",
+     "kind": "read",
+     "connector": "frigate-mcp",
+     "tool": "frigate_get_events",
+     "label": "Check whether the office cameras noted a visit",
+     "short": "the camera notes",
+     "after": []
+    },
+    {
+     "id": "expo",
+     "kind": "reason",
+     "label": "Match the vendor's accounts, secrets, tokens and hostnames to the services they open",
+     "short": "the exposure",
+     "after": [
+      "sec",
+      "vault",
+      "leak",
+      "reg",
+      "alert",
+      "idp",
+      "grp",
+      "sig",
+      "edge",
+      "dns",
+      "tun",
+      "cam"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "who",
+     "kind": "reason",
+     "label": "Match the records to the people who are affected",
+     "short": "the affected people",
+     "after": [
+      "rec",
+      "crm",
+      "kyc",
+      "subj",
+      "term"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "plan",
+     "kind": "reason",
+     "label": "Order the steps by deadline and by what is still open, and draft the notices",
+     "short": "the plan",
+     "after": [
+      "expo",
+      "who",
+      "priv",
+      "duty",
+      "risk",
+      "inc",
+      "chat",
+      "list",
+      "soc"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer is one report with its sources, and nothing has been changed or sent.",
+    "statements": [
+     {
+      "text": "Affected people are named by group, each with the system that holds the record.",
+      "from": [
+       "who"
+      ]
+     },
+     {
+      "text": "Every login, secret or token the vendor could use is listed by name, never with its value, with the services it opens.",
+      "from": [
+       "expo"
+      ]
+     },
+     {
+      "text": "Each duty to notify stands with its rule and its deadline, and a duty that depends on a missing fact says so.",
+      "from": [
+       "duty",
+       "plan"
+      ]
+     },
+     {
+      "text": "The first steps come in order, and each one still needs your approval.",
+      "from": [
+       "plan"
+      ]
+     },
+     {
+      "text": "A system that did not answer is named, and what it could have changed is said.",
+      "from": [
+       "plan"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Changing passwords, closing sessions and sending notices are separate requests with their own approval.",
+   "aliases": [
+    "uc-q30"
+   ]
+  },
+  {
+   "id": "retire-an-application",
+   "title": "If we retire this application, what breaks?",
+   "question": "If we switch off this application, which processes, flows of personal data, safeguards, customers and people depend on it, and what has to move first?",
+   "asked_by": "Someone who plans the systems of a company",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The architecture, process models, data lineage, privacy and compliance records, sign-in, customers and databases are read side by side. The answer lists what breaks and the order to move it.",
+   "steps": [
+    {
+     "id": "app",
+     "kind": "read",
+     "connector": "leanix-agent",
+     "tool": "leanix_get_factsheet",
+     "label": "Read the application and what it depends on",
+     "short": "the application",
+     "after": []
+    },
+    {
+     "id": "arch",
+     "kind": "read",
+     "connector": "archimate-mcp",
+     "tool": "archimate_get_relationship",
+     "label": "Read which services it provides in the architecture",
+     "short": "the provided services",
+     "after": [
+      "app"
+     ]
+    },
+    {
+     "id": "proc",
+     "kind": "read",
+     "connector": "aris-mcp",
+     "tool": "aris_list_model_connections",
+     "label": "Read the processes that use it",
+     "short": "the processes",
+     "after": []
+    },
+    {
+     "id": "lin",
+     "kind": "read",
+     "connector": "egeria-mcp",
+     "tool": "egeria_find_asset",
+     "label": "Read which data it reads and writes",
+     "short": "the data",
+     "after": [
+      "app"
+     ]
+    },
+    {
+     "id": "wf",
+     "kind": "read",
+     "connector": "camunda-mcp",
+     "tool": "camunda7_get_activity_statistics_by_process_definition_key",
+     "label": "Read how often running processes call it",
+     "short": "the running processes",
+     "after": []
+    },
+    {
+     "id": "svc",
+     "kind": "read",
+     "connector": "servicenow-api",
+     "tool": "servicenow_get_cmdb_instances",
+     "label": "Read the business services it supports",
+     "short": "the business services",
+     "after": []
+    },
+    {
+     "id": "priv",
+     "kind": "read",
+     "connector": "onetrust-api",
+     "tool": "onetrust_get_inventory_relations_by_id_using_get",
+     "label": "Read the personal data that flows through it",
+     "short": "the personal data",
+     "after": []
+    },
+    {
+     "id": "ctl",
+     "kind": "read",
+     "connector": "ciso-assistant-api",
+     "tool": "ciso_assistant_api_compliance_assessments_list",
+     "label": "Read the safeguards that rely on it",
+     "short": "the safeguards",
+     "after": []
+    },
+    {
+     "id": "sso",
+     "kind": "read",
+     "connector": "okta-agent",
+     "tool": "okta_get_app",
+     "label": "Read who signs in through it",
+     "short": "the sign-ins",
+     "after": []
+    },
+    {
+     "id": "cust",
+     "kind": "read",
+     "connector": "salesforce-agent",
+     "tool": "salesforce_admin_list_reports",
+     "label": "Read which customers it serves",
+     "short": "the customers",
+     "after": []
+    },
+    {
+     "id": "db",
+     "kind": "read",
+     "connector": "sql-mcp",
+     "tool": "sql_list_schemas",
+     "label": "List the databases it owns",
+     "short": "the databases",
+     "after": []
+    },
+    {
+     "id": "mail",
+     "kind": "read",
+     "connector": "microsoft-agent",
+     "tool": "microsoft_list_accounts",
+     "label": "Read the shared accounts of its team",
+     "short": "the shared accounts",
+     "after": []
+    },
+    {
+     "id": "task",
+     "kind": "read",
+     "connector": "plane-agent",
+     "tool": "plane_list_projects",
+     "label": "Read the open projects that build on it",
+     "short": "the open projects",
+     "after": []
+    },
+    {
+     "id": "all",
+     "kind": "reason",
+     "label": "Put everything that depends on the application on a map",
+     "short": "the map",
+     "after": [
+      "app",
+      "arch",
+      "proc",
+      "lin",
+      "wf",
+      "svc",
+      "priv",
+      "ctl",
+      "sso",
+      "cust",
+      "db",
+      "mail",
+      "task"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "hurt",
+     "kind": "reason",
+     "label": "Rate what breaks by people, law and customers",
+     "short": "what breaks",
+     "after": [
+      "all"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "move",
+     "kind": "reason",
+     "label": "Order what has to move before it can be switched off",
+     "short": "the order",
+     "after": [
+      "hurt"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer is a map of what depends on the application, and an order to move it.",
+    "statements": [
+     {
+      "text": "Each process, customer and safeguard that depends on it is listed with the source that says so.",
+      "from": [
+       "all"
+      ]
+     },
+     {
+      "text": "Personal data that would lose its place is listed first.",
+      "from": [
+       "hurt"
+      ]
+     },
+     {
+      "text": "Where the architecture and the running systems disagree, both are shown.",
+      "from": [
+       "all"
+      ]
+     },
+     {
+      "text": "The order says what must work elsewhere before the application is switched off.",
+      "from": [
+       "move"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q4"
+   ]
+  },
+  {
+   "id": "wildfire-near-our-sites",
+   "title": "A wildfire is moving toward our sites",
+   "question": "A wildfire is moving toward our sites. Who and what is in its path, which roads and airports are affected, when does the next satellite pass, and what should we protect first?",
+   "asked_by": "Someone who is responsible for the safety of several sites",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Fires, wind, smoke, satellites, cameras, transport, flights and local news are read side by side with the building devices and machines at each site. The answer ranks the sites and the first steps.",
+   "steps": [
+    {
+     "id": "fire",
+     "kind": "read",
+     "connector": "wildfire-firms-mcp",
+     "tool": "wildfire_firms_get_incidents",
+     "label": "Read the fires near the sites",
+     "short": "the fires",
+     "after": []
+    },
+    {
+     "id": "wind",
+     "kind": "read",
+     "connector": "weather-observations-mcp",
+     "tool": "weather_observations_get_advisory_forecasts",
+     "label": "Read the weather warnings and the wind",
+     "short": "the wind",
+     "after": []
+    },
+    {
+     "id": "smoke",
+     "kind": "read",
+     "connector": "air-quality-connector",
+     "tool": "air_quality_connector_get_station_observations",
+     "label": "Read the smoke at the nearest stations",
+     "short": "the smoke",
+     "after": []
+    },
+    {
+     "id": "scene",
+     "kind": "read",
+     "connector": "earth-observation-mcp",
+     "tool": "earth_observation_search_scenes",
+     "label": "Find the newest satellite scenes of the fire",
+     "short": "the satellite scenes",
+     "after": [
+      "fire"
+     ]
+    },
+    {
+     "id": "pass",
+     "kind": "read",
+     "connector": "orbital-catalog-mcp",
+     "tool": "orbital_catalog_get_gp_catalog",
+     "label": "Read which imaging satellites pass next",
+     "short": "the next passes",
+     "after": []
+    },
+    {
+     "id": "quake",
+     "kind": "read",
+     "connector": "seismic-events-mcp",
+     "tool": "seismic_events_get_summary_feed",
+     "label": "Check whether an earthquake has damaged roads too",
+     "short": "the earthquakes",
+     "after": []
+    },
+    {
+     "id": "cam",
+     "kind": "read",
+     "connector": "public-cameras-mcp",
+     "tool": "public_cameras_get_camera_frame",
+     "label": "Look at the cameras along the roads",
+     "short": "the road cameras",
+     "after": [
+      "fire"
+     ]
+    },
+    {
+     "id": "bus",
+     "kind": "read",
+     "connector": "transit-mobility-mcp",
+     "tool": "transit_mobility_get_station_status",
+     "label": "Read which stations still work",
+     "short": "the stations",
+     "after": []
+    },
+    {
+     "id": "fly",
+     "kind": "read",
+     "connector": "flight-sources-mcp",
+     "tool": "flight_sources_get_states",
+     "label": "Read whether aircraft still use the nearby airports",
+     "short": "the flights",
+     "after": []
+    },
+    {
+     "id": "news",
+     "kind": "read",
+     "connector": "geo-news-mcp",
+     "tool": "geo_news_get_coded_events",
+     "label": "Read local reports on closures",
+     "short": "the local reports",
+     "after": []
+    },
+    {
+     "id": "bld",
+     "kind": "read",
+     "connector": "home-assistant-agent",
+     "tool": "home_assistant_list_devices",
+     "label": "Read the shutters, air handling and alarms of each site",
+     "short": "the building devices",
+     "after": []
+    },
+    {
+     "id": "host",
+     "kind": "read",
+     "connector": "systems-manager",
+     "tool": "sm_system_get_hardware_statistics",
+     "label": "Read which machines at the sites carry important work",
+     "short": "the machines",
+     "after": []
+    },
+    {
+     "id": "chat",
+     "kind": "read",
+     "connector": "mattermost-mcp",
+     "tool": "mattermost_get_all_channels",
+     "label": "Find the channel of each site",
+     "short": "the channels",
+     "after": []
+    },
+    {
+     "id": "task",
+     "kind": "read",
+     "connector": "plane-agent",
+     "tool": "plane_advanced_search_work_items",
+     "label": "Read the open protection tasks",
+     "short": "the open tasks",
+     "after": []
+    },
+    {
+     "id": "path",
+     "kind": "reason",
+     "label": "Estimate which sites the fire and the smoke can reach, and how soon",
+     "short": "the sites at risk",
+     "after": [
+      "fire",
+      "wind",
+      "smoke",
+      "scene",
+      "pass",
+      "quake"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "way",
+     "kind": "reason",
+     "label": "Work out which ways out stay open",
+     "short": "the ways out",
+     "after": [
+      "cam",
+      "bus",
+      "fly",
+      "news",
+      "quake",
+      "path"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "first",
+     "kind": "reason",
+     "label": "Rank what to protect first at each site and draft the message to the people there",
+     "short": "the first steps",
+     "after": [
+      "path",
+      "way",
+      "bld",
+      "host",
+      "chat",
+      "task"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer ranks the sites by danger and says how old each reading is.",
+    "statements": [
+     {
+      "text": "Each site has a rough time until fire or smoke could reach it, given as a range.",
+      "from": [
+       "path"
+      ]
+     },
+     {
+      "text": "Ways out are marked open, closed or unknown, each with its source.",
+      "from": [
+       "way"
+      ]
+     },
+     {
+      "text": "The first steps protect people, then buildings, then machines.",
+      "from": [
+       "first"
+      ]
+     },
+     {
+      "text": "The next satellite pass is named, so that you know when the picture can be checked again.",
+      "from": [
+       "path"
+      ]
+     }
+    ]
+   },
+   "run_note": "Official orders always come first; this case does not replace them. Each step reads or drafts, and every message or device change is a separate request with its own approval.",
+   "aliases": [
+    "uc-q5"
+   ]
+  },
+  {
+   "id": "paper-against-our-code",
+   "title": "Does the paper's result hold, and does our code match it?",
+   "question": "Does the main result of this paper hold, does our own code do what the paper says, and where do the two disagree?",
+   "asked_by": "A researcher or an engineer who builds on a paper",
+   "who": [
+    "research"
+   ],
+   "wants": [
+    "find-out",
+    "learn"
+   ],
+   "summary": "The paper, the work that cites it, its terms, the proof, our code and our experiments are read side by side. The answer says for each claim whether it holds, whether our code follows it, and where they differ.",
+   "steps": [
+    {
+     "id": "pap",
+     "kind": "read",
+     "connector": "scholarx",
+     "tool": "scholarx_get_paper",
+     "label": "Read the paper",
+     "short": "the paper",
+     "after": []
+    },
+    {
+     "id": "cite",
+     "kind": "read",
+     "connector": "scholarx",
+     "tool": "scholarx_get_citing_papers",
+     "label": "Read who cites it and what they object to",
+     "short": "the citing papers",
+     "after": [
+      "pap"
+     ]
+    },
+    {
+     "id": "term",
+     "kind": "read",
+     "connector": "world-reference-mcp",
+     "tool": "reference_term_list",
+     "label": "Look up the exact meaning of its terms",
+     "short": "the terms",
+     "after": []
+    },
+    {
+     "id": "web",
+     "kind": "read",
+     "connector": "searxng-mcp",
+     "tool": "web_search",
+     "label": "Search for known errors and for other versions",
+     "short": "the web results",
+     "after": []
+    },
+    {
+     "id": "page",
+     "kind": "read",
+     "connector": "webarchiver",
+     "tool": "web_extract",
+     "label": "Read the pages that discuss the result",
+     "short": "the pages",
+     "after": [
+      "web"
+     ]
+    },
+    {
+     "id": "feed",
+     "kind": "read",
+     "connector": "freshrss-agent",
+     "tool": "freshrss_subscription_list",
+     "label": "Check which feeds of the field we follow",
+     "short": "the feeds",
+     "after": []
+    },
+    {
+     "id": "snap",
+     "kind": "read",
+     "connector": "archivebox-api",
+     "tool": "archivebox_get_snapshots",
+     "label": "Find the kept copies of the sources",
+     "short": "the kept copies",
+     "after": []
+    },
+    {
+     "id": "thm",
+     "kind": "read",
+     "connector": "lean-mcp",
+     "tool": "lean_check_statement",
+     "label": "Check the main statement in a proof system",
+     "short": "the proof",
+     "after": [
+      "pap"
+     ]
+    },
+    {
+     "id": "rdf",
+     "kind": "read",
+     "connector": "jena-mcp",
+     "tool": "jena_query",
+     "label": "Ask the kept facts about the topic",
+     "short": "the kept facts",
+     "after": []
+    },
+    {
+     "id": "vec",
+     "kind": "read",
+     "connector": "vector-mcp",
+     "tool": "vector_semantic_search",
+     "label": "Find our code comments that speak about it",
+     "short": "the matching comments",
+     "after": [
+      "pap"
+     ]
+    },
+    {
+     "id": "exp",
+     "kind": "read",
+     "connector": "data-science-mcp",
+     "tool": "list_training_runs",
+     "label": "Read our own runs of the experiment",
+     "short": "our runs",
+     "after": []
+    },
+    {
+     "id": "mr",
+     "kind": "read",
+     "connector": "gitlab-api",
+     "tool": "gitlab_get_merge_requests",
+     "label": "Read the changes that brought the method into our code",
+     "short": "the code changes",
+     "after": []
+    },
+    {
+     "id": "repo",
+     "kind": "read",
+     "connector": "repository-manager",
+     "tool": "repository_search",
+     "label": "Read the code of the method",
+     "short": "the code",
+     "after": [
+      "pap"
+     ]
+    },
+    {
+     "id": "task",
+     "kind": "read",
+     "connector": "plane-agent",
+     "tool": "plane_advanced_search_work_items",
+     "label": "Read the open tasks about it",
+     "short": "the open tasks",
+     "after": []
+    },
+    {
+     "id": "hold",
+     "kind": "reason",
+     "label": "Judge each claim by the proof, the objections and our runs",
+     "short": "the claims",
+     "after": [
+      "cite",
+      "term",
+      "page",
+      "feed",
+      "snap",
+      "thm",
+      "rdf",
+      "exp"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "same",
+     "kind": "reason",
+     "label": "Compare the method in the paper with our code step by step",
+     "short": "the comparison",
+     "after": [
+      "pap",
+      "repo",
+      "vec",
+      "mr"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "gap",
+     "kind": "reason",
+     "label": "List each difference with what it changes, and draft a task for it",
+     "short": "the differences",
+     "after": [
+      "hold",
+      "same",
+      "task"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer goes through the paper claim by claim.",
+    "statements": [
+     {
+      "text": "Each claim is marked as proven, supported by a run, disputed or not checked.",
+      "from": [
+       "hold"
+      ]
+     },
+     {
+      "text": "Each place where our code differs from the paper is named with the file and what it changes.",
+      "from": [
+       "same",
+       "gap"
+      ]
+     },
+     {
+      "text": "Objections from other papers are quoted with their source.",
+      "from": [
+       "hold"
+      ]
+     },
+     {
+      "text": "A statement that the proof system could not express is said to be unproven, not false.",
+      "from": [
+       "hold"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q6"
+   ]
+  },
+  {
+   "id": "plan-the-family-reunion",
+   "title": "Plan the family reunion",
+   "question": "Plan our family reunion: who should be invited, which photos show us together, what can everyone eat, which weekend suits most people, and how do they get here?",
+   "asked_by": "Someone who plans a large family party",
+   "who": [
+    "home"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The family tree, photos, recipes, diets, contacts, calendars, weather, transport and the house are read side by side. The answer is a plan with a guest list, a menu, a date and a way to get here.",
+   "steps": [
+    {
+     "id": "tree",
+     "kind": "read",
+     "connector": "gramps-mcp",
+     "tool": "gramps_get_person",
+     "label": "Read the family tree",
+     "short": "the family",
+     "after": []
+    },
+    {
+     "id": "pic",
+     "kind": "read",
+     "connector": "immich-api",
+     "tool": "immich_asset_tags",
+     "label": "Find photos that show the family together",
+     "short": "the photos",
+     "after": []
+    },
+    {
+     "id": "menu",
+     "kind": "read",
+     "connector": "mealie-mcp",
+     "tool": "mealie_get_households_mealplans",
+     "label": "Read our recipes and meal plans",
+     "short": "the recipes",
+     "after": []
+    },
+    {
+     "id": "diet",
+     "kind": "read",
+     "connector": "wger-agent",
+     "tool": "wger_get_meals",
+     "label": "Read what people eat and avoid",
+     "short": "the diets",
+     "after": []
+    },
+    {
+     "id": "card",
+     "kind": "read",
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_list_address_books",
+     "label": "Find the addresses of the guests",
+     "short": "the addresses",
+     "after": [
+      "tree"
+     ]
+    },
+    {
+     "id": "cal",
+     "kind": "read",
+     "connector": "microsoft-agent",
+     "tool": "microsoft_get_calendar_view",
+     "label": "Read when people are free",
+     "short": "the free days",
+     "after": []
+    },
+    {
+     "id": "sky",
+     "kind": "read",
+     "connector": "weather-observations-mcp",
+     "tool": "weather_observations_get_point_observation",
+     "label": "Read the weather at the place",
+     "short": "the weather",
+     "after": []
+    },
+    {
+     "id": "bus",
+     "kind": "read",
+     "connector": "transit-mobility-mcp",
+     "tool": "transit_mobility_get_station_information",
+     "label": "Read how guests get around here",
+     "short": "the stations",
+     "after": []
+    },
+    {
+     "id": "fly",
+     "kind": "read",
+     "connector": "flight-sources-mcp",
+     "tool": "flight_sources_get_states",
+     "label": "Read the flights to the nearest airport",
+     "short": "the flights",
+     "after": []
+    },
+    {
+     "id": "home",
+     "kind": "read",
+     "connector": "home-assistant-agent",
+     "tool": "home_assistant_get_calendar_events",
+     "label": "Read what is planned in the house",
+     "short": "the house calendar",
+     "after": []
+    },
+    {
+     "id": "film",
+     "kind": "read",
+     "connector": "jellyfin-mcp",
+     "tool": "jellyfin_get_media_folders",
+     "label": "Find old family films to show",
+     "short": "the films",
+     "after": []
+    },
+    {
+     "id": "mail",
+     "kind": "read",
+     "connector": "listmonk-api",
+     "tool": "listmonk_get_lists",
+     "label": "Find a mailing list for the invitation",
+     "short": "the mailing lists",
+     "after": []
+    },
+    {
+     "id": "who",
+     "kind": "reason",
+     "label": "Draft the guest list with the way each person is related",
+     "short": "the guest list",
+     "after": [
+      "tree",
+      "card"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "food",
+     "kind": "reason",
+     "label": "Choose dishes that everyone can eat",
+     "short": "the menu",
+     "after": [
+      "menu",
+      "diet",
+      "who"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "date",
+     "kind": "reason",
+     "label": "Compare the possible weekends",
+     "short": "the date",
+     "after": [
+      "cal",
+      "home",
+      "sky",
+      "who"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "trip",
+     "kind": "reason",
+     "label": "Describe how each group can get here",
+     "short": "the trips",
+     "after": [
+      "bus",
+      "fly",
+      "who"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "plan",
+     "kind": "reason",
+     "label": "Put guests, menu, date, trips and slideshow into one plan with a draft invitation",
+     "short": "the plan",
+     "after": [
+      "food",
+      "date",
+      "trip",
+      "pic",
+      "film",
+      "mail"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer is a plan you can change, with a draft invitation that has not been sent.",
+    "statements": [
+     {
+      "text": "Each guest is listed with the way they are related and whether an address was found.",
+      "from": [
+       "who"
+      ]
+     },
+     {
+      "text": "Each dish says for whom it is suitable, and a diet nobody recorded is asked about.",
+      "from": [
+       "food"
+      ]
+     },
+     {
+      "text": "The best weekends are compared by how many people are free.",
+      "from": [
+       "date"
+      ]
+     },
+     {
+      "text": "The invitation, the slideshow and the trips are ready as drafts.",
+      "from": [
+       "plan"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval.",
+   "aliases": [
+    "uc-q7"
+   ]
+  },
+  {
+   "id": "land-portfolio-over-decades",
+   "title": "What should each parcel of a large land holding become?",
+   "question": "We hold land around several cities. Which parcels should become homes, shops, solar, farmland or nature, in what order, and what will each choice cost, earn and risk over the next decades?",
+   "asked_by": "Someone who plans the use of a large land holding",
+   "who": [
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "Satellite scenes, weather, fire, earthquake and air records, transport and local news are read side by side with the deeds, costs, buyers and open tasks. The answer ranks a use for each parcel and says what is uncertain.",
+   "steps": [
+    {
+     "id": "land",
+     "kind": "read",
+     "connector": "earth-observation-mcp",
+     "tool": "earth_observation_search_scenes",
+     "label": "Find satellite scenes that show the land cover and how it changed",
+     "short": "the land cover",
+     "after": []
+    },
+    {
+     "id": "crop",
+     "kind": "read",
+     "connector": "agfields-mcp",
+     "tool": "nws_observations_latest",
+     "label": "Read the present conditions at the farm fields",
+     "short": "the field conditions",
+     "after": []
+    },
+    {
+     "id": "storm",
+     "kind": "read",
+     "connector": "weather-observations-mcp",
+     "tool": "weather_observations_get_advisory_forecasts",
+     "label": "Read the storm advisories for the area",
+     "short": "the storm advisories",
+     "after": []
+    },
+    {
+     "id": "fire",
+     "kind": "read",
+     "connector": "wildfire-firms-mcp",
+     "tool": "wildfire_firms_get_hotspots",
+     "label": "Read the fires seen near the parcels",
+     "short": "the fires",
+     "after": []
+    },
+    {
+     "id": "quake",
+     "kind": "read",
+     "connector": "seismic-events-mcp",
+     "tool": "seismic_events_get_summary_feed",
+     "label": "Read the recent earthquakes in the region",
+     "short": "the earthquakes",
+     "after": []
+    },
+    {
+     "id": "air",
+     "kind": "read",
+     "connector": "air-quality-connector",
+     "tool": "air_quality_connector_get_station_observations",
+     "label": "Read the air quality at the nearest stations",
+     "short": "the air quality",
+     "after": []
+    },
+    {
+     "id": "bus",
+     "kind": "read",
+     "connector": "transit-mobility-mcp",
+     "tool": "transit_mobility_get_station_information",
+     "label": "Read which stations are near each parcel",
+     "short": "the stations",
+     "after": []
+    },
+    {
+     "id": "fly",
+     "kind": "read",
+     "connector": "flight-sources-mcp",
+     "tool": "flight_sources_get_states",
+     "label": "Read the flights that cross the parcels",
+     "short": "the flights",
+     "after": []
+    },
+    {
+     "id": "cam",
+     "kind": "read",
+     "connector": "public-cameras-mcp",
+     "tool": "public_cameras_get_camera_catalog",
+     "label": "Find public cameras that show the key sites",
+     "short": "the cameras",
+     "after": []
+    },
+    {
+     "id": "news",
+     "kind": "read",
+     "connector": "geo-news-mcp",
+     "tool": "geo_news_get_coded_events",
+     "label": "Read local disputes and decisions with their places",
+     "short": "the local news",
+     "after": []
+    },
+    {
+     "id": "sat",
+     "kind": "read",
+     "connector": "orbital-catalog-mcp",
+     "tool": "orbital_catalog_get_gp_catalog",
+     "label": "Look up which imaging satellites pass, to plan the next check",
+     "short": "the satellite passes",
+     "after": []
+    },
+    {
+     "id": "cad",
+     "kind": "read",
+     "connector": "craft-suite-api",
+     "tool": "cadcraft_query_entities",
+     "label": "Read the areas from the existing site plans",
+     "short": "the site plans",
+     "after": []
+    },
+    {
+     "id": "cost",
+     "kind": "read",
+     "connector": "erpnext-agent",
+     "tool": "erpnext_list_documents",
+     "label": "List the cost estimates and vendor offers",
+     "short": "the costs",
+     "after": []
+    },
+    {
+     "id": "mkt",
+     "kind": "read",
+     "connector": "emerald-exchange",
+     "tool": "emerald_banking_expected_loss",
+     "label": "Work out the expected loss of each way to finance it",
+     "short": "the financing risk",
+     "after": [
+      "cost"
+     ]
+    },
+    {
+     "id": "buy",
+     "kind": "read",
+     "connector": "salesforce-agent",
+     "tool": "salesforce_admin_list_reports",
+     "label": "Read the reports on interested buyers and builders",
+     "short": "the buyers",
+     "after": []
+    },
+    {
+     "id": "comp",
+     "kind": "read",
+     "connector": "twenty-mcp",
+     "tool": "twenty_get_companies",
+     "label": "Read the companies we already talk to about the land",
+     "short": "the companies",
+     "after": []
+    },
+    {
+     "id": "deed",
+     "kind": "read",
+     "connector": "paperless-ngx-mcp",
+     "tool": "paperless_ngx_list_documents",
+     "label": "Find the deeds, surveys and rights of way",
+     "short": "the deeds",
+     "after": []
+    },
+    {
+     "id": "pdf",
+     "kind": "read",
+     "connector": "stirlingpdf-agent",
+     "tool": "stirlingpdf_get_status",
+     "label": "Check that scanned deeds can be turned into text",
+     "short": "the scan service",
+     "after": []
+    },
+    {
+     "id": "plan",
+     "kind": "read",
+     "connector": "nextcloud-agent",
+     "tool": "nextcloud_search_files",
+     "label": "Find the shared plan files",
+     "short": "the plan files",
+     "after": []
+    },
+    {
+     "id": "task",
+     "kind": "read",
+     "connector": "plane-agent",
+     "tool": "plane_advanced_search_work_items",
+     "label": "Read the open checks for each parcel",
+     "short": "the open checks",
+     "after": []
+    },
+    {
+     "id": "camp",
+     "kind": "read",
+     "connector": "listmonk-api",
+     "tool": "listmonk_get_campaigns",
+     "label": "Read the past mailings to buyers",
+     "short": "the mailings",
+     "after": []
+    },
+    {
+     "id": "post",
+     "kind": "read",
+     "connector": "postiz-agent",
+     "tool": "postiz_get_analytics",
+     "label": "Read how public posts about the land were received",
+     "short": "the public reaction",
+     "after": []
+    },
+    {
+     "id": "risk",
+     "kind": "reason",
+     "label": "Rate each parcel by fire, storm, earthquake, air, noise and access",
+     "short": "the risk per parcel",
+     "after": [
+      "land",
+      "crop",
+      "storm",
+      "fire",
+      "quake",
+      "air",
+      "bus",
+      "fly",
+      "cam",
+      "news",
+      "sat"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "money",
+     "kind": "reason",
+     "label": "Estimate cost, income and demand for each possible use",
+     "short": "the money per use",
+     "after": [
+      "cad",
+      "cost",
+      "mkt",
+      "buy",
+      "comp",
+      "deed",
+      "pdf",
+      "plan",
+      "camp",
+      "post"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    },
+    {
+     "id": "order",
+     "kind": "reason",
+     "label": "Rank the uses per parcel and put them in an order with the reasons",
+     "short": "the ranked plan",
+     "after": [
+      "risk",
+      "money",
+      "task"
+     ],
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
+    }
+   ],
+   "approvals": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
+   "answer": {
+    "intro": "The answer is a ranked plan for each parcel, with its sources and its doubts.",
+    "statements": [
+     {
+      "text": "Each parcel has a first and a second choice of use, with the facts that speak for and against it.",
+      "from": [
+       "order"
+      ]
+     },
+     {
+      "text": "The risks of fire, storm, earthquake, air and noise are given per parcel with the source and its date.",
+      "from": [
+       "risk"
+      ]
+     },
+     {
+      "text": "Cost and income are ranges, and the assumptions behind them are written beside them.",
+      "from": [
+       "money"
+      ]
+     },
+     {
+      "text": "The order says which checks are still open before a parcel can start.",
+      "from": [
+       "order"
+      ]
+     },
+     {
+      "text": "A record that could not be found, such as a missing deed, is named and not guessed.",
+      "from": [
+       "risk",
+       "money"
+      ]
+     }
+    ]
+   },
+   "run_note": "Each step of this case reads or drafts. Every change that follows from the answer is a separate request with its own approval. This is not financial or legal advice.",
+   "aliases": [
+    "uc-q9"
+   ]
+  }
+ ]
+}

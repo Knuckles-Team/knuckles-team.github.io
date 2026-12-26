@@ -24,6 +24,8 @@ sys.path.insert(0, str(HERE))
 import catalogue
 import derive
 import jobs
+import long_cases
+import rows_of_parts
 import team
 import verify
 from sources import Sources
@@ -1015,7 +1017,27 @@ def build(
         .replace("/*CSS*/", (ROOT / "site" / "app.css").read_text(encoding="utf-8"))
         .replace("/*JS*/", (ROOT / "site" / "app.js").read_text(encoding="utf-8"))
         .replace("/*STATIC*/", static_list(page))
-        .replace("/*DATA*/", json.dumps(page, ensure_ascii=False).replace("</", "<\\/"))
+    )
+    rows = rows_of_parts.trace(
+        doc["use_cases"],
+        sources,
+        (ROOT.parent / rows_of_parts.OWN_SPEC).read_text(encoding="utf-8"),
+    )
+    if data_path == ROOT / "data":
+        register = json.loads(
+            (ROOT / "data" / "long-questions.json").read_text(encoding="utf-8")
+        )
+        if lost := long_cases.problems(register, doc["use_cases"]):
+            print("\n".join(lost), file=sys.stderr)
+            return 1
+    if data_path == ROOT / "data" and (
+        untracked := [k for k, v in rows["cases"].items() if not v["row"]]
+    ):
+        print("PART_WITHOUT_ROW  " + ", ".join(untracked), file=sys.stderr)
+        return 1
+    rows_of_parts.add_links(cases, rows, lambda repo, row: row_link(sources, repo, row))
+    html = html.replace(
+        "/*DATA*/", json.dumps(page, ensure_ascii=False).replace("</", "<\\/")
     )
     broken = one_way_links(cases, agents_dir) if data_path == ROOT / "data" else []
     if broken:
@@ -1034,6 +1056,12 @@ def build(
         )
         + "\n",
         encoding="utf-8",
+    )
+    (out / "catalogue" / "case-rows.v1.json").write_text(
+        json.dumps(rows, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    print(
+        f"parts without a requirement of their owner: {len(rows_of_parts.gaps(rows))}"
     )
     (out / "agents").mkdir(exist_ok=True)
     (out / "connector-facts.json").write_text(

@@ -318,10 +318,27 @@
     root.appendChild(section("How it is answered", "flow", [
       h("p", { class: "uc-sub", text: c.flowIntro }),
       legend(c),
+      placesChoice(c),
       flow(c),
       h("div", { class: "uc-flow-actions" }, [
         h("button", { type: "button", class: "uc-btn uc-ghost", onclick: function () { replay(c); }, text: "Replay the order" })
       ])
+    ]));
+
+    /* the same case as prompt and saved workflow, and the specs behind it */
+    root.appendChild(section("Start it", "start", [
+      h("p", { class: "uc-sub", text: "The next release of arbora serves each use case as a prompt to every connected assistant. The prompt carries the whole plan above, so independent steps run at the same time." + (c.avail.word === "works_today" ? "" : " This one follows as soon as every part of it is released and connected.") }),
+      h("p", null, ["Prompt in your assistant: ", h("code", { text: "usecase/" + c.id })]),
+      h("p", null, ["Saved workflow, with the same name: planned. ", c.workflowRow ? link("See the requirement", c.workflowRow) : null])
+    ]));
+    root.appendChild(section("The specs behind it", "specs", [
+      h("p", { class: "uc-sub", text: specsText(c) }),
+      c.ownRow ? h("p", null, ["This use case: ", link(c.ownRow.row, c.ownRow.url)]) : null,
+      h("details", { class: "uc-tech" }, [h("summary", { text: "Every part and its requirement" }),
+        h("ul", null, c.parts.map(function (part) {
+          return h("li", null, [h("code", { text: part.part }), " in " + (sys(part.repo) ? sys(part.repo).name : part.repo) + ": "].concat(
+            part.rows.length ? part.rows.reduce(function (all, row, i) { return all.concat(i ? [", "] : [], [link(row.row, row.url)]); }, []) : [h("b", { text: "no requirement names it yet" })]));
+        }))])
     ]));
 
     /* 4 agents */
@@ -449,19 +466,91 @@
       compact ? null : techBox([["Tool or capability", h("code", { text: s.tool || s.crate || s.planned_row || "" })]].concat(s.records ? [["Record kind", h("code", { text: s.records })]] : []))
     ]);
   }
+  /* Many steps that run at once stand in lanes: the steps of a lane feed the same results (ORG-CATALOGUE-R049.30). */
+  var LANES_FROM = 5;
+  function stepOf(c, id) { return c.steps.filter(function (x) { return x.id === id; })[0]; }
+  function lanesOf(c, ids) {
+    var lanes = [];
+    ids.forEach(function (id) {
+      var feeds = c.steps.filter(function (x) { return x.after.indexOf(id) >= 0; });
+      var key = feeds.map(function (x) { return x.id; }).join(" ");
+      var lane = lanes.filter(function (l) { return l.key === key; })[0];
+      if (!lane) lanes.push(lane = { key: key, feeds: feeds, ids: [] });
+      lane.ids.push(id);
+    });
+    return lanes.sort(function (a, b) { return b.ids.length - a.ids.length; });
+  }
+  function agentsOf(steps) {
+    return steps.map(function (s) { return s.agent; }).filter(function (a, i, all) { return a && all.indexOf(a) === i; });
+  }
+  function laneBox(c, lane) {
+    var names = lane.feeds.map(function (s) { return s.short || s.label; });
+    var n = agentsOf(lane.ids.map(function (id) { return stepOf(c, id); })).length;
+    return h("div", { class: "uc-lane", "data-lane": lane.key, style: "--n:" + lane.ids.length }, [
+      h("p", { class: "uc-lane-head", text: (n > 1 ? n + " agents side by side" : "One agent") + (names.length ? ", for " + names.join(" and ") : ": the answer") }),
+      h("div", { class: "uc-lane-steps" }, lane.ids.map(function (id) { return stepCard(c, stepOf(c, id), false); }))
+    ]);
+  }
+  function specsText(c) {
+    var open = c.parts.filter(function (p) { return !p.rows.length; }).length;
+    if (!c.parts.length) return "This use case uses no connector tool.";
+    return open ? (c.parts.length - open) + " of " + c.parts.length + " parts are named in a requirement of the repository that owns them; the others are listed as gaps." : "Each part is named in a requirement of the repository that owns it.";
+  }
+  function togetherText(c) {
+    var most = Math.max.apply(null, c.stages.map(function (ids) { return agentsOf(ids.map(function (id) { return stepOf(c, id); })).length; }));
+    var rounds = c.stages.length === 1 ? "in one round" : "in " + c.stages.length + " rounds";
+    return c.steps.length + " steps " + rounds + (most > 1 ? "; up to " + most + " different agents work at the same time. A step waits only for the results it needs." : ".");
+  }
+  /* The rounds of the plan when only `places` agents may work at once: a step starts when its
+     inputs are there and a place is free; the step with the longest way to the answer goes first
+     (ORG-CATALOGUE-R049.31). Without a limit these are the stages of the plan itself. */
+  function roundsFor(c, places) {
+    var way = {}, done = {}, rounds = [], left = c.steps.map(function (s) { return s.id; });
+    function wayOf(id) {
+      if (way[id] === undefined) way[id] = 1 + Math.max.apply(null, [0].concat(c.steps.filter(function (s) { return s.after.indexOf(id) >= 0; }).map(function (s) { return wayOf(s.id); })));
+      return way[id];
+    }
+    while (left.length) {
+      var ready = left.filter(function (id) { return stepOf(c, id).after.every(function (p) { return done[p]; }); });
+      if (!ready.length) return c.stages;
+      ready.sort(function (a, b) { return wayOf(b) - wayOf(a) || stepOf(c, a).n - stepOf(c, b).n; });
+      var now = ready.slice(0, places);
+      now.forEach(function (id) { done[id] = true; });
+      left = left.filter(function (id) { return !done[id]; });
+      rounds.push(now);
+    }
+    return rounds;
+  }
+  function placesChoice(c) {
+    var most = Math.max.apply(null, c.stages.map(function (ids) { return ids.length; }));
+    if (most <= LANES_FROM) return null;
+    var given = [1, 4, 8, 16].filter(function (n) { return n < most; }).concat([most]);
+    var box = h("div", { class: "uc-places", role: "group", "aria-label": "How many agents may work at the same time" }, [h("span", { text: "Agents at the same time: " })]);
+    given.forEach(function (n) {
+      box.appendChild(h("button", { type: "button", class: "uc-btn uc-ghost", "aria-pressed": String(n === most), text: n === most ? "as many as the plan allows (" + n + ")" : String(n), onclick: function (ev) {
+        box.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === ev.currentTarget)); });
+        var view = Object.assign({}, c, { stages: n === most ? c.stages : roundsFor(c, n) });
+        document.getElementById("uc-flow").replaceWith(flow(view));
+        drawWires();
+      } }));
+    });
+    return box;
+  }
   function flow(c, compact) {
-    var wrap = h("div", { class: "uc-flow" + (compact ? " uc-flow-compact" : ""), id: compact ? null : "uc-flow" });
+    var many = !compact && c.stages.some(function (ids) { return ids.length > LANES_FROM; }) || !compact && c.steps.length > 3 * LANES_FROM;
+    var wrap = h("div", { class: "uc-flow" + (compact ? " uc-flow-compact" : "") + (many ? " uc-flow-rounds" : ""), id: compact ? null : "uc-flow" });
     var cols = h("ol", { class: "uc-cols" });
     c.stages.forEach(function (ids, i) {
       var col = h("li", { class: "uc-col", "data-stage": i }, [
         h("p", { class: "uc-col-head", text: i === 0 ? (ids.length > 1 ? "Start together" : "Start") : "Then, once ready" })
       ]);
-      ids.forEach(function (id) {
-        var s = c.steps.filter(function (x) { return x.id === id; })[0];
-        col.appendChild(stepCard(c, s, compact));
-      });
+      if (many) {
+        col.firstChild.textContent = "Round " + (i + 1) + ": " + (ids.length === 1 ? "one step" : ids.length + " steps at the same time");
+        col.appendChild(h("div", { class: "uc-lanes" }, lanesOf(c, ids).map(function (lane) { return laneBox(c, lane); })));
+      } else ids.forEach(function (id) { col.appendChild(stepCard(c, stepOf(c, id), compact)); });
       cols.appendChild(col);
     });
+    if (!compact) wrap.appendChild(h("p", { class: "uc-together", text: togetherText(c) }));
     var svgEl = document.createElementNS(NS, "svg");
     svgEl.setAttribute("class", "uc-wires");
     svgEl.setAttribute("aria-hidden", "true");
@@ -474,6 +563,7 @@
   function centre(wrap) {
     var c = wrap.__c;
     wrap.querySelectorAll(".uc-step").forEach(function (el) { el.style.marginTop = ""; });
+    if (wrap.classList.contains("uc-flow-rounds")) return;
     var top = wrap.getBoundingClientRect().top;
     c.stages.forEach(function (ids, i) {
       if (!i) return;
@@ -481,13 +571,18 @@
         var s = c.steps.filter(function (x) { return x.id === id; })[0];
         if (!s.after.length) return;
         var el = wrap.querySelector('[data-step="' + id + '"]');
-        var mids = s.after.map(function (p) { var r = wrap.querySelector('[data-step="' + p + '"]').getBoundingClientRect(); return r.top - top + r.height / 2; });
+        var mids = s.after.map(function (p) { var r = startOf(wrap, p).getBoundingClientRect(); return r.top - top + r.height / 2; });
         var want = mids.reduce(function (a, b) { return a + b; }, 0) / mids.length;
         var r = el.getBoundingClientRect();
         var pad = want - r.height / 2 - (r.top - top);
         if (pad > 1) el.style.marginTop = Math.round(pad) + "px";
       });
     });
+  }
+  /* A line starts at the step, or at its lane when the step stands in one. */
+  function startOf(wrap, id) {
+    var el = wrap.querySelector('[data-step="' + id + '"]');
+    return el.closest(".uc-lane") || el;
   }
   function drawWires() {
     document.querySelectorAll(".uc-flow").forEach(function (wrap) { drawOne(wrap); });
@@ -509,14 +604,23 @@
     defs.innerHTML = '<marker id="' + mid + '" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker>';
     svg.appendChild(defs);
     c.steps.forEach(function (s) {
+      var drawn = [];
       s.after.forEach(function (p, idx) {
-        var a = wrap.querySelector('[data-step="' + p + '"]'), b = wrap.querySelector('[data-step="' + s.id + '"]');
+        var a = startOf(wrap, p), b = wrap.querySelector('[data-step="' + s.id + '"]');
+        if (a.contains(b) || drawn.indexOf(a) >= 0) return;
+        drawn.push(a);
         var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
         var x1 = ra.right - box.left, y1 = ra.top - box.top + ra.height / 2;
         var x2 = rb.left - box.left, y2 = rb.top - box.top + rb.height / 2 + (idx - (s.after.length - 1) / 2) * 8;
         var dx = Math.max(24, (x2 - x1) / 2);
         var path = document.createElementNS(NS, "path");
-        path.setAttribute("d", "M" + x1 + "," + y1 + " C" + (x1 + dx) + "," + y1 + " " + (x2 - dx) + "," + y2 + " " + x2 + "," + y2);
+        if (wrap.classList.contains("uc-flow-rounds")) {
+          var goal = (b.closest(".uc-lane") || b).getBoundingClientRect();
+          x1 = ra.left - box.left + ra.width / 2; y1 = ra.bottom - box.top;
+          x2 = rb.left - box.left + rb.width / 2; y2 = goal.top - box.top;
+          var dy = Math.max(16, (y2 - y1) / 2);
+          path.setAttribute("d", "M" + x1 + "," + y1 + " C" + x1 + "," + (y1 + dy) + " " + x2 + "," + (y2 - dy) + " " + x2 + "," + y2);
+        } else path.setAttribute("d", "M" + x1 + "," + y1 + " C" + (x1 + dx) + "," + y1 + " " + (x2 - dx) + "," + y2 + " " + x2 + "," + y2);
         path.setAttribute("class", "uc-wire" + (s.kind === "act" ? " uc-wire-act" : "") + (s.join ? " uc-wire-join" : "") + (s.yes.indexOf(p) >= 0 ? " uc-wire-yes" : ""));
         path.setAttribute("marker-end", "url(#" + mid + ")");
         path.setAttribute("data-from", p);

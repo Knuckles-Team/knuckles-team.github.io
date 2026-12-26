@@ -20,7 +20,9 @@ CASES = {
     for path in sorted((ROOT / "data").glob("usecases*.json"))
     for case in json.loads(path.read_text()).get("use_cases", [])
 }
-OWN = [case for case, line in ROWS.items() if "-R048." in line.split("|")[1]]
+OWN = [
+    case for case, line in ROWS.items() if re.search(r"-R04[89]\.", line.split("|")[1])
+]
 
 
 def plain(text: str) -> str:
@@ -176,6 +178,35 @@ def test_every_written_case_has_one_row():
 # spec: ORG-CATALOGUE-R048.138
 # spec: ORG-CATALOGUE-R048.139
 # spec: ORG-CATALOGUE-R048.140
+# spec: ORG-CATALOGUE-R049.1
+# spec: ORG-CATALOGUE-R049.2
+# spec: ORG-CATALOGUE-R049.3
+# spec: ORG-CATALOGUE-R049.4
+# spec: ORG-CATALOGUE-R049.5
+# spec: ORG-CATALOGUE-R049.6
+# spec: ORG-CATALOGUE-R049.7
+# spec: ORG-CATALOGUE-R049.8
+# spec: ORG-CATALOGUE-R049.9
+# spec: ORG-CATALOGUE-R049.10
+# spec: ORG-CATALOGUE-R049.11
+# spec: ORG-CATALOGUE-R049.12
+# spec: ORG-CATALOGUE-R049.13
+# spec: ORG-CATALOGUE-R049.14
+# spec: ORG-CATALOGUE-R049.15
+# spec: ORG-CATALOGUE-R049.16
+# spec: ORG-CATALOGUE-R049.17
+# spec: ORG-CATALOGUE-R049.18
+# spec: ORG-CATALOGUE-R049.19
+# spec: ORG-CATALOGUE-R049.20
+# spec: ORG-CATALOGUE-R049.21
+# spec: ORG-CATALOGUE-R049.22
+# spec: ORG-CATALOGUE-R049.23
+# spec: ORG-CATALOGUE-R049.24
+# spec: ORG-CATALOGUE-R049.25
+# spec: ORG-CATALOGUE-R049.26
+# spec: ORG-CATALOGUE-R049.27
+# spec: ORG-CATALOGUE-R049.28
+# spec: ORG-CATALOGUE-R049.29
 @pytest.mark.parametrize("case_id", OWN)
 def test_each_case_equals_its_row(case_id):
     line, case = ROWS[case_id], CASES[case_id]

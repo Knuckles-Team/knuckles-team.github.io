@@ -311,9 +311,9 @@ def test_every_old_anchor_whose_case_survives_opens_that_case():
                     if isinstance(case, dict):
                         for alias in case.get("aliases", []):
                             aliases[alias] = case["id"]
-    assert aliases["uc-q14"] == "home-infra-triage"
-    assert aliases["uc-q15"] == "notice-against-the-law"
-    assert aliases["uc-q19"] == "where-processes-stall"
+    assert aliases["uc-q14"] == "what-disturbs-the-home-network"
+    assert aliases["uc-q15"] == "what-do-the-new-rules-oblige-us-to"
+    assert aliases["uc-q19"] == "where-the-work-really-goes"
     assert {"uc-q1", "uc-q2", "uc-q17", "uc-q21"} <= set(aliases)
 
 
