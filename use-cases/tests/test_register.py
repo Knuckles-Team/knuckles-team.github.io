@@ -98,7 +98,8 @@ def carries(step, names, engine, asks, approved):
     agent = step.get("agent", "").split("/")[-1]
     if engine:
         kinds = ("act",) if asks else ("read", "reason")
-        return step["kind"] in kinds and not agent
+        # the part of the person's assistant may be done by an agent that Arbora itself serves (R047)
+        return step["kind"] in kinds and (not agent or agent.startswith("builtin-"))
     first = names[0] if names else ""
     # a part that is not released may have no agent yet; a named one must be the row's
     if re.fullmatch(r"[a-z]+(-[a-z]+)+", first) and not (

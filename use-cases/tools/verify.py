@@ -36,6 +36,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import team
 from sources import SPEC_ROW, OperationsDumpMissing, Repo, Sources
 
 HERE = Path(__file__).resolve().parent
@@ -1325,6 +1326,7 @@ def verify_doc(
     """Check a merged document. With ``allow_gaps`` a violation that only says a part is not
     in the public sources yet is recorded as a gap, and its case can be at most Planned."""
     sources = Sources(sources_root)
+    team.assign(doc, sources)
     report = Report(allow_gaps)
     results = []
     seen: set[str] = set()

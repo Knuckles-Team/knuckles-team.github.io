@@ -52,7 +52,8 @@
      "after": [
       "pick"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-chief-of-staff"
     },
     {
      "id": "change",
@@ -84,7 +85,9 @@
      ]
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-chief-of-staff"
+   ],
    "answer": {
     "intro": "Each agent with its stage and budget use, and the effect of the change.",
     "statements": [
@@ -130,7 +133,8 @@
      "planned": {
       "repo": "understory",
       "row": "UNDERSTORY-SURFACES-R020.6"
-     }
+     },
+     "agent": "arbora/prompts/builtin-dev-copilot"
     },
     {
      "id": "open",
@@ -195,7 +199,9 @@
      ]
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-dev-copilot"
+   ],
    "answer": {
     "intro": "What was accepted and the result of the checks.",
     "statements": [
@@ -295,11 +301,14 @@
      "planned": {
       "repo": "arbora-city",
       "row": "CITY-SOURCE-R004"
-     }
+     },
+     "agent": "arbora/prompts/builtin-fleet-ops"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
    "answer": {
     "intro": "A place that shows what runs, what works and what failed.",
     "statements": [

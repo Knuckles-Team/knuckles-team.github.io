@@ -47,11 +47,14 @@
      "planned": {
       "repo": "medulla",
       "row": "MEDULLA-BUSINESS-OPS-R008.2"
-     }
+     },
+     "agent": "arbora/prompts/builtin-life-admin"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-life-admin"
+   ],
    "answer": {
     "intro": "The storage path, and the holder and due date of a lent thing.",
     "statements": [
@@ -169,7 +172,8 @@
      "planned": {
       "repo": "medulla",
       "row": "MEDULLA-BUSINESS-OPS-R008.5"
-     }
+     },
+     "agent": "arbora/prompts/builtin-life-admin"
     },
     {
      "id": "bought",
@@ -222,7 +226,9 @@
      ]
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-life-admin"
+   ],
    "answer": {
     "intro": "Which lines are covered, and a purchase list by supplier with its total.",
     "statements": [
@@ -307,11 +313,14 @@
      "planned": {
       "repo": "medulla",
       "row": "MEDULLA-BUSINESS-OPS-R008.1"
-     }
+     },
+     "agent": "arbora/prompts/builtin-life-admin"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-life-admin"
+   ],
    "answer": {
     "intro": "A list with quantity, minimum, place and source system.",
     "statements": [

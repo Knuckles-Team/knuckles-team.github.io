@@ -1820,10 +1820,13 @@
      "id": "admit",
      "kind": "reason",
      "label": "Admit, queue or refuse each new run",
-     "short": "admission"
+     "short": "admission",
+     "agent": "arbora/prompts/builtin-fleet-ops"
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
    "answer": {
     "intro": "A single view of capacity.",
     "statements": [
@@ -1914,7 +1917,8 @@
      "id": "rules",
      "kind": "reason",
      "label": "Check the code against the rules",
-     "short": "the rule check"
+     "short": "the rule check",
+     "agent": "arbora/prompts/builtin-code-cartographer"
     },
     {
      "planned": {
@@ -1947,7 +1951,9 @@
      ]
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-code-cartographer"
+   ],
    "answer": {
     "intro": "A map of the repository and any rule breaks.",
     "statements": [
@@ -2010,7 +2016,8 @@
      "id": "propose",
      "kind": "reason",
      "label": "Propose a change and say why",
-     "short": "the proposal"
+     "short": "the proposal",
+     "agent": "arbora/prompts/builtin-evolution-steward"
     },
     {
      "planned": {
@@ -2042,7 +2049,9 @@
      ]
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-evolution-steward"
+   ],
    "answer": {
     "intro": "One tool is failing often.",
     "statements": [
@@ -3535,11 +3544,14 @@
      "id": "answer",
      "kind": "reason",
      "label": "Join the pieces into one answer and name the sources",
-     "short": "the joined answer"
+     "short": "the joined answer",
+     "agent": "arbora/prompts/builtin-context-steward"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-context-steward"
+   ],
    "answer": {
     "intro": "Four services use the database; three have a named owner.",
     "statements": [

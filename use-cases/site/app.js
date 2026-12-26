@@ -423,6 +423,11 @@
     if (yes.length) parts.push("Waits for your yes on: " + yes.map(function (w) { return w.n + ". " + w.short; }).join("; ") + " (nothing is passed on)");
     return parts.join(". ");
   }
+  /* The agent of a step, as a link to its own page (ORG-CATALOGUE-R047). */
+  function doneBy(c, s) {
+    var a = c.agents.filter(function (x) { return x.steps.some(function (st) { return st.id === s.id; }); })[0];
+    return a && agentById[a.id] ? link(s.agent, "#agent/" + a.id) : h("b", { text: s.agent });
+  }
   function stepCard(c, s, compact) {
     var sysName = s.engine ? "Arbora engine" : (s.system ? sys(s.system).name : "");
     var waits = s.after.map(function (id) { return c.steps.filter(function (x) { return x.id === id; })[0]; });
@@ -435,7 +440,7 @@
       h("b", { class: "uc-step-label", text: s.label }),
       sysName ? h("span", { class: "uc-chip uc-step-sys" }, [s.system ? sysIcon(s.system) : null, sysName]) : null,
       s.planned ? h("span", { class: "uc-chip uc-planned-chip", text: "Planned" }) : null,
-      s.agent && !compact ? h("p", { class: "uc-by" }, ["Done by ", h("b", { text: s.agent }), s.unreleased ? " (not yet released)" : ""]) : null,
+      s.agent && !compact ? h("p", { class: "uc-by" }, ["Done by ", doneBy(c, s), s.unreleased ? " (not yet released)" : ""]) : null,
       compact ? null : (waits.length ? h("p", { class: "uc-waits", text: waitsText(s, waits) })
         : h("p", { class: "uc-waits uc-go", text: "Starts right away" })),
       s.join ? h("p", { class: "uc-join" }, [h("span", { class: "uc-swatch uc-k-join" }), " Joined on: " + s.join]) : null,
@@ -595,7 +600,8 @@
           onclick: function (ev) { ev.preventDefault(); focusStep(st.id); }, text: "step " + st.n });
       }))),
       c.unreleased ? h("p", { class: "uc-chip uc-planned-chip", text: "Not yet released" })
-        : h("div", { class: "uc-agent-foot" }, [btn, " ", link("Open this agent", "#agent/" + a.id)]),
+        : h("div", { class: "uc-agent-foot" }, [btn]),
+      agentById[c.id] ? h("p", null, [link("Open this agent", "#agent/" + a.id)]) : null,
       c.unreleased ? null : body
     ]);
   }

@@ -54,7 +54,8 @@
      "after": [
       "plan"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
     },
     {
      "id": "apply",
@@ -99,7 +100,9 @@
      ]
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
    "answer": {
     "intro": "The platform answers on the chosen hosts, and each check is recorded.",
     "statements": [
@@ -156,7 +159,8 @@
      "after": [
       "plan"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
     },
     {
      "id": "apply",
@@ -201,7 +205,9 @@
      ]
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
    "answer": {
     "intro": "Each connector runs its released digest and has answered a call.",
     "statements": [
@@ -325,7 +331,8 @@
      "planned": {
       "repo": "arbora",
       "row": "ARBORA-DEPLOY-R611.5"
-     }
+     },
+     "agent": "arbora/prompts/builtin-forge"
     }
    ],
    "approvals": [
@@ -372,7 +379,9 @@
      ]
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-forge"
+   ],
    "answer": {
     "intro": "The new system answers, each tool has an agent and its use cases are listed.",
     "statements": [
@@ -444,7 +453,8 @@
      "after": [
       "plan"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-home-infra"
     },
     {
      "id": "add",
@@ -489,7 +499,9 @@
      ]
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-home-infra"
+   ],
    "answer": {
     "intro": "The host is in, monitored and reachable, and moves are only proposed.",
     "statements": [
@@ -590,7 +602,8 @@
      "after": [
       "look"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-chief-of-staff"
     },
     {
      "id": "do",
@@ -698,7 +711,9 @@
      ]
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-chief-of-staff"
+   ],
    "answer": {
     "intro": "The problem is fixed or explained, with a record of what was done and no screen content.",
     "statements": [
@@ -771,7 +786,8 @@
      "after": [
       "plan"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-home-infra"
     },
     {
      "id": "rebuild",
@@ -816,7 +832,9 @@
      ]
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-home-infra"
+   ],
    "answer": {
     "intro": "The host has its role again, and each missing piece of data is named.",
     "statements": [

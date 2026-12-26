@@ -262,3 +262,10 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
   - Outcome: A reader must see which of the derived cases really worked.
   - Refusal triggers: RESULT_CASE_UNKNOWN.
   - Accept: `pytest use-cases/tests/test_derive.py::test_a_run_sets_the_proof_of_a_derived_case -q`.
+- [x] T118 [US1] ORG-CATALOGUE-R046 Every agent has at least three use cases that a person would ask for.
+- [x] T119 [US1] ORG-CATALOGUE-R047 Every use case names the agents that do it, and both sides link.
+- [ ] T120 [US1] ORG-CATALOGUE-R047.1 A run proves that the named agents did the work.
+  - Files: `use-cases/tools/build.py`, `use-cases/tests/test_proof.py`.
+  - Outcome: A reader must see for each agent the use cases in which it really worked.
+  - Refusal triggers: RESULT_CASE_UNKNOWN, RESULT_AGENT_UNKNOWN.
+  - Accept: `pytest use-cases/tests/test_proof.py::test_a_case_passes_only_with_the_agents_it_names -q`.

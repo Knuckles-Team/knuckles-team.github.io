@@ -269,7 +269,8 @@ def page_body(document: dict, written: dict[str, list[tuple[str, str]]]) -> str:
 def _line(case: dict) -> str:
     text = escape(case["question"])
     if case["way"] == "act":
-        text = f"<strong>{escape(case['name'])}:</strong> {text}"
+        page = f"../../agents/{case['agent'].replace('/prompts/', '/')}/"
+        text = f'<strong><a href="{escape(page)}">{escape(case["name"])}</a>:</strong> {text}'
         if case["asks_first"]:
             text += " Asks you before a step that cannot be undone."
     return f'<li id="{escape(case["id"])}">{text}</li>'

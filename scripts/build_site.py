@@ -799,6 +799,7 @@ def build(
         usecases={"use_cases": cases},
         agents=load_agents(usecases),
         details=catalog_pages.load_details(usecases),
+        agent_cases=catalog_pages.load_agent_cases(usecases),
         facts=catalog_pages.load_facts(usecases),
         numbers=numbers,
         docs=docs,

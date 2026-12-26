@@ -781,11 +781,14 @@
      "planned": {
       "repo": "arbora",
       "row": "ARBORA-BUILTIN-R090.2"
-     }
+     },
+     "agent": "arbora/prompts/builtin-diet-planner"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-diet-planner"
+   ],
    "answer": {
     "intro": "Cost per day, the estimate at the best offers, and what drives it.",
     "statements": [

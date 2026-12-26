@@ -337,7 +337,8 @@
      "planned": {
       "repo": "arbora",
       "row": "ARBORA-BUILTIN-R090.6"
-     }
+     },
+     "agent": "arbora/prompts/builtin-outreach-planner"
     },
     {
      "id": "save",
@@ -454,7 +455,9 @@
      ]
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-outreach-planner"
+   ],
    "answer": {
     "intro": "What was sent, to how many, who was left out and who opted out.",
     "statements": [

@@ -168,6 +168,27 @@ def test_every_connector_name_is_its_package_name_and_the_system_is_a_separate_f
     assert "<h1>demo-mcp</h1>" in page and "Connects the Demo system" in page
 
 
+@pytest.mark.spec("ORG-CATALOGUE-R046")
+def test_an_agent_page_lists_what_it_can_be_asked() -> None:
+    agent = _agent("demo-mcp", "operator", "Demo operator")
+    catalog = _catalog([agent])
+    catalog.agent_cases = {
+        agent["ref"]: [
+            {
+                "question": f"Show thing {n} in Demo.",
+                "tools": [],
+                "asks_first": ["x"] * (n == 0),
+            }
+            for n in range(14)
+        ]
+    }
+    page = catalog.agent_page(agent)
+    assert "Use cases <small>15</small>" in page and "A use case</a>" in page
+    assert "Show thing 0 in Demo. <small>Asks you first.</small>" in page
+    assert "<summary>2 more</summary>" in page and "not yet passed runs" in page
+    assert "15 use cases" in catalog.agent_item(agent)
+
+
 @pytest.mark.spec("SITE-FRONT-R022")
 def test_a_title_that_repeats_a_package_name_is_reported_not_rewritten() -> None:
     agents = [

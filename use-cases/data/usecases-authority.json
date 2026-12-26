@@ -38,11 +38,14 @@
      "after": [
       "coverage"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-context-steward"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-context-steward"
+   ],
    "answer": {
     "intro": "One write target for each kind of record, with its fallback and copies.",
     "statements": [

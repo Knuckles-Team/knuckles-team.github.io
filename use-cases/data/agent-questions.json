@@ -1,0 +1,357 @@
+{
+ "schema": "agent-questions/1",
+ "about": "Questions for agents whose own tools give fewer than three (ORG-CATALOGUE-R046). Every other agent gets its questions from its tools.",
+ "agents": {
+  "arbora/prompts/builtin-access-steward": [
+   "Who can still reach a system after leaving the team?",
+   "Which accounts and tokens has nobody used in the last 90 days?",
+   "Compare what a new colleague can reach with what the role should allow.",
+   "Prepare this quarter's access review and show me what to confirm."
+  ],
+  "arbora/prompts/builtin-chief-of-staff": [
+   "What finished today, what waits for me and what is blocked?",
+   "I need this invoice checked and the server repaired: hand each part to the right agent.",
+   "Which handed-over task has had no answer for two days?",
+   "Give me one digest this evening instead of single messages."
+  ],
+  "arbora/prompts/builtin-code-cartographer": [
+   "Where is the sign-in token checked, and what calls that place?",
+   "What breaks if I change this function?",
+   "Who last changed the payment module, and why?",
+   "Which modules does nobody use any more?"
+  ],
+  "arbora/prompts/builtin-context-steward": [
+   "What do you believe about me, and where does each fact come from?",
+   "This fact is out of date: correct it and show me what depended on it.",
+   "Which facts about me were guessed and never confirmed?"
+  ],
+  "arbora/prompts/builtin-deal-scout": [
+   "Tell me when this monitor costs less than 300, checked on the shop's own page.",
+   "Compare the total price with shipping for this item in three shops.",
+   "Is this discount real, or was the price raised before?"
+  ],
+  "arbora/prompts/builtin-dev-copilot": [
+   "Implement this task from the backlog and show me the tested change.",
+   "Did this pull request weaken a test?",
+   "Why does the build fail since yesterday?",
+   "Which open pull requests can be merged, and what is missing for the others?"
+  ],
+  "arbora/prompts/builtin-evolution-steward": [
+   "Which fault came back most often this week?",
+   "Which agent costs the most for the least result?",
+   "Propose one improvement with proof from the runs, and wait for my decision.",
+   "Did last week's change make the runs better?"
+  ],
+  "arbora/prompts/builtin-fleet-ops": [
+   "Which agents run right now, and what are they working on?",
+   "Which agent is close to its limit?",
+   "Stop the agent that repeats the same step.",
+   "What did all agents cost this week?"
+  ],
+  "arbora/prompts/builtin-forge": [
+   "I spend an hour a week on expense sheets: build me an agent for it.",
+   "Test this new agent before I rely on it, and show me the run.",
+   "This agent does three jobs: propose how to split it."
+  ],
+  "arbora/prompts/builtin-home-infra": [
+   "Which of my servers needs attention today?",
+   "A disk is almost full: what fills it, and what may go?",
+   "Which services were not reachable last night, and why?",
+   "Which updates are waiting, and which of them need a restart?"
+  ],
+  "arbora/prompts/builtin-inbox-triage": [
+   "Which messages need an answer from me today?",
+   "Draft a reply to this thread and let me send it.",
+   "Summarise what happened in the team channel since Friday.",
+   "Which mails hold an invoice or a date I must not miss?"
+  ],
+  "arbora/prompts/builtin-incident-investigator": [
+   "The shop is slow since ten: what changed before that?",
+   "Which services does this alert affect?",
+   "Have we had this fault before, and what helped?",
+   "Write the timeline of this incident with its evidence."
+  ],
+  "arbora/prompts/builtin-job-scout": [
+   "Find openings that fit my resume, on the employers' own pages only.",
+   "Prepare an application for this job from my real resume and show it to me first.",
+   "Which of my applications has had no answer for two weeks?"
+  ],
+  "arbora/prompts/builtin-legal-claims-counsel": [
+   "Explain this contract in plain words and mark what is unusual.",
+   "Is there an open settlement that I may claim from?",
+   "By which date must I end this contract, and how?"
+  ],
+  "arbora/prompts/builtin-life-admin": [
+   "Which parts of the house need upkeep this month?",
+   "Where is the warranty of the washing machine, and is it still valid?",
+   "What do the records say about this great-grandfather, and how sure is it?",
+   "Plan the week from the calendar, the pantry and the tasks."
+  ],
+  "arbora/prompts/builtin-market-strategist": [
+   "What speaks for and against this trade, with the evidence?",
+   "How much risk do my positions carry together?",
+   "Propose a position size inside my limits; I decide."
+  ],
+  "arbora/prompts/builtin-money-sentinel": [
+   "Which subscriptions did I pay for and not use?",
+   "Sort this month's receipts into the books and show me what is unclear.",
+   "Which bill is higher than usual, and why?",
+   "How much of each budget is left?"
+  ],
+  "arbora/prompts/builtin-radar-briefing": [
+   "What happened in my topics since yesterday, with sources?",
+   "Which of today's claims are proven, and which only repeat a rumour?",
+   "Tell me at once if this product gets a security update."
+  ],
+  "arbora/prompts/builtin-rebuild-kit": [
+   "Could we rebuild every agent from the last backup?",
+   "What changed in the agents' instructions since last week?",
+   "Restore this agent as it was on Monday, in a test space first."
+  ],
+  "arbora/prompts/builtin-research-analyst": [
+   "Compare these three products in one table, with a source for each cell.",
+   "What speaks against this plan?",
+   "Check this company before we sign: owners, court cases, finances."
+  ],
+  "arbora/prompts/builtin-research-loop": [
+   "What do papers, articles and our own pages say about this question?",
+   "Keep the answer with its sources, and tell me when a new paper changes it.",
+   "Which of the sources disagree, and on what?"
+  ],
+  "blender-connector/prompts/blender-build_scene": [
+   "Build a table with four chairs in the open scene.",
+   "Place these objects on a grid with one metre between them.",
+   "What is in the scene now, and what is missing from my sketch?"
+  ],
+  "blender-connector/prompts/blender-camera_lighting": [
+   "Set up a camera that shows the whole object from the front left.",
+   "Light the product softly from two sides.",
+   "Show me the view and correct what is too dark."
+  ],
+  "blender-connector/prompts/blender-inspect_scene": [
+   "Which objects are in the scene, and how large are they?",
+   "Is Blender connected, and which functions are switched on?",
+   "Which objects have no material?"
+  ],
+  "blender-connector/prompts/blender-materials": [
+   "Give the table a wood material and the lamp brushed metal.",
+   "Make the glass clear and show me the result.",
+   "Use one shared material for all chairs."
+  ],
+  "blender-connector/prompts/blender-review_viewport": [
+   "Show me the scene as it looks now.",
+   "Do any objects overlap or float?",
+   "Does the view match my description?"
+  ],
+  "blender-connector/prompts/blender-session_controls": [
+   "Switch off sending usage data.",
+   "Record that the last result was right.",
+   "Record that the last result was wrong, with the reason."
+  ],
+  "craft-suite-api/prompts/anicraft-inspect_document": [
+   "Which scenes and layers does this animation have?",
+   "How long is the animation, and at how many frames per second?",
+   "Which commands can I use on this document?"
+  ],
+  "craft-suite-api/prompts/anicraft-render_frame": [
+   "Render frame 48 so that I can check it.",
+   "Show the first and the last frame side by side.",
+   "Render the frame in which the logo stands still."
+  ],
+  "craft-suite-api/prompts/anicraft-run_command": [
+   "Move the title half a second later.",
+   "Which command changes the speed of a layer?",
+   "Copy this layer and mirror it."
+  ],
+  "craft-suite-api/prompts/anicraft-run_script": [
+   "Rename all layers by one pattern with a script.",
+   "Shift every keyframe of this scene by ten frames.",
+   "Which commands may a script use?"
+  ],
+  "craft-suite-api/prompts/cadcraft-create_drawing": [
+   "Draw the floor plan of a room, four by five metres, with one door.",
+   "Add the measures to this drawing.",
+   "Put the walls and the furniture on layers of their own."
+  ],
+  "craft-suite-api/prompts/cadcraft-script_drawing": [
+   "Draw forty equal holes in a circle with a script.",
+   "Change the text height in the whole drawing.",
+   "Which commands may a script use?"
+  ],
+  "craft-suite-api/prompts/craft-anything-gather_evidence": [
+   "What evidence do we have for this claim?",
+   "Show me this piece of evidence with its source.",
+   "Which questions are still open?"
+  ],
+  "craft-suite-api/prompts/deckcraft-export_deck": [
+   "Export these slides as a PDF.",
+   "Save each slide as a picture.",
+   "Export the deck with the speaker notes."
+  ],
+  "craft-suite-api/prompts/designcraft-run_commands": [
+   "Set all headings of this document in one typeface.",
+   "Which commands are there for pages and margins?",
+   "Number the pages from page three."
+  ],
+  "craft-suite-api/prompts/figcraft-batch_edits": [
+   "Give all buttons the same colour and corner.",
+   "Rename the layers by one pattern.",
+   "Line up these twelve icons on a grid."
+  ],
+  "craft-suite-api/prompts/lightcraft-develop_photo": [
+   "Make this photo brighter without losing the sky.",
+   "Turn the photo into black and white and keep the original.",
+   "Remove the blue tint from this evening photo."
+  ],
+  "craft-suite-api/prompts/lightcraft-run_commands": [
+   "Give these twenty photos the same exposure.",
+   "Which commands are there for colour?",
+   "Straighten and crop all photos of this folder."
+  ],
+  "craft-suite-api/prompts/mailcraft-open_mailbox": [
+   "Open this mailbox file and tell me what is in it.",
+   "How many messages are there, and from which years?",
+   "Is the file damaged?"
+  ],
+  "craft-suite-api/prompts/mailcraft-read_messages": [
+   "Which folders does this mailbox have?",
+   "Show the newest messages of this folder.",
+   "What does this message say, and who sent it?"
+  ],
+  "craft-suite-api/prompts/mailcraft-save_mailbox": [
+   "Is this mailbox file complete and readable?",
+   "Save the mailbox under a new name.",
+   "How many messages does each folder hold before I save?"
+  ],
+  "craft-suite-api/prompts/mailcraft-send_message": [
+   "Find the address of this contact.",
+   "Send this draft to one contact after I agree.",
+   "Which contacts have no address?"
+  ],
+  "craft-suite-api/prompts/solidcraft-export_model": [
+   "Export this part for the 3D printer.",
+   "Export the model in a format that other programs read.",
+   "Is the body closed, so that it can be printed?"
+  ],
+  "craft-suite-api/prompts/solidcraft-model_body": [
+   "Build a box of 60 by 40 by 20 millimetres with rounded edges.",
+   "Drill four holes for screws into the corners.",
+   "Hollow the body and leave two millimetres of wall."
+  ],
+  "craft-suite-api/prompts/soundcraft-edit_session": [
+   "Cut the silence at the start and at the end.",
+   "Make both voices equally loud.",
+   "Fade the music in under the speech."
+  ],
+  "craft-suite-api/prompts/soundcraft-import_and_save": [
+   "Import this recording into a new session.",
+   "Save the session so that I can go on tomorrow.",
+   "Import three takes and save them in one session."
+  ],
+  "craft-suite-api/prompts/vectorcraft-export_artwork": [
+   "Export the logo as SVG and as PNG.",
+   "Export it in white on a clear background.",
+   "Export each symbol as a file of its own."
+  ],
+  "craft-suite-api/prompts/wordcraft-format_document": [
+   "Give this report one style for headings, text and tables.",
+   "Add a table of contents.",
+   "Set the page numbers and the margins for printing."
+  ],
+  "earth-observation-mcp/prompts/earth-observation-operator": [
+   "Which satellite images show this place in the last month?",
+   "Which of them has the fewest clouds?",
+   "Is there an image from before and after this date?"
+  ],
+  "earth-observation-mcp/prompts/earth-observation-steward": [
+   "Does every scene we show name its source and its time?",
+   "Which scenes does the source no longer list?",
+   "Does the place of this scene agree with the place we asked for?"
+  ],
+  "emerald-exchange/prompts/x402_spending_limit_check": [
+   "Does this price fit into my limits for today?",
+   "How much may still be spent this month?",
+   "Are payments stopped right now, and why?"
+  ],
+  "flight-sources-mcp/prompts/flight-sources-operator": [
+   "Which aircraft are over this region now?",
+   "Where is this flight, how high and how fast?",
+   "Which aircraft in this area are on the ground?"
+  ],
+  "flight-sources-mcp/prompts/flight-sources-steward": [
+   "How old is each position we show?",
+   "Which aircraft sent no position in the last minute?",
+   "Does this position agree with what the feed says?"
+  ],
+  "freshrss-agent/prompts/freshrss-knowledge-curator": [
+   "Keep the new articles of my feeds in the graph.",
+   "Which of my feeds are not in the graph yet?",
+   "Which articles in the graph are about this topic?"
+  ],
+  "geo-news-mcp/prompts/geo-news-operator": [
+   "Which protests were reported in this country today?",
+   "What are the pages behind these events called?",
+   "Which events between these two countries were reported this week?"
+  ],
+  "geo-news-mcp/prompts/geo-news-steward": [
+   "Does each event we show lead to its source page?",
+   "Which events are reported twice?",
+   "Which page can no longer be opened?"
+  ],
+  "lean-mcp/prompts/lean-operator": [
+   "Is this proof correct?",
+   "Does this statement mean what I think it means?",
+   "Which statements does this file hold?"
+  ],
+  "lean-mcp/prompts/lean-verifier": [
+   "Check each statement of this file and show its receipt.",
+   "Which statement fails, and in which line?",
+   "Does this proof use an assumption that nobody proved?"
+  ],
+  "legal-peripherals-mcp/prompts/legal-peripherals-commercial-counsel": [
+   "Which regulations touch this contract?",
+   "What does this regulation say about keeping records?",
+   "Which class of data does this clause speak about?"
+  ],
+  "pulselink-mcp/prompts/pulselink-source-steward": [
+   "Which sources do not deliver any more?",
+   "Take this source into the graph.",
+   "When did each source deliver last?"
+  ],
+  "searxng-mcp/prompts/searxng-search-administrator": [
+   "Which search engines are switched on?",
+   "Switch off the engine that always runs into its time limit.",
+   "Put the settings back to how they were, and test one search."
+  ],
+  "seismic-events-mcp/prompts/seismic-events-operator": [
+   "Which earthquakes were there in the last hour?",
+   "Which was the strongest one this week, and where?",
+   "Was there an earthquake near this place today?"
+  ],
+  "seismic-events-mcp/prompts/seismic-events-steward": [
+   "Which events were corrected after their first report?",
+   "Does each magnitude agree with the source?",
+   "Which events were withdrawn by the source?"
+  ],
+  "transit-mobility-mcp/prompts/transit-mobility-operator": [
+   "Where is the nearest station with a free bike?",
+   "Which stations are full right now?",
+   "How many docks does this station have, and how many are free?"
+  ],
+  "transit-mobility-mcp/prompts/transit-mobility-steward": [
+   "Which stations have sent nothing for ten minutes?",
+   "Does every station have a name and a place?",
+   "Do free bikes and free docks fit the size of the station?"
+  ],
+  "world-reference-mcp/prompts/world-reference-geographer": [
+   "Which place is meant by this name, and in which country?",
+   "Which places share this name?",
+   "What are the coordinates of this town?"
+  ],
+  "world-reference-mcp/prompts/world-reference-nutrition-analyst": [
+   "How much protein do 100 grams of lentils have?",
+   "Compare the iron in spinach and in beans.",
+   "Which of these foods has the most fibre?"
+  ]
+ }
+}

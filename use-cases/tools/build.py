@@ -23,6 +23,8 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import catalogue
 import derive
+import jobs
+import team
 import verify
 from sources import Sources
 
@@ -795,8 +797,8 @@ def write_release_catalogue(
 
 
 def write_derived(
-    sources: Sources, systems: dict, cases: list[dict], out: Path
-) -> None:
+    sources: Sources, systems: dict, cases: list[dict], out: Path, *, complete: bool
+) -> dict[str, list[dict]]:
     """The cases that follow from what each connector declares, as data and as a page by connector."""
     document = derive.derive(sources, {k: v["name"] for k, v in systems.items()})
     written: dict[str, list[tuple[str, str]]] = {}
@@ -808,11 +810,43 @@ def write_derived(
         "/*CSS*/": (ROOT / "site" / "app.css").read_text(encoding="utf-8"),
     }
     derive.write(document, derive.page_body(document, written), styles, out)
+    questions = jobs.written_questions(ROOT / "data" / jobs.QUESTIONS)
+    return jobs.by_agent(document, sources, questions, complete=complete)
+
+
+def agent_links(agents: list[dict], served: set[str]) -> str:
+    """The agents of a case, each linked to its own page; one that is planned only has none (ORG-CATALOGUE-R047)."""
+    names = [
+        f'<a href="../agents/{escape(a["id"])}/">{escape(a["name"])}</a>'
+        if a["id"] in served
+        else f"{escape(a['name'])} (planned)"
+        for a in agents
+    ]
+    return ", ".join(names) or "your assistant"
+
+
+def one_way_links(cases: list[dict], agents: list[dict]) -> list[str]:
+    """Each case without an agent, and each link between a case and an agent that only one side holds."""
+    # an agent that is planned only has no page yet; ``verify`` names it as a gap of the case
+    served = {a["ref"] for a in agents}
+    from_cases = {
+        (c["id"], a["ref"]) for c in cases for a in c["agents"] if a["ref"] in served
+    }
+    from_agents = {(u["id"], a["ref"]) for a in agents for u in a["usecases"]}
+    return [
+        f"CASE_WITHOUT_AGENT  {c['id']}: no agent does a step of it"
+        for c in cases
+        if not c["agents"]
+    ] + [
+        f"AGENT_LINK_ONE_WAY  {case} and {ref} do not name each other"
+        for case, ref in sorted(from_cases ^ from_agents)
+    ]
 
 
 def static_list(page: dict) -> str:
     """The use cases as plain HTML, so the page reads without a script; the script replaces it."""
     status = page["status"]
+    served = {a["id"] for a in page["agents"]}
     names = {k: v["name"] for k, v in page["systems"].items()}
     parts = [
         "<h1>Use cases</h1>",
@@ -834,7 +868,7 @@ def static_list(page: dict) -> str:
             old_ids = "".join(f'<span id="{escape(a)}"></span>' for a in c["aliases"])
             parts.append(
                 f'<li id="{escape(c["id"])}">{old_ids}<a href="#{escape(c["id"])}">{escape(c["question"])}</a> '
-                f"Uses {escape(systems)}. {escape(label)}.</li>"
+                f"Uses {escape(systems)}. Done by {agent_links(c['agents'], served)}. {escape(label)}.</li>"
             )
         parts.append("</ul>")
     # One empty target for each agent page, so a link such as use-cases/#agent/<id> names an id that exists in the page itself.
@@ -897,6 +931,7 @@ def build(
         return 1
     if doc is None:
         doc = verify.load_doc(data_path)
+        team.assign(doc, Sources(sources_root))
     if publish_all:
         # Everything is published with an honest status. A case with a gap is at most Planned,
         # and a part that exists only on a public main is Planned too unless the main trees
@@ -982,9 +1017,24 @@ def build(
         .replace("/*STATIC*/", static_list(page))
         .replace("/*DATA*/", json.dumps(page, ensure_ascii=False).replace("</", "<\\/"))
     )
+    broken = one_way_links(cases, agents_dir) if data_path == ROOT / "data" else []
+    if broken:
+        print("\n".join(broken), file=sys.stderr)
+        return 1
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(html, encoding="utf-8")
-    write_derived(sources, systems, cases, out)
+    agent_cases = write_derived(
+        sources, systems, cases, out, complete=data_path == ROOT / "data"
+    )
+    (out / "catalogue" / "agent-cases.v1.json").write_text(
+        json.dumps(
+            {"schema": "agent-cases/1", "proof": "not run", "agents": agent_cases},
+            ensure_ascii=False,
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     (out / "agents").mkdir(exist_ok=True)
     (out / "connector-facts.json").write_text(
         json.dumps(

@@ -50,11 +50,14 @@
       "declared",
       "held"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-fleet-ops"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-fleet-ops"
+   ],
    "answer": {
     "intro": "Everything my platform can do is counted per system.",
     "statements": [
@@ -137,11 +140,14 @@
       "tools",
       "asks"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-access-steward"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-access-steward"
+   ],
    "answer": {
     "intro": "Every tool that changes an invoice is found, whichever system it belongs to.",
     "statements": [
@@ -211,11 +217,14 @@
       "classes",
       "where"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-context-steward"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-context-steward"
+   ],
    "answer": {
     "intro": "Every system that holds data about people is named.",
     "statements": [
@@ -299,11 +308,14 @@
       "steps",
       "needs"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-access-steward"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-access-steward"
+   ],
    "answer": {
     "intro": "The agent, the skill and the tool for a job are found.",
     "statements": [
@@ -373,11 +385,14 @@
      "after": [
       "paths"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-context-steward"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-context-steward"
+   ],
    "answer": {
     "intro": "Data that is not connected to the rest is listed.",
     "statements": [
@@ -448,11 +463,14 @@
       "model",
       "access"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-life-admin"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-life-admin"
+   ],
    "answer": {
     "intro": "The way from an album to its files is shown.",
     "statements": [
@@ -523,11 +541,14 @@
       "declared",
       "agents"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-access-steward"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-access-steward"
+   ],
    "answer": {
     "intro": "Every tool that spends money or deletes something is listed.",
     "statements": [
@@ -610,11 +631,14 @@
       "callers",
       "others"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-code-cartographer"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-code-cartographer"
+   ],
    "answer": {
     "intro": "The effect of a code change is known before it is made.",
     "statements": [
@@ -695,11 +719,14 @@
       "test",
       "commit"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-code-cartographer"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-code-cartographer"
+   ],
    "answer": {
     "intro": "A function leads to its requirement, its test and its last change.",
     "statements": [
@@ -770,11 +797,14 @@
       "runs",
       "changes"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-incident-investigator"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-incident-investigator"
+   ],
    "answer": {
     "intro": "Every agent run that used a system is listed with its approval.",
     "statements": [
@@ -845,11 +875,14 @@
       "tool",
       "code"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-code-cartographer"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-code-cartographer"
+   ],
    "answer": {
     "intro": "A tool leads to the code that runs behind it.",
     "statements": [
@@ -932,11 +965,14 @@
       "gh",
       "rel"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-dev-copilot"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-dev-copilot"
+   ],
    "answer": {
     "intro": "Open issues are matched to the code of the last release.",
     "statements": [
@@ -1038,11 +1074,14 @@
       "runs",
       "change"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-incident-investigator"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-incident-investigator"
+   ],
    "answer": {
     "intro": "An alert leads to the change that came before it and to its host.",
     "statements": [
@@ -1113,11 +1152,14 @@
       "player",
       "manager"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-life-admin"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-life-admin"
+   ],
    "answer": {
     "intro": "The library is compared with the list of what should be there.",
     "statements": [
@@ -1199,11 +1241,14 @@
       "plan",
       "docs"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-context-steward"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-context-steward"
+   ],
    "answer": {
     "intro": "A customer's orders, projects and documents are in one answer.",
     "statements": [
@@ -1301,11 +1346,14 @@
       "alerts",
       "code"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-home-infra"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-home-infra"
+   ],
    "answer": {
     "intro": "What runs on a host, what changed and what is wrong is in one answer.",
     "statements": [
@@ -1377,11 +1425,14 @@
       "ctx",
       "parts"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-code-cartographer"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-code-cartographer"
+   ],
    "answer": {
     "intro": "A part of a codebase is explained from its code graph.",
     "statements": [
@@ -1450,11 +1501,14 @@
      "after": [
       "path"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-context-steward"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-context-steward"
+   ],
    "answer": {
     "intro": "The way between two parts of the code is shown.",
     "statements": [
@@ -1536,11 +1590,14 @@
      "after": [
       "join"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-context-steward"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-context-steward"
+   ],
    "answer": {
     "intro": "Databases of different kinds answer one question together.",
     "statements": [
@@ -1612,11 +1669,14 @@
       "offers",
       "approved"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-context-steward"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-context-steward"
+   ],
    "answer": {
     "intro": "The data that can be asked about live is listed.",
     "statements": [
@@ -1686,11 +1746,14 @@
       "ask",
       "why"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-context-steward"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-context-steward"
+   ],
    "answer": {
     "intro": "The same question gets the same answer in each app.",
     "statements": [

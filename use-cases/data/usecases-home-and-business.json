@@ -64,7 +64,8 @@
       "find",
       "dates"
      ],
-     "assistant": true
+     "assistant": true,
+     "agent": "arbora/prompts/builtin-life-admin"
     },
     {
      "id": "lend",
@@ -139,7 +140,9 @@
      ]
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-life-admin"
+   ],
    "answer": {
     "intro": "Each thing is shown with its system and place.",
     "statements": [

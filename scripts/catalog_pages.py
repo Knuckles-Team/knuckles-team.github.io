@@ -63,6 +63,10 @@ def band_style(key: str) -> str:
 PACKAGE_WORD = re.compile(r"\b\w+-(?:mcp|api|agent|connector)\b", re.IGNORECASE)
 
 
+#: So many questions of an agent stand open on its page; the rest is folded.
+SHOWN_CASES = 12
+
+
 class Catalog:
     """Builds the pages from the registry, the connector texts, the use cases and the agent data."""
 
@@ -78,7 +82,9 @@ class Catalog:
         numbers: dict | None = None,
         docs: dict[str, dict] | None = None,
         project_docs: dict[str, dict] | None = None,
+        agent_cases: dict[str, list[dict]] | None = None,
     ) -> None:
+        self.agent_cases = agent_cases or {}
         self.numbers = numbers
         self.docs = docs or {}
         self.project_docs = project_docs or {}
@@ -401,7 +407,7 @@ class Catalog:
     # --- the Agents tab ------------------------------------------------------------------------
     def agent_item(self, a: dict, cat: str = "") -> str:
         released = a["avail"] == "works_today"
-        cases = len(a.get("usecases", []))
+        cases = len(a.get("usecases", [])) + len(self.agent_cases.get(a["ref"], []))
         owner = a["owner"]
         who = (
             f'<a class="hub-agent__owner" href="/connectors/{_e(owner)}/" target="_self">{_e(owner)}</a>'
@@ -567,6 +573,9 @@ class Catalog:
 
     def _agent_cases(self, a: dict) -> str:
         cases = a.get("usecases", [])
+        asked = self.agent_cases.get(a["ref"], [])
+        if asked:
+            return self._asked(cases, asked)
         if not cases:
             return '<section class="hub-section" data-motion="reveal" id="use-cases"><h2>Use cases</h2><p class="hub-empty">No published use case uses this agent yet.</p></section>'
         items = "".join(
@@ -574,6 +583,38 @@ class Catalog:
             for c in cases
         )
         return f'<section class="hub-section" data-motion="reveal" id="use-cases"><h2>Use cases <small>{len(cases)}</small></h2><ul class="cat-list">{items}</ul></section>'
+
+    def _asked(self, cases: list[dict], asked: list[dict]) -> str:
+        """The use cases shown step by step, then what else the agent can be asked."""
+
+        def line(c: dict) -> str:
+            first = " <small>Asks you first.</small>" if c["asks_first"] else ""
+            return f"<li>{_e(c['question'])}{first}</li>"
+
+        out = [
+            (
+                '<section class="hub-section" data-motion="reveal" id="use-cases">'
+                f"<h2>Use cases <small>{len(cases) + len(asked)}</small></h2>"
+            )
+        ]
+        if cases:
+            items = "".join(
+                f'<li><a href="/use-cases/#{_e(c["id"])}" target="_self">{_e(c["title"])}</a></li>'
+                for c in cases
+            )
+            out.append(f'<h3>Shown step by step</h3><ul class="cat-list">{items}</ul>')
+        shown = "".join(line(c) for c in asked[:SHOWN_CASES])
+        out.append(
+            "<h3>What you can ask it</h3><p>Read from what the agent declares; not yet passed runs.</p>"
+            f'<ul class="cat-list">{shown}</ul>'
+        )
+        rest = asked[SHOWN_CASES:]
+        if rest:
+            items = "".join(line(c) for c in rest)
+            out.append(
+                f'<details><summary>{len(rest)} more</summary><ul class="cat-list">{items}</ul></details>'
+            )
+        return "".join(out) + "</section>"
 
     # --- the search index -------------------------------------------------------------------------------
     def search_index(self) -> dict:
@@ -777,6 +818,14 @@ def load_details(usecases: Path | None) -> dict[str, dict]:
         for path in sorted((usecases / "agents").glob("*.json")):
             out[path.stem] = json.loads(path.read_text(encoding="utf-8"))
     return out
+
+
+def load_agent_cases(usecases: Path | None) -> dict[str, list[dict]]:
+    """What each agent can be asked, by its reference (ORG-CATALOGUE-R046)."""
+    path = usecases / "catalogue" / "agent-cases.v1.json" if usecases else None
+    if path is None or not path.is_file():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))["agents"]
 
 
 def load_facts(usecases: Path | None) -> dict[str, dict]:

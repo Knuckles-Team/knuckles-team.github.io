@@ -68,7 +68,8 @@
      "planned": {
       "repo": "medulla",
       "row": "MEDULLA-SRC-AUTH-R014.4"
-     }
+     },
+     "agent": "arbora/prompts/builtin-deal-scout"
     },
     {
      "id": "list",
@@ -109,7 +110,9 @@
      ]
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-deal-scout"
+   ],
    "answer": {
     "intro": "Each needed item is on the list once, with its store, price and the end date of the offer.",
     "statements": [
@@ -292,11 +295,14 @@
      "planned": {
       "repo": "arbora",
       "row": "ARBORA-BUILTIN-R090.2"
-     }
+     },
+     "agent": "arbora/prompts/builtin-diet-planner"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-diet-planner"
+   ],
    "answer": {
     "intro": "Each place comes with its distance, opening times, products and source link.",
     "statements": [
@@ -404,7 +410,8 @@
      "planned": {
       "repo": "medulla",
       "row": "MEDULLA-BUSINESS-OPS-R008.5"
-     }
+     },
+     "agent": "arbora/prompts/builtin-deal-scout"
     },
     {
      "id": "add",
@@ -479,7 +486,9 @@
      ]
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-deal-scout"
+   ],
    "answer": {
     "intro": "Each item is marked as meeting, failing or unverified, with its evidence.",
     "statements": [
@@ -819,11 +828,14 @@
      "planned": {
       "repo": "medulla",
       "row": "MEDULLA-BUSINESS-OPS-R008.1"
-     }
+     },
+     "agent": "arbora/prompts/builtin-life-admin"
     }
    ],
    "approvals": [],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-life-admin"
+   ],
    "answer": {
     "intro": "Each group with quantity, unit, location, date and value.",
     "statements": [
@@ -1081,7 +1093,8 @@
      "planned": {
       "repo": "medulla",
       "row": "MEDULLA-SRC-AUTH-R014.4"
-     }
+     },
+     "agent": "arbora/prompts/builtin-deal-scout"
     },
     {
      "id": "list",
@@ -1122,7 +1135,9 @@
      ]
     }
    ],
-   "agents": [],
+   "agents": [
+    "arbora/prompts/builtin-deal-scout"
+   ],
    "answer": {
     "intro": "Each missing item once, with the best offer that meets your criteria.",
     "statements": [
