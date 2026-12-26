@@ -410,3 +410,5 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [x] T259 [US1] ORG-CATALOGUE-R048.138 The case `find-and-queue-papers` is written and equals its row.
 - [x] T260 [US1] ORG-CATALOGUE-R048.139 The case `seal-competitor-pages` is written and equals its row.
 - [x] T261 [US1] ORG-CATALOGUE-R048.140 The case `virtual-graph-across-systems` is written and equals its row.
+- [ ] T262 [US1] ORG-CATALOGUE-R049 The long questions over many systems are use cases again.
+- [ ] T263 [US1] ORG-CATALOGUE-R050 Each use case is tracked to the specs of the parts it uses.

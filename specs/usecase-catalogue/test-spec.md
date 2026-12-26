@@ -275,6 +275,8 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R048.138`: `use-cases/tests/test_case_rows.py::test_each_case_equals_its_row`.
 - `ORG-CATALOGUE-R048.139`: `use-cases/tests/test_case_rows.py::test_each_case_equals_its_row`.
 - `ORG-CATALOGUE-R048.140`: `use-cases/tests/test_case_rows.py::test_each_case_equals_its_row`.
+- `ORG-CATALOGUE-R049`: `use-cases/tests/test_long_cases.py::test_each_long_question_keeps_its_connectors_or_names_the_reason` (planned).
+- `ORG-CATALOGUE-R050`: `use-cases/tests/test_trace.py::test_each_part_of_a_case_links_a_row_of_its_owner_and_back` (planned).
 
 ## Failure modes
 
@@ -540,3 +542,5 @@ Governing spec: [spec.md](spec.md).
 | `ORG-CATALOGUE-R048.138` | ORG-CATALOGUE-R048.138 (a step that names no real tool, agent or row stops the publication of the case) | ORG-CATALOGUE-R048.138 (a missing part makes the case `planned` and names the part) | n/a: the case is a record | n/a: one record is written by the author | n/a: the build gives the same page from the same record | n/a: a bounded list of cases | ORG-CATALOGUE-R048.138 (a step that needs an approval and names none is refused) | n/a: no stored form changes |
 | `ORG-CATALOGUE-R048.139` | ORG-CATALOGUE-R048.139 (a step that names no real tool, agent or row stops the publication of the case) | ORG-CATALOGUE-R048.139 (a missing part makes the case `planned` and names the part) | n/a: the case is a record | n/a: one record is written by the author | n/a: the build gives the same page from the same record | n/a: a bounded list of cases | ORG-CATALOGUE-R048.139 (a step that needs an approval and names none is refused) | n/a: no stored form changes |
 | `ORG-CATALOGUE-R048.140` | ORG-CATALOGUE-R048.140 (a step that names no real tool, agent or row stops the publication of the case) | ORG-CATALOGUE-R048.140 (a missing part makes the case `planned` and names the part) | n/a: the case is a record | n/a: one record is written by the author | n/a: the build gives the same page from the same record | n/a: a bounded list of cases | ORG-CATALOGUE-R048.140 (a step that needs an approval and names none is refused) | n/a: no stored form changes |
+| `ORG-CATALOGUE-R049` | ORG-CATALOGUE-R049 (the missing part is named with the case or connector) | ORG-CATALOGUE-R049 (a source that cannot be read is named and nothing is assumed) | n/a: the build reads fixed trees once | n/a: the output is written after all checks | n/a: the same input gives the same output | n/a: a bounded list | n/a: no principal is served | n/a: no stored form changes |
+| `ORG-CATALOGUE-R050` | ORG-CATALOGUE-R050 (the missing part is named with the case or connector) | ORG-CATALOGUE-R050 (a source that cannot be read is named and nothing is assumed) | n/a: the build reads fixed trees once | n/a: the output is written after all checks | n/a: the same input gives the same output | n/a: a bounded list | n/a: no principal is served | n/a: no stored form changes |
