@@ -14,6 +14,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import catalog_pages
+import connector_docs
 import ecosystem_registry as reg
 import site_numbers
 
@@ -561,11 +562,45 @@ def test_a_connector_without_a_released_tool_list_shows_no_count_never_a_scan_of
 
 
 def test_only_a_name_that_is_our_release_is_installed_from_the_package_index():
-    indexed = json.loads(catalog_pages.INDEXED.read_text(encoding="utf-8"))["packages"]
+    indexed = json.loads(connector_docs.INDEXED.read_text(encoding="utf-8"))["packages"]
     assert "gitlab-api" in indexed
-    assert catalog_pages.install_command("gitlab-api") == "pip install gitlab-api"
+    assert connector_docs.install_command("gitlab-api") == "pip install gitlab-api"
     for name in ("lean-mcp", "trino-connector", "a-connector-nobody-listed"):
         assert name not in indexed
-        assert catalog_pages.install_command(name) == (
+        assert connector_docs.install_command(name) == (
             f'pip install "{name} @ git+https://github.com/Knuckles-Team/{name}"'
         )
+
+
+def test_the_documentation_of_an_unpublished_connector_names_its_repository():
+    text = (
+        "pip install lean-mcp\n"
+        '| `mcp` | `pip install "lean-mcp[mcp]"` |\n'
+        '"args": ["--from", "lean-mcp[mcp]", "lean-mcp"]\n'
+        'pip install "lean-mcp @ git+https://github.com/Knuckles-Team/lean-mcp"\n'
+        "pip install lean-mcp-extra\n"
+    )
+    source = "@ git+https://github.com/Knuckles-Team/lean-mcp"
+    shown = connector_docs.own_source(text, "lean-mcp").splitlines()
+    assert shown == [
+        f'pip install "lean-mcp {source}"',
+        f'| `mcp` | `pip install "lean-mcp[mcp] {source}"` |',
+        f'"args": ["--from", "lean-mcp[mcp] {source}", "lean-mcp"]',
+        f'pip install "lean-mcp {source}"',
+        "pip install lean-mcp-extra",
+    ]
+    assert connector_docs.own_source("pip install gitlab-api", "gitlab-api") == (
+        "pip install gitlab-api"
+    )
+
+
+def test_the_rendered_page_names_the_repository_and_a_project_keeps_its_own_words(
+    tmp_path,
+):
+    (tmp_path / "README.md").write_text("# X\n\n    pip install lean-mcp\n")
+    shown = connector_docs.render(tmp_path, "lean-mcp", connectors={"lean-mcp"})
+    assert "pip install lean-mcp" not in shown["html"]
+    assert "git+https://github.com/Knuckles-Team/lean-mcp" in shown["html"]
+    (tmp_path / "README.md").write_text("# X\n\n    pip install medulla\n")
+    shown = connector_docs.render(tmp_path, "medulla", connectors={"lean-mcp"})
+    assert "pip install medulla" in shown["html"]

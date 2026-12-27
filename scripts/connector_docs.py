@@ -45,6 +45,37 @@ SCRIPT_URL = re.compile(
 )
 
 
+INDEXED = Path(__file__).resolve().parents[1] / "site/data/indexed-packages.json"
+
+
+def _source(connector: str, extras: str = "") -> str:
+    return f'"{connector}{extras} @ git+https://github.com/Knuckles-Team/{connector}"'
+
+
+def _indexed(connector: str) -> bool:
+    return connector in json.loads(INDEXED.read_text(encoding="utf-8"))["packages"]
+
+
+def install_command(connector: str) -> str:
+    """The package index only for a name that is a release of ours; the repository for every other connector."""
+    return f"pip install {connector if _indexed(connector) else _source(connector)}"
+
+
+def own_source(text: str, repo: str) -> str:
+    """A repository's own documentation, with its install commands naming the repository until it is published.
+
+    An older release can still name the package index although the name there is not ours.
+    """
+    if _indexed(repo):
+        return text
+    command = re.compile(
+        rf"""((?:pip|uv tool) install |--from[ ",]+)["']?{re.escape(repo)}(\[[\w,-]+\])?["']?(?=[\s`|,<]|$)(?! @)"""
+    )
+    return command.sub(
+        lambda m: m.group(1).rstrip('"') + _source(repo, m.group(2) or ""), text
+    )
+
+
 def slug(relative: str) -> str:
     """The section id suffix of a documentation page (matches ``pipelines_hooks.connector.redirects.doc_slug``)."""
     parts = PurePosixPath(relative).with_suffix("").parts
@@ -319,7 +350,10 @@ def render(
                 "toc": {"baselevel": 2, "toc_depth": "2-4", "permalink": False}
             },
         )
-        body = md.convert(path.read_text(encoding="utf-8", errors="replace"))
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if connector in (connectors or ()):
+            text = own_source(text, connector)
+        body = md.convert(text)
         title = (
             next(
                 iter(
