@@ -296,7 +296,8 @@ def test_the_page_carries_every_section_from_the_repository_data() -> None:
         "install",
     ):
         assert f'id="{anchor}"' in page, anchor
-    assert "next release" in page and "1.2.3" in page and "pip install demo-mcp" in page
+    assert "next release" in page and "1.2.3" in page
+    assert "git+https://github.com/Knuckles-Team/demo-mcp" in page
     assert (
         'href="/agents/demo-mcp/operator/"' in page
         and 'href="/use-cases/#uc-one"' in page
@@ -557,3 +558,14 @@ def test_a_connector_without_a_released_tool_list_shows_no_count_never_a_scan_of
         .split("</p>")[-1]
     )
     assert "1 tool" not in page
+
+
+def test_only_a_name_that_is_our_release_is_installed_from_the_package_index():
+    indexed = json.loads(catalog_pages.INDEXED.read_text(encoding="utf-8"))["packages"]
+    assert "gitlab-api" in indexed
+    assert catalog_pages.install_command("gitlab-api") == "pip install gitlab-api"
+    for name in ("lean-mcp", "trino-connector", "a-connector-nobody-listed"):
+        assert name not in indexed
+        assert catalog_pages.install_command(name) == (
+            f'pip install "{name} @ git+https://github.com/Knuckles-Team/{name}"'
+        )

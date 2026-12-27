@@ -60,6 +60,18 @@ def band_style(key: str) -> str:
     return f'data-cat="{_e(key)}"'
 
 
+INDEXED = Path(__file__).resolve().parents[1] / "site/data/indexed-packages.json"
+
+
+def install_command(connector: str) -> str:
+    """The package index only for a name that is a release of ours; the repository for every other connector."""
+    if connector in json.loads(INDEXED.read_text(encoding="utf-8"))["packages"]:
+        return f"pip install {connector}"
+    return (
+        f'pip install "{connector} @ git+https://github.com/Knuckles-Team/{connector}"'
+    )
+
+
 PACKAGE_WORD = re.compile(r"\b\w+-(?:mcp|api|agent|connector)\b", re.IGNORECASE)
 
 
@@ -398,9 +410,10 @@ class Catalog:
         )
 
     def _install(self, c: dict) -> str:
+        command = install_command(c["id"])
         return (
             '<section class="hub-section" data-motion="reveal" id="install"><h2>Install</h2>'
-            f"<p>On its own:</p><pre><code>pip install {_e(c['id'])}</code></pre>"
+            f"<p>On its own:</p><pre><code>{_e(command)}</code></pre>"
             f"<p>Through Arbora, connect your assistant once:</p><pre><code>{_e(INSTALL_THROUGH_ARBORA)}</code></pre></section>"
         )
 
