@@ -1,9 +1,14 @@
 """The Pages workflow builds the use-case directory before it publishes (ORG-CATALOGUE-R009)."""
 
+import importlib.util
 import re
 from pathlib import Path
+from types import SimpleNamespace
 
-WORKFLOW = Path(__file__).resolve().parent.parent / ".github/workflows/pages.yml"
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+WORKFLOW = ROOT / ".github/workflows/pages.yml"
 
 
 def steps() -> list[str]:
@@ -44,3 +49,26 @@ def test_the_site_publishes_the_directory_the_use_case_build_wrote():
     assert out, "the use-case build step names no --out directory"
     site = parts[position(parts, "scripts/build_site.py")]
     assert re.search(r"--use-cases\s+" + re.escape(out.group(1)) + r"(\s|$)", site)
+
+
+# spec: ORG-CATALOGUE-R009
+def test_a_host_rule_of_an_engine_that_is_not_out_yet_does_not_stop_the_site():
+    """Main may name engine operations that the newest published engine lacks."""
+    path = ROOT / "use-cases/tools/dump_operations.py"
+    spec = importlib.util.spec_from_file_location("dump_operations", path)
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+
+    def with_host_rule(ops):
+        if stale := factory.HOST_ONLY - {op.id for op in ops}:
+            raise ValueError(f"names no operation: {sorted(stale)}")
+        return [op.id for op in ops if op.id in factory.HOST_ONLY]
+
+    factory = SimpleNamespace(
+        HOST_ONLY=frozenset({"known", "awaited"}), _with_host_rule=with_host_rule
+    )
+    ops = [SimpleNamespace(id="known"), SimpleNamespace(id="free")]
+    with pytest.raises(ValueError, match="awaited"):
+        factory._with_host_rule(ops)
+    tool.spare_awaited_host_rules(factory)
+    assert factory._with_host_rule(iter(ops)) == ["known"]

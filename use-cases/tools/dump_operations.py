@@ -20,6 +20,25 @@ import sys
 from pathlib import Path
 
 
+def spare_awaited_host_rules(factory) -> None:
+    """Let main's host-only rule name operations of an engine that is not published yet.
+
+    The registry refuses a rule that names no operation. For main the newest published
+    engine stands in, so the rule holds for the operations that this engine has.
+    """
+    apply = getattr(factory, "_with_host_rule", None)
+    if apply is None:
+        return
+    rule = factory.HOST_ONLY
+
+    def spared(ops):
+        ops = list(ops)
+        factory.HOST_ONLY = rule & {op.id for op in ops}
+        return apply(ops)
+
+    factory._with_host_rule = spared
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tree", type=Path)
@@ -57,6 +76,8 @@ def main() -> int:
 
     if original is not None:
         registry_factory.apply_pending_scopes = capture
+    if args.which == "main":
+        spare_awaited_host_rules(registry_factory)
     ops = {}
     for op in get_registry():
         scopes, handler = declared.get(op.id) or (
