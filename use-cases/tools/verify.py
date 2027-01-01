@@ -284,6 +284,7 @@ GAP_CODES = frozenset(
         "DOOR_UNTESTED",
         "EFFECT_UNDECLARED",
         "JOIN_APP_NOT_LINKABLE",
+        "OPERATION_AWAITED",
         "OPERATION_UNTESTED",
         "PLANNED_REPO",
         "PLANNED_ROW",
@@ -866,6 +867,13 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                 report.fail(cid, "OPERATION_DUMP", f"{sid}: {missing}")
                 continue
             spec = released or current
+            if spec is None and op_id in arbora.main.awaited_operations():
+                report.fail(
+                    cid,
+                    "OPERATION_AWAITED",
+                    f"{sid}: {op_id} is declared on main and not offered yet",
+                )
+                continue
             if spec is None:
                 report.fail(
                     cid,
@@ -1069,15 +1077,8 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                     "AGENT_UNKNOWN",
                     f"{sid}: agent {agent} is not listed among the use case's agents",
                 )
-            prompt = repo.main.prompts().get(stem)
-            if (
-                prompt
-                and tool
-                and tool
-                not in (repo.main.root / prompt["path"]).read_text(
-                    encoding="utf-8", errors="replace"
-                )
-            ):
+            known = stem in repo.prompts()
+            if known and tool and tool not in repo.prompt_text(stem):
                 report.fail(
                     cid,
                     "AGENT_LACKS_TOOL",
@@ -1092,7 +1093,7 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
         state = release_state(repo, "prompt", stem)
         if state is None:
             report.fail(cid, "AGENT_UNKNOWN", f"{agent} is not a served prompt")
-        elif not repo.main.prompts()[stem]["is_agent"]:
+        elif not repo.prompts()[stem]["is_agent"]:
             report.fail(
                 cid, "AGENT_UNKNOWN", f"{agent} is a served prompt but not an agent"
             )
@@ -1115,7 +1116,7 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
         rule = step.get("no_approval")
         if rule:
             repo = sources.repo(rule["repo"])
-            if not (repo.exists and repo.main.locate(rule["path"], rule["quote"])):
+            if not (repo.exists and repo.locate(rule["path"], rule["quote"])):
                 report.fail(
                     cid,
                     "APPROVAL_QUOTE",
@@ -1130,9 +1131,7 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
         metas = []
         for rule in approval.get("rules", []):
             repo = sources.repo(rule["repo"])
-            meta = (
-                repo.main.locate(rule["path"], rule["quote"]) if repo.exists else None
-            )
+            meta = repo.locate(rule["path"], rule["quote"]) if repo.exists else None
             if meta is None:
                 report.fail(
                     cid,
@@ -1176,8 +1175,9 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
         if step and step.get("tool") and step.get("agent") and step.get("connector"):
             owner, _, stem = step["agent"].partition("/prompts/")
             repo = sources.repo(owner)
-            pkg = repo.main.prompts().get(stem, {}).get("path", "")
-            listed = repo.main.approval_listed(pkg, step["tool"]) if pkg else None
+            prompt = repo.prompts().get(stem, {})
+            pkg, tree = prompt.get("path", ""), repo.tree(prompt.get("which", "main"))
+            listed = tree.approval_listed(pkg, step["tool"]) if pkg else None
             if listed:
                 metas.append(
                     {

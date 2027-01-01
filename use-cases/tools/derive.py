@@ -19,7 +19,7 @@ import re
 from html import escape
 from pathlib import Path
 
-from sources import Sources, Tree
+from sources import Repo, Sources, Tree
 
 SCHEMA = "derived-cases/1"
 WAYS = ("ask", "act", "across")
@@ -118,13 +118,13 @@ def ask_cases(repo: str, system: str, declared: list[dict]) -> list[dict]:
     ]
 
 
-def act_cases(repo: str, tree: Tree) -> list[dict]:
+def act_cases(repo: str, source: Repo) -> list[dict]:
     """One job for each agent: the goal it states, with the tools it lists."""
     found = []
-    effects = tree.tool_effects()
+    effects = source.main.tool_effects()
     listed = {
-        stem: json.loads((tree.root / p["path"]).read_text(encoding="utf-8"))
-        for stem, p in tree.prompts().items()
+        stem: json.loads(source.prompt_text(stem))
+        for stem, p in source.prompts().items()
         if p["is_agent"]
     }
     for stem, doc in sorted(listed.items()):
@@ -200,14 +200,14 @@ def derive(sources: Sources, named: dict[str, str]) -> dict:
         if sources.repo(repo).exists
         and (
             declared_sources(sources.repo(repo).main)
-            or any(p["is_agent"] for p in sources.repo(repo).main.prompts().values())
+            or any(p["is_agent"] for p in sources.repo(repo).prompts().values())
         )
     }
     declared = {r: declared_sources(sources.repo(r).main) for r in sorted(systems)}
     cases = []
     for repo, entries in declared.items():
         cases += ask_cases(repo, systems[repo], entries)
-        cases += act_cases(repo, sources.repo(repo).main)
+        cases += act_cases(repo, sources.repo(repo))
     cases += across_cases(
         declared, systems, link_contracts(sources.repo("scion-sdk").main)
     )

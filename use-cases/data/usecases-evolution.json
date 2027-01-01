@@ -116,8 +116,8 @@
      "rules": [
       {
        "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "path": "arbora/skills/using-arbora/SKILL.md",
+       "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
        "label": "Arbora shows the call first",
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       }
@@ -130,8 +130,8 @@
      "rules": [
       {
        "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "path": "arbora/skills/using-arbora/SKILL.md",
+       "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
        "label": "Arbora shows the call first",
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       }
@@ -290,8 +290,8 @@
      "rules": [
       {
        "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "path": "arbora/skills/using-arbora/SKILL.md",
+       "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
        "label": "Arbora shows the call first",
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       }
@@ -304,8 +304,8 @@
      "rules": [
       {
        "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "path": "arbora/skills/using-arbora/SKILL.md",
+       "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
        "label": "Arbora shows the call first",
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       }
@@ -318,8 +318,8 @@
      "rules": [
       {
        "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "path": "arbora/skills/using-arbora/SKILL.md",
+       "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
        "label": "Arbora shows the call first",
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       }
@@ -470,8 +470,8 @@
      "rules": [
       {
        "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "path": "arbora/skills/using-arbora/SKILL.md",
+       "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
        "label": "Arbora shows the call first",
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       }
@@ -484,8 +484,8 @@
      "rules": [
       {
        "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "path": "arbora/skills/using-arbora/SKILL.md",
+       "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
        "label": "Arbora shows the call first",
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       }
@@ -605,8 +605,8 @@
      "rules": [
       {
        "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "path": "arbora/skills/using-arbora/SKILL.md",
+       "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
        "label": "Arbora shows the call first",
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       }
@@ -619,8 +619,8 @@
      "rules": [
       {
        "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "path": "arbora/skills/using-arbora/SKILL.md",
+       "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
        "label": "Arbora shows the call first",
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       }
@@ -726,8 +726,8 @@
      "rules": [
       {
        "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "path": "arbora/skills/using-arbora/SKILL.md",
+       "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
        "label": "Arbora shows the call first",
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       }
@@ -896,8 +896,8 @@
      "rules": [
       {
        "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "path": "arbora/skills/using-arbora/SKILL.md",
+       "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
        "label": "Arbora shows the call first",
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       }
@@ -910,8 +910,8 @@
      "rules": [
       {
        "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "path": "arbora/skills/using-arbora/SKILL.md",
+       "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
        "label": "Arbora shows the call first",
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       }
@@ -924,8 +924,8 @@
      "rules": [
       {
        "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "path": "arbora/skills/using-arbora/SKILL.md",
+       "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
        "label": "Arbora shows the call first",
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       }
@@ -1033,8 +1033,8 @@
      "rules": [
       {
        "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "path": "arbora/skills/using-arbora/SKILL.md",
+       "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
        "label": "Arbora shows the call first",
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       }
@@ -1047,8 +1047,8 @@
      "rules": [
       {
        "repo": "arbora",
-       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "path": "arbora/skills/using-arbora/SKILL.md",
+       "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
        "label": "Arbora shows the call first",
        "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
       }

@@ -3,7 +3,7 @@
   "who": [],
   "wants": [],
   "systems": {
-    "adb-manager": {
+    "portside": {
       "name": "Android devices",
       "what": "phones and tablets on a cable or the network"
     },
@@ -546,8 +546,8 @@
           "rules": [
             {
               "repo": "arbora",
-              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "path": "arbora/skills/using-arbora/SKILL.md",
+              "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
               "label": "Arbora shows the call first",
               "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
             }
@@ -1513,8 +1513,8 @@
           "rules": [
             {
               "repo": "arbora",
-              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "path": "arbora/skills/using-arbora/SKILL.md",
+              "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
               "label": "Arbora shows the call first",
               "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
             }
@@ -1838,8 +1838,8 @@
           "rules": [
             {
               "repo": "arbora",
-              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "path": "arbora/skills/using-arbora/SKILL.md",
+              "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
               "label": "Arbora shows the call first",
               "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
             }
@@ -3096,8 +3096,8 @@
           "rules": [
             {
               "repo": "arbora",
-              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "path": "arbora/skills/using-arbora/SKILL.md",
+              "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
               "label": "Arbora shows the call first",
               "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
             }
@@ -3110,8 +3110,8 @@
           "rules": [
             {
               "repo": "arbora",
-              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "path": "arbora/skills/using-arbora/SKILL.md",
+              "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
               "label": "Arbora shows the call first",
               "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
             }
@@ -3124,8 +3124,8 @@
           "rules": [
             {
               "repo": "arbora",
-              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "path": "arbora/skills/using-arbora/SKILL.md",
+              "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
               "label": "Arbora shows the call first",
               "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
             }
@@ -3717,8 +3717,8 @@
           "rules": [
             {
               "repo": "arbora",
-              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "path": "arbora/skills/using-arbora/SKILL.md",
+              "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
               "label": "Arbora shows the call first",
               "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
             }
@@ -3731,8 +3731,8 @@
           "rules": [
             {
               "repo": "arbora",
-              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "path": "arbora/skills/using-arbora/SKILL.md",
+              "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
               "label": "Arbora shows the call first",
               "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
             }
@@ -3745,8 +3745,8 @@
           "rules": [
             {
               "repo": "arbora",
-              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "path": "arbora/skills/using-arbora/SKILL.md",
+              "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
               "label": "Arbora shows the call first",
               "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
             }
@@ -3759,8 +3759,8 @@
           "rules": [
             {
               "repo": "arbora",
-              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "path": "arbora/skills/using-arbora/SKILL.md",
+              "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
               "label": "Arbora shows the call first",
               "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
             }
@@ -4119,8 +4119,8 @@
           "rules": [
             {
               "repo": "arbora",
-              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "path": "arbora/skills/using-arbora/SKILL.md",
+              "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
               "label": "Arbora shows the call first",
               "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
             }
@@ -4338,8 +4338,8 @@
           "rules": [
             {
               "repo": "arbora",
-              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "path": "arbora/skills/using-arbora/SKILL.md",
+              "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
               "label": "Arbora shows the call first",
               "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
             }
@@ -4352,8 +4352,8 @@
           "rules": [
             {
               "repo": "arbora",
-              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "path": "arbora/skills/using-arbora/SKILL.md",
+              "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
               "label": "Arbora shows the call first",
               "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
             }
@@ -4462,8 +4462,8 @@
           "rules": [
             {
               "repo": "arbora",
-              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "path": "arbora/skills/using-arbora/SKILL.md",
+              "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
               "label": "Arbora shows the call first",
               "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
             }
@@ -4636,54 +4636,54 @@
         {
           "id": "devices",
           "kind": "read",
-          "connector": "adb-manager",
-          "tool": "adb_manager_list_devices",
+          "connector": "portside",
+          "tool": "portside_list_devices",
           "label": "Read which devices are connected",
           "short": "the devices",
           "after": [],
-          "agent": "adb-manager/prompts/adb-manager-steward"
+          "agent": "portside/prompts/portside-steward"
         },
         {
           "id": "space",
           "kind": "read",
-          "connector": "adb-manager",
-          "tool": "adb_manager_disk_usage",
+          "connector": "portside",
+          "tool": "portside_disk_usage",
           "label": "Read what fills the device",
           "short": "the space",
           "after": [
             "devices"
           ],
-          "agent": "adb-manager/prompts/adb-manager-steward"
+          "agent": "portside/prompts/portside-steward"
         },
         {
           "id": "battery",
           "kind": "read",
-          "connector": "adb-manager",
-          "tool": "adb_manager_battery_state",
+          "connector": "portside",
+          "tool": "portside_battery_state",
           "label": "Read the battery",
           "short": "the battery",
           "after": [
             "devices"
           ],
-          "agent": "adb-manager/prompts/adb-manager-steward"
+          "agent": "portside/prompts/portside-steward"
         },
         {
           "id": "apps",
           "kind": "read",
-          "connector": "adb-manager",
-          "tool": "adb_manager_list_packages",
+          "connector": "portside",
+          "tool": "portside_list_packages",
           "label": "Read the installed programs",
           "short": "the programs",
           "after": [
             "devices"
           ],
-          "agent": "adb-manager/prompts/adb-manager-steward"
+          "agent": "portside/prompts/portside-steward"
         },
         {
           "id": "off",
           "kind": "act",
-          "connector": "adb-manager",
-          "tool": "adb_manager_pm_disable",
+          "connector": "portside",
+          "tool": "portside_pm_disable",
           "label": "Switch off a program you name",
           "short": "the switched-off program",
           "after": [
@@ -4691,7 +4691,7 @@
             "battery",
             "apps"
           ],
-          "agent": "adb-manager/prompts/adb-manager-steward"
+          "agent": "portside/prompts/portside-steward"
         },
         {
           "id": "answer",
@@ -4716,8 +4716,8 @@
           "rules": [
             {
               "repo": "arbora",
-              "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
-              "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+              "path": "arbora/skills/using-arbora/SKILL.md",
+              "quote": "Show the preview to the person, then send `resubmit.arguments` exactly (the same op and params, `plan_ref`, `execute=true`)",
               "label": "Arbora shows the call first",
               "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
             }
@@ -4725,7 +4725,7 @@
         }
       ],
       "agents": [
-        "adb-manager/prompts/adb-manager-steward"
+        "portside/prompts/portside-steward"
       ],
       "answer": {
         "intro": "Why is my phone full, and why does its battery drain?",

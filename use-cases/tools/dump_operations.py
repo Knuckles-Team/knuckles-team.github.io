@@ -39,6 +39,21 @@ def spare_awaited_host_rules(factory) -> None:
     factory._with_host_rule = spared
 
 
+def note_held_back(factory, held_back: set[str]) -> None:
+    """Collect the operations that main declares and marks as not offered yet."""
+    offered = getattr(factory, "_offered", None)
+    if offered is None:
+        return
+
+    def noted(module, op):
+        if answer := offered(module, op):
+            return answer
+        held_back.add(op.id)
+        return answer
+
+    factory._offered = noted
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tree", type=Path)
@@ -76,8 +91,10 @@ def main() -> int:
 
     if original is not None:
         registry_factory.apply_pending_scopes = capture
+    held_back: set[str] = set()
     if args.which == "main":
         spare_awaited_host_rules(registry_factory)
+        note_held_back(registry_factory, held_back)
     ops = {}
     for op in get_registry():
         scopes, handler = declared.get(op.id) or (
@@ -89,10 +106,15 @@ def main() -> int:
             "scopes": sorted(scopes),
             "handler": handler,
         }
+    if args.which == "main":
+        # Declared on main and not offered by this composition: a planned part, not an unknown one.
+        for op_id in sorted((declared.keys() | held_back) - ops.keys()):
+            ops[op_id] = {"awaited": True}
     args.out.write_text(
         json.dumps(ops, indent=1, sort_keys=True) + "\n", encoding="utf-8"
     )
-    print(f"{len(ops)} operations -> {args.out}")
+    awaited = sum("awaited" in op for op in ops.values())
+    print(f"{len(ops) - awaited} operations, {awaited} awaited -> {args.out}")
     return 0
 
 

@@ -19,10 +19,11 @@ def _agents(sources: Sources, repo: str) -> dict[str, tuple[set[str], bool]]:
         return {}
     released = source.release.prompts() if source.release.exists() else {}
     found = {}
-    for stem, prompt in source.main.prompts().items():
+    for stem, prompt in source.prompts().items():
         if prompt["is_agent"]:
-            text = (source.main.root / prompt["path"]).read_text(encoding="utf-8")
-            listed = (json.loads(text).get("agent") or {}).get("tools") or []
+            listed = (json.loads(source.prompt_text(stem)).get("agent") or {}).get(
+                "tools"
+            ) or []
             tools = {t for t in listed if isinstance(t, str)}
             found[f"{repo}/prompts/{stem}"] = (tools, stem in released)
     return found

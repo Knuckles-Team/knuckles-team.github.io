@@ -533,6 +533,14 @@ class Tree:
         return frozenset(p.name for p in crates.iterdir() if p.is_dir())
 
     @memo
+    def awaited_operations(self) -> frozenset[str]:
+        """The operations a tree of arbora declares and does not offer yet."""
+        if self.operations_file is None or not self.operations_file.is_file():
+            return frozenset()
+        dumped = json.loads(self.operations_file.read_text(encoding="utf-8"))
+        return frozenset(k for k, v in dumped.items() if v.get("awaited"))
+
+    @memo
     def operations(self) -> dict:
         """The operations a tree of arbora serves, from its own registry (dump_operations.py):
         id -> {effect, scopes, handler}. There is no second, scanned source."""
@@ -545,6 +553,7 @@ class Tree:
                     "handler": v.get("handler", ""),
                 }
                 for k, v in dumped.items()
+                if not v.get("awaited")
             }
         raise OperationsDumpMissing(
             f"no operations dump for {self.root}: run dump_operations.py with an environment "
@@ -667,6 +676,34 @@ class Repo:
             Tree(override) if override else self.main
         )  # the tree of the next release, where given
         self.release = Tree(root / "release", root / "operations-release.json")
+
+    @memo
+    def prompts(self) -> dict[str, dict]:
+        """The prompts on main and the released ones that main has no file for.
+
+        A connector derives most prompts when its package is built, so the file of a
+        released prompt can be gone from main. ``which`` names the tree with the file.
+        """
+        trees = {"release": self.release, "main": self.main}
+        return {
+            stem: {**prompt, "which": which}
+            for which, tree in trees.items()
+            if tree.exists()
+            for stem, prompt in tree.prompts().items()
+        }
+
+    def prompt_text(self, stem: str) -> str:
+        prompt = self.prompts()[stem]
+        path = self.tree(prompt["which"]).root / prompt["path"]
+        return path.read_text(encoding="utf-8", errors="replace")
+
+    def locate(self, rel: str, quote: str) -> dict | None:
+        """Where main states a rule. A prompt that is derived at the build has no file on
+        main; its rule is read in the release, where the built file is."""
+        derived = "prompts" in Path(rel).parts and not (self.main.root / rel).is_file()
+        which = "release" if derived else "main"
+        found = self.tree(which).locate(rel, quote)
+        return found and {**found, "which": which}
 
     def history(self) -> list[tuple[tuple[int, ...], str, "Tree"]]:
         """The older released versions fetched for the release table, oldest first."""

@@ -748,7 +748,7 @@
   "known": 3
  },
  {
-  "repo": "adb-manager",
+  "repo": "portside",
   "system": "Android Debug Bridge",
   "sentence": "Connects to Android devices over the debug bridge so you can list devices, read properties, run shell commands, and clear app data.",
   "questions": [

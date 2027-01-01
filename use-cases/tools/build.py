@@ -75,15 +75,17 @@ def count_word(n: int) -> str:
     return WORDS[n] if n < len(WORDS) else str(n)
 
 
-def blob(sources: Sources, repo: str, path: str, line: int = 0) -> str:
-    sha = sources.repo(repo).meta["main_sha"]
+def blob(
+    sources: Sources, repo: str, path: str, line: int = 0, which: str = "main"
+) -> str:
+    sha = sources.repo(repo).meta["main_sha" if which == "main" else "release_tag"]
     return f"{ORG_REPOS}/{repo}/blob/{sha}/{path}" + (f"#L{line}" if line else "")
 
 
 def prompt_view(sources: Sources, ref: str) -> dict:
     owner, _, stem = ref.partition("/prompts/")
     repo = sources.repo(owner)
-    p = repo.main.prompts().get(stem) if repo.exists else None
+    p = repo.prompts().get(stem) if repo.exists else None
     if p is None:
         # Planned cases keep the agent they name; it is marked as not yet released.
         return {
@@ -141,7 +143,13 @@ def rule_view(sources: Sources, meta: dict) -> dict:
         "polarity": polarity,
         "exact": item if polarity != "approval" else f"approval_required: {item}",
         "source_label": rule.get("label") or f"{repo}: {Path(rule['path']).name}",
-        "source_url": blob(sources, repo, rule["path"], meta.get("line", 0)),
+        "source_url": blob(
+            sources,
+            repo,
+            rule["path"],
+            meta.get("line", 0),
+            meta.get("which", "main"),
+        ),
     }
 
 
@@ -250,7 +258,7 @@ def agent_directory(
         if not repo.exists or repo.meta.get("archived") is not False:
             continue
         released = repo.release.prompts() if repo.release.exists() else {}
-        for stem, p in sorted(repo.main.prompts().items()):
+        for stem, p in sorted(repo.prompts().items()):
             if not p["is_agent"]:
                 continue  # a served prompt that is not an agent (a sample or a task prompt)
             ref = f"{repo_dir.name}/prompts/{stem}"
@@ -298,7 +306,7 @@ def agent_directory(
                 "rules": p["rules"],
                 "approval": p["approval_required"],
                 "source_label": f"{repo_dir.name}/{p['path']}",
-                "source_url": blob(sources, repo_dir.name, p["path"]),
+                "source_url": blob(sources, repo_dir.name, p["path"], which=p["which"]),
             }
     out.sort(
         key=lambda a: (not a["builtin"], a["ownerName"].lower(), a["name"].lower())
@@ -644,13 +652,13 @@ def claims(
                         )
         for ref in case.get("agents", []):
             owner, _, stem = ref.partition("/prompts/")
-            p = sources.repo(owner).main.prompts()[stem]
+            p = sources.repo(owner).prompts()[stem]
             users = [s["id"] for s in case["steps"] if s.get("agent") == ref]
             rows.append(
                 (
                     cid,
                     f"Agent {p['title']} is served by {owner} and does steps {', '.join(users)}",
-                    *src(owner, "main", p["path"], 1),
+                    *src(owner, p["which"], p["path"], 1),
                 )
             )
         for join in case.get("joins", []):

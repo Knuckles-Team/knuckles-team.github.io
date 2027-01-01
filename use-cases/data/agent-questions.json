@@ -48,6 +48,12 @@
    "Stop the agent that repeats the same step.",
    "What did all agents cost this week?"
   ],
+  "arbora/prompts/builtin-folder-coder": [
+   "Find out why this test fails, repair it and run it again.",
+   "Explain how this folder is built up, and change nothing.",
+   "Rename this function everywhere it is used, then show me what changed.",
+   "Add a setting for the time limit, with a test, in the style of the code around it."
+  ],
   "arbora/prompts/builtin-forge": [
    "I spend an hour a week on expense sheets: build me an agent for it.",
    "Test this new agent before I rely on it, and show me the run.",
