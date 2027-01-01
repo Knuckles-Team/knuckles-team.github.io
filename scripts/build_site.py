@@ -29,6 +29,7 @@ import canopy_pages
 import catalog_pages
 import connector_docs
 import ecosystem_registry
+import films
 import guide_plans
 import guides
 import site_numbers
@@ -234,7 +235,7 @@ class Site:
             links.append(f'<a href="{_e(page)}" target="_self">Documentation</a>')
         links.append(f'<a href="{_e(project["repo_url"])}">Source</a>')
         if project.get("video_url"):
-            links.append(f'<a href="{_e(project["video_url"])}">Video</a>')
+            links.append(f'<a href="{_e(self._local(project["video_url"]))}">Video</a>')
         cls = " hub-card--compact" if compact else ""
         cls += f" hue-{_e(project['group'])} lift" if project.get("group") else " lift"
         return (
@@ -359,12 +360,20 @@ class Site:
 </section>
 """
 
-    def videos(self) -> str:
+    def videos(self, published: dict[str, dict] | None = None) -> str:
         reg = self.registry
-        items = [p for p in reg["projects"] + reg["connectors"] if p.get("video_url")]
-        if items:
+        published = published or {}
+        items = [
+            p
+            for p in reg["projects"] + reg["connectors"]
+            if p.get("video_url") and p["id"] not in published
+        ]
+        if items or published:
+            own = "".join(films.card(k, film) for k, film in published.items())
             cards = "".join(self.project_card(p, compact=True) for p in items)
-            body = f'<ul class="hub-cards" data-motion="stagger">{cards}</ul>'
+            body = f'<ul class="film-cards">{own}</ul>' if own else ""
+            if cards:
+                body += f'<ul class="hub-cards" data-motion="stagger">{cards}</ul>'
         else:
             body = '<p class="hub-empty">No video is published yet. When a project publishes one, it appears here and on that project\'s page.</p>'
         return f'<div class="hub-page-head"><h1>Videos</h1><p class="hub-lede">Short films that show a project at work.</p></div><section class="hub-section">{body}</section>'
@@ -688,6 +697,20 @@ def build(
     vendored = _shader()
     if vendored:
         site_shader.write(vendored, out / "assets/vendor/paper-shaders")
+    published = films.publish(registry, out, [] if offline else None)
+    for entry in registry["projects"] + registry["connectors"]:
+        if film := published.get(entry["id"]):
+            entry["video_url"] = f"{site.base}/videos/{entry['id']}/"
+            site.write(
+                f"videos/{entry['id']}/index.html",
+                site.wrap(
+                    films.page(film),
+                    title=f"{film['title']} | Arbora ecosystem",
+                    section="videos",
+                    description=film["summary"],
+                    canonical=f"{site.base}/videos/{entry['id']}/",
+                ),
+            )
     site.write(
         "index.html",
         site.wrap(
@@ -753,7 +776,9 @@ def build(
     )
     site.write(
         "videos/index.html",
-        site.wrap(site.videos(), title="Videos | Arbora ecosystem", section="videos"),
+        site.wrap(
+            site.videos(published), title="Videos | Arbora ecosystem", section="videos"
+        ),
     )
     site.write(
         "404.html",

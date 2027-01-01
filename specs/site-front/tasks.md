@@ -62,3 +62,4 @@
 - [ ] T050 [US2] SITE-FRONT-R050 One command checks that every repository forwards to a hub page that renders documentation.
 - [ ] T051 [US2] SITE-FRONT-R070 The contribute page spells out the path of a new connector.
 - [ ] T052 [US1] SITE-FRONT-R071 A connector's page shows its derived prompts.
+- [ ] T053 [US1] SITE-FRONT-R072 A project's film has its own page.

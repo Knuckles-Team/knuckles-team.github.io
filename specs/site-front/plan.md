@@ -65,6 +65,7 @@ The Pages workflow runs `scripts/build_site.py` (`main`), which calls `build`, `
 - `contracts/status-documents.md`: the generated status documents, owned by PIPE-GATES-R027, used by SITE-FRONT-R007.
 - `contracts/canopy-publishing.md`: the explorer and its export, published by SITE-FRONT-R010.
 - `contracts/design-tokens.md`: the palette and motion scale, owned by OVERSTORY-DESIGN-R015.7, staged here by SITE-FRONT-R032.
+- `contracts/film-hosting.md`: the released film files, owned by PIPE-PAGES-R071, used by SITE-FRONT-R072.
 
 ### Design language v2 (SITE-FRONT-R032 to R043)
 

@@ -62,7 +62,7 @@ body.sx-page { line-height: 1.55; font-size: 16px; }
 .hub table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
 .hub th, .hub td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .hub th { color: var(--sx-quiet); font-weight: 600; }
-.hub ol:not(.hub-cards), .hub ul:not(.hub-cards):not(.hub-chips) { max-width: 72ch; }
+.hub ol:not(.hub-cards), .hub ul:not(.hub-cards):not(.hub-chips):not(.film-cards) { max-width: 72ch; }
 .hub code { background: var(--secondary); border: 1px solid var(--border); padding: 0 4px; border-radius: 5px; font-size: 0.9em; }
 @media (max-width: 760px) {
   .hub table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -189,3 +189,17 @@ body.sx-page { line-height: 1.55; font-size: 16px; }
 .hub-agent__name { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .hub-agent__state { color: var(--sx-quiet); font-size: 13px; }
 @media (min-width: 48em) { .hub-agents { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* a project's film: the player, its version line and its text version (SITE-FRONT-R072) */
+.film-version { width: fit-content; max-width: 62ch; margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--mango-soft); color: var(--mango-soft-ink); font-size: var(--t-base); }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--r-lg); background: var(--surf-2); }
+.film-facts, .film-seen { color: var(--ink-2); }
+.film-facts { margin: var(--s-3) 0 0; }
+.film-text { display: grid; gap: var(--s-6); margin: 0; padding: 0; list-style: none; max-width: 70ch; }
+.film-text h3, .film-text p { margin: 0 0 var(--s-2); }
+.film-text blockquote { margin: 0; padding: 0 0 0 var(--s-4); border-left: 3px solid var(--mango-vivid); }
+.film-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--gap); margin: 0; padding: 0; list-style: none; }
+.film-card { background: var(--surf-1); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.film-card img { display: block; width: 100%; height: auto; }
+.film-card h3, .film-card p { margin: var(--s-4) var(--s-5); }
+.hub-page-head:has(+ .film) .hub-lede { display: block; }

@@ -1,0 +1,16 @@
+{
+  "films": [
+    {
+      "project": "arbora",
+      "tag": "film-1.0.0",
+      "player_sha256": "f50f6af405b6f5709e865b462eb788d26f45f6caed4e94036ed8d994616901ac",
+      "coming": {"shows": "0.1.12", "install": "0.1.11"}
+    },
+    {
+      "project": "medulla",
+      "tag": "film-1.0.0",
+      "player_sha256": "c49afe724396c47af91c8bde14cacf046f85afc958dd5fa0014c077b8ea9a097",
+      "coming": {"shows": "3.3.6", "install": "3.3.5"}
+    }
+  ]
+}
