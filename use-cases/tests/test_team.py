@@ -21,7 +21,8 @@ class _Sources:
             )
             prompts[stem] = {"is_agent": stem != "sample", "path": f"{stem}.json"}
         self.exists = True
-        self.main = type("T", (), {"root": root, "prompts": lambda _: prompts})()
+        self.prompts = lambda: prompts
+        self.prompt_text = lambda stem: (root / f"{stem}.json").read_text("utf-8")
         kept = {s: p for s, p in prompts.items() if s in released}
         self.release = type(
             "T", (), {"exists": lambda _: True, "prompts": lambda _: kept}
