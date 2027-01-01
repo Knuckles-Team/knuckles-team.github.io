@@ -23,7 +23,7 @@ LIST = Path(__file__).resolve().parents[1] / "site/data/films.json"
 # A tag that begins with "v" would start the package release of a project.
 TAG = re.compile(r"film-\d+\.\d+\.\d+")
 SIZES = {"large": "final.mp4", "small": "final-720.mp4"}
-SERVED = (*SIZES.values(), "captions.vtt", "poster.jpg", "poster-play.jpg")
+BESIDE = ("captions.vtt", "poster.jpg", "poster-play.jpg")
 # A published site may hold 1 GB in all. The films leave room for the pages.
 BUDGET = 800_000_000
 NEEDED = ("title", "summary", "seconds", "files", "scenes")
@@ -60,6 +60,15 @@ def _asset(entry: dict, name: str, digest: str, opener) -> bytes:
     return data
 
 
+def sizes(film: dict) -> list[str]:
+    """The sizes of the film that a page serves. A record with ``served`` keeps the others in its release."""
+    return film.get("served", list(SIZES.values()))
+
+
+def _copied(film: dict) -> list[str]:
+    return [*sizes(film), *BESIDE]
+
+
 def spoken(captions: str) -> str:
     """The words of a captions file in one line."""
     kept = [
@@ -80,13 +89,15 @@ def fetch(entry: dict, out: Path, opener=urllib.request.urlopen) -> dict | None:
         raise
     film = json.loads(record)
     missing = [key for key in NEEDED if not film.get(key)]
-    missing += [name for name in SERVED if name not in film.get("files", {})]
+    missing += [name for name in _copied(film) if name not in film.get("files", {})]
+    if not sizes(film) or not set(sizes(film)) <= set(SIZES.values()):
+        missing.append("served")
     if missing:
         raise FilmRefused(
             f"FILM_RECORD_UNSOUND: the record of {entry['project']} lacks {', '.join(missing)}"
         )
     out.mkdir(parents=True, exist_ok=True)
-    for name in SERVED:
+    for name in _copied(film):
         (out / name).write_bytes(
             _asset(entry, name, film["files"][name]["sha256"], opener)
         )
@@ -139,17 +150,22 @@ def page(film: dict) -> str:
         f"<blockquote><p>{escape(s['said'])}</p></blockquote></li>"
         for s in film["scenes"]
     )
-    small = SIZES["small"]
+    served = sizes(film)
+    small, best = served[-1], served[0]
+    narrow = (
+        f'<source src="{small}" type="video/mp4" media="(max-width: 800px)">'
+        if small != best
+        else ""
+    )
     return (
         f'<div class="hub-page-head"><h1>{escape(film["title"])}</h1><p class="hub-lede">{escape(film["summary"])}</p>{notice}</div>'
         '<section class="hub-section film" aria-label="Film">'
         '<video controls playsinline preload="metadata" poster="poster.jpg" width="1920" height="1080">'
-        f'<source src="{small}" type="video/mp4" media="(max-width: 800px)">'
-        f'<source src="{SIZES["large"]}" type="video/mp4">'
+        f'{narrow}<source src="{best}" type="video/mp4">'
         '<track kind="captions" src="captions.vtt" srclang="en" label="English">'
-        f'<a href="{SIZES["large"]}">Download the film</a></video>'
+        f'<a href="{best}">Download the film</a></video>'
         f'<p class="film-facts">{_seconds(film["seconds"])}, with voice. The words are in the picture. '
-        f'<a href="#text">Read the film as text</a> · <a href="{small}" download>Small file ({film["files"][small]["bytes"] // 1_000_000} MB)</a> · '
+        f'<a href="#text">Read the film as text</a> · <a href="{small}" download>{"Small file" if narrow else "Download"} ({film["files"][small]["bytes"] // 1_000_000} MB)</a> · '
         f'<a href="{escape(film["about"])}" target="_self">More about {escape(film["name"])}</a></p></section>'
         f'<section class="hub-section"><h2 id="text">The film as text</h2><ol class="film-text">{scenes}</ol></section>'
     )
@@ -182,7 +198,7 @@ def publish(registry: dict, out: Path, entries=None, fetcher=fetch) -> dict[str,
                 file=sys.stderr,
             )
             continue
-        size += sum(film["files"][item]["bytes"] for item in SERVED)
+        size += sum(film["files"][item]["bytes"] for item in _copied(film))
         if size > BUDGET:
             raise FilmRefused(
                 f"FILM_BUDGET: with {project} the films hold {size} bytes, more than {BUDGET}"

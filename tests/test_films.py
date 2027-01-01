@@ -95,6 +95,25 @@ def test_a_released_film_gets_its_page_its_card_and_its_version_line(tmp_path):
 
 
 @pytest.mark.spec("SITE-FRONT-R072")
+def test_a_film_that_serves_one_size_leaves_the_other_in_its_release(
+    tmp_path, monkeypatch
+):
+    asked: list[str] = []
+    entry, assets = _release(served=["final-720.mp4"])
+    size = sum(len(data) for data in RELEASE.values()) - len(RELEASE["final.mp4"])
+    monkeypatch.setattr(films, "BUDGET", size)  # only what is served counts
+    published = _publish(tmp_path, entry, assets, asked)
+    assert not any(url.endswith("/final.mp4") for url in asked)
+    assert not (tmp_path / "videos/alpha/final.mp4").exists()
+    page = films.page(published["alpha"])
+    assert page.count("<source") == 1 and 'src="final.mp4"' not in page
+    assert 'href="final.mp4"' not in page and "Small file" not in page
+    for served in ([], ["audit.jpg"]):
+        with pytest.raises(films.FilmRefused, match=r"FILM_RECORD_UNSOUND.*served"):
+            _publish(tmp_path, *_release(served=served))
+
+
+@pytest.mark.spec("SITE-FRONT-R072")
 def test_without_a_coming_entry_no_page_speaks_of_a_coming_version(tmp_path):
     published = _publish(tmp_path, *_release())
     picture = (tmp_path / "videos/alpha/version.svg").read_text(encoding="utf-8")
