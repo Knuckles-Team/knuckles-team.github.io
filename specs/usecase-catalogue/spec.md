@@ -51,6 +51,7 @@ The owner keeps a register of 52 use cases for money, food, training, the pantry
 - **FR-003**: Mined use cases enter through one intake, and coverage of agents and tool groups is reported. Rows: `ORG-CATALOGUE-R021`, `ORG-CATALOGUE-R022`, `ORG-CATALOGUE-R023`, `ORG-CATALOGUE-R026`.
 - **FR-004**: Cases about money, health and contact with people carry a proven guard. Rows: `ORG-CATALOGUE-R024`.
 - **FR-005**: Each required use case has one row and one case, and none is dropped in silence. Rows: `ORG-CATALOGUE-R025`, `ORG-CATALOGUE-R030`, `ORG-CATALOGUE-R031`, `ORG-CATALOGUE-R032`, `ORG-CATALOGUE-R033`, `ORG-CATALOGUE-R034`, `ORG-CATALOGUE-R035`, `ORG-CATALOGUE-R036`, `ORG-CATALOGUE-R037`, `ORG-CATALOGUE-R038`, `ORG-CATALOGUE-R039`, `ORG-CATALOGUE-R040`, `ORG-CATALOGUE-R041`, `ORG-CATALOGUE-R042`, `ORG-CATALOGUE-R043`., `ORG-CATALOGUE-R046`, `ORG-CATALOGUE-R047`, `ORG-CATALOGUE-R048`, `ORG-CATALOGUE-R049`, `ORG-CATALOGUE-R050`, `ORG-CATALOGUE-R051`, `ORG-CATALOGUE-R052`
+- **FR-006**: A missing ability is met by a connector that is installed, used and removed. Rows: `ORG-CATALOGUE-R037.7`.
 
 ## Success Criteria
 

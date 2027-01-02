@@ -445,3 +445,4 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T294 [US1] ORG-CATALOGUE-R051 Each use case links its prompt and its saved workflow.
 - [x] T295 [US1] ORG-CATALOGUE-R049.31 The picture changes with the number of agents that may work at once.
 - [ ] T296 [US1] ORG-CATALOGUE-R052 The picture is the graph of the real workflow.
+- [ ] T297 [US1] ORG-CATALOGUE-R037.7 A missing ability is met by a connector that is installed, used and removed. Size: M, 1 PR, 6 hours.
